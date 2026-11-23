@@ -77,7 +77,7 @@ export function Hero() {
         {/* Hero Bottom Area containing Copy on left and Search on right */}
         <div className="relative z-20 flex flex-col lg:flex-row lg:items-end justify-between mt-auto">
           {/* Left: Hero Copy (Figma #49:202) */}
-          <div className="flex flex-col gap-6 text-white max-w-[650px] p-6 sm:p-10 lg:p-16 pb-8 sm:pb-12 lg:pb-16">
+          <div className="flex flex-col gap-6 text-white max-w-[650px] lg:max-w-[500px] xl:max-w-[650px] p-6 sm:p-10 lg:p-16 pb-8 sm:pb-12 lg:pb-16">
             <h1
               className="text-4xl sm:text-6xl md:text-7xl lg:text-[76px] xl:text-[84px] font-bold tracking-tight leading-[1.02]"
               style={{ fontFamily: "var(--font-manrope)", letterSpacing: "-0.035em" }}
@@ -112,10 +112,28 @@ export function Hero() {
             </div>
           </div>
 
-          {/* Right: Exact Figma Hero Search (#62:854, width: 672px, bg-[#1C1C1C], flushed to bottom-right corner) */}
+          {/* Right: Exact Figma Carve — Search Notch (#62:847, bg-[#F8F7F5], rounded-tl-[32px]) */}
           <div className="w-full lg:w-auto relative z-30 lg:absolute lg:bottom-0 lg:right-0">
-            <div className="bg-[#1C1C1C] rounded-t-[24px] sm:rounded-[24px] lg:rounded-none lg:rounded-tl-[32px] p-6 sm:p-7 lg:p-8 text-white shadow-2xl flex flex-col gap-6 w-full lg:w-[672px]">
-              {/* Buy / Rent Switcher Tabs */}
+            {/* The #F8F7F5 Carve Notch wrapper */}
+            <div className="relative bg-[#F8F7F5] rounded-t-[28px] sm:rounded-t-[32px] lg:rounded-none lg:rounded-tl-[32px] p-3 sm:p-4 lg:pt-5 lg:pl-5 lg:pb-4 lg:pr-4">
+              {/* Concave Corner Top: right: 0, top: -24px */}
+              <svg
+                className="hidden lg:block absolute -top-[24px] right-0 w-[24px] h-[24px] text-[#F8F7F5] fill-current pointer-events-none"
+                viewBox="0 0 24 24"
+              >
+                <path d="M24,0 C24,13.255 13.255,24 0,24 L24,24 Z" />
+              </svg>
+              {/* Concave Corner Left: bottom: 0, left: -24px */}
+              <svg
+                className="hidden lg:block absolute bottom-0 -left-[24px] w-[24px] h-[24px] text-[#F8F7F5] fill-current pointer-events-none"
+                viewBox="0 0 24 24"
+              >
+                <path d="M0,24 C13.255,24 24,13.255 24,0 L24,24 Z" />
+              </svg>
+
+              {/* Exact Figma Hero Search Card (#62:854, width: 672px, bg-[#1C1C1C], rounded-[24px]) */}
+              <div className="bg-[#1C1C1C] rounded-[24px] p-6 sm:p-7 text-white shadow-2xl flex flex-col gap-6 w-full lg:w-[672px]">
+                {/* Buy / Rent Switcher Tabs */}
               <div className="flex items-center gap-1.5">
                 <button
                   type="button"
@@ -263,6 +281,7 @@ export function Hero() {
           </div>
         </div>
       </div>
-    </section>
+    </div>
+  </section>
   );
 }

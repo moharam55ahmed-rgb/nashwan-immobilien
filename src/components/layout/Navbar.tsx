@@ -175,12 +175,12 @@ export function Navbar() {
             <ChevronDown size={14} className="text-[#6E6B68]" />
           </button>
 
-          {/* Sign In Button (Figma) */}
+          {/* My Account Button (Figma) */}
           <Link
             href="/account/property-requests"
             className="h-11 px-6 rounded-full border border-[#1C1C1C] text-[#1C1C1C] hover:bg-[#1C1C1C] hover:text-white text-sm font-semibold flex items-center justify-center transition-colors"
           >
-            Sign In
+            My Account
           </Link>
 
           {/* Book CTA */}
