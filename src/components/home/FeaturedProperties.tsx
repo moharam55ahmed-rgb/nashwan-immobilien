@@ -97,30 +97,37 @@ export function FeaturedProperties() {
                   />
                 </button>
 
-                {/* Figma's Signature Notch with circular arrow button: Image 1 exact styling */}
-                <div className="absolute bottom-0 right-0 z-10 pointer-events-none">
-                  <div className="relative w-26 h-26">
-                    <svg
-                      className="absolute bottom-0 right-0 w-26 h-26 text-[#F8F7F5] fill-current"
-                      viewBox="0 0 104 104"
-                    >
-                      <path d="M0,104 C52,104 104,52 104,0 L104,104 Z" />
-                    </svg>
+                {/* Figma #68:784 Carve — Notch (92px x 92px, rounded-tl-[46px], bg-[#F8F7F5]) with concave corners */}
+                <div className="absolute bottom-0 right-0 w-[92px] h-[92px] bg-[#F8F7F5] rounded-tl-[46px] pointer-events-none z-10 flex items-center justify-center">
+                  {/* Concave Corner Top: right: 0, top: -20px */}
+                  <svg
+                    className="absolute -top-[20px] right-0 w-[20px] h-[20px] text-[#F8F7F5] fill-current"
+                    viewBox="0 0 20 20"
+                  >
+                    <path d="M20,0 C20,11.046 11.046,20 0,20 L20,20 Z" />
+                  </svg>
+                  {/* Concave Corner Left: bottom: 0, left: -20px */}
+                  <svg
+                    className="absolute bottom-0 -left-[20px] w-[20px] h-[20px] text-[#F8F7F5] fill-current"
+                    viewBox="0 0 20 20"
+                  >
+                    <path d="M0,20 C11.046,20 20,11.046 20,0 L20,20 Z" />
+                  </svg>
 
-                    <div
-                      className={`pointer-events-auto absolute bottom-2.5 right-2.5 w-16 h-16 rounded-full flex items-center justify-center transition-all shadow-md group-hover:scale-105 ${
-                        property.id === "1"
-                          ? "bg-[#FDD8D8] text-[#1C1C1C] group-hover:bg-[#D10101] group-hover:text-white"
-                          : property.id === "2"
-                          ? "bg-[#FFF1F1] text-[#1C1C1C] group-hover:bg-[#D10101] group-hover:text-white"
-                          : "bg-white border border-[#E5E3E0] text-[#1C1C1C] group-hover:bg-[#FFF1F1] group-hover:text-[#D10101]"
-                      }`}
-                    >
-                      <ArrowUpRight
-                        size={24}
-                        className="transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                      />
-                    </div>
+                  {/* Circular Arrow Button (68px x 68px, centered inside 92px notch) */}
+                  <div
+                    className={`pointer-events-auto w-[68px] h-[68px] rounded-full flex items-center justify-center transition-all shadow-sm ${
+                      property.id === "1"
+                        ? "bg-[#FDD8D8] text-[#1C1C1C] group-hover:bg-[#D10101] group-hover:text-white"
+                        : property.id === "2"
+                        ? "bg-[#FFF1F1] text-[#1C1C1C] group-hover:bg-[#D10101] group-hover:text-white"
+                        : "bg-white border border-[#E5E3E0] text-[#1C1C1C] group-hover:bg-[#FFF1F1] group-hover:text-[#D10101]"
+                    }`}
+                  >
+                    <ArrowUpRight
+                      size={24}
+                      className="transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                    />
                   </div>
                 </div>
               </div>

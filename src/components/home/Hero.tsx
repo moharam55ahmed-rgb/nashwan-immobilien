@@ -49,7 +49,7 @@ export function Hero() {
   return (
     <section className="relative pt-4 sm:pt-6 pb-8 px-4 sm:px-6 lg:px-8 flex justify-center w-full">
       {/* 02 — Hero Media (Figma Dimensions: 1392px x 912px, border-radius: 32px) */}
-      <div className="relative w-full max-w-[1392px] min-h-[740px] sm:min-h-[820px] lg:h-[912px] rounded-[32px] overflow-hidden flex flex-col justify-between p-6 sm:p-10 lg:p-16 shadow-2xl">
+      <div className="relative w-full max-w-[1392px] min-h-[740px] sm:min-h-[820px] lg:h-[912px] rounded-[32px] overflow-hidden flex flex-col justify-between shadow-2xl">
         {/* Background Image: Authentic Figma Hero Image */}
         <div className="absolute inset-0 z-0">
           <Image
@@ -75,9 +75,9 @@ export function Hero() {
         <div className="relative z-10 h-16 sm:h-20" />
 
         {/* Hero Bottom Area containing Copy on left and Search on right */}
-        <div className="relative z-20 flex flex-col lg:flex-row lg:items-end justify-between gap-8 lg:gap-10 mt-auto">
+        <div className="relative z-20 flex flex-col lg:flex-row lg:items-end justify-between mt-auto">
           {/* Left: Hero Copy (Figma #49:202) */}
-          <div className="flex flex-col gap-6 text-white max-w-[650px] pb-4 lg:pb-8">
+          <div className="flex flex-col gap-6 text-white max-w-[650px] p-6 sm:p-10 lg:p-16 pb-8 sm:pb-12 lg:pb-16">
             <h1
               className="text-4xl sm:text-6xl md:text-7xl lg:text-[76px] xl:text-[84px] font-bold tracking-tight leading-[1.02]"
               style={{ fontFamily: "var(--font-manrope)", letterSpacing: "-0.035em" }}
@@ -112,23 +112,9 @@ export function Hero() {
             </div>
           </div>
 
-          {/* Right: Exact Figma Hero Search (#62:854, width: 672px, bg-[#1C1C1C], borderRadius: 32px) */}
+          {/* Right: Exact Figma Hero Search (#62:854, width: 672px, bg-[#1C1C1C], flushed to bottom-right corner) */}
           <div className="w-full lg:w-auto relative z-30 lg:absolute lg:bottom-0 lg:right-0">
-            {/* Concave Corner SVGs for seamless notch carve */}
-            <svg
-              className="hidden lg:block absolute -top-6 right-0 w-6 h-6 text-[#1C1C1C] fill-current pointer-events-none"
-              viewBox="0 0 24 24"
-            >
-              <path d="M0 24 C13.255 24 24 13.255 24 0 L24 24 Z" />
-            </svg>
-            <svg
-              className="hidden lg:block absolute bottom-0 -left-6 w-6 h-6 text-[#1C1C1C] fill-current pointer-events-none"
-              viewBox="0 0 24 24"
-            >
-              <path d="M24 0 C24 13.255 13.255 24 0 24 L24 24 Z" />
-            </svg>
-
-            <div className="bg-[#1C1C1C] rounded-[24px] lg:rounded-none lg:rounded-tl-[32px] p-6 sm:p-7 lg:p-8 text-white shadow-2xl flex flex-col gap-6 w-full lg:w-[672px]">
+            <div className="bg-[#1C1C1C] rounded-t-[24px] sm:rounded-[24px] lg:rounded-none lg:rounded-tl-[32px] p-6 sm:p-7 lg:p-8 text-white shadow-2xl flex flex-col gap-6 w-full lg:w-[672px]">
               {/* Buy / Rent Switcher Tabs */}
               <div className="flex items-center gap-1.5">
                 <button
