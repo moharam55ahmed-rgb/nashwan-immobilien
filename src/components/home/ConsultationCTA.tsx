@@ -5,34 +5,49 @@ import { ArrowRight } from "lucide-react";
 
 export function ConsultationCTA() {
   return (
-    <section className="pt-20 pb-20 px-4 md:px-8 max-w-[1392px] mx-auto w-full">
-      {/* 09 — Consultation CTA Composition */}
-      <div className="relative rounded-[32px] overflow-hidden grid grid-cols-1 lg:grid-cols-12 min-h-[580px] lg:h-[640px] shadow-2xl">
-        {/* Left Side: Solid Brand Red Container (#D10101, padding: 64px) */}
-        <div className="lg:col-span-6 bg-[#D10101] text-white p-8 sm:p-12 md:p-16 flex flex-col justify-between z-10">
-          <div className="flex flex-col gap-5">
-            <span className="text-xs font-bold uppercase tracking-wider text-white/80">
+    <section
+      id="consultation"
+      className="pt-20 sm:pt-28 pb-20 px-4 sm:px-6 lg:px-20 max-w-[1440px] mx-auto w-full scroll-mt-28"
+    >
+      {/* 09 — Consultation CTA Composition (Figma #53:710 / #84:757) */}
+      <div className="relative w-full max-w-[1280px] mx-auto lg:h-[640px] flex flex-col lg:block">
+        {/* Right Media: Figma #84:758 (x: 440, y: 0, w: 840, h: 640, r: 32px) */}
+        <div className="w-full lg:w-[840px] h-[340px] sm:h-[440px] md:h-[500px] lg:h-[640px] lg:absolute lg:right-0 lg:top-0 rounded-[32px] overflow-hidden shadow-xl bg-[#EFECE6] relative order-1 lg:order-none">
+          <Image
+            src="/images/cta-consultation.png"
+            alt="Nashwan & Partner Luxury Villa Consultation"
+            fill
+            priority
+            className="object-cover object-center"
+            sizes="(max-width: 1024px) 100vw, 840px"
+          />
+        </div>
+
+        {/* Left Card: Figma #84:761 (x: 0, y: 67, w: 640, r: 32px, bg: #D10101, p: 64px) */}
+        <div className="relative z-10 w-full lg:w-[640px] bg-[#D10101] rounded-[32px] p-8 sm:p-12 lg:p-16 text-white shadow-2xl flex flex-col justify-between -mt-16 sm:-mt-20 lg:mt-0 lg:absolute lg:left-0 lg:top-[67px] order-2 lg:order-none">
+          <div className="flex flex-col gap-5 sm:gap-6">
+            <span className="text-xs font-semibold uppercase tracking-[0.08em] text-white">
               Free Consultation
             </span>
             <h2
-              className="text-4xl sm:text-5xl md:text-6xl lg:text-[64px] font-bold tracking-tight text-white leading-[1.04]"
-              style={{ fontFamily: "var(--font-manrope)" }}
+              className="text-4xl sm:text-5xl lg:text-[68px] font-bold tracking-tight text-white leading-[1.02]"
+              style={{ fontFamily: "var(--font-manrope)", letterSpacing: "-0.035em" }}
             >
               Your Next Move <br />
               Starts Here.
             </h2>
-            <p className="text-base sm:text-lg text-white/90 max-w-md leading-relaxed font-normal pt-1">
+            <p className="text-base sm:text-lg text-white/95 max-w-[460px] leading-[1.6] font-normal pt-1">
               Book a free initial consultation and talk to us about your property plans in the Rhein-Neckar-Kreis region.
             </p>
           </div>
 
-          <div className="pt-8 flex flex-wrap items-center gap-6">
+          <div className="pt-8 sm:pt-10 flex flex-wrap items-center gap-6">
             <Link
-              href="#contact"
-              className="bg-white hover:bg-neutral-100 text-[#1C1C1C] px-8 py-4 rounded-full font-bold text-sm transition-all shadow-md active:scale-95 flex items-center gap-2"
+              href="/contact"
+              className="h-[52px] px-8 rounded-full bg-white hover:bg-neutral-100 text-[#1C1C1C] text-base font-semibold transition-all shadow-[0_1px_2px_rgba(28,28,28,0.04),0_8px_24px_rgba(28,28,28,0.06)] active:scale-95 flex items-center justify-center gap-3"
             >
               <span>Book a Free Consultation</span>
-              <ArrowRight size={16} />
+              <ArrowRight size={20} />
             </Link>
             <a
               href="tel:+4917663262176"
@@ -41,16 +56,6 @@ export function ConsultationCTA() {
               or call +49 176 63262176
             </a>
           </div>
-        </div>
-
-        {/* Right Side: Authentic Figma Media Image */}
-        <div className="lg:col-span-6 relative min-h-[340px] lg:min-h-full bg-[#EFECE6]">
-          <Image
-            src="/images/cta-consultation.png"
-            alt="Nashwan & Partner Consultation"
-            fill
-            className="object-cover"
-          />
         </div>
       </div>
     </section>

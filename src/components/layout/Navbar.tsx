@@ -171,7 +171,7 @@ export function Navbar() {
 
           {/* Book CTA */}
           <Link
-            href="/contact"
+            href="/#consultation"
             className="h-11 px-6 rounded-full bg-[#D10101] hover:bg-[#B50000] text-white text-sm font-bold flex items-center justify-center gap-2 shadow-sm transition-all active:scale-95"
           >
             <span>Book a Consultation</span>
@@ -283,7 +283,7 @@ export function Navbar() {
               My Account
             </Link>
             <Link
-              href="/contact"
+              href="/#consultation"
               onClick={() => setIsMobileMenuOpen(false)}
               className="w-full py-3 rounded-full bg-[#D10101] text-white text-center font-bold text-sm flex items-center justify-center gap-2"
             >
