@@ -33,10 +33,23 @@ export function Hero() {
     router.push(`/properties?${params.toString()}`);
   };
 
+  const scrollToConsultation = (e: React.MouseEvent) => {
+    e.preventDefault();
+    const elem = document.getElementById("consultation");
+    if (elem) {
+      elem.scrollIntoView({ behavior: "smooth", block: "start" });
+      if (typeof window !== "undefined" && window.location.hash !== "#consultation") {
+        window.history.pushState(null, "", "#consultation");
+      }
+    } else {
+      window.location.href = "/#consultation";
+    }
+  };
+
   return (
-    <section className="relative pt-4 sm:pt-6 pb-12 px-4 sm:px-6 flex justify-center w-full">
-      {/* 02 — Hero Media (Figma Dimensions: 1392px x 912px, border-radius: 24px) */}
-      <div className="relative w-full max-w-[1392px] min-h-[720px] lg:h-[912px] rounded-[24px] overflow-hidden flex flex-col justify-between p-6 sm:p-10 lg:p-14 shadow-2xl">
+    <section className="relative pt-4 sm:pt-6 pb-8 px-4 sm:px-6 lg:px-8 flex justify-center w-full">
+      {/* 02 — Hero Media (Figma Dimensions: 1392px x 912px, border-radius: 32px) */}
+      <div className="relative w-full max-w-[1392px] min-h-[740px] sm:min-h-[820px] lg:h-[912px] rounded-[32px] overflow-hidden flex flex-col justify-between p-6 sm:p-10 lg:p-16 shadow-2xl">
         {/* Background Image: Authentic Figma Hero Image */}
         <div className="absolute inset-0 z-0">
           <Image
@@ -51,56 +64,72 @@ export function Hero() {
             className="absolute inset-0 pointer-events-none"
             style={{
               background: `
-                linear-gradient(90deg, rgba(28, 28, 28, 0.45) 0%, rgba(28, 28, 28, 0.15) 55%, transparent 100%),
-                linear-gradient(180deg, rgba(28, 28, 28, 0.22) 0%, rgba(28, 28, 28, 0.15) 20%, rgba(28, 28, 28, 0.4) 60%, rgba(28, 28, 28, 0.8) 100%)
+                linear-gradient(90deg, rgba(28, 28, 28, 0.42) 0%, rgba(28, 28, 28, 0.12) 55%, transparent 100%),
+                linear-gradient(180deg, rgba(28, 28, 28, 0.22) 0%, rgba(28, 28, 28, 0.12) 20%, rgba(28, 28, 28, 0.35) 60%, rgba(28, 28, 28, 0.75) 100%)
               `,
             }}
           />
         </div>
 
-        {/* Top spacer for navbar clearance */}
-        <div className="relative z-10 h-16 md:h-20" />
+        {/* Top spacer for floating navbar clearance */}
+        <div className="relative z-10 h-16 sm:h-20" />
 
         {/* Hero Bottom Area containing Copy on left and Search on right */}
         <div className="relative z-20 flex flex-col lg:flex-row lg:items-end justify-between gap-8 lg:gap-10 mt-auto">
           {/* Left: Hero Copy (Figma #49:202) */}
-          <div className="flex flex-col gap-6 text-white max-w-[650px] pb-2 lg:pb-0">
+          <div className="flex flex-col gap-6 text-white max-w-[650px] pb-4 lg:pb-8">
             <h1
-              className="text-4xl sm:text-5xl md:text-6xl lg:text-[72px] font-bold tracking-[-0.03em] leading-[1.08]"
-              style={{ fontFamily: "var(--font-manrope)" }}
+              className="text-4xl sm:text-6xl md:text-7xl lg:text-[76px] xl:text-[84px] font-bold tracking-tight leading-[1.02]"
+              style={{ fontFamily: "var(--font-manrope)", letterSpacing: "-0.035em" }}
             >
-              Find a Place That <br className="hidden sm:inline" />
+              Find a Place That <br />
               Feels Like Home.
             </h1>
 
-            <p className="text-base sm:text-lg text-white/90 max-w-[440px] leading-[1.6] font-normal">
-              Discover exceptional properties for sale and rent across the Rhein-Neckar-Kreis region.
+            <p className="text-base sm:text-lg text-white/95 max-w-[460px] leading-[1.6] font-normal pt-1">
+              Discover exceptional properties for sale and rent <br className="hidden sm:inline" />
+              across the Rhein-Neckar-Kreis region.
             </p>
 
             {/* CTAs (#49:208) */}
-            <div className="flex flex-wrap items-center gap-3.5 pt-2">
+            <div className="flex flex-wrap items-center gap-3.5 pt-2 sm:pt-4">
               <Link
-                href="#properties"
-                className="flex items-center gap-2.5 bg-[#D10101] hover:bg-[#B50000] text-white h-[52px] px-8 rounded-full font-semibold text-base shadow-xl shadow-red-900/30 transition-all active:scale-95"
+                href="/properties"
+                className="flex items-center gap-2.5 bg-[#D10101] hover:bg-[#B50000] text-white h-[52px] px-8 rounded-full font-semibold text-base shadow-xl shadow-red-950/30 transition-all active:scale-95"
                 style={{ fontFamily: "var(--font-manrope)" }}
               >
                 <span>Explore Properties</span>
                 <ArrowRight size={18} />
               </Link>
-              <Link
-                href="#contact"
-                className="flex items-center justify-center bg-white hover:bg-neutral-100 text-[#1C1C1C] h-[52px] px-8 rounded-full font-semibold text-base transition-all shadow-md active:scale-95"
+              <button
+                type="button"
+                onClick={scrollToConsultation}
+                className="flex items-center justify-center bg-white hover:bg-neutral-100 text-[#1C1C1C] h-[52px] px-8 rounded-full font-semibold text-base transition-all shadow-md active:scale-95 cursor-pointer"
                 style={{ fontFamily: "var(--font-manrope)" }}
               >
                 Book a Consultation
-              </Link>
+              </button>
             </div>
           </div>
 
-          {/* Right: Exact Figma Hero Search (#62:854, width: 672px, bg-[#1C1C1C], borderRadius: 24px) */}
-          <div className="w-full lg:w-auto relative z-30">
-            <div className="bg-[#1C1C1C] border border-white/10 rounded-[24px] p-6 sm:p-7 lg:p-8 text-white shadow-2xl flex flex-col gap-6 w-full lg:w-[672px]">
-              {/* Buy / Rent Switcher Tabs (Figma EL-a7acbf88: gap 4px, width: 80px pills) */}
+          {/* Right: Exact Figma Hero Search (#62:854, width: 672px, bg-[#1C1C1C], borderRadius: 32px) */}
+          <div className="w-full lg:w-auto relative z-30 lg:absolute lg:bottom-0 lg:right-0">
+            {/* Concave Corner SVGs for seamless notch carve */}
+            <svg
+              className="hidden lg:block absolute -top-6 right-0 w-6 h-6 text-[#1C1C1C] fill-current pointer-events-none"
+              viewBox="0 0 24 24"
+            >
+              <path d="M0 24 C13.255 24 24 13.255 24 0 L24 24 Z" />
+            </svg>
+            <svg
+              className="hidden lg:block absolute bottom-0 -left-6 w-6 h-6 text-[#1C1C1C] fill-current pointer-events-none"
+              viewBox="0 0 24 24"
+            >
+              <path d="M24 0 C24 13.255 13.255 24 0 24 L24 24 Z" />
+            </svg>
+
+            <div className="bg-[#1C1C1C] rounded-[24px] lg:rounded-none lg:rounded-tl-[32px] p-6 sm:p-7 lg:p-8 text-white shadow-2xl flex flex-col gap-6 w-full lg:w-[672px]">
+              {/* Buy / Rent Switcher Tabs */}
               <div className="flex items-center gap-1.5">
                 <button
                   type="button"
@@ -127,10 +156,10 @@ export function Hero() {
               </div>
 
               {/* Horizontal 3-Column Fields + 64px Red Action Button */}
-              <div className="grid grid-cols-1 sm:grid-cols-12 items-center gap-3 pt-1">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
                 {/* Field 1: Location */}
                 <div
-                  className="sm:col-span-4 flex flex-col gap-1 cursor-pointer pr-3 relative"
+                  className="flex-1 flex flex-col gap-1 cursor-pointer pr-3 relative"
                   onClick={() => {
                     setIsLocationOpen(!isLocationOpen);
                     setIsTypeOpen(false);
@@ -138,13 +167,13 @@ export function Hero() {
                   }}
                 >
                   <div className="flex items-center justify-between">
-                    <span className="text-[13px] font-semibold text-white/80">Location</span>
+                    <span className="text-xs font-semibold text-white/80">Location</span>
                     <ChevronDown size={14} className="text-white/60" />
                   </div>
                   <span className="text-sm font-normal text-white truncate">{location}</span>
 
                   {isLocationOpen && (
-                    <div className="absolute bottom-full left-0 mb-2 w-48 bg-[#252525] border border-white/10 rounded-xl p-2 shadow-xl z-30 flex flex-col text-xs text-neutral-200">
+                    <div className="absolute bottom-full left-0 mb-2 w-48 bg-[#252525] border border-white/10 rounded-xl p-2 shadow-xl z-50 flex flex-col text-xs text-neutral-200">
                       {["Hockenheim", "Heidelberg", "Mannheim", "Schwetzingen", "All Locations"].map((loc) => (
                         <button
                           key={loc}
@@ -162,9 +191,11 @@ export function Hero() {
                   )}
                 </div>
 
+                <div className="hidden sm:block w-px h-10 bg-white/10 shrink-0" />
+
                 {/* Field 2: Property Type */}
                 <div
-                  className="sm:col-span-4 flex flex-col gap-1 cursor-pointer px-3 sm:border-l border-white/15 relative"
+                  className="flex-1 flex flex-col gap-1 cursor-pointer sm:px-3 relative"
                   onClick={() => {
                     setIsTypeOpen(!isTypeOpen);
                     setIsLocationOpen(false);
@@ -172,14 +203,14 @@ export function Hero() {
                   }}
                 >
                   <div className="flex items-center justify-between">
-                    <span className="text-[13px] font-semibold text-white/80">Property Type</span>
+                    <span className="text-xs font-semibold text-white/80">Property Type</span>
                     <ChevronDown size={14} className="text-white/60" />
                   </div>
                   <span className="text-sm font-normal text-white truncate">{propertyType}</span>
 
                   {isTypeOpen && (
-                    <div className="absolute bottom-full left-0 mb-2 w-48 bg-[#252525] border border-white/10 rounded-xl p-2 shadow-xl z-30 flex flex-col text-xs text-neutral-200">
-                      {["All types", "Apartments", "Houses", "Land & Plots", "Commercial"].map((t) => (
+                    <div className="absolute bottom-full left-0 mb-2 w-48 bg-[#252525] border border-white/10 rounded-xl p-2 shadow-xl z-50 flex flex-col text-xs text-neutral-200">
+                      {["All types", "House", "Apartment", "Land & Plots", "Commercial"].map((t) => (
                         <button
                           key={t}
                           onClick={(e) => {
@@ -196,51 +227,51 @@ export function Hero() {
                   )}
                 </div>
 
-                {/* Field 3: Price Range & Search Action */}
-                <div className="sm:col-span-4 flex items-center justify-between gap-3 pl-3 sm:border-l border-white/15">
-                  <div
-                    className="flex flex-col gap-1 cursor-pointer flex-1 relative"
-                    onClick={() => {
-                      setIsPriceOpen(!isPriceOpen);
-                      setIsLocationOpen(false);
-                      setIsTypeOpen(false);
-                    }}
-                  >
-                    <div className="flex items-center justify-between">
-                      <span className="text-[13px] font-semibold text-white/80">Price Range</span>
-                      <ChevronDown size={14} className="text-white/60" />
-                    </div>
-                    <span className="text-sm font-normal text-white truncate">{priceRange}</span>
+                <div className="hidden sm:block w-px h-10 bg-white/10 shrink-0" />
 
-                    {isPriceOpen && (
-                      <div className="absolute bottom-full right-0 mb-2 w-48 bg-[#252525] border border-white/10 rounded-xl p-2 shadow-xl z-30 flex flex-col text-xs text-neutral-200">
-                        {["Any price", "Up to €250.000", "€250k – €500k", "€500k – €1.000.000", "€1.000.000+"].map((p) => (
-                          <button
-                            key={p}
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              setPriceRange(p);
-                              setIsPriceOpen(false);
-                            }}
-                            className="text-left px-3 py-2 rounded-lg hover:bg-white/10 transition-colors"
-                          >
-                            {p}
-                          </button>
-                        ))}
-                      </div>
-                    )}
+                {/* Field 3: Price Range */}
+                <div
+                  className="flex-1 flex flex-col gap-1 cursor-pointer sm:pl-3 relative"
+                  onClick={() => {
+                    setIsPriceOpen(!isPriceOpen);
+                    setIsLocationOpen(false);
+                    setIsTypeOpen(false);
+                  }}
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-semibold text-white/80">Price Range</span>
+                    <ChevronDown size={14} className="text-white/60" />
                   </div>
+                  <span className="text-sm font-normal text-white truncate">{priceRange}</span>
 
-                  {/* Red Circular Search Button (Figma layout_f6f98b83: 64px x 64px) with filter navigation */}
-                  <button
-                    type="button"
-                    onClick={handleSearch}
-                    className="w-16 h-16 rounded-full bg-[#D10101] hover:bg-[#B50000] text-white flex items-center justify-center shrink-0 shadow-lg transition-transform active:scale-95 cursor-pointer"
-                    aria-label="Search properties"
-                  >
-                    <Search size={24} strokeWidth={2.4} />
-                  </button>
+                  {isPriceOpen && (
+                    <div className="absolute bottom-full right-0 mb-2 w-48 bg-[#252525] border border-white/10 rounded-xl p-2 shadow-xl z-50 flex flex-col text-xs text-neutral-200">
+                      {["Any price", "Up to € 300,000", "€ 300k - € 600k", "€ 600k - € 1M", "Above € 1M"].map((p) => (
+                        <button
+                          key={p}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setPriceRange(p);
+                            setIsPriceOpen(false);
+                          }}
+                          className="text-left px-3 py-2 rounded-lg hover:bg-white/10 transition-colors"
+                        >
+                          {p}
+                        </button>
+                      ))}
+                    </div>
+                  )}
                 </div>
+
+                {/* Red Circular Search Button (Figma #62:832: 64px x 64px) */}
+                <button
+                  type="button"
+                  onClick={handleSearch}
+                  className="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-[#D10101] hover:bg-[#B50000] text-white flex items-center justify-center shrink-0 shadow-lg shadow-red-900/40 active:scale-95 transition-all cursor-pointer ml-auto sm:ml-2 mt-2 sm:mt-0"
+                  aria-label="Search properties"
+                >
+                  <Search size={24} className="text-white" />
+                </button>
               </div>
             </div>
           </div>

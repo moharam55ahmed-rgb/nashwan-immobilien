@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, Heart } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Heart } from "lucide-react";
 import { ALL_PROPERTIES } from "@/data/properties";
 
 export function FeaturedProperties() {
@@ -68,11 +68,17 @@ export function FeaturedProperties() {
                   className="object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
                 />
 
-                {/* Badge Top Left */}
+                {/* Badge Top Left: Image 1 exact styling */}
                 <div className="absolute top-4 left-4 z-10">
-                  <span className="px-3.5 py-1.5 rounded-full text-xs font-semibold tracking-wide uppercase bg-[#1C1C1C] text-white">
-                    {property.type === "Buy" ? "For Sale" : "For Rent"}
-                  </span>
+                  {property.type === "Rent" ? (
+                    <span className="px-3.5 py-1.5 rounded-full text-xs font-semibold tracking-wide bg-white text-[#1C1C1C] border border-[#E5E3E0] shadow-sm">
+                      For Rent
+                    </span>
+                  ) : (
+                    <span className="px-3.5 py-1.5 rounded-full text-xs font-semibold tracking-wide bg-[#1C1C1C] text-white">
+                      For Sale
+                    </span>
+                  )}
                 </div>
 
                 {/* Favorite Heart Top Right */}
@@ -91,7 +97,7 @@ export function FeaturedProperties() {
                   />
                 </button>
 
-                {/* Figma's Signature Notch (104px x 104px cutout with circular arrow button) */}
+                {/* Figma's Signature Notch with circular arrow button: Image 1 exact styling */}
                 <div className="absolute bottom-0 right-0 z-10 pointer-events-none">
                   <div className="relative w-26 h-26">
                     <svg
@@ -101,10 +107,18 @@ export function FeaturedProperties() {
                       <path d="M0,104 C52,104 104,52 104,0 L104,104 Z" />
                     </svg>
 
-                    <div className="pointer-events-auto absolute bottom-2.5 right-2.5 w-16 h-16 rounded-full bg-[#1C1C1C] group-hover:bg-[#D10101] text-white flex items-center justify-center transition-colors shadow-lg">
-                      <ArrowRight
-                        size={22}
-                        className="group-hover:translate-x-0.5 -rotate-45 group-hover:rotate-0 transition-transform duration-300"
+                    <div
+                      className={`pointer-events-auto absolute bottom-2.5 right-2.5 w-16 h-16 rounded-full flex items-center justify-center transition-all shadow-md group-hover:scale-105 ${
+                        property.id === "1"
+                          ? "bg-[#FDD8D8] text-[#1C1C1C] group-hover:bg-[#D10101] group-hover:text-white"
+                          : property.id === "2"
+                          ? "bg-[#FFF1F1] text-[#1C1C1C] group-hover:bg-[#D10101] group-hover:text-white"
+                          : "bg-white border border-[#E5E3E0] text-[#1C1C1C] group-hover:bg-[#FFF1F1] group-hover:text-[#D10101]"
+                      }`}
+                    >
+                      <ArrowUpRight
+                        size={24}
+                        className="transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
                       />
                     </div>
                   </div>

@@ -11,6 +11,20 @@ export function Navbar() {
   const [isServicesOpen, setIsServicesOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [language, setLanguage] = useState<"EN" | "DE">("EN");
+
+  const handleConsultationClick = (e: React.MouseEvent) => {
+    e.preventDefault();
+    const elem = document.getElementById("consultation");
+    if (elem) {
+      elem.scrollIntoView({ behavior: "smooth", block: "start" });
+      if (typeof window !== "undefined" && window.location.hash !== "#consultation") {
+        window.history.pushState(null, "", "#consultation");
+      }
+    } else {
+      window.location.href = "/#consultation";
+    }
+    setIsMobileMenuOpen(false);
+  };
   const pathname = usePathname();
 
   useEffect(() => {
@@ -161,18 +175,19 @@ export function Navbar() {
             <ChevronDown size={14} className="text-[#6E6B68]" />
           </button>
 
-          {/* My Account Button (Figma) */}
+          {/* Sign In Button (Figma) */}
           <Link
             href="/account/property-requests"
             className="h-11 px-6 rounded-full border border-[#1C1C1C] text-[#1C1C1C] hover:bg-[#1C1C1C] hover:text-white text-sm font-semibold flex items-center justify-center transition-colors"
           >
-            My Account
+            Sign In
           </Link>
 
           {/* Book CTA */}
           <Link
             href="/#consultation"
-            className="h-11 px-6 rounded-full bg-[#D10101] hover:bg-[#B50000] text-white text-sm font-bold flex items-center justify-center gap-2 shadow-sm transition-all active:scale-95"
+            onClick={handleConsultationClick}
+            className="h-11 px-6 rounded-full bg-[#D10101] hover:bg-[#B50000] text-white text-sm font-bold flex items-center justify-center gap-2 shadow-sm transition-all active:scale-95 cursor-pointer"
           >
             <span>Book a Consultation</span>
             <ArrowRight size={15} />
@@ -284,8 +299,8 @@ export function Navbar() {
             </Link>
             <Link
               href="/#consultation"
-              onClick={() => setIsMobileMenuOpen(false)}
-              className="w-full py-3 rounded-full bg-[#D10101] text-white text-center font-bold text-sm flex items-center justify-center gap-2"
+              onClick={handleConsultationClick}
+              className="w-full py-3 rounded-full bg-[#D10101] text-white text-center font-bold text-sm flex items-center justify-center gap-2 cursor-pointer"
             >
               <span>Book a Consultation</span>
               <ArrowRight size={15} />
