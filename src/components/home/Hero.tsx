@@ -3,90 +3,112 @@
 import React, { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Button } from "@/components/ui/Button";
-import { Search, MapPin, Home, Euro, ArrowRight } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { Search, ChevronDown, ArrowRight } from "lucide-react";
 
 export function Hero() {
+  const router = useRouter();
   const [activeTab, setActiveTab] = useState<"buy" | "rent">("buy");
-  const [location, setLocation] = useState("");
-  const [propertyType, setPropertyType] = useState("all");
-  const [priceRange, setPriceRange] = useState("all");
+  const [location, setLocation] = useState("City or postcode");
+  const [propertyType, setPropertyType] = useState("All types");
+  const [priceRange, setPriceRange] = useState("Any price");
+
+  const [isLocationOpen, setIsLocationOpen] = useState(false);
+  const [isTypeOpen, setIsTypeOpen] = useState(false);
+  const [isPriceOpen, setIsPriceOpen] = useState(false);
+
+  const handleSearch = (e: React.MouseEvent) => {
+    e.preventDefault();
+    const params = new URLSearchParams();
+    params.set("type", activeTab);
+    if (location !== "City or postcode" && location !== "All Locations") {
+      params.set("location", location);
+    }
+    if (propertyType !== "All types") {
+      params.set("propertyType", propertyType);
+    }
+    if (priceRange !== "Any price") {
+      params.set("priceRange", priceRange);
+    }
+    router.push(`/properties?${params.toString()}`);
+  };
 
   return (
-    <section className="relative pt-28 pb-8 px-4 md:px-6 flex justify-center">
-      {/* Outer Inset Container with 28px border radius */}
-      <div className="relative w-full max-w-[1392px] min-h-[740px] md:min-h-[800px] rounded-[32px] overflow-hidden shadow-2xl flex flex-col justify-between p-6 sm:p-10 md:p-16">
-        {/* Luxury Villa Background Image */}
+    <section className="relative pt-4 sm:pt-6 pb-12 px-4 sm:px-6 flex justify-center w-full">
+      {/* 02 — Hero Media (Figma Dimensions: 1392px x 912px, border-radius: 24px) */}
+      <div className="relative w-full max-w-[1392px] min-h-[720px] lg:h-[912px] rounded-[24px] overflow-hidden flex flex-col justify-between p-6 sm:p-10 lg:p-14 shadow-2xl">
+        {/* Background Image: Authentic Figma Hero Image */}
         <div className="absolute inset-0 z-0">
           <Image
-            src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?q=80&w=2070&auto=format&fit=crop"
+            src="/images/hero-main.png"
             alt="Nashwan & Partner Luxury Real Estate"
             fill
             priority
             className="object-cover object-center"
           />
-          {/* Subtle dark gradient overlay */}
-          <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/35 to-black/20" />
+          {/* Dual Linear Gradient Scrims matching exact Figma values */}
+          <div
+            className="absolute inset-0 pointer-events-none"
+            style={{
+              background: `
+                linear-gradient(90deg, rgba(28, 28, 28, 0.45) 0%, rgba(28, 28, 28, 0.15) 55%, transparent 100%),
+                linear-gradient(180deg, rgba(28, 28, 28, 0.22) 0%, rgba(28, 28, 28, 0.15) 20%, rgba(28, 28, 28, 0.4) 60%, rgba(28, 28, 28, 0.8) 100%)
+              `,
+            }}
+          />
         </div>
 
-        {/* Top Spacer */}
-        <div className="relative z-10">
-          <span className="px-3.5 py-1.5 rounded-full bg-white/20 backdrop-blur-md text-white text-xs font-medium tracking-wide border border-white/20">
-            Rhein-Neckar-Kreis & Metropolitan Region
-          </span>
-        </div>
+        {/* Top spacer for navbar clearance */}
+        <div className="relative z-10 h-16 md:h-20" />
 
-        {/* Bottom Area: Headline & Search Box */}
-        <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-end mt-16 md:mt-24">
-          {/* Left Column: Hero Text & Buttons */}
-          <div className="lg:col-span-6 flex flex-col gap-6 text-white">
+        {/* Hero Bottom Area containing Copy on left and Search on right */}
+        <div className="relative z-20 flex flex-col lg:flex-row lg:items-end justify-between gap-8 lg:gap-10 mt-auto">
+          {/* Left: Hero Copy (Figma #49:202) */}
+          <div className="flex flex-col gap-6 text-white max-w-[650px] pb-2 lg:pb-0">
             <h1
-              className="text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight leading-[1.12]"
+              className="text-4xl sm:text-5xl md:text-6xl lg:text-[72px] font-bold tracking-[-0.03em] leading-[1.08]"
               style={{ fontFamily: "var(--font-manrope)" }}
             >
-              Find a Place That <br />
+              Find a Place That <br className="hidden sm:inline" />
               Feels Like Home.
             </h1>
 
-            <p className="text-base sm:text-lg text-neutral-200 max-w-xl leading-relaxed font-normal">
-              Discover exceptional properties for sale and rent across the
-              Rhein-Neckar-Kreis region.
+            <p className="text-base sm:text-lg text-white/90 max-w-[440px] leading-[1.6] font-normal">
+              Discover exceptional properties for sale and rent across the Rhein-Neckar-Kreis region.
             </p>
 
-            <div className="flex flex-wrap items-center gap-4 pt-2">
-              <Link href="#properties">
-                <Button
-                  variant="primary"
-                  size="lg"
-                  className="bg-[#D10101] hover:bg-[#B50000] text-white px-8 py-3.5 rounded-full font-bold shadow-xl shadow-red-700/30 text-sm"
-                >
-                  Explore Properties
-                </Button>
+            {/* CTAs (#49:208) */}
+            <div className="flex flex-wrap items-center gap-3.5 pt-2">
+              <Link
+                href="#properties"
+                className="flex items-center gap-2.5 bg-[#D10101] hover:bg-[#B50000] text-white h-[52px] px-8 rounded-full font-semibold text-base shadow-xl shadow-red-900/30 transition-all active:scale-95"
+                style={{ fontFamily: "var(--font-manrope)" }}
+              >
+                <span>Explore Properties</span>
+                <ArrowRight size={18} />
               </Link>
-              <Link href="#contact">
-                <Button
-                  variant="secondary"
-                  size="lg"
-                  className="bg-white text-[#1C1C1C] hover:bg-neutral-100 px-8 py-3.5 rounded-full font-bold text-sm"
-                >
-                  Book a Consultation
-                </Button>
+              <Link
+                href="#contact"
+                className="flex items-center justify-center bg-white hover:bg-neutral-100 text-[#1C1C1C] h-[52px] px-8 rounded-full font-semibold text-base transition-all shadow-md active:scale-95"
+                style={{ fontFamily: "var(--font-manrope)" }}
+              >
+                Book a Consultation
               </Link>
             </div>
           </div>
 
-          {/* Right Column: Dark Floating Hero Search Card */}
-          <div className="lg:col-span-6 flex justify-end">
-            <div className="w-full max-w-[560px] bg-[#1C1C1C]/95 backdrop-blur-xl border border-white/10 rounded-[24px] p-6 sm:p-7 shadow-2xl text-white">
-              {/* Buy / Rent Switcher Tabs */}
-              <div className="flex items-center gap-2 p-1 bg-neutral-900/90 rounded-2xl mb-5 border border-neutral-800">
+          {/* Right: Exact Figma Hero Search (#62:854, width: 672px, bg-[#1C1C1C], borderRadius: 24px) */}
+          <div className="w-full lg:w-auto relative z-30">
+            <div className="bg-[#1C1C1C] border border-white/10 rounded-[24px] p-6 sm:p-7 lg:p-8 text-white shadow-2xl flex flex-col gap-6 w-full lg:w-[672px]">
+              {/* Buy / Rent Switcher Tabs (Figma EL-a7acbf88: gap 4px, width: 80px pills) */}
+              <div className="flex items-center gap-1.5">
                 <button
                   type="button"
                   onClick={() => setActiveTab("buy")}
-                  className={`flex-1 py-2.5 px-4 rounded-xl text-sm font-semibold transition-all cursor-pointer ${
+                  className={`w-20 h-9 rounded-full text-xs font-semibold transition-all cursor-pointer flex items-center justify-center ${
                     activeTab === "buy"
-                      ? "bg-[#D10101] text-white shadow-md shadow-red-600/30"
-                      : "text-neutral-400 hover:text-white"
+                      ? "bg-white text-[#1C1C1C] shadow-sm"
+                      : "text-white/65 hover:text-white"
                   }`}
                 >
                   Buy
@@ -94,83 +116,129 @@ export function Hero() {
                 <button
                   type="button"
                   onClick={() => setActiveTab("rent")}
-                  className={`flex-1 py-2.5 px-4 rounded-xl text-sm font-semibold transition-all cursor-pointer ${
+                  className={`w-20 h-9 rounded-full text-xs font-semibold transition-all cursor-pointer flex items-center justify-center ${
                     activeTab === "rent"
-                      ? "bg-[#D10101] text-white shadow-md shadow-red-600/30"
-                      : "text-neutral-400 hover:text-white"
+                      ? "bg-white text-[#1C1C1C] shadow-sm"
+                      : "text-white/65 hover:text-white"
                   }`}
                 >
                   Rent
                 </button>
               </div>
 
-              {/* Form Fields matching Figma */}
-              <div className="flex flex-col gap-4">
-                {/* Location */}
-                <div className="flex flex-col gap-1.5">
-                  <label className="text-xs font-semibold text-neutral-300">
-                    Location
-                  </label>
-                  <div className="relative">
-                    <input
-                      type="text"
-                      placeholder="Location placeholder, Rhein-Neckar-Kreis"
-                      value={location}
-                      onChange={(e) => setLocation(e.target.value)}
-                      className="w-full bg-neutral-900 border border-neutral-800 rounded-xl px-4 py-3 text-sm text-white placeholder-neutral-500 focus:outline-none focus:border-[#D10101] transition-colors"
-                    />
+              {/* Horizontal 3-Column Fields + 64px Red Action Button */}
+              <div className="grid grid-cols-1 sm:grid-cols-12 items-center gap-3 pt-1">
+                {/* Field 1: Location */}
+                <div
+                  className="sm:col-span-4 flex flex-col gap-1 cursor-pointer pr-3 relative"
+                  onClick={() => {
+                    setIsLocationOpen(!isLocationOpen);
+                    setIsTypeOpen(false);
+                    setIsPriceOpen(false);
+                  }}
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="text-[13px] font-semibold text-white/80">Location</span>
+                    <ChevronDown size={14} className="text-white/60" />
                   </div>
+                  <span className="text-sm font-normal text-white truncate">{location}</span>
+
+                  {isLocationOpen && (
+                    <div className="absolute bottom-full left-0 mb-2 w-48 bg-[#252525] border border-white/10 rounded-xl p-2 shadow-xl z-30 flex flex-col text-xs text-neutral-200">
+                      {["Hockenheim", "Heidelberg", "Mannheim", "Schwetzingen", "All Locations"].map((loc) => (
+                        <button
+                          key={loc}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setLocation(loc);
+                            setIsLocationOpen(false);
+                          }}
+                          className="text-left px-3 py-2 rounded-lg hover:bg-white/10 transition-colors"
+                        >
+                          {loc}
+                        </button>
+                      ))}
+                    </div>
+                  )}
                 </div>
 
-                {/* Property Type & Price Range Grid */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div className="flex flex-col gap-1.5">
-                    <label className="text-xs font-semibold text-neutral-300">
-                      Property Type
-                    </label>
-                    <select
-                      value={propertyType}
-                      onChange={(e) => setPropertyType(e.target.value)}
-                      className="w-full bg-neutral-900 border border-neutral-800 rounded-xl px-3 py-3 text-sm text-white focus:outline-none focus:border-[#D10101] transition-colors cursor-pointer"
-                    >
-                      <option value="all">All Types</option>
-                      <option value="apartment">Apartment</option>
-                      <option value="house">Detached House</option>
-                      <option value="townhouse">Townhouse</option>
-                      <option value="villa">Villa</option>
-                      <option value="commercial">Commercial</option>
-                    </select>
+                {/* Field 2: Property Type */}
+                <div
+                  className="sm:col-span-4 flex flex-col gap-1 cursor-pointer px-3 sm:border-l border-white/15 relative"
+                  onClick={() => {
+                    setIsTypeOpen(!isTypeOpen);
+                    setIsLocationOpen(false);
+                    setIsPriceOpen(false);
+                  }}
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="text-[13px] font-semibold text-white/80">Property Type</span>
+                    <ChevronDown size={14} className="text-white/60" />
                   </div>
+                  <span className="text-sm font-normal text-white truncate">{propertyType}</span>
 
-                  <div className="flex flex-col gap-1.5">
-                    <label className="text-xs font-semibold text-neutral-300">
-                      Price Range
-                    </label>
-                    <select
-                      value={priceRange}
-                      onChange={(e) => setPriceRange(e.target.value)}
-                      className="w-full bg-neutral-900 border border-neutral-800 rounded-xl px-3 py-3 text-sm text-white focus:outline-none focus:border-[#D10101] transition-colors cursor-pointer"
-                    >
-                      <option value="all">Any Price</option>
-                      <option value="300k">Up to € 300,000</option>
-                      <option value="600k">Up to € 600,000</option>
-                      <option value="1m">Up to € 1,000,000</option>
-                      <option value="above">Above € 1,000,000</option>
-                    </select>
-                  </div>
+                  {isTypeOpen && (
+                    <div className="absolute bottom-full left-0 mb-2 w-48 bg-[#252525] border border-white/10 rounded-xl p-2 shadow-xl z-30 flex flex-col text-xs text-neutral-200">
+                      {["All types", "Apartments", "Houses", "Land & Plots", "Commercial"].map((t) => (
+                        <button
+                          key={t}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setPropertyType(t);
+                            setIsTypeOpen(false);
+                          }}
+                          className="text-left px-3 py-2 rounded-lg hover:bg-white/10 transition-colors"
+                        >
+                          {t}
+                        </button>
+                      ))}
+                    </div>
+                  )}
                 </div>
 
-                {/* Submit Search Button */}
-                <div className="pt-2 flex items-center justify-between">
-                  <span className="text-xs text-neutral-400">
-                    Over 45+ verified listings
-                  </span>
+                {/* Field 3: Price Range & Search Action */}
+                <div className="sm:col-span-4 flex items-center justify-between gap-3 pl-3 sm:border-l border-white/15">
+                  <div
+                    className="flex flex-col gap-1 cursor-pointer flex-1 relative"
+                    onClick={() => {
+                      setIsPriceOpen(!isPriceOpen);
+                      setIsLocationOpen(false);
+                      setIsTypeOpen(false);
+                    }}
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="text-[13px] font-semibold text-white/80">Price Range</span>
+                      <ChevronDown size={14} className="text-white/60" />
+                    </div>
+                    <span className="text-sm font-normal text-white truncate">{priceRange}</span>
+
+                    {isPriceOpen && (
+                      <div className="absolute bottom-full right-0 mb-2 w-48 bg-[#252525] border border-white/10 rounded-xl p-2 shadow-xl z-30 flex flex-col text-xs text-neutral-200">
+                        {["Any price", "Up to €250.000", "€250k – €500k", "€500k – €1.000.000", "€1.000.000+"].map((p) => (
+                          <button
+                            key={p}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setPriceRange(p);
+                              setIsPriceOpen(false);
+                            }}
+                            className="text-left px-3 py-2 rounded-lg hover:bg-white/10 transition-colors"
+                          >
+                            {p}
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Red Circular Search Button (Figma layout_f6f98b83: 64px x 64px) with filter navigation */}
                   <button
                     type="button"
-                    className="w-12 h-12 rounded-full bg-[#D10101] hover:bg-[#B50000] text-white flex items-center justify-center transition-all shadow-lg shadow-red-700/40 cursor-pointer active:scale-95"
+                    onClick={handleSearch}
+                    className="w-16 h-16 rounded-full bg-[#D10101] hover:bg-[#B50000] text-white flex items-center justify-center shrink-0 shadow-lg transition-transform active:scale-95 cursor-pointer"
                     aria-label="Search properties"
                   >
-                    <Search size={20} />
+                    <Search size={24} strokeWidth={2.4} />
                   </button>
                 </div>
               </div>

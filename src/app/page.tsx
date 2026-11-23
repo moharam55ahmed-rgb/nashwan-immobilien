@@ -37,14 +37,17 @@ export default function HomePage() {
         {/* 07: How It Works */}
         <HowItWorks />
 
-        {/* 08: Why Choose Us (Dark Feature Card) */}
+        {/* 08: Why Choose Us (Dark Panel) */}
         <WhyChooseUs />
 
         {/* 09: Consultation CTA */}
         <ConsultationCTA />
 
-        {/* 10: Visit Us in Hockenheim / Contact & Map */}
+        {/* 10: Visit Us in Hockenheim / Contact & Location */}
         <ContactSection />
+
+        {/* Spacer 120 matching Figma #53:844 */}
+        <div className="h-20 sm:h-28 lg:h-[120px]" aria-hidden="true" />
       </main>
 
       {/* 11: Full Footer with Display Branding */}

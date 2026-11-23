@@ -3,173 +3,174 @@
 import React, { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight, Heart, ArrowLeft, ArrowRight } from "lucide-react";
-
-interface Property {
-  id: string;
-  title: string;
-  badge: "FOR SALE" | "FOR RENT";
-  price: string;
-  location: string;
-  facts: string;
-  imageUrl: string;
-}
-
-const properties: Property[] = [
-  {
-    id: "prop-1",
-    title: "Detached House",
-    badge: "FOR SALE",
-    price: "€ 000.000",
-    location: "Sample listing · Location placeholder, Rhein-Neckar-Kreis",
-    facts: "000 m²   |   0 Rooms   |   House",
-    imageUrl:
-      "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?q=80&w=2070&auto=format&fit=crop",
-  },
-  {
-    id: "prop-2",
-    title: "City Apartment",
-    badge: "FOR RENT",
-    price: "€ 0.000 / month",
-    location: "Sample listing · Location placeholder, Rhein-Neckar-Kreis",
-    facts: "000 m²   |   0 Rooms   |   Apartment",
-    imageUrl:
-      "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?q=80&w=2070&auto=format&fit=crop",
-  },
-  {
-    id: "prop-3",
-    title: "Townhouse",
-    badge: "FOR SALE",
-    price: "€ 000.000",
-    location: "Sample listing · Location placeholder, Rhein-Neckar-Kreis",
-    facts: "000 m²   |   0 Rooms   |   Townhouse",
-    imageUrl:
-      "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?q=80&w=2075&auto=format&fit=crop",
-  },
-];
+import { ArrowRight, Heart } from "lucide-react";
+import { ALL_PROPERTIES } from "@/data/properties";
 
 export function FeaturedProperties() {
   const [favorites, setFavorites] = useState<Record<string, boolean>>({});
+  const [currentIndex, setCurrentIndex] = useState(0);
+
+  const properties = ALL_PROPERTIES.slice(0, 3);
 
   const toggleFavorite = (id: string, e: React.MouseEvent) => {
     e.preventDefault();
+    e.stopPropagation();
     setFavorites((prev) => ({ ...prev, [id]: !prev[id] }));
   };
 
   return (
-    <section id="properties" className="py-20 px-4 md:px-8 max-w-[1392px] mx-auto">
-      {/* Section Header */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
-        <div className="flex flex-col gap-2.5">
+    <section id="properties" className="pt-28 pb-16 px-4 md:px-8 max-w-[1392px] mx-auto w-full">
+      {/* 03 — Featured Properties Header */}
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-16">
+        <div className="flex flex-col gap-3">
           <span className="text-xs font-bold uppercase tracking-wider text-[#D10101]">
             Featured Properties
           </span>
           <h2
-            className="text-3xl sm:text-4xl md:text-5xl font-bold text-[#1C1C1C] tracking-tight"
+            className="text-3xl sm:text-4xl md:text-5xl lg:text-[60px] font-semibold text-[#1C1C1C] tracking-tight leading-[1.08]"
             style={{ fontFamily: "var(--font-manrope)" }}
           >
             Discover Exceptional Spaces.
           </h2>
-          <p className="text-base text-[#626262] max-w-xl">
+          <p className="text-base sm:text-lg text-[#6E6B68] max-w-xl font-normal pt-1">
             A curated selection of homes for sale and rent across the Rhein-Neckar-Kreis region.
           </p>
         </div>
 
         {/* View All Properties Action */}
         <Link
-          href="#properties"
-          className="text-sm font-semibold text-[#1C1C1C] hover:text-[#D10101] flex items-center gap-1.5 transition-colors group"
+          href="/properties"
+          className="h-11 px-6 rounded-full border border-[#1C1C1C] text-[#1C1C1C] hover:bg-[#1C1C1C] hover:text-white text-sm font-semibold flex items-center gap-2 transition-all group shrink-0"
         >
-          View All Properties
-          <ArrowRight size={16} className="transition-transform group-hover:translate-x-1" />
+          <span>View All Properties</span>
+          <ArrowRight size={15} className="transition-transform group-hover:translate-x-1" />
         </Link>
       </div>
 
-      {/* Properties Grid: 3 across with 40px gutters matching Figma spec */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-        {properties.map((property) => (
-          <div
-            key={property.id}
-            className="group flex flex-col justify-between cursor-pointer"
-          >
-            {/* Image Card with Carved Bottom-Right Notch holding circular arrow */}
-            <div className="relative w-full h-[400px] rounded-[24px] overflow-hidden bg-neutral-100 shadow-sm">
-              <Image
-                src={property.imageUrl}
-                alt={property.title}
-                fill
-                className="object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
-              />
+      {/* Property Carousel Cards: 3 columns with 40px gap matching Figma */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 xl:gap-10">
+        {properties.map((property) => {
+          const isFav = !!favorites[property.id];
 
-              {/* Top Badges */}
-              <div className="absolute top-4 left-4">
-                <span className="px-3.5 py-1.5 rounded-full bg-[#1C1C1C]/90 text-white text-[11px] font-bold tracking-wider uppercase shadow-sm">
-                  {property.badge}
-                </span>
-              </div>
-
-              {/* Favorite Heart Button */}
-              <button
-                onClick={(e) => toggleFavorite(property.id, e)}
-                className={`absolute top-4 right-4 w-10 h-10 rounded-full flex items-center justify-center transition-all ${
-                  favorites[property.id]
-                    ? "bg-[#D10101] text-white"
-                    : "bg-white/90 text-[#1C1C1C] hover:bg-white hover:text-[#D10101]"
-                } shadow-md`}
-                aria-label="Add to favorites"
-              >
-                <Heart
-                  size={18}
-                  fill={favorites[property.id] ? "currentColor" : "none"}
+          return (
+            <Link
+              key={property.id}
+              href={`/properties/${property.slug}`}
+              className="group flex flex-col justify-between cursor-pointer"
+            >
+              {/* Media Card (Figma: height 480px, borderRadius 24px) */}
+              <div className="relative w-full h-[420px] sm:h-[480px] rounded-[24px] overflow-hidden bg-[#EFECE6] shadow-sm">
+                <Image
+                  src={property.image}
+                  alt={property.title}
+                  fill
+                  sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                  className="object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
                 />
-              </button>
 
-              {/* Figma Editorial Notch Action: Bottom-Right Carved Arrow */}
-              <div className="absolute bottom-0 right-0">
-                <div className="w-[76px] h-[76px] bg-[#F8F7F5] rounded-tl-[24px] flex items-center justify-center">
-                  <div className="w-12 h-12 rounded-full bg-white group-hover:bg-[#D10101] text-[#1C1C1C] group-hover:text-white flex items-center justify-center transition-all duration-300 shadow-md">
-                    <ArrowUpRight
-                      size={20}
-                      className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                    />
+                {/* Badge Top Left */}
+                <div className="absolute top-4 left-4 z-10">
+                  <span className="px-3.5 py-1.5 rounded-full text-xs font-semibold tracking-wide uppercase bg-[#1C1C1C] text-white">
+                    {property.type === "Buy" ? "For Sale" : "For Rent"}
+                  </span>
+                </div>
+
+                {/* Favorite Heart Top Right */}
+                <button
+                  onClick={(e) => toggleFavorite(property.id, e)}
+                  className={`absolute top-4 right-4 z-10 w-11 h-11 rounded-full flex items-center justify-center transition-all ${
+                    isFav
+                      ? "bg-[#D10101] text-white shadow-md"
+                      : "bg-white/80 hover:bg-white text-[#1C1C1C] backdrop-blur-sm"
+                  }`}
+                  aria-label="Add to favorites"
+                >
+                  <Heart
+                    size={18}
+                    className={`transition-colors ${isFav ? "fill-white" : ""}`}
+                  />
+                </button>
+
+                {/* Figma's Signature Notch (104px x 104px cutout with circular arrow button) */}
+                <div className="absolute bottom-0 right-0 z-10 pointer-events-none">
+                  <div className="relative w-26 h-26">
+                    <svg
+                      className="absolute bottom-0 right-0 w-26 h-26 text-[#F8F7F5] fill-current"
+                      viewBox="0 0 104 104"
+                    >
+                      <path d="M0,104 C52,104 104,52 104,0 L104,104 Z" />
+                    </svg>
+
+                    <div className="pointer-events-auto absolute bottom-2.5 right-2.5 w-16 h-16 rounded-full bg-[#1C1C1C] group-hover:bg-[#D10101] text-white flex items-center justify-center transition-colors shadow-lg">
+                      <ArrowRight
+                        size={22}
+                        className="group-hover:translate-x-0.5 -rotate-45 group-hover:rotate-0 transition-transform duration-300"
+                      />
+                    </div>
                   </div>
                 </div>
               </div>
-            </div>
 
-            {/* Info set directly on page surface as specified in Figma */}
-            <div className="pt-5 flex flex-col gap-1.5">
-              <div className="text-xs text-[#626262] font-medium">
-                {property.facts}
+              {/* Property Details Under Card */}
+              <div className="pt-6 flex flex-col gap-2">
+                <span className="text-xs font-semibold tracking-wide uppercase text-[#8E8B85]">
+                  {property.facts}
+                </span>
+
+                <h3
+                  className="text-2xl font-semibold text-[#1C1C1C] tracking-tight group-hover:text-[#D10101] transition-colors"
+                  style={{ fontFamily: "var(--font-manrope)" }}
+                >
+                  {property.title}
+                </h3>
+
+                <p className="text-sm text-[#6E6B68] font-normal">
+                  {property.location}
+                </p>
+
+                <div className="pt-2 flex items-baseline justify-between border-t border-[#E5E3E0] mt-2">
+                  <span className="text-xs text-[#8E8B85] font-medium">
+                    {property.priceLabel}
+                  </span>
+                  <span
+                    className="text-2xl font-bold text-[#1C1C1C]"
+                    style={{ fontFamily: "var(--font-manrope)" }}
+                  >
+                    {property.price}
+                  </span>
+                </div>
               </div>
-              <h3 className="text-xl font-bold text-[#1C1C1C] group-hover:text-[#D10101] transition-colors">
-                {property.title}
-              </h3>
-              <div className="text-xs text-[#626262]">
-                {property.location}
-              </div>
-              <div className="text-2xl font-bold text-[#1C1C1C] mt-2" style={{ fontFamily: "var(--font-manrope)" }}>
-                {property.price}
-              </div>
-            </div>
-          </div>
-        ))}
+            </Link>
+          );
+        })}
       </div>
 
-      {/* Carousel Controls */}
-      <div className="flex items-center justify-end gap-3 mt-10">
-        <button
-          className="w-11 h-11 rounded-full border border-[#E5E3E0] bg-white hover:bg-[#1C1C1C] hover:text-white text-[#1C1C1C] flex items-center justify-center transition-colors shadow-sm"
-          aria-label="Previous property"
-        >
-          <ArrowLeft size={18} />
-        </button>
-        <button
-          className="w-11 h-11 rounded-full border border-[#E5E3E0] bg-white hover:bg-[#1C1C1C] hover:text-white text-[#1C1C1C] flex items-center justify-center transition-colors shadow-sm"
-          aria-label="Next property"
-        >
-          <ArrowRight size={18} />
-        </button>
+      {/* Carousel Progress Controls (Figma #139:795) */}
+      <div className="pt-14 flex items-center justify-between border-t border-[#E5E3E0] mt-16">
+        <div className="flex items-center gap-3">
+          <span className="text-xs font-bold text-[#D10101]">01</span>
+          <div className="w-24 sm:w-32 h-[3px] bg-[#E5E3E0] rounded-full overflow-hidden">
+            <div className="w-1/3 h-full bg-[#D10101] rounded-full" />
+          </div>
+          <span className="text-xs font-bold text-[#8E8B85]">03</span>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <button
+            onClick={() => setCurrentIndex((prev) => Math.max(0, prev - 1))}
+            className="w-11 h-11 rounded-full border border-[#E5E3E0] bg-white hover:border-[#1C1C1C] flex items-center justify-center transition-colors text-[#1C1C1C]"
+            aria-label="Previous property"
+          >
+            <ArrowRight size={16} className="rotate-180" />
+          </button>
+          <button
+            onClick={() => setCurrentIndex((prev) => Math.min(2, prev + 1))}
+            className="w-11 h-11 rounded-full border border-[#1C1C1C] bg-[#1C1C1C] hover:bg-[#D10101] hover:border-[#D10101] text-white flex items-center justify-center transition-colors"
+            aria-label="Next property"
+          >
+            <ArrowRight size={16} />
+          </button>
+        </div>
       </div>
     </section>
   );

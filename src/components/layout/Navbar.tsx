@@ -2,23 +2,16 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { ChevronDown, Globe, ArrowRight, Menu, X } from "lucide-react";
 import { Logo } from "@/components/ui/Logo";
-import { Button } from "@/components/ui/Button";
-import {
-  ChevronDown,
-  Building2,
-  FileCheck2,
-  Search,
-  Scale,
-  Menu,
-  X,
-  User,
-} from "lucide-react";
 
 export function Navbar() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isServicesOpen, setIsServicesOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [language, setLanguage] = useState<"EN" | "DE">("EN");
+  const pathname = usePathname();
 
   useEffect(() => {
     const handleScroll = () => {
@@ -28,24 +21,47 @@ export function Navbar() {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
+  const isActive = (path: string) => {
+    if (path === "/" && pathname === "/") return true;
+    if (path !== "/" && pathname?.startsWith(path)) return true;
+    return false;
+  };
+
   return (
-    <header className="fixed top-5 left-0 right-0 z-50 flex justify-center px-4 transition-all duration-300">
-      {/* Floating Pill Navbar matching Figma dimensions & styling */}
+    <header className="fixed top-6 left-0 right-0 z-50 flex justify-center px-4 sm:px-6 pointer-events-none transition-all duration-300">
+      {/* 01 — Floating Pill Navbar (Width: 1344px, Height: 76px, Border-radius: 999px) */}
       <nav
-        className={`w-full max-w-[1280px] h-[72px] px-6 sm:px-8 bg-white/95 backdrop-blur-md border border-[#E5E3E0] rounded-full flex items-center justify-between shadow-[0_8px_30px_rgb(0,0,0,0.06)] transition-all duration-300 ${
-          isScrolled ? "shadow-lg bg-white" : ""
+        className={`pointer-events-auto w-full max-w-[1344px] h-[76px] pl-6 md:pl-7 pr-3 md:pr-3.5 bg-white border border-[#E5E3E0] rounded-full flex items-center justify-between shadow-[0px_12px_32px_0px_rgba(28,28,28,0.08)] transition-all duration-300 ${
+          isScrolled ? "bg-white/95 backdrop-blur-md shadow-[0px_16px_40px_0px_rgba(28,28,28,0.12)]" : ""
         }`}
       >
-        {/* Left: Official SVG Logo */}
-        <Link href="/" className="hover:opacity-95 transition-opacity flex items-center">
-          <Logo variant="light" width={175} height={42} />
+        {/* Left: Official Brand Logo from Figma */}
+        <Link href="/" className="flex items-center select-none hover:opacity-95 transition-opacity">
+          <Logo variant="light" width={187} height={48} />
         </Link>
 
-        {/* Center: English Navigation Links */}
-        <div className="hidden md:flex items-center gap-8">
+        {/* Center: Desktop Navigation Links */}
+        <div className="hidden lg:flex items-center gap-1 xl:gap-2">
+          {/* Home Link */}
           <Link
-            href="#properties"
-            className="text-sm font-medium text-[#1C1C1C] hover:text-[#D10101] transition-colors"
+            href="/"
+            className={`px-4 py-2 rounded-full text-[15px] font-semibold transition-colors ${
+              isActive("/")
+                ? "bg-[#FFF1F1] text-[#D10101]"
+                : "text-[#6E6B68] hover:text-[#1C1C1C]"
+            }`}
+          >
+            Home
+          </Link>
+
+          {/* Properties Link */}
+          <Link
+            href="/properties"
+            className={`px-4 py-2 rounded-full text-[15px] font-semibold transition-colors ${
+              isActive("/properties")
+                ? "bg-[#FFF1F1] text-[#D10101]"
+                : "text-[#6E6B68] hover:text-[#1C1C1C]"
+            }`}
           >
             Properties
           </Link>
@@ -57,11 +73,11 @@ export function Navbar() {
             onMouseLeave={() => setIsServicesOpen(false)}
           >
             <button
-              className="flex items-center gap-1.5 text-sm font-medium text-[#1C1C1C] hover:text-[#D10101] py-2 transition-colors cursor-pointer"
+              className="px-3.5 py-2 flex items-center gap-1.5 text-[15px] font-medium text-[#6E6B68] hover:text-[#1C1C1C] transition-colors cursor-pointer"
             >
               Services
               <ChevronDown
-                size={15}
+                size={14}
                 className={`transition-transform duration-200 ${
                   isServicesOpen ? "rotate-180 text-[#D10101]" : ""
                 }`}
@@ -70,140 +86,210 @@ export function Navbar() {
 
             {/* Dropdown Menu */}
             {isServicesOpen && (
-              <div className="absolute top-full left-0 pt-2 w-72 z-50 animate-in fade-in slide-in-from-top-2 duration-150">
-                <div className="bg-white rounded-2xl p-3 border border-[#E5E3E0] shadow-xl flex flex-col gap-1">
+              <div className="absolute top-full left-0 pt-3 w-64 z-50 animate-in fade-in slide-in-from-top-2 duration-150">
+                <div className="bg-white rounded-2xl p-2.5 border border-[#E5E3E0] shadow-xl flex flex-col gap-1 text-[14px]">
                   <Link
-                    href="#services"
-                    className="flex items-center gap-3 p-3 rounded-xl hover:bg-[#FFF1F1] text-[#1C1C1C] hover:text-[#D10101] transition-colors group"
+                    href="/properties?type=buy"
+                    className="px-3.5 py-2 rounded-xl hover:bg-[#FFF1F1] text-[#1C1C1C] hover:text-[#D10101] font-medium transition-colors"
                   >
-                    <div className="w-8 h-8 rounded-lg bg-neutral-100 group-hover:bg-[#D10101]/10 flex items-center justify-center text-neutral-700 group-hover:text-[#D10101]">
-                      <Building2 size={16} />
-                    </div>
-                    <div>
-                      <div className="text-sm font-semibold">Buy & Rent</div>
-                      <div className="text-xs text-[#626262]">Find your next home</div>
-                    </div>
+                    Buy a Property
                   </Link>
-
                   <Link
-                    href="#valuation"
-                    className="flex items-center gap-3 p-3 rounded-xl hover:bg-[#FFF1F1] text-[#1C1C1C] hover:text-[#D10101] transition-colors group"
+                    href="/properties?type=rent"
+                    className="px-3.5 py-2 rounded-xl hover:bg-[#FFF1F1] text-[#1C1C1C] hover:text-[#D10101] font-medium transition-colors"
                   >
-                    <div className="w-8 h-8 rounded-lg bg-neutral-100 group-hover:bg-[#D10101]/10 flex items-center justify-center text-neutral-700 group-hover:text-[#D10101]">
-                      <Scale size={16} />
-                    </div>
-                    <div>
-                      <div className="text-sm font-semibold">Property Valuation</div>
-                      <div className="text-xs text-[#626262]">Free market appraisal</div>
-                    </div>
+                    Rent a Property
                   </Link>
-
                   <Link
-                    href="#search"
-                    className="flex items-center gap-3 p-3 rounded-xl hover:bg-[#FFF1F1] text-[#1C1C1C] hover:text-[#D10101] transition-colors group"
+                    href="/services/search-request"
+                    className="px-3.5 py-2 rounded-xl hover:bg-[#FFF1F1] text-[#1C1C1C] hover:text-[#D10101] font-medium transition-colors"
                   >
-                    <div className="w-8 h-8 rounded-lg bg-neutral-100 group-hover:bg-[#D10101]/10 flex items-center justify-center text-neutral-700 group-hover:text-[#D10101]">
-                      <Search size={16} />
-                    </div>
-                    <div>
-                      <div className="text-sm font-semibold">Search Request</div>
-                      <div className="text-xs text-[#626262]">Priority off-market access</div>
-                    </div>
+                    Property Search Request
                   </Link>
-
                   <Link
-                    href="#services"
-                    className="flex items-center gap-3 p-3 rounded-xl hover:bg-[#FFF1F1] text-[#1C1C1C] hover:text-[#D10101] transition-colors group"
+                    href="/services/valuation"
+                    className="px-3.5 py-2 rounded-xl hover:bg-[#FFF1F1] text-[#1C1C1C] hover:text-[#D10101] font-medium transition-colors"
                   >
-                    <div className="w-8 h-8 rounded-lg bg-neutral-100 group-hover:bg-[#D10101]/10 flex items-center justify-center text-neutral-700 group-hover:text-[#D10101]">
-                      <FileCheck2 size={16} />
-                    </div>
-                    <div>
-                      <div className="text-sm font-semibold">Digital Contracts</div>
-                      <div className="text-xs text-[#626262]">Secure e-signatures</div>
-                    </div>
+                    Free Property Valuation
+                  </Link>
+                  <Link
+                    href="/services/sell-or-rent"
+                    className="px-3.5 py-2 rounded-xl hover:bg-[#FFF1F1] text-[#1C1C1C] hover:text-[#D10101] font-medium transition-colors"
+                  >
+                    Sell or Rent Out
                   </Link>
                 </div>
               </div>
             )}
           </div>
 
+          {/* About Us Link */}
           <Link
-            href="#about"
-            className="text-sm font-medium text-[#1C1C1C] hover:text-[#D10101] transition-colors"
+            href="/about"
+            className={`px-4 py-2 rounded-full text-[15px] font-semibold transition-colors ${
+              isActive("/about")
+                ? "bg-[#FFF1F1] text-[#D10101]"
+                : "text-[#6E6B68] hover:text-[#1C1C1C]"
+            }`}
           >
             About Us
           </Link>
 
+          {/* Contact Link */}
           <Link
-            href="#contact"
-            className="text-sm font-medium text-[#1C1C1C] hover:text-[#D10101] transition-colors"
+            href="/contact"
+            className={`px-4 py-2 rounded-full text-[15px] font-semibold transition-colors ${
+              isActive("/contact")
+                ? "bg-[#FFF1F1] text-[#D10101]"
+                : "text-[#6E6B68] hover:text-[#1C1C1C]"
+            }`}
           >
             Contact
           </Link>
         </div>
 
-        {/* Right: Actions */}
-        <div className="hidden md:flex items-center gap-3">
-          <Link
-            href="#portal"
-            className="w-10 h-10 rounded-full border border-[#E5E3E0] hover:border-[#D10101] text-[#1C1C1C] hover:text-[#D10101] flex items-center justify-center transition-colors"
-            title="Client Portal"
+        {/* Right: Actions (Language, Sign In, Book Consultation CTA) */}
+        <div className="hidden lg:flex items-center gap-3">
+          {/* Language Switcher */}
+          <button
+            onClick={() => setLanguage(language === "EN" ? "DE" : "EN")}
+            className="h-10 px-3 rounded-full flex items-center gap-1.5 text-sm font-semibold text-[#1C1C1C] hover:bg-[#F8F7F5] transition-colors cursor-pointer"
+            aria-label="Switch language"
           >
-            <User size={18} />
+            <Globe size={16} className="text-[#6E6B68]" />
+            <span>{language}</span>
+            <ChevronDown size={14} className="text-[#6E6B68]" />
+          </button>
+
+          {/* My Account Button (Figma) */}
+          <Link
+            href="/account/property-requests"
+            className="h-11 px-6 rounded-full border border-[#1C1C1C] text-[#1C1C1C] hover:bg-[#1C1C1C] hover:text-white text-sm font-semibold flex items-center justify-center transition-colors"
+          >
+            My Account
           </Link>
-          <Link href="#contact">
-            <Button variant="primary" size="sm" className="bg-[#D10101] text-white hover:bg-[#B50000] px-5 py-2.5 text-xs font-bold rounded-full">
-              Book a Consultation
-            </Button>
+
+          {/* Book CTA */}
+          <Link
+            href="/contact"
+            className="h-11 px-6 rounded-full bg-[#D10101] hover:bg-[#B50000] text-white text-sm font-bold flex items-center justify-center gap-2 shadow-sm transition-all active:scale-95"
+          >
+            <span>Book a Consultation</span>
+            <ArrowRight size={15} />
           </Link>
         </div>
 
-        {/* Mobile Menu Button */}
+        {/* Mobile Hamburger Trigger */}
         <button
-          className="md:hidden p-2 text-[#1C1C1C] hover:text-[#D10101]"
           onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-          aria-label="Toggle menu"
+          className="lg:hidden p-2 text-[#1C1C1C] hover:text-[#D10101] transition-colors"
+          aria-label="Toggle navigation menu"
         >
-          {isMobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
+          {isMobileMenuOpen ? <X size={26} /> : <Menu size={26} />}
         </button>
       </nav>
 
-      {/* Mobile Drawer */}
+      {/* Mobile Menu Dropdown */}
       {isMobileMenuOpen && (
-        <div className="md:hidden absolute top-24 left-4 right-4 bg-white border border-[#E5E3E0] rounded-3xl p-6 shadow-2xl flex flex-col gap-4 animate-in fade-in slide-in-from-top-4">
+        <div className="lg:hidden pointer-events-auto absolute top-full left-4 right-4 mt-3 bg-white border border-[#E5E3E0] rounded-3xl p-6 shadow-2xl animate-in fade-in slide-in-from-top-3 duration-200 flex flex-col gap-4">
           <Link
-            href="#properties"
+            href="/"
             onClick={() => setIsMobileMenuOpen(false)}
-            className="text-base font-semibold text-[#1C1C1C] py-2 border-b border-neutral-100"
+            className={`px-4 py-2.5 rounded-full font-semibold text-sm ${
+              isActive("/") ? "bg-[#FFF1F1] text-[#D10101]" : "text-[#1C1C1C]"
+            }`}
+          >
+            Home
+          </Link>
+          <Link
+            href="/properties"
+            onClick={() => setIsMobileMenuOpen(false)}
+            className={`px-4 py-2 font-medium text-sm ${
+              isActive("/properties") ? "text-[#D10101] font-semibold" : "text-[#1C1C1C]"
+            }`}
           >
             Properties
           </Link>
+
+          {/* Services Group */}
+          <div className="flex flex-col gap-1 pl-4 border-l-2 border-[#D10101]/20 my-1">
+            <span className="text-xs font-bold uppercase tracking-wider text-[#D10101] pb-1">
+              Services
+            </span>
+            <Link
+              href="/properties?type=buy"
+              onClick={() => setIsMobileMenuOpen(false)}
+              className="py-1 text-sm text-[#1C1C1C] hover:text-[#D10101]"
+            >
+              Buy a Property
+            </Link>
+            <Link
+              href="/properties?type=rent"
+              onClick={() => setIsMobileMenuOpen(false)}
+              className="py-1 text-sm text-[#1C1C1C] hover:text-[#D10101]"
+            >
+              Rent a Property
+            </Link>
+            <Link
+              href="/services/search-request"
+              onClick={() => setIsMobileMenuOpen(false)}
+              className="py-1 text-sm text-[#1C1C1C] hover:text-[#D10101]"
+            >
+              Property Search Request
+            </Link>
+            <Link
+              href="/services/valuation"
+              onClick={() => setIsMobileMenuOpen(false)}
+              className="py-1 text-sm text-[#1C1C1C] hover:text-[#D10101]"
+            >
+              Free Property Valuation
+            </Link>
+            <Link
+              href="/services/sell-or-rent"
+              onClick={() => setIsMobileMenuOpen(false)}
+              className="py-1 text-sm text-[#1C1C1C] hover:text-[#D10101]"
+            >
+              Sell or Rent Out
+            </Link>
+          </div>
+
           <Link
-            href="#services"
+            href="/about"
             onClick={() => setIsMobileMenuOpen(false)}
-            className="text-base font-semibold text-[#1C1C1C] py-2 border-b border-neutral-100"
-          >
-            Services
-          </Link>
-          <Link
-            href="#about"
-            onClick={() => setIsMobileMenuOpen(false)}
-            className="text-base font-semibold text-[#1C1C1C] py-2 border-b border-neutral-100"
+            className={`px-4 py-2 font-medium text-sm ${
+              isActive("/about") ? "text-[#D10101] font-semibold" : "text-[#1C1C1C]"
+            }`}
           >
             About Us
           </Link>
           <Link
-            href="#contact"
+            href="/contact"
             onClick={() => setIsMobileMenuOpen(false)}
-            className="text-base font-semibold text-[#1C1C1C] py-2 border-b border-neutral-100"
+            className={`px-4 py-2 font-medium text-sm ${
+              isActive("/contact") ? "text-[#D10101] font-semibold" : "text-[#1C1C1C]"
+            }`}
           >
             Contact
           </Link>
-          <div className="flex flex-col gap-2 pt-2">
-            <Button variant="primary" size="md" className="w-full">
-              Book a Consultation
-            </Button>
+
+          <hr className="border-[#E5E3E0]" />
+
+          <div className="flex flex-col gap-3 pt-1">
+            <Link
+              href="/account/property-requests"
+              onClick={() => setIsMobileMenuOpen(false)}
+              className="w-full py-3 rounded-full border border-[#1C1C1C] text-[#1C1C1C] text-center font-semibold text-sm"
+            >
+              My Account
+            </Link>
+            <Link
+              href="/contact"
+              onClick={() => setIsMobileMenuOpen(false)}
+              className="w-full py-3 rounded-full bg-[#D10101] text-white text-center font-bold text-sm flex items-center justify-center gap-2"
+            >
+              <span>Book a Consultation</span>
+              <ArrowRight size={15} />
+            </Link>
           </div>
         </div>
       )}

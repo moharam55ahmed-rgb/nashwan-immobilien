@@ -5,18 +5,20 @@
   --color-brand-red-hover: #B50000;
   --color-brand-red-light: #FFF1F1;
   --color-brand-dark: #1C1C1C;
-  --color-brand-gray: #626262;
+  --color-brand-gray: #6E6B68;
   --color-brand-gray-light: #F8F7F5;
   --color-brand-border: #E5E3E0;
   --color-brand-card: #FFFFFF;
 }
 
 :root {
+  --font-inter: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-manrope: 'Manrope', system-ui, -apple-system, sans-serif;
   --brand-red: #D10101;
   --brand-red-hover: #B50000;
   --brand-red-light: #FFF1F1;
   --brand-dark: #1C1C1C;
-  --brand-gray: #626262;
+  --brand-gray: #6E6B68;
   --brand-gray-light: #F8F7F5;
   --brand-border: #E5E3E0;
   --brand-card: #FFFFFF;
@@ -25,10 +27,10 @@
 body {
   background-color: #F8F7F5;
   color: #1C1C1C;
-  font-family: var(--font-inter), system-ui, -apple-system, sans-serif;
+  font-family: var(--font-inter);
   overflow-x: hidden;
 }
 
 h1, h2, h3, h4, h5, h6 {
-  font-family: var(--font-manrope), system-ui, -apple-system, sans-serif;
+  font-family: var(--font-manrope);
 }

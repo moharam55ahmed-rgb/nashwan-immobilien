@@ -5,137 +5,153 @@ import { ArrowUpRight } from "lucide-react";
 
 export function PropertyTypes() {
   return (
-    <section className="py-20 px-4 md:px-8 max-w-[1392px] mx-auto">
-      {/* Header */}
-      <div className="flex flex-col gap-2.5 mb-12">
+    <section className="pt-24 pb-16 px-4 md:px-8 max-w-[1392px] mx-auto w-full">
+      {/* 04 — Explore by Property Type Header */}
+      <div className="flex flex-col gap-3 mb-14">
         <span className="text-xs font-bold uppercase tracking-wider text-[#D10101]">
           Property Types
         </span>
         <h2
-          className="text-3xl sm:text-4xl md:text-5xl font-bold text-[#1C1C1C] tracking-tight"
+          className="text-3xl sm:text-4xl md:text-5xl font-semibold text-[#1C1C1C] tracking-tight"
           style={{ fontFamily: "var(--font-manrope)" }}
         >
-          Explore by Property Type.
+          Explore by Property Type
         </h2>
-        <p className="text-base text-[#626262] max-w-xl">
+        <p className="text-base sm:text-lg text-[#6E6B68] max-w-xl font-normal">
           Apartments, houses, land and commercial property for sale and rent.
         </p>
       </div>
 
-      {/* Asymmetric Editorial Grid matching Figma */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        {/* Left Large Tall Card: Apartments */}
+      {/* Editorial Grid matching exact Figma composition */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+        {/* Left Column: Category — Apartments (Height: 640px, borderRadius: 20px) */}
         <Link
           href="#properties"
-          className="lg:col-span-6 group relative h-[520px] lg:h-[580px] rounded-[24px] overflow-hidden border border-[#E5E3E0] hover:border-[#D10101] shadow-sm hover:shadow-xl transition-all duration-300 block"
+          className="lg:col-span-6 group relative min-h-[500px] lg:h-[640px] rounded-[20px] overflow-hidden bg-[#EFECE6] border border-[#E5E3E0] hover:border-[#D10101]/40 shadow-sm transition-all duration-300 block"
         >
           <Image
-            src="https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?q=80&w=1200&auto=format&fit=crop"
+            src="/images/category-apartments.png"
             alt="Apartments"
             fill
             className="object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent group-hover:from-black/90 transition-colors" />
+          {/* Scrim */}
+          <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent group-hover:from-black/90 transition-colors" />
 
-          <div className="absolute bottom-0 left-0 right-0 p-8 flex items-end justify-between text-white">
-            <div className="flex flex-col">
-              <span className="text-xs text-neutral-300 font-medium">
-                Browse apartments
-              </span>
-              <h3 className="text-2xl sm:text-3xl font-bold tracking-tight mt-1 text-white">
+          {/* Label bottom left & Arrow bottom right */}
+          <div className="absolute bottom-0 left-0 right-0 p-8 flex items-end justify-between text-white z-10">
+            <div className="flex flex-col gap-1">
+              <h3
+                className="text-2xl sm:text-3xl font-bold tracking-tight text-white"
+                style={{ fontFamily: "var(--font-manrope)" }}
+              >
                 Apartments
               </h3>
+              <span className="text-sm text-white/85 font-medium">
+                Browse apartments
+              </span>
             </div>
-            <div className="w-12 h-12 rounded-full bg-white text-[#1C1C1C] group-hover:bg-[#D10101] group-hover:text-white flex items-center justify-center transition-all duration-300 shadow-md">
+
+            {/* Circular Arrow Button (Figma: turns Red on hover) */}
+            <div className="w-11 h-11 rounded-full bg-white text-[#1C1C1C] group-hover:bg-[#D10101] group-hover:text-white flex items-center justify-center transition-all duration-300 shadow-md">
               <ArrowUpRight size={20} className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
             </div>
           </div>
         </Link>
 
-        {/* Right Stacked Column (Houses on top, Land & Commercial on bottom) */}
-        <div className="lg:col-span-6 flex flex-col gap-6">
-          {/* Top Wide Card: Houses */}
+        {/* Right Column: Stacked Houses on top, Land & Commercial on bottom */}
+        <div className="lg:col-span-6 flex flex-col gap-6 justify-between">
+          {/* Top Tile: Category — Houses (Height: 308px) */}
           <Link
             href="#properties"
-            className="group relative h-[270px] rounded-[24px] overflow-hidden border border-[#E5E3E0] hover:border-[#D10101] shadow-sm hover:shadow-xl transition-all duration-300 block"
+            className="group relative h-[290px] lg:h-[308px] rounded-[20px] overflow-hidden bg-[#EFECE6] border border-[#E5E3E0] hover:border-[#D10101]/40 shadow-sm transition-all duration-300 block"
           >
             <Image
-              src="https://images.unsplash.com/photo-1600585154526-990dced4db0d?q=80&w=1200&auto=format&fit=crop"
+              src="/images/category-houses.png"
               alt="Houses"
               fill
               className="object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent group-hover:from-black/90 transition-colors" />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent group-hover:from-black/90 transition-colors" />
 
-            <div className="absolute bottom-0 left-0 right-0 p-7 flex items-end justify-between text-white">
-              <div className="flex flex-col">
-                <span className="text-xs text-neutral-300 font-medium">
-                  Detached & townhouses
-                </span>
-                <h3 className="text-2xl font-bold tracking-tight mt-1 text-white">
+            <div className="absolute bottom-0 left-0 right-0 p-7 flex items-end justify-between text-white z-10">
+              <div className="flex flex-col gap-1">
+                <h3
+                  className="text-2xl font-bold tracking-tight text-white"
+                  style={{ fontFamily: "var(--font-manrope)" }}
+                >
                   Houses
                 </h3>
+                <span className="text-sm text-white/85 font-medium">
+                  Browse houses
+                </span>
               </div>
               <div className="w-11 h-11 rounded-full bg-white text-[#1C1C1C] group-hover:bg-[#D10101] group-hover:text-white flex items-center justify-center transition-all duration-300 shadow-md">
-                <ArrowUpRight size={18} className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                <ArrowUpRight size={19} className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
               </div>
             </div>
           </Link>
 
-          {/* Bottom Split Row: Land & Commercial */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 h-[280px]">
-            {/* Land Card */}
+          {/* Bottom Pair: Land & Plots + Commercial (Each Height: 308px) */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 h-auto sm:h-[308px]">
+            {/* Category — Land & Plots */}
             <Link
               href="#properties"
-              className="group relative rounded-[24px] overflow-hidden border border-[#E5E3E0] hover:border-[#D10101] shadow-sm hover:shadow-xl transition-all duration-300 block"
+              className="group relative h-[260px] sm:h-full rounded-[20px] overflow-hidden bg-[#EFECE6] border border-[#E5E3E0] hover:border-[#D10101]/40 shadow-sm transition-all duration-300 block"
             >
               <Image
-                src="https://images.unsplash.com/photo-1500382017468-9049fed747ef?q=80&w=800&auto=format&fit=crop"
-                alt="Land"
+                src="/images/category-land.png"
+                alt="Land & Plots"
                 fill
                 className="object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent group-hover:from-black/90 transition-colors" />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent group-hover:from-black/90 transition-colors" />
 
-              <div className="absolute bottom-0 left-0 right-0 p-6 flex items-end justify-between text-white">
-                <div className="flex flex-col">
-                  <span className="text-xs text-neutral-300 font-medium">
-                    Building plots
-                  </span>
-                  <h3 className="text-xl font-bold tracking-tight mt-1 text-white">
-                    Land
+              <div className="absolute bottom-0 left-0 right-0 p-6 flex items-end justify-between text-white z-10">
+                <div className="flex flex-col gap-0.5">
+                  <h3
+                    className="text-xl font-bold tracking-tight text-white"
+                    style={{ fontFamily: "var(--font-manrope)" }}
+                  >
+                    Land & Plots
                   </h3>
+                  <span className="text-xs text-white/85 font-medium">
+                    Browse land
+                  </span>
                 </div>
                 <div className="w-10 h-10 rounded-full bg-white text-[#1C1C1C] group-hover:bg-[#D10101] group-hover:text-white flex items-center justify-center transition-all duration-300 shadow-md">
-                  <ArrowUpRight size={16} className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                  <ArrowUpRight size={18} className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                 </div>
               </div>
             </Link>
 
-            {/* Commercial Card */}
+            {/* Category — Commercial */}
             <Link
               href="#properties"
-              className="group relative rounded-[24px] overflow-hidden border border-[#E5E3E0] hover:border-[#D10101] shadow-sm hover:shadow-xl transition-all duration-300 block"
+              className="group relative h-[260px] sm:h-full rounded-[20px] overflow-hidden bg-[#EFECE6] border border-[#E5E3E0] hover:border-[#D10101]/40 shadow-sm transition-all duration-300 block"
             >
               <Image
-                src="https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?q=80&w=800&auto=format&fit=crop"
+                src="/images/category-commercial.png"
                 alt="Commercial"
                 fill
                 className="object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent group-hover:from-black/90 transition-colors" />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent group-hover:from-black/90 transition-colors" />
 
-              <div className="absolute bottom-0 left-0 right-0 p-6 flex items-end justify-between text-white">
-                <div className="flex flex-col">
-                  <span className="text-xs text-neutral-300 font-medium">
-                    Offices & retail
-                  </span>
-                  <h3 className="text-xl font-bold tracking-tight mt-1 text-white">
+              <div className="absolute bottom-0 left-0 right-0 p-6 flex items-end justify-between text-white z-10">
+                <div className="flex flex-col gap-0.5">
+                  <h3
+                    className="text-xl font-bold tracking-tight text-white"
+                    style={{ fontFamily: "var(--font-manrope)" }}
+                  >
                     Commercial
                   </h3>
+                  <span className="text-xs text-white/85 font-medium">
+                    Browse commercial
+                  </span>
                 </div>
                 <div className="w-10 h-10 rounded-full bg-white text-[#1C1C1C] group-hover:bg-[#D10101] group-hover:text-white flex items-center justify-center transition-all duration-300 shadow-md">
-                  <ArrowUpRight size={16} className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                  <ArrowUpRight size={18} className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                 </div>
               </div>
             </Link>

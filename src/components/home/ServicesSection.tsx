@@ -1,96 +1,154 @@
-import React from "react";
+"use client";
+
+import React, { useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 
-const services = [
+interface ServiceItem {
+  number: string;
+  title: string;
+  description: string;
+  actionText: string;
+  image: string;
+  link: string;
+}
+
+const servicesData: ServiceItem[] = [
   {
-    num: "01",
+    number: "01",
     title: "Buy a Property",
-    desc: "From initial search to notary handover, we guide buyers through every step of acquiring premium residential and commercial real estate in Germany.",
-    link: "#properties",
+    description: "Browse available apartments, houses, land and commercial properties for purchase.",
+    actionText: "Browse Properties",
+    image: "/images/category-houses.png",
+    link: "/properties?type=buy",
   },
   {
-    num: "02",
+    number: "02",
     title: "Rent a Property",
-    desc: "Discover curated rental apartments and family houses matching your lifestyle, with transparent terms and verified documentation.",
-    link: "#properties",
+    description: "Browse available rental properties across the Rhein-Neckar-Kreis region.",
+    actionText: "Browse Rentals",
+    image: "/images/category-apartments.png",
+    link: "/properties?type=rent",
   },
   {
-    num: "03",
+    number: "03",
     title: "Property Search Request",
-    desc: "Tell us your exact criteria. Receive priority off-market listings and verified opportunities before they are published publicly.",
-    link: "#contact",
+    description: "Submit your detailed requirements for a property you would like to buy or rent.",
+    actionText: "Submit Search Request",
+    image: "/images/featured-apartment.png",
+    link: "/services/search-request",
   },
   {
-    num: "04",
+    number: "04",
     title: "Free Property Valuation",
-    desc: "Receive an accurate, data-driven market value appraisal for your house or apartment based on real-time Rhein-Neckar-Kreis market data.",
-    link: "#valuation",
+    description: "Submit your property details and documents to request a free valuation, prepared manually by our office.",
+    actionText: "Request Free Valuation",
+    image: "/images/featured-townhouse.png",
+    link: "/services/valuation",
   },
   {
-    num: "05",
+    number: "05",
     title: "Sell or Rent Out Your Property",
-    desc: "Maximize your return with our strategic marketing, professional staging, qualified buyer vetting, and complete contract handling.",
-    link: "#contact",
+    description: "Planning to sell or rent out your property? Share your property details with our team, and we’ll guide you through the next steps.",
+    actionText: "Submit Property Request",
+    image: "/images/category-commercial.png",
+    link: "/services/sell-or-rent",
   },
 ];
 
 export function ServicesSection() {
+  const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
+
   return (
-    <section id="services" className="py-24 px-4 md:px-8 max-w-[1392px] mx-auto">
-      {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-16">
-        <div className="flex flex-col gap-2.5">
+    <section id="services" className="pt-28 pb-20 px-6 sm:px-8 md:px-12 max-w-[1392px] mx-auto w-full">
+      {/* 06 — Our Real Estate Services Header (Figma #80:764) */}
+      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8 mb-16 lg:mb-20">
+        <div className="flex flex-col gap-3">
           <span className="text-xs font-bold uppercase tracking-wider text-[#D10101]">
-            Services
+            Our Services
           </span>
           <h2
-            className="text-3xl sm:text-4xl md:text-5xl font-bold text-[#1C1C1C] tracking-tight"
+            className="text-3xl sm:text-4xl md:text-5xl lg:text-[60px] font-semibold text-[#1C1C1C] tracking-tight leading-[1.08]"
             style={{ fontFamily: "var(--font-manrope)" }}
           >
-            Our Real Estate Services.
+            Our Real Estate <br className="hidden sm:inline" />
+            Services.
           </h2>
         </div>
-        <p className="text-sm text-[#626262] max-w-md">
-          Comprehensive brokerage and advisory services tailored to your property goals.
+        <p className="text-base sm:text-lg text-[#6E6B68] max-w-md font-normal leading-relaxed">
+          Personal brokerage for buying and renting property in the Rhein-Neckar-Kreis region — clear advice at every step.
         </p>
       </div>
 
-      {/* Services List / Rows */}
-      <div className="flex flex-col border-t border-[#E5E3E0]">
-        {services.map((item, idx) => (
-          <Link
-            key={idx}
-            href={item.link}
-            className="group py-8 sm:py-10 border-b border-[#E5E3E0] hover:bg-[#FFF1F1]/50 px-4 sm:px-8 rounded-2xl transition-all duration-300 block"
-          >
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-              {/* Left: Number & Title */}
-              <div className="lg:col-span-5 flex items-center gap-6">
-                <span className="text-xl sm:text-2xl font-bold text-[#D10101] tracking-tight">
-                  {item.num}
-                </span>
-                <h3 className="text-xl sm:text-2xl font-bold text-[#1C1C1C] group-hover:text-[#D10101] transition-colors" style={{ fontFamily: "var(--font-manrope)" }}>
-                  {item.title}
-                </h3>
-              </div>
+      {/* Service Directory Rows (Figma #80:770: editorial directory layout) */}
+      <div className="flex flex-col border-t border-[#1C1C1C]/10">
+        {servicesData.map((item, index) => {
+          const isHovered = hoveredIndex === index;
 
-              {/* Center: Description */}
-              <div className="lg:col-span-5">
-                <p className="text-sm text-[#626262] leading-relaxed">
-                  {item.desc}
-                </p>
-              </div>
+          return (
+            <Link
+              key={item.number}
+              href={item.link}
+              onMouseEnter={() => setHoveredIndex(index)}
+              onMouseLeave={() => setHoveredIndex(null)}
+              className="group py-10 lg:py-12 border-b border-[#1C1C1C]/10 transition-colors duration-300 block cursor-pointer"
+            >
+              <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6 lg:gap-8">
+                {/* 1. Small Service Index Number on the far left (width: 96px) */}
+                <div className="w-16 lg:w-24 shrink-0">
+                  <span className="text-lg sm:text-xl font-medium text-[#8E8B85] tracking-tight">
+                    {item.number}
+                  </span>
+                </div>
 
-              {/* Right: Circular Arrow Action Button */}
-              <div className="lg:col-span-2 flex justify-end">
-                <div className="w-12 h-12 rounded-full bg-white border border-[#E5E3E0] group-hover:bg-[#D10101] text-[#1C1C1C] group-hover:text-white flex items-center justify-center transition-all duration-300 shadow-sm">
-                  <ArrowUpRight size={20} className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                {/* 2. Large Editorial Service Title (Figma style_83585c62: 56px Manrope SemiBold) */}
+                <div className="w-full lg:w-[456px] shrink-0">
+                  <h3
+                    className="text-3xl sm:text-4xl md:text-5xl lg:text-[56px] font-semibold text-[#1C1C1C] group-hover:text-[#D10101] tracking-[-0.03em] leading-[1.04] transition-colors duration-300"
+                    style={{ fontFamily: "var(--font-manrope)" }}
+                  >
+                    {item.title}
+                  </h3>
+                </div>
+
+                {/* 3. Central Image Reveal Area (ZERO background / shadow in default state; reveals prominently on hover) */}
+                <div className="hidden md:block w-[200px] lg:w-[240px] h-[112px] lg:h-[135px] shrink-0 relative pointer-events-none">
+                  <div
+                    className={`w-full h-full relative rounded-[16px] overflow-hidden shadow-2xl transition-all duration-300 ease-out ${
+                      isHovered ? "opacity-100 scale-100" : "opacity-0 scale-95"
+                    }`}
+                  >
+                    <Image
+                      src={item.image}
+                      alt={item.title}
+                      fill
+                      className="object-cover"
+                    />
+                  </div>
+                </div>
+
+                {/* 4. Service Description and Text Link (width: 320px) */}
+                <div className="w-full lg:w-[320px] shrink-0 flex flex-col gap-3.5">
+                  <p className="text-sm sm:text-base text-[#6E6B68] font-normal leading-[1.6]">
+                    {item.description}
+                  </p>
+                  <span className="text-sm font-semibold text-[#1C1C1C] underline underline-offset-4 group-hover:text-[#D10101] transition-colors flex items-center gap-1.5">
+                    {item.actionText}
+                  </span>
+                </div>
+
+                {/* 5. Circular Arrow Button on the far right (Figma layout_a56f717b: 80px x 80px) */}
+                <div className="w-16 h-16 lg:w-20 lg:h-20 rounded-full border border-[#1C1C1C]/20 group-hover:border-[#D10101] group-hover:bg-[#D10101] text-[#1C1C1C] group-hover:text-white flex items-center justify-center shrink-0 transition-all duration-300 self-end lg:self-center">
+                  <ArrowUpRight
+                    size={28}
+                    className="transition-transform group-hover:translate-x-1 group-hover:-translate-y-1"
+                  />
                 </div>
               </div>
-            </div>
-          </Link>
-        ))}
+            </Link>
+          );
+        })}
       </div>
     </section>
   );

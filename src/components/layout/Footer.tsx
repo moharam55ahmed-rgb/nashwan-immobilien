@@ -1,102 +1,210 @@
 import React from "react";
 import Link from "next/link";
-import { Logo } from "@/components/ui/Logo";
-import { MapPin, Phone, Mail } from "lucide-react";
+import Image from "next/image";
+
+const socialLinks = [
+  {
+    name: "WhatsApp",
+    icon: "/images/social-whatsapp.svg",
+    href: "https://wa.me/4917663262176",
+  },
+  {
+    name: "Instagram",
+    icon: "/images/social-instagram.svg",
+    href: "#instagram",
+  },
+  {
+    name: "Facebook",
+    icon: "/images/social-facebook.svg",
+    href: "#facebook",
+  },
+  {
+    name: "TikTok",
+    icon: "/images/social-tiktok.svg",
+    href: "#tiktok",
+  },
+  {
+    name: "X (Twitter)",
+    icon: "/images/social-x.svg",
+    href: "#x",
+  },
+];
 
 export function Footer() {
   return (
-    <footer className="bg-[#141414] text-white pt-20 pb-12 border-t border-neutral-800">
+    <footer className="bg-[#1C1C1C] text-white pt-24 lg:pt-28 pb-12 border-t border-neutral-800">
       <div className="max-w-[1392px] mx-auto px-6 md:px-8">
-        {/* Top: Huge Display Brand Text as designed in Figma */}
-        <div className="pb-16 border-b border-neutral-800 flex items-center justify-between">
-          <div className="text-4xl sm:text-6xl md:text-7xl font-extrabold tracking-tight select-none" style={{ fontFamily: "var(--font-manrope)" }}>
-            <span className="text-white">Nashwan </span>
+        {/* Top: Editorial Wordmark (Figma #513:32927: 130px Manrope Bold) */}
+        <div className="pb-16 flex flex-col items-center gap-5 text-center">
+          <h2
+            className="text-5xl sm:text-7xl md:text-8xl lg:text-[110px] xl:text-[130px] font-bold tracking-tight leading-[0.88] select-none text-white"
+            style={{ fontFamily: "var(--font-manrope)" }}
+          >
+            <span>Nashwan </span>
             <span className="text-[#D10101]">Immobilien</span>
-          </div>
+          </h2>
+          <p className="text-xs sm:text-sm font-semibold tracking-[0.08em] text-white/70 uppercase pt-2">
+            Real estate brokerage · Hockenheim · Rhein-Neckar-Kreis
+          </p>
         </div>
 
-        {/* Middle Columns */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-12 py-16 border-b border-neutral-800">
-          {/* Brand Info */}
-          <div className="lg:col-span-1 flex flex-col gap-6">
-            <Logo variant="dark" width={160} height={38} />
-            <p className="text-neutral-400 text-xs leading-relaxed">
-              Your trusted real estate partner in Hockenheim and across the Rhein-Neckar-Kreis metropolitan region.
+        {/* Middle: 5 Columns (Figma #513:32931) */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-10 lg:gap-8 py-16 border-t border-b border-white/10">
+          {/* Column 1: Brand (Figma #513:32932: width 300px description + social links) */}
+          <div className="lg:col-span-4 flex flex-col gap-6">
+            <Link href="/" className="inline-block hover:opacity-90 transition-opacity">
+              <Image
+                src="/images/footer-logo.svg"
+                alt="Nashwan Immobilien"
+                width={187}
+                height={48}
+                priority
+              />
+            </Link>
+            <p className="text-[15px] text-white/70 max-w-[300px] leading-[1.6] font-normal">
+              Real estate brokerage for properties to buy and rent across the Rhein-Neckar-Kreis region.
             </p>
-            <div className="flex flex-col gap-2 pt-2 text-xs text-neutral-300">
-              <div className="flex items-center gap-2">
-                <Phone size={14} className="text-[#D10101]" />
-                <span>+49 176 63262176</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <Mail size={14} className="text-[#D10101]" />
-                <span>info@nashwan-immobilien.de</span>
-              </div>
+
+            {/* Authentic Figma Social SVG Links (#518:32923: 5 icons with 16px gap) */}
+            <div className="flex items-center gap-4 pt-2">
+              {socialLinks.map((item) => (
+                <a
+                  key={item.name}
+                  href={item.href}
+                  target={item.href.startsWith("http") ? "_blank" : undefined}
+                  rel={item.href.startsWith("http") ? "noopener noreferrer" : undefined}
+                  className="w-8 h-8 flex items-center justify-center hover:opacity-80 hover:scale-105 transition-all"
+                  aria-label={item.name}
+                >
+                  <Image
+                    src={item.icon}
+                    alt={item.name}
+                    width={24}
+                    height={24}
+                    className="w-6 h-6 object-contain"
+                  />
+                </a>
+              ))}
             </div>
           </div>
 
-          {/* Properties Column */}
-          <div className="flex flex-col gap-4">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-white">
-              Properties
+          {/* Column 2: Navigation (lg:col-span-2) */}
+          <div className="lg:col-span-2 flex flex-col gap-4">
+            <h4 className="text-xs font-bold uppercase tracking-[0.08em] text-white">
+              Navigation
             </h4>
-            <ul className="flex flex-col gap-2.5 text-xs text-neutral-400">
-              <li><Link href="#properties" className="hover:text-white transition-colors">Buy Property</Link></li>
-              <li><Link href="#properties" className="hover:text-white transition-colors">Rent Property</Link></li>
-              <li><Link href="#properties" className="hover:text-white transition-colors">Apartments & Flats</Link></li>
-              <li><Link href="#properties" className="hover:text-white transition-colors">Houses & Villas</Link></li>
-              <li><Link href="#properties" className="hover:text-white transition-colors">Commercial Space</Link></li>
+            <ul className="flex flex-col gap-3 text-sm text-neutral-400">
+              <li>
+                <Link href="/" className="hover:text-white transition-colors">
+                  Home
+                </Link>
+              </li>
+              <li>
+                <Link href="/properties" className="hover:text-white transition-colors">
+                  Properties
+                </Link>
+              </li>
+              <li>
+                <Link href="/about" className="hover:text-white transition-colors">
+                  About Us
+                </Link>
+              </li>
+              <li>
+                <Link href="/contact" className="hover:text-white transition-colors">
+                  Contact
+                </Link>
+              </li>
+              <li>
+                <Link href="/contact" className="hover:text-white transition-colors">
+                  Book a Consultation
+                </Link>
+              </li>
             </ul>
           </div>
 
-          {/* Services Column */}
-          <div className="flex flex-col gap-4">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-white">
+          {/* Column 3: Services (lg:col-span-3) */}
+          <div className="lg:col-span-3 flex flex-col gap-4">
+            <h4 className="text-xs font-bold uppercase tracking-[0.08em] text-white">
               Services
             </h4>
-            <ul className="flex flex-col gap-2.5 text-xs text-neutral-400">
-              <li><Link href="#valuation" className="hover:text-white transition-colors">Free Valuation</Link></li>
-              <li><Link href="#services" className="hover:text-white transition-colors">Selling Guidance</Link></li>
-              <li><Link href="#services" className="hover:text-white transition-colors">Rental Brokerage</Link></li>
-              <li><Link href="#contact" className="hover:text-white transition-colors">Custom Search Request</Link></li>
-              <li><Link href="#contact" className="hover:text-white transition-colors">Book Consultation</Link></li>
+            <ul className="flex flex-col gap-3 text-sm text-neutral-400">
+              <li>
+                <Link href="/properties?type=buy" className="hover:text-white transition-colors">
+                  Buy Properties
+                </Link>
+              </li>
+              <li>
+                <Link href="/properties?type=rent" className="hover:text-white transition-colors">
+                  Rent Properties
+                </Link>
+              </li>
+              <li>
+                <Link href="/services/search-request" className="hover:text-white transition-colors">
+                  Property Search Request
+                </Link>
+              </li>
+              <li>
+                <Link href="/services/valuation" className="hover:text-white transition-colors">
+                  Free Property Valuation
+                </Link>
+              </li>
+              <li>
+                <Link href="/services/sell-or-rent" className="hover:text-white transition-colors">
+                  Sell or Rent Out Your Property
+                </Link>
+              </li>
             </ul>
           </div>
 
-          {/* Company Column */}
-          <div className="flex flex-col gap-4">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-white">
-              Company
-            </h4>
-            <ul className="flex flex-col gap-2.5 text-xs text-neutral-400">
-              <li><Link href="#about" className="hover:text-white transition-colors">About Us</Link></li>
-              <li><Link href="#about" className="hover:text-white transition-colors">Meet the Team</Link></li>
-              <li><Link href="#contact" className="hover:text-white transition-colors">Office Hockenheim</Link></li>
-              <li><Link href="#portal" className="hover:text-white transition-colors">Client Portal</Link></li>
-            </ul>
-          </div>
+          {/* Column 4: Contact & Legal (lg:col-span-3) */}
+          <div className="lg:col-span-3 flex flex-col gap-6">
+            <div className="flex flex-col gap-3">
+              <h4 className="text-xs font-bold uppercase tracking-[0.08em] text-white">
+                Contact
+              </h4>
+              <p className="text-sm text-neutral-400 leading-relaxed">
+                Hinter Den Bergen 14A <br />
+                68766 Hockenheim
+              </p>
+              <a
+                href="tel:+4917663262176"
+                className="text-sm text-neutral-300 hover:text-white transition-colors font-medium"
+              >
+                +49 176 63262176
+              </a>
+              <a
+                href="mailto:info@nashwan-immobilien.de"
+                className="text-sm text-neutral-300 hover:text-white transition-colors font-medium"
+              >
+                info@nashwan-immobilien.de
+              </a>
+            </div>
 
-          {/* Legal Column */}
-          <div className="flex flex-col gap-4">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-white">
-              Legal
-            </h4>
-            <ul className="flex flex-col gap-2.5 text-xs text-neutral-400">
-              <li><Link href="/impressum" className="hover:text-white transition-colors">Impressum</Link></li>
-              <li><Link href="/privacy" className="hover:text-white transition-colors">Privacy Policy (DSGVO)</Link></li>
-              <li><Link href="/terms" className="hover:text-white transition-colors">Terms of Service (AGB)</Link></li>
-              <li><Link href="#cookie" className="hover:text-white transition-colors">Cookie Settings</Link></li>
-            </ul>
+            <div className="flex flex-col gap-2 pt-2">
+              <h4 className="text-xs font-bold uppercase tracking-[0.08em] text-white">
+                Legal
+              </h4>
+              <div className="flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-neutral-400">
+                <Link href="/impressum" className="hover:text-white transition-colors">
+                  Impressum
+                </Link>
+                <Link href="/privacy" className="hover:text-white transition-colors">
+                  Privacy Policy
+                </Link>
+                <Link href="#cookies" className="hover:text-white transition-colors">
+                  Cookie Settings
+                </Link>
+              </div>
+            </div>
           </div>
         </div>
 
-        {/* Bottom Bar */}
+        {/* Bottom Legal Bar (Figma #513:32963) */}
         <div className="pt-8 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-neutral-500">
-          <p>© 2026 Nashwan & Partner Immobilien. All rights reserved.</p>
-          <div className="flex items-center gap-6">
-            <span>Owner: Nashwan Darman</span>
-            <span>Hinter Den Bergen 14A, 68766 Hockenheim, Germany</span>
-          </div>
+          <p>© 2026 Nashwan Immobilien</p>
+          <p className="text-center md:text-right text-[11px] max-w-xl">
+            Licensed under §34c Abs. 1 GewO · Supervisory authority: IHK Rhein-Neckar-Kreis, L 1, 2, 68161 Mannheim
+          </p>
         </div>
       </div>
     </footer>

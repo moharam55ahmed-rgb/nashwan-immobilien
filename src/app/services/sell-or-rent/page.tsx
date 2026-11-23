@@ -1,0 +1,1397 @@
+"use client";
+
+import React, { useState, useRef } from "react";
+import Link from "next/link";
+import {
+  ArrowRight,
+  ArrowLeft,
+  Check,
+  Home,
+  KeyRound,
+  FileText,
+  Image as ImageIcon,
+  Trash2,
+  MapPin,
+  Phone,
+  Mail,
+  MessageSquare,
+  Info,
+  Edit3,
+  Tag,
+  Upload,
+} from "lucide-react";
+import { Navbar } from "@/components/layout/Navbar";
+import { Footer } from "@/components/layout/Footer";
+
+// Property Types for Step 2 Dropdown
+const PROPERTY_TYPE_OPTIONS = [
+  "Select property type",
+  "Single-family house",
+  "Two-family house",
+  "Multi-family building",
+  "Condominium",
+  "Terraced house",
+  "Semi-detached house",
+  "Bungalow",
+  "Commercial property",
+  "Land / plot",
+  "Other",
+];
+
+// Property Conditions for Step 2 Dropdown
+const PROPERTY_CONDITIONS = [
+  "Select condition",
+  "First occupancy (Erstbezug)",
+  "New (Neuwertig)",
+  "Like new (Sehr gepflegt)",
+  "Well maintained (Gepflegt)",
+  "Partially renovated (Teilrenoviert)",
+  "Needs renovation (Renovierungsbedürftig)",
+];
+
+// File item interface
+interface UploadedFileItem {
+  id: string;
+  name: string;
+  size: string;
+}
+
+export default function SellOrRentPage() {
+  /**
+   * Exact 4-Step Sequence from Official Figma & Reference Screenshots:
+   * Step 1: Request type (Sell my property / Rent out my property + How it works)
+   * Step 2: Property details (Property type select, address, living/plot area, rooms, year, condition + Additional info)
+   * Step 3: Documents & contact (Photos upload, floor plans upload, contact details: name, email, phone, contact method)
+   * Step 4: Review & submit (Review banner, 5 cards with working Edit buttons, Previous & Submit buttons)
+   * Confirmation: Thank You screen (Request sent, summary table, info note, View My Property Requests & Homepage buttons)
+   */
+  const [step, setStep] = useState<number>(1);
+  const [isSubmitted, setIsSubmitted] = useState<boolean>(false);
+
+  // Form State
+  // Step 1: Request Type
+  const [requestType, setRequestType] = useState<string>("Sell my property");
+
+  // Step 2: Property Details
+  const [propertyType, setPropertyType] = useState<string>("Single-family house");
+  const [address, setAddress] = useState<string>("");
+  const [livingArea, setLivingArea] = useState<string>("");
+  const [plotArea, setPlotArea] = useState<string>("");
+  const [rooms, setRooms] = useState<string>("");
+  const [yearBuilt, setYearBuilt] = useState<string>("");
+  const [condition, setCondition] = useState<string>("Well maintained (Gepflegt)");
+  const [additionalInfo, setAdditionalInfo] = useState<string>("");
+
+  // Step 3: Uploads & Contact
+  const [photos, setPhotos] = useState<UploadedFileItem[]>([]);
+  const [documents, setDocuments] = useState<UploadedFileItem[]>([]);
+  const [fullName, setFullName] = useState<string>("");
+  const [email, setEmail] = useState<string>("");
+  const [phone, setPhone] = useState<string>("");
+  const [preferredContactMethod, setPreferredContactMethod] = useState<"Phone" | "WhatsApp" | "Email">("Email");
+
+  // Validation errors
+  const [errors, setErrors] = useState<{ [key: string]: string }>({});
+
+  // File input refs
+  const photoInputRef = useRef<HTMLInputElement>(null);
+  const docInputRef = useRef<HTMLInputElement>(null);
+
+  // Format file size
+  const formatFileSize = (bytes: number) => {
+    if (bytes < 1024) return bytes + " B";
+    if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " KB";
+    return (bytes / (1024 * 1024)).toFixed(1) + " MB";
+  };
+
+  // Handle Photo Upload
+  const handlePhotoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files) {
+      const newFiles: UploadedFileItem[] = Array.from(e.target.files).map((file) => ({
+        id: Math.random().toString(36).substring(2, 9),
+        name: file.name,
+        size: formatFileSize(file.size),
+      }));
+      setPhotos((prev) => [...prev, ...newFiles]);
+    }
+  };
+
+  // Handle Document Upload
+  const handleDocUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files) {
+      const newFiles: UploadedFileItem[] = Array.from(e.target.files).map((file) => ({
+        id: Math.random().toString(36).substring(2, 9),
+        name: file.name,
+        size: formatFileSize(file.size),
+      }));
+      setDocuments((prev) => [...prev, ...newFiles]);
+    }
+  };
+
+  // Validate Step 2 (Property Details)
+  const validateStep2 = () => {
+    const errs: { [key: string]: string } = {};
+    if (!propertyType || propertyType === "Select property type") {
+      errs.propertyType = "Please select a property type";
+    }
+    if (!address.trim()) errs.address = "Property address is required";
+    if (!livingArea.trim()) errs.livingArea = "Living area is required";
+    if (!rooms.trim()) errs.rooms = "Number of rooms is required";
+    if (!yearBuilt.trim()) errs.yearBuilt = "Year built is required";
+    if (!condition || condition === "Select condition") {
+      errs.condition = "Please select property condition";
+    }
+    setErrors(errs);
+    return Object.keys(errs).length === 0;
+  };
+
+  // Validate Step 3 (Contact Details)
+  const validateStep3 = () => {
+    const errs: { [key: string]: string } = {};
+    if (!fullName.trim()) errs.fullName = "Full name is required";
+    if (!email.trim()) {
+      errs.email = "Email address is required";
+    } else if (!/\S+@\S+\.\S+/.test(email)) {
+      errs.email = "Please enter a valid email address";
+    }
+    if (!phone.trim()) errs.phone = "Phone number is required";
+    setErrors(errs);
+    return Object.keys(errs).length === 0;
+  };
+
+  // Forward Navigation Handler
+  const handleContinue = () => {
+    if (step === 1) {
+      setStep(2);
+      window.scrollTo({ top: 120, behavior: "smooth" });
+    } else if (step === 2) {
+      if (validateStep2()) {
+        setStep(3);
+        window.scrollTo({ top: 120, behavior: "smooth" });
+      }
+    } else if (step === 3) {
+      if (validateStep3()) {
+        setStep(4);
+        window.scrollTo({ top: 120, behavior: "smooth" });
+      }
+    } else if (step === 4) {
+      setIsSubmitted(true);
+      window.scrollTo({ top: 120, behavior: "smooth" });
+    }
+  };
+
+  // Backward Navigation Handler
+  const handleBack = () => {
+    if (step > 1) {
+      setStep((prev) => prev - 1);
+      window.scrollTo({ top: 120, behavior: "smooth" });
+    }
+  };
+
+  // Edit Step from Review Screen (Step 4)
+  const handleEditTargetStep = (targetStep: number) => {
+    setStep(targetStep);
+    window.scrollTo({ top: 120, behavior: "smooth" });
+  };
+
+  // Step Header Details
+  const getHeaderContext = () => {
+    switch (step) {
+      case 1:
+        return {
+          title: "Sell or Rent Out Your Property",
+          subtitle:
+            "Planning to sell or rent out your property? Share your property details with our team, and we’ll guide you through the next steps.",
+        };
+      case 2:
+        return {
+          title: "Property Details",
+          subtitle: "Step 2 of 4 · Tell us about the property you would like to sell or rent out.",
+        };
+      case 3:
+        return {
+          title: "Photos, Documents & Contact",
+          subtitle: "Step 3 of 4 · Add photos or documents if available and tell us how to reach you.",
+        };
+      case 4:
+        return {
+          title: "Review Your Request",
+          subtitle: "Step 4 of 4 · Please check your details before sending your request.",
+        };
+      default:
+        return {
+          title: "Sell or Rent Out Your Property",
+          subtitle: "",
+        };
+    }
+  };
+
+  const headerContext = getHeaderContext();
+
+  return (
+    <div className="min-h-screen bg-[#F8F7F5] text-[#1C1C1C] flex flex-col justify-between selection:bg-[#D10101] selection:text-white">
+      <Navbar />
+
+      <main className="pt-32 sm:pt-36 pb-24 max-w-[1392px] w-full mx-auto px-6 md:px-8 flex-1">
+        {/* Breadcrumb */}
+        <div className="flex items-center gap-2 text-sm text-[#8E8B85] mb-6">
+          <Link href="/" className="hover:text-[#1C1C1C] transition-colors">
+            Home
+          </Link>
+          <span>/</span>
+          <span className="text-[#8E8B85]">Services</span>
+          <span>/</span>
+          <span className="text-[#1C1C1C] font-medium">Sell or Rent Out Your Property</span>
+        </div>
+
+        {/* ================= CONFIRMATION SCREEN (Image 11 & 12) ================= */}
+        {isSubmitted ? (
+          <div className="py-6 flex flex-col items-center">
+            <div className="max-w-[840px] w-full bg-white rounded-[32px] p-6 sm:p-12 md:p-16 border border-[#E5E3E0] shadow-sm space-y-7">
+              {/* Status Row */}
+              <div className="flex items-center gap-4">
+                <div className="w-10 h-10 rounded-full border-[1.5px] border-[#16A34A] flex items-center justify-center text-[#16A34A] bg-[#DCFCE7]/30">
+                  <Check size={20} strokeWidth={2.5} />
+                </div>
+                <div className="px-3.5 py-1 rounded-full border border-[#16A34A] text-[#16A34A] text-xs font-semibold bg-[#DCFCE7]/20">
+                  Request sent
+                </div>
+              </div>
+
+              {/* Heading Group */}
+              <div className="space-y-3">
+                <span className="text-xs font-bold uppercase tracking-wider text-[#D10101] block">
+                  SELL OR RENT OUT YOUR PROPERTY
+                </span>
+                <h1
+                  className="text-3xl sm:text-4xl md:text-[38px] font-bold text-[#1C1C1C] tracking-tight leading-[1.2]"
+                  style={{ fontFamily: "var(--font-manrope)" }}
+                >
+                  Thank You — Your Property Request Has Been Sent
+                </h1>
+                <p className="text-base text-[#6E6B68] leading-relaxed max-w-2xl">
+                  Our team will review your details and contact you via your preferred contact method. You can follow your request in your client portal under My Property Requests.
+                </p>
+              </div>
+
+              {/* Summary Table */}
+              <div className="border-t border-b border-[#E5E3E0] divide-y divide-[#E5E3E0] py-1 text-sm">
+                <div className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+                  <span className="text-[#8E8B85]">Request type</span>
+                  <span className="font-semibold text-[#1C1C1C]">{requestType}</span>
+                </div>
+                <div className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+                  <span className="text-[#8E8B85]">Property type</span>
+                  <span className="font-semibold text-[#1C1C1C]">{propertyType}</span>
+                </div>
+                <div className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+                  <span className="text-[#8E8B85]">Property address</span>
+                  <span className="font-semibold text-[#1C1C1C]">{address || "—"}</span>
+                </div>
+                <div className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+                  <span className="text-[#8E8B85]">Preferred contact method</span>
+                  <span className="font-semibold text-[#1C1C1C]">
+                    {preferredContactMethod} {email ? `· ${email}` : ""}
+                  </span>
+                </div>
+              </div>
+
+              {/* Info Note */}
+              <div className="p-4 rounded-xl border border-[#E5E3E0] bg-[#F8F7F5] flex items-start gap-3 text-xs text-[#6E6B68] leading-relaxed">
+                <Info size={16} className="text-[#3B82F6] shrink-0 mt-0.5" />
+                <span>
+                  Your property is not published automatically. Our office arranges the listing only after all agreements are in place.
+                </span>
+              </div>
+
+              {/* Action Buttons */}
+              <div className="pt-2 flex flex-col sm:flex-row items-center gap-3.5">
+                <Link
+                  href="/account/property-requests"
+                  className="w-full sm:w-auto h-[52px] px-8 rounded-full bg-[#D10101] hover:bg-[#B50000] text-white text-sm font-bold flex items-center justify-center gap-2.5 shadow-sm transition-all cursor-pointer"
+                >
+                  <span>View My Property Requests</span>
+                  <ArrowRight size={16} />
+                </Link>
+                <Link
+                  href="/"
+                  className="w-full sm:w-auto h-[52px] px-8 rounded-full bg-white hover:bg-[#F8F7F5] border border-[#1C1C1C] text-[#1C1C1C] text-sm font-semibold flex items-center justify-center transition-colors cursor-pointer"
+                >
+                  Back to Homepage
+                </Link>
+              </div>
+            </div>
+          </div>
+        ) : (
+          /* ================= MULTI-STEP JOURNEY (Steps 1 to 4) ================= */
+          <div>
+            {/* Step Header */}
+            <div className="pb-8 border-b border-[#E5E3E0] mb-10">
+              <span className="text-xs font-bold uppercase tracking-wider text-[#D10101] block mb-2">
+                SELL OR RENT OUT YOUR PROPERTY
+              </span>
+              <h1
+                className="text-3xl sm:text-5xl font-bold tracking-tight text-[#1C1C1C]"
+                style={{ fontFamily: "var(--font-manrope)" }}
+              >
+                {headerContext.title}
+              </h1>
+              <p className="text-base text-[#6E6B68] mt-2 max-w-2xl leading-relaxed">
+                {headerContext.subtitle}
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+              {/* Form Content Area (8 Cols) */}
+              <div className="lg:col-span-8 space-y-8">
+                {/* ---------------- STEP 1: Request type (Image 1) ---------------- */}
+                {step === 1 && (
+                  <div className="space-y-8">
+                    {/* Card 1: What would you like to do? */}
+                    <div className="bg-white rounded-[32px] p-6 sm:p-10 border border-[#E5E3E0] shadow-sm space-y-6">
+                      <div className="space-y-1">
+                        <h3
+                          className="text-2xl font-semibold text-[#1C1C1C] tracking-tight"
+                          style={{ fontFamily: "var(--font-manrope)" }}
+                        >
+                          What would you like to do?
+                        </h3>
+                        <label className="text-sm font-medium text-[#6E6B68] block">
+                          Choose one option *
+                        </label>
+                      </div>
+
+                      {/* 2 Side-by-Side Option Cards */}
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        {/* Sell my property */}
+                        <button
+                          type="button"
+                          onClick={() => setRequestType("Sell my property")}
+                          className={`p-6 rounded-2xl border text-left flex flex-col justify-between gap-4 transition-all cursor-pointer bg-white ${
+                            requestType === "Sell my property"
+                              ? "border-2 border-[#D10101] shadow-xs"
+                              : "border-[#E5E3E0] hover:border-[#1C1C1C]"
+                          }`}
+                        >
+                          <div className="flex items-center justify-between w-full">
+                            <div className="w-12 h-12 rounded-full flex items-center justify-center bg-[#F8F7F5] text-[#1C1C1C]">
+                              <Tag size={20} />
+                            </div>
+                            <div
+                              className={`w-5 h-5 rounded-full flex items-center justify-center border-2 ${
+                                requestType === "Sell my property"
+                                  ? "border-[#D10101] bg-[#D10101]"
+                                  : "border-[#D1D0CE] bg-white"
+                              }`}
+                            >
+                              {requestType === "Sell my property" && (
+                                <div className="w-2 h-2 rounded-full bg-white" />
+                              )}
+                            </div>
+                          </div>
+                          <div className="space-y-1.5">
+                            <span className="font-semibold text-base text-[#1C1C1C] block">
+                              Sell my property
+                            </span>
+                            <p className="text-xs text-[#6E6B68] leading-relaxed">
+                              Find the right buyer for your house, apartment or plot with the support of our team.
+                            </p>
+                          </div>
+                        </button>
+
+                        {/* Rent out my property */}
+                        <button
+                          type="button"
+                          onClick={() => setRequestType("Rent out my property")}
+                          className={`p-6 rounded-2xl border text-left flex flex-col justify-between gap-4 transition-all cursor-pointer bg-white ${
+                            requestType === "Rent out my property"
+                              ? "border-2 border-[#D10101] shadow-xs"
+                              : "border-[#E5E3E0] hover:border-[#1C1C1C]"
+                          }`}
+                        >
+                          <div className="flex items-center justify-between w-full">
+                            <div className="w-12 h-12 rounded-full flex items-center justify-center bg-[#F8F7F5] text-[#1C1C1C]">
+                              <KeyRound size={20} />
+                            </div>
+                            <div
+                              className={`w-5 h-5 rounded-full flex items-center justify-center border-2 ${
+                                requestType === "Rent out my property"
+                                  ? "border-[#D10101] bg-[#D10101]"
+                                  : "border-[#D1D0CE] bg-white"
+                              }`}
+                            >
+                              {requestType === "Rent out my property" && (
+                                <div className="w-2 h-2 rounded-full bg-white" />
+                              )}
+                            </div>
+                          </div>
+                          <div className="space-y-1.5">
+                            <span className="font-semibold text-base text-[#1C1C1C] block">
+                              Rent out my property
+                            </span>
+                            <p className="text-xs text-[#6E6B68] leading-relaxed">
+                              Find suitable tenants for your property with the support of our team.
+                            </p>
+                          </div>
+                        </button>
+                      </div>
+                    </div>
+
+                    {/* Card 2: How it works */}
+                    <div className="bg-white rounded-[32px] p-6 sm:p-10 border border-[#E5E3E0] shadow-sm space-y-6">
+                      <h3
+                        className="text-2xl font-semibold text-[#1C1C1C] tracking-tight"
+                        style={{ fontFamily: "var(--font-manrope)" }}
+                      >
+                        How it works
+                      </h3>
+                      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <div className="space-y-2">
+                          <div className="w-8 h-8 rounded-full bg-[#FFF1F1] text-[#D10101] font-bold text-sm flex items-center justify-center">
+                            1
+                          </div>
+                          <h4 className="font-semibold text-sm text-[#1C1C1C]">
+                            Share your property details
+                          </h4>
+                          <p className="text-xs text-[#6E6B68] leading-relaxed">
+                            Tell us about your property and upload photos or documents if available.
+                          </p>
+                        </div>
+                        <div className="space-y-2">
+                          <div className="w-8 h-8 rounded-full bg-[#FFF1F1] text-[#D10101] font-bold text-sm flex items-center justify-center">
+                            2
+                          </div>
+                          <h4 className="font-semibold text-sm text-[#1C1C1C]">
+                            Initial consultation & valuation
+                          </h4>
+                          <p className="text-xs text-[#6E6B68] leading-relaxed">
+                            Our team will review your details, discuss pricing with you and plan the marketing strategy.
+                          </p>
+                        </div>
+                        <div className="space-y-2">
+                          <div className="w-8 h-8 rounded-full bg-[#FFF1F1] text-[#D10101] font-bold text-sm flex items-center justify-center">
+                            3
+                          </div>
+                          <h4 className="font-semibold text-sm text-[#1C1C1C]">
+                            Professional marketing & closing
+                          </h4>
+                          <p className="text-xs text-[#6E6B68] leading-relaxed">
+                            We create an exposé, coordinate viewings with verified prospects and guide you through to the contract.
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Navigation */}
+                    <div className="pt-2">
+                      <button
+                        type="button"
+                        onClick={handleContinue}
+                        className="h-12 px-8 rounded-full bg-[#D10101] hover:bg-[#B50000] text-white text-sm font-semibold flex items-center gap-2 shadow-sm transition-all cursor-pointer"
+                      >
+                        <span>Continue</span>
+                        <ArrowRight size={16} />
+                      </button>
+                    </div>
+                  </div>
+                )}
+
+                {/* ---------------- STEP 2: Property details (Images 2 & 3) ---------------- */}
+                {step === 2 && (
+                  <div className="space-y-8">
+                    {/* Card 1: Property details */}
+                    <div className="bg-white rounded-[32px] p-6 sm:p-10 border border-[#E5E3E0] shadow-sm space-y-6">
+                      <h3
+                        className="text-2xl font-semibold text-[#1C1C1C] tracking-tight"
+                        style={{ fontFamily: "var(--font-manrope)" }}
+                      >
+                        Property details
+                      </h3>
+
+                      {/* Property Type Dropdown */}
+                      <div className="space-y-2">
+                        <label className="text-sm font-medium text-[#1C1C1C] block">
+                          Property Type *
+                        </label>
+                        <select
+                          value={propertyType}
+                          onChange={(e) => {
+                            setPropertyType(e.target.value);
+                            if (errors.propertyType) {
+                              setErrors((prev) => ({ ...prev, propertyType: "" }));
+                            }
+                          }}
+                          className={`w-full h-12 px-4 rounded-xl border bg-white text-sm text-[#1C1C1C] focus:outline-none transition-colors ${
+                            errors.propertyType
+                              ? "border-[#D10101] bg-[#FFF1F1]"
+                              : "border-[#E5E3E0] focus:border-[#D10101]"
+                          }`}
+                        >
+                          {PROPERTY_TYPE_OPTIONS.map((opt, i) => (
+                            <option key={i} value={opt} disabled={i === 0}>
+                              {opt}
+                            </option>
+                          ))}
+                        </select>
+                        {errors.propertyType && (
+                          <p className="text-xs text-[#D10101] font-medium">{errors.propertyType}</p>
+                        )}
+                      </div>
+
+                      {/* Property Address */}
+                      <div className="space-y-2">
+                        <label className="text-sm font-medium text-[#1C1C1C] block">
+                          Property Address *
+                        </label>
+                        <div className="relative">
+                          <MapPin
+                            size={16}
+                            className="absolute left-4 top-1/2 -translate-y-1/2 text-[#8E8B85]"
+                          />
+                          <input
+                            type="text"
+                            value={address}
+                            onChange={(e) => {
+                              setAddress(e.target.value);
+                              if (errors.address) setErrors((prev) => ({ ...prev, address: "" }));
+                            }}
+                            placeholder="Street, house number, postcode, city"
+                            className={`w-full h-12 pl-11 pr-4 rounded-xl border bg-white text-sm text-[#1C1C1C] placeholder:text-[#8E8B85] focus:outline-none transition-colors ${
+                              errors.address
+                                ? "border-[#D10101] bg-[#FFF1F1]"
+                                : "border-[#E5E3E0] focus:border-[#D10101]"
+                            }`}
+                          />
+                        </div>
+                        {errors.address && (
+                          <p className="text-xs text-[#D10101] font-medium">{errors.address}</p>
+                        )}
+                      </div>
+
+                      {/* Living Area, Plot Area, Number of Rooms in 3 columns */}
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
+                        <div className="space-y-2">
+                          <label className="text-sm font-medium text-[#1C1C1C] block">
+                            Living Area *
+                          </label>
+                          <input
+                            type="text"
+                            value={livingArea}
+                            onChange={(e) => {
+                              setLivingArea(e.target.value);
+                              if (errors.livingArea) setErrors((prev) => ({ ...prev, livingArea: "" }));
+                            }}
+                            placeholder="Area in m²"
+                            className={`w-full h-12 px-4 rounded-xl border bg-white text-sm text-[#1C1C1C] placeholder:text-[#8E8B85] focus:outline-none transition-colors ${
+                              errors.livingArea
+                                ? "border-[#D10101] bg-[#FFF1F1]"
+                                : "border-[#E5E3E0] focus:border-[#D10101]"
+                            }`}
+                          />
+                          {errors.livingArea && (
+                            <p className="text-xs text-[#D10101] font-medium">{errors.livingArea}</p>
+                          )}
+                        </div>
+
+                        <div className="space-y-2">
+                          <label className="text-sm font-medium text-[#1C1C1C] block">
+                            Plot Area
+                          </label>
+                          <input
+                            type="text"
+                            value={plotArea}
+                            onChange={(e) => setPlotArea(e.target.value)}
+                            placeholder="Area in m²"
+                            className="w-full h-12 px-4 rounded-xl border border-[#E5E3E0] bg-white text-sm text-[#1C1C1C] placeholder:text-[#8E8B85] focus:outline-none focus:border-[#D10101] transition-colors"
+                          />
+                        </div>
+
+                        <div className="space-y-2">
+                          <label className="text-sm font-medium text-[#1C1C1C] block">
+                            Number of Rooms *
+                          </label>
+                          <input
+                            type="text"
+                            value={rooms}
+                            onChange={(e) => {
+                              setRooms(e.target.value);
+                              if (errors.rooms) setErrors((prev) => ({ ...prev, rooms: "" }));
+                            }}
+                            placeholder="e.g. 4"
+                            className={`w-full h-12 px-4 rounded-xl border bg-white text-sm text-[#1C1C1C] placeholder:text-[#8E8B85] focus:outline-none transition-colors ${
+                              errors.rooms
+                                ? "border-[#D10101] bg-[#FFF1F1]"
+                                : "border-[#E5E3E0] focus:border-[#D10101]"
+                            }`}
+                          />
+                          {errors.rooms && (
+                            <p className="text-xs text-[#D10101] font-medium">{errors.rooms}</p>
+                          )}
+                        </div>
+                      </div>
+
+                      {/* Year Built & Property Condition in 2 columns */}
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                        <div className="space-y-2">
+                          <label className="text-sm font-medium text-[#1C1C1C] block">
+                            Year Built *
+                          </label>
+                          <input
+                            type="text"
+                            value={yearBuilt}
+                            onChange={(e) => {
+                              setYearBuilt(e.target.value);
+                              if (errors.yearBuilt) setErrors((prev) => ({ ...prev, yearBuilt: "" }));
+                            }}
+                            placeholder="e.g. 1998"
+                            className={`w-full h-12 px-4 rounded-xl border bg-white text-sm text-[#1C1C1C] placeholder:text-[#8E8B85] focus:outline-none transition-colors ${
+                              errors.yearBuilt
+                                ? "border-[#D10101] bg-[#FFF1F1]"
+                                : "border-[#E5E3E0] focus:border-[#D10101]"
+                            }`}
+                          />
+                          {errors.yearBuilt && (
+                            <p className="text-xs text-[#D10101] font-medium">{errors.yearBuilt}</p>
+                          )}
+                        </div>
+
+                        <div className="space-y-2">
+                          <label className="text-sm font-medium text-[#1C1C1C] block">
+                            Property Condition *
+                          </label>
+                          <select
+                            value={condition}
+                            onChange={(e) => {
+                              setCondition(e.target.value);
+                              if (errors.condition) setErrors((prev) => ({ ...prev, condition: "" }));
+                            }}
+                            className={`w-full h-12 px-4 rounded-xl border bg-white text-sm text-[#1C1C1C] focus:outline-none transition-colors ${
+                              errors.condition
+                                ? "border-[#D10101] bg-[#FFF1F1]"
+                                : "border-[#E5E3E0] focus:border-[#D10101]"
+                            }`}
+                          >
+                            {PROPERTY_CONDITIONS.map((cond, idx) => (
+                              <option key={idx} value={cond} disabled={idx === 0}>
+                                {cond}
+                              </option>
+                            ))}
+                          </select>
+                          {errors.condition && (
+                            <p className="text-xs text-[#D10101] font-medium">{errors.condition}</p>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Card 2: Additional information */}
+                    <div className="bg-white rounded-[32px] p-6 sm:p-10 border border-[#E5E3E0] shadow-sm space-y-4">
+                      <h3
+                        className="text-2xl font-semibold text-[#1C1C1C] tracking-tight"
+                        style={{ fontFamily: "var(--font-manrope)" }}
+                      >
+                        Additional information
+                      </h3>
+
+                      <div className="space-y-1.5">
+                        <label className="text-sm font-medium text-[#1C1C1C] block">
+                          Additional Information
+                        </label>
+                        <textarea
+                          rows={4}
+                          value={additionalInfo}
+                          onChange={(e) => setAdditionalInfo(e.target.value)}
+                          placeholder="Tell us anything else we should know, such as recent renovations, special features or your preferred timeline."
+                          className="w-full p-4 rounded-xl border border-[#E5E3E0] bg-white text-sm text-[#1C1C1C] placeholder:text-[#8E8B85] focus:outline-none focus:border-[#D10101] resize-y"
+                        />
+                        <p className="text-xs text-[#8E8B85]">Optional</p>
+                      </div>
+                    </div>
+
+                    {/* Navigation Buttons */}
+                    <div className="space-y-3 pt-2">
+                      <div className="flex items-center gap-3.5">
+                        <button
+                          type="button"
+                          onClick={handleBack}
+                          className="h-12 px-8 rounded-full border border-[#1C1C1C] bg-white hover:bg-[#F8F7F5] text-[#1C1C1C] text-sm font-semibold flex items-center gap-2 transition-colors cursor-pointer"
+                        >
+                          <ArrowLeft size={16} />
+                          <span>Previous Step</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={handleContinue}
+                          className="h-12 px-8 rounded-full bg-[#D10101] hover:bg-[#B50000] text-white text-sm font-semibold flex items-center gap-2 shadow-sm transition-all cursor-pointer"
+                        >
+                          <span>Continue</span>
+                          <ArrowRight size={16} />
+                        </button>
+                      </div>
+                      <p className="text-xs text-[#8E8B85]">All fields marked * are required.</p>
+                    </div>
+                  </div>
+                )}
+
+                {/* ---------------- STEP 3: Photos, Documents & Contact (Images 4, 5, 6) ---------------- */}
+                {step === 3 && (
+                  <div className="space-y-8">
+                    {/* Card 1: Photos & documents */}
+                    <div className="bg-white rounded-[32px] p-6 sm:p-10 border border-[#E5E3E0] shadow-sm space-y-8">
+                      <h3
+                        className="text-2xl font-semibold text-[#1C1C1C] tracking-tight"
+                        style={{ fontFamily: "var(--font-manrope)" }}
+                      >
+                        Photos & documents
+                      </h3>
+
+                      {/* Upload 1: Property Photos */}
+                      <div className="space-y-2">
+                        <div className="space-y-0.5">
+                          <label className="text-sm font-medium text-[#1C1C1C] block">
+                            Property Photos
+                          </label>
+                          <p className="text-xs text-[#8E8B85]">
+                            Optional · Photos help our team get a first impression of your property.
+                          </p>
+                        </div>
+                        <div className="border-2 border-dashed border-[#E5E3E0] hover:border-[#1C1C1C] rounded-2xl p-6 bg-white flex flex-col sm:flex-row items-center justify-between gap-4 transition-colors">
+                          <input
+                            type="file"
+                            ref={photoInputRef}
+                            multiple
+                            accept="image/*"
+                            onChange={handlePhotoUpload}
+                            className="hidden"
+                          />
+                          <div className="flex items-center gap-3.5">
+                            <div className="w-10 h-10 rounded-full border border-[#E5E3E0] flex items-center justify-center text-[#6E6B68] bg-[#F8F7F5] shrink-0">
+                              <Upload size={18} />
+                            </div>
+                            <div className="space-y-0.5 text-left">
+                              <p className="text-sm font-medium text-[#1C1C1C]">
+                                Drag a file here or choose a file to upload.
+                              </p>
+                              <p className="text-xs text-[#8E8B85]">
+                                {photos.length === 0
+                                  ? "No file selected."
+                                  : `${photos.length} file(s) selected`}
+                              </p>
+                            </div>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => photoInputRef.current?.click()}
+                            className="h-10 px-5 rounded-full border border-[#1C1C1C] bg-white hover:bg-[#F8F7F5] text-xs font-semibold text-[#1C1C1C] transition-colors cursor-pointer shrink-0"
+                          >
+                            Choose File
+                          </button>
+                        </div>
+                        {photos.length > 0 && (
+                          <div className="space-y-1.5 pt-1">
+                            {photos.map((p) => (
+                              <div
+                                key={p.id}
+                                className="flex items-center justify-between p-2.5 rounded-xl bg-[#F8F7F5] border border-[#E5E3E0] text-xs"
+                              >
+                                <span className="truncate text-[#1C1C1C] font-medium">
+                                  {p.name} ({p.size})
+                                </span>
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    setPhotos((prev) => prev.filter((item) => item.id !== p.id))
+                                  }
+                                  className="text-[#8E8B85] hover:text-[#D10101] p-1"
+                                >
+                                  <Trash2 size={13} />
+                                </button>
+                              </div>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Upload 2: Floor Plans & Other Documents */}
+                      <div className="space-y-2 pt-2">
+                        <div className="space-y-0.5">
+                          <label className="text-sm font-medium text-[#1C1C1C] block">
+                            Floor Plans & Other Documents
+                          </label>
+                          <p className="text-xs text-[#8E8B85]">
+                            Optional · For example floor plans or an energy certificate.
+                          </p>
+                        </div>
+                        <div className="border-2 border-dashed border-[#E5E3E0] hover:border-[#1C1C1C] rounded-2xl p-6 bg-white flex flex-col sm:flex-row items-center justify-between gap-4 transition-colors">
+                          <input
+                            type="file"
+                            ref={docInputRef}
+                            multiple
+                            accept=".pdf,.png,.jpg,.jpeg"
+                            onChange={handleDocUpload}
+                            className="hidden"
+                          />
+                          <div className="flex items-center gap-3.5">
+                            <div className="w-10 h-10 rounded-full border border-[#E5E3E0] flex items-center justify-center text-[#6E6B68] bg-[#F8F7F5] shrink-0">
+                              <Upload size={18} />
+                            </div>
+                            <div className="space-y-0.5 text-left">
+                              <p className="text-sm font-medium text-[#1C1C1C]">
+                                Drag a file here or choose a file to upload.
+                              </p>
+                              <p className="text-xs text-[#8E8B85]">
+                                {documents.length === 0
+                                  ? "No file selected."
+                                  : `${documents.length} file(s) selected`}
+                              </p>
+                            </div>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => docInputRef.current?.click()}
+                            className="h-10 px-5 rounded-full border border-[#1C1C1C] bg-white hover:bg-[#F8F7F5] text-xs font-semibold text-[#1C1C1C] transition-colors cursor-pointer shrink-0"
+                          >
+                            Choose File
+                          </button>
+                        </div>
+                        {documents.length > 0 && (
+                          <div className="space-y-1.5 pt-1">
+                            {documents.map((d) => (
+                              <div
+                                key={d.id}
+                                className="flex items-center justify-between p-2.5 rounded-xl bg-[#F8F7F5] border border-[#E5E3E0] text-xs"
+                              >
+                                <span className="truncate text-[#1C1C1C] font-medium">
+                                  {d.name} ({d.size})
+                                </span>
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    setDocuments((prev) => prev.filter((item) => item.id !== d.id))
+                                  }
+                                  className="text-[#8E8B85] hover:text-[#D10101] p-1"
+                                >
+                                  <Trash2 size={13} />
+                                </button>
+                              </div>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* Card 2: Your contact details */}
+                    <div className="bg-white rounded-[32px] p-6 sm:p-10 border border-[#E5E3E0] shadow-sm space-y-6">
+                      <h3
+                        className="text-2xl font-semibold text-[#1C1C1C] tracking-tight"
+                        style={{ fontFamily: "var(--font-manrope)" }}
+                      >
+                        Your contact details
+                      </h3>
+
+                      {/* Full Name */}
+                      <div className="space-y-2">
+                        <label className="text-sm font-medium text-[#1C1C1C] block">
+                          Full Name *
+                        </label>
+                        <div className="relative">
+                          <span className="absolute left-4 top-1/2 -translate-y-1/2 text-[#8E8B85]">
+                            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                            </svg>
+                          </span>
+                          <input
+                            type="text"
+                            value={fullName}
+                            onChange={(e) => {
+                              setFullName(e.target.value);
+                              if (errors.fullName) setErrors((prev) => ({ ...prev, fullName: "" }));
+                            }}
+                            placeholder="First and last name"
+                            className={`w-full h-12 pl-11 pr-4 rounded-xl border bg-white text-sm text-[#1C1C1C] placeholder:text-[#8E8B85] focus:outline-none transition-colors ${
+                              errors.fullName
+                                ? "border-[#D10101] bg-[#FFF1F1]"
+                                : "border-[#E5E3E0] focus:border-[#D10101]"
+                            }`}
+                          />
+                        </div>
+                        {errors.fullName && (
+                          <p className="text-xs text-[#D10101] font-medium">{errors.fullName}</p>
+                        )}
+                      </div>
+
+                      {/* Email Address & Phone Number in 2 columns */}
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                        <div className="space-y-2">
+                          <label className="text-sm font-medium text-[#1C1C1C] block">
+                            Email Address *
+                          </label>
+                          <div className="relative">
+                            <Mail
+                              size={16}
+                              className="absolute left-4 top-1/2 -translate-y-1/2 text-[#8E8B85]"
+                            />
+                            <input
+                              type="email"
+                              value={email}
+                              onChange={(e) => {
+                                setEmail(e.target.value);
+                                if (errors.email) setErrors((prev) => ({ ...prev, email: "" }));
+                              }}
+                              placeholder="name@example.com"
+                              className={`w-full h-12 pl-11 pr-4 rounded-xl border bg-white text-sm text-[#1C1C1C] placeholder:text-[#8E8B85] focus:outline-none transition-colors ${
+                                errors.email
+                                  ? "border-[#D10101] bg-[#FFF1F1]"
+                                  : "border-[#E5E3E0] focus:border-[#D10101]"
+                              }`}
+                            />
+                          </div>
+                          {errors.email && (
+                            <p className="text-xs text-[#D10101] font-medium">{errors.email}</p>
+                          )}
+                        </div>
+
+                        <div className="space-y-2">
+                          <label className="text-sm font-medium text-[#1C1C1C] block">
+                            Phone Number *
+                          </label>
+                          <div className="relative">
+                            <Phone
+                              size={16}
+                              className="absolute left-4 top-1/2 -translate-y-1/2 text-[#8E8B85]"
+                            />
+                            <input
+                              type="tel"
+                              value={phone}
+                              onChange={(e) => {
+                                setPhone(e.target.value);
+                                if (errors.phone) setErrors((prev) => ({ ...prev, phone: "" }));
+                              }}
+                              placeholder="+49"
+                              className={`w-full h-12 pl-11 pr-4 rounded-xl border bg-white text-sm text-[#1C1C1C] placeholder:text-[#8E8B85] focus:outline-none transition-colors ${
+                                errors.phone
+                                  ? "border-[#D10101] bg-[#FFF1F1]"
+                                  : "border-[#E5E3E0] focus:border-[#D10101]"
+                              }`}
+                            />
+                          </div>
+                          {errors.phone && (
+                            <p className="text-xs text-[#D10101] font-medium">{errors.phone}</p>
+                          )}
+                        </div>
+                      </div>
+
+                      {/* Preferred Contact Method */}
+                      <div className="space-y-2 pt-2">
+                        <label className="text-sm font-medium text-[#1C1C1C] block">
+                          Preferred Contact Method *
+                        </label>
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                          {/* Phone */}
+                          <button
+                            type="button"
+                            onClick={() => setPreferredContactMethod("Phone")}
+                            className={`p-4 rounded-2xl border text-left flex items-center justify-between transition-all cursor-pointer bg-white ${
+                              preferredContactMethod === "Phone"
+                                ? "border-2 border-[#D10101] shadow-xs"
+                                : "border-[#E5E3E0] hover:border-[#1C1C1C]"
+                            }`}
+                          >
+                            <div className="flex items-center gap-3">
+                              <div className="w-10 h-10 rounded-full flex items-center justify-center bg-[#F8F7F5] text-[#1C1C1C]">
+                                <Phone size={18} />
+                              </div>
+                              <span className="font-semibold text-sm text-[#1C1C1C]">Phone</span>
+                            </div>
+                            <div
+                              className={`w-5 h-5 rounded-full flex items-center justify-center border-2 ${
+                                preferredContactMethod === "Phone"
+                                  ? "border-[#D10101] bg-[#D10101]"
+                                  : "border-[#D1D0CE] bg-white"
+                              }`}
+                            >
+                              {preferredContactMethod === "Phone" && (
+                                <div className="w-2 h-2 rounded-full bg-white" />
+                              )}
+                            </div>
+                          </button>
+
+                          {/* WhatsApp */}
+                          <button
+                            type="button"
+                            onClick={() => setPreferredContactMethod("WhatsApp")}
+                            className={`p-4 rounded-2xl border text-left flex items-center justify-between transition-all cursor-pointer bg-white ${
+                              preferredContactMethod === "WhatsApp"
+                                ? "border-2 border-[#D10101] shadow-xs"
+                                : "border-[#E5E3E0] hover:border-[#1C1C1C]"
+                            }`}
+                          >
+                            <div className="flex items-center gap-3">
+                              <div className="w-10 h-10 rounded-full flex items-center justify-center bg-[#F8F7F5] text-[#1C1C1C]">
+                                <MessageSquare size={18} />
+                              </div>
+                              <span className="font-semibold text-sm text-[#1C1C1C]">WhatsApp</span>
+                            </div>
+                            <div
+                              className={`w-5 h-5 rounded-full flex items-center justify-center border-2 ${
+                                preferredContactMethod === "WhatsApp"
+                                  ? "border-[#D10101] bg-[#D10101]"
+                                  : "border-[#D1D0CE] bg-white"
+                              }`}
+                            >
+                              {preferredContactMethod === "WhatsApp" && (
+                                <div className="w-2 h-2 rounded-full bg-white" />
+                              )}
+                            </div>
+                          </button>
+
+                          {/* Email */}
+                          <button
+                            type="button"
+                            onClick={() => setPreferredContactMethod("Email")}
+                            className={`p-4 rounded-2xl border text-left flex items-center justify-between transition-all cursor-pointer bg-white ${
+                              preferredContactMethod === "Email"
+                                ? "border-2 border-[#D10101] shadow-xs"
+                                : "border-[#E5E3E0] hover:border-[#1C1C1C]"
+                            }`}
+                          >
+                            <div className="flex items-center gap-3">
+                              <div className="w-10 h-10 rounded-full flex items-center justify-center bg-[#FFF1F1] text-[#D10101]">
+                                <Mail size={18} />
+                              </div>
+                              <span className="font-semibold text-sm text-[#1C1C1C]">Email</span>
+                            </div>
+                            <div
+                              className={`w-5 h-5 rounded-full flex items-center justify-center border-2 ${
+                                preferredContactMethod === "Email"
+                                  ? "border-[#D10101] bg-[#D10101]"
+                                  : "border-[#D1D0CE] bg-white"
+                              }`}
+                            >
+                              {preferredContactMethod === "Email" && (
+                                <div className="w-2 h-2 rounded-full bg-white" />
+                              )}
+                            </div>
+                          </button>
+                        </div>
+                        <p className="text-xs text-[#8E8B85]">
+                          Choose how you would like our team to contact you.
+                        </p>
+                      </div>
+                    </div>
+
+                    {/* Navigation Buttons */}
+                    <div className="space-y-3 pt-2">
+                      <div className="flex items-center gap-3.5">
+                        <button
+                          type="button"
+                          onClick={handleBack}
+                          className="h-12 px-8 rounded-full border border-[#1C1C1C] bg-white hover:bg-[#F8F7F5] text-[#1C1C1C] text-sm font-semibold flex items-center gap-2 transition-colors cursor-pointer"
+                        >
+                          <ArrowLeft size={16} />
+                          <span>Previous Step</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={handleContinue}
+                          className="h-12 px-8 rounded-full bg-[#D10101] hover:bg-[#B50000] text-white text-sm font-semibold flex items-center gap-2 shadow-sm transition-all cursor-pointer"
+                        >
+                          <span>Continue to Review</span>
+                          <ArrowRight size={16} />
+                        </button>
+                      </div>
+                      <p className="text-xs text-[#8E8B85]">All fields marked * are required.</p>
+                    </div>
+                  </div>
+                )}
+
+                {/* ---------------- STEP 4: Review Your Request (Images 7, 8, 9, 10) ---------------- */}
+                {step === 4 && (
+                  <div className="space-y-6">
+                    {/* Info Alert Box */}
+                    <div className="p-4 rounded-2xl border border-[#E5E3E0] bg-white flex items-center gap-3 text-sm text-[#1C1C1C]">
+                      <div className="w-5 h-5 rounded-full border-[1.5px] border-[#3B82F6] text-[#3B82F6] flex items-center justify-center font-bold text-xs shrink-0">
+                        i
+                      </div>
+                      <span>
+                        After you send your request, our team will review your details and contact you to discuss the next steps.
+                      </span>
+                    </div>
+
+                    {/* 1. Request type */}
+                    <div className="bg-white rounded-2xl p-6 border border-[#E5E3E0] shadow-xs space-y-3">
+                      <div className="flex items-center justify-between">
+                        <h4 className="font-semibold text-lg text-[#1C1C1C]">Request type</h4>
+                        <button
+                          type="button"
+                          onClick={() => handleEditTargetStep(1)}
+                          className="text-[#D10101] hover:text-[#B50000] text-sm font-semibold flex items-center gap-1 cursor-pointer"
+                        >
+                          <Edit3 size={15} />
+                          <span>Edit</span>
+                        </button>
+                      </div>
+                      <div className="border-t border-[#F0EEEB] pt-3 flex items-center justify-between text-sm">
+                        <span className="text-[#8E8B85]">Request type</span>
+                        <span className="font-semibold text-[#1C1C1C]">{requestType}</span>
+                      </div>
+                    </div>
+
+                    {/* 2. Property details */}
+                    <div className="bg-white rounded-2xl p-6 border border-[#E5E3E0] shadow-xs space-y-3">
+                      <div className="flex items-center justify-between">
+                        <h4 className="font-semibold text-lg text-[#1C1C1C]">Property details</h4>
+                        <button
+                          type="button"
+                          onClick={() => handleEditTargetStep(2)}
+                          className="text-[#D10101] hover:text-[#B50000] text-sm font-semibold flex items-center gap-1 cursor-pointer"
+                        >
+                          <Edit3 size={15} />
+                          <span>Edit</span>
+                        </button>
+                      </div>
+                      <div className="border-t border-[#F0EEEB] divide-y divide-[#F0EEEB] text-sm">
+                        <div className="py-2.5 flex items-center justify-between">
+                          <span className="text-[#8E8B85]">Property Type</span>
+                          <span className="font-semibold text-[#1C1C1C]">{propertyType}</span>
+                        </div>
+                        <div className="py-2.5 flex items-center justify-between">
+                          <span className="text-[#8E8B85]">Property Address</span>
+                          <span className="font-semibold text-[#1C1C1C]">{address || "—"}</span>
+                        </div>
+                        <div className="py-2.5 flex items-center justify-between">
+                          <span className="text-[#8E8B85]">Living Area</span>
+                          <span className="font-semibold text-[#1C1C1C]">
+                            {livingArea ? `${livingArea} m²` : "—"}
+                          </span>
+                        </div>
+                        <div className="py-2.5 flex items-center justify-between">
+                          <span className="text-[#8E8B85]">Plot Area</span>
+                          <span className="font-semibold text-[#1C1C1C]">
+                            {plotArea ? `${plotArea} m²` : "—"}
+                          </span>
+                        </div>
+                        <div className="py-2.5 flex items-center justify-between">
+                          <span className="text-[#8E8B85]">Number of Rooms</span>
+                          <span className="font-semibold text-[#1C1C1C]">{rooms || "—"}</span>
+                        </div>
+                        <div className="py-2.5 flex items-center justify-between">
+                          <span className="text-[#8E8B85]">Year Built</span>
+                          <span className="font-semibold text-[#1C1C1C]">{yearBuilt || "—"}</span>
+                        </div>
+                        <div className="py-2.5 flex items-center justify-between">
+                          <span className="text-[#8E8B85]">Property Condition</span>
+                          <span className="font-semibold text-[#1C1C1C]">{condition}</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* 3. Additional information */}
+                    <div className="bg-white rounded-2xl p-6 border border-[#E5E3E0] shadow-xs space-y-3">
+                      <div className="flex items-center justify-between">
+                        <h4 className="font-semibold text-lg text-[#1C1C1C]">
+                          Additional information
+                        </h4>
+                        <button
+                          type="button"
+                          onClick={() => handleEditTargetStep(2)}
+                          className="text-[#D10101] hover:text-[#B50000] text-sm font-semibold flex items-center gap-1 cursor-pointer"
+                        >
+                          <Edit3 size={15} />
+                          <span>Edit</span>
+                        </button>
+                      </div>
+                      <div className="border-t border-[#F0EEEB] pt-3 flex flex-col sm:flex-row sm:items-center justify-between text-sm gap-1">
+                        <span className="text-[#8E8B85]">Additional Information</span>
+                        <span className="font-semibold text-[#1C1C1C] text-right max-w-md">
+                          {additionalInfo || "None"}
+                        </span>
+                      </div>
+                    </div>
+
+                    {/* 4. Photos & documents */}
+                    <div className="bg-white rounded-2xl p-6 border border-[#E5E3E0] shadow-xs space-y-3">
+                      <div className="flex items-center justify-between">
+                        <h4 className="font-semibold text-lg text-[#1C1C1C]">Photos & documents</h4>
+                        <button
+                          type="button"
+                          onClick={() => handleEditTargetStep(3)}
+                          className="text-[#D10101] hover:text-[#B50000] text-sm font-semibold flex items-center gap-1 cursor-pointer"
+                        >
+                          <Edit3 size={15} />
+                          <span>Edit</span>
+                        </button>
+                      </div>
+                      <div className="border-t border-[#F0EEEB] divide-y divide-[#F0EEEB] text-sm">
+                        <div className="py-2.5 flex items-center justify-between">
+                          <span className="text-[#8E8B85]">Property Photos</span>
+                          <span className="font-semibold text-[#1C1C1C] truncate max-w-xs">
+                            {photos.length > 0 ? photos.map((p) => p.name).join(", ") : "None uploaded"}
+                          </span>
+                        </div>
+                        <div className="py-2.5 flex items-center justify-between">
+                          <span className="text-[#8E8B85]">Floor Plans & Other Documents</span>
+                          <span className="font-semibold text-[#1C1C1C] truncate max-w-xs">
+                            {documents.length > 0 ? documents.map((d) => d.name).join(", ") : "None uploaded"}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* 5. Contact details */}
+                    <div className="bg-white rounded-2xl p-6 border border-[#E5E3E0] shadow-xs space-y-3">
+                      <div className="flex items-center justify-between">
+                        <h4 className="font-semibold text-lg text-[#1C1C1C]">Contact details</h4>
+                        <button
+                          type="button"
+                          onClick={() => handleEditTargetStep(3)}
+                          className="text-[#D10101] hover:text-[#B50000] text-sm font-semibold flex items-center gap-1 cursor-pointer"
+                        >
+                          <Edit3 size={15} />
+                          <span>Edit</span>
+                        </button>
+                      </div>
+                      <div className="border-t border-[#F0EEEB] divide-y divide-[#F0EEEB] text-sm">
+                        <div className="py-2.5 flex items-center justify-between">
+                          <span className="text-[#8E8B85]">Full Name</span>
+                          <span className="font-semibold text-[#1C1C1C]">{fullName || "—"}</span>
+                        </div>
+                        <div className="py-2.5 flex items-center justify-between">
+                          <span className="text-[#8E8B85]">Email Address</span>
+                          <span className="font-semibold text-[#1C1C1C]">{email || "—"}</span>
+                        </div>
+                        <div className="py-2.5 flex items-center justify-between">
+                          <span className="text-[#8E8B85]">Phone Number</span>
+                          <span className="font-semibold text-[#1C1C1C]">{phone || "—"}</span>
+                        </div>
+                        <div className="py-2.5 flex items-center justify-between">
+                          <span className="text-[#8E8B85]">Preferred Contact Method</span>
+                          <span className="font-semibold text-[#1C1C1C]">{preferredContactMethod}</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Navigation Buttons */}
+                    <div className="space-y-3 pt-4">
+                      <div className="flex items-center gap-3.5">
+                        <button
+                          type="button"
+                          onClick={handleBack}
+                          className="h-12 px-8 rounded-full border border-[#1C1C1C] bg-white hover:bg-[#F8F7F5] text-[#1C1C1C] text-sm font-semibold flex items-center gap-2 transition-colors cursor-pointer"
+                        >
+                          <ArrowLeft size={16} />
+                          <span>Previous Step</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={handleContinue}
+                          className="h-12 px-8 rounded-full bg-[#D10101] hover:bg-[#B50000] text-white text-sm font-semibold flex items-center gap-2 shadow-sm transition-all cursor-pointer"
+                        >
+                          <span>Submit Property Request</span>
+                          <ArrowRight size={16} />
+                        </button>
+                      </div>
+                      <p className="text-xs text-[#8E8B85]">
+                        Your property is not published automatically. Our office arranges the listing only after all agreements are in place.
+                      </p>
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {/* Sticky Sidebar Area (4 Cols) */}
+              <div className="lg:col-span-4 sticky top-36 space-y-6">
+                <div className="bg-white rounded-[32px] p-6 sm:p-8 border border-[#E5E3E0] shadow-sm space-y-6">
+                  <div className="flex items-center justify-between border-b border-[#E5E3E0] pb-4">
+                    <h3
+                      className="text-lg font-bold text-[#1C1C1C]"
+                      style={{ fontFamily: "var(--font-manrope)" }}
+                    >
+                      Your Request
+                    </h3>
+                    <span className="px-3 py-1 rounded-full text-xs font-semibold bg-[#1C1C1C] text-white">
+                      Sell or Rent Out
+                    </span>
+                  </div>
+
+                  {/* 4 Steps Indicator */}
+                  <div className="space-y-4">
+                    {[
+                      { num: 1, label: "Request type" },
+                      { num: 2, label: "Property details" },
+                      { num: 3, label: "Documents & contact" },
+                      { num: 4, label: "Review & submit" },
+                    ].map((s) => {
+                      const isCurrent = step === s.num;
+                      const isPassed = step > s.num;
+                      return (
+                        <div key={s.num} className="flex items-center gap-3 text-sm">
+                          <div
+                            className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold transition-colors ${
+                              isPassed
+                                ? "bg-[#DCFCE7] text-[#16A34A] border border-[#16A34A]"
+                                : isCurrent
+                                ? "bg-[#D10101] text-white"
+                                : "bg-[#F8F7F5] text-[#8E8B85] border border-[#E5E3E0]"
+                            }`}
+                          >
+                            {isPassed ? <Check size={12} strokeWidth={3} /> : s.num}
+                          </div>
+                          <span
+                            className={`font-medium ${
+                              isCurrent
+                                ? "text-[#1C1C1C] font-semibold"
+                                : isPassed
+                                ? "text-[#1C1C1C]"
+                                : "text-[#8E8B85]"
+                            }`}
+                          >
+                            {s.label}
+                          </span>
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  {/* Step Summary Card (When Step >= 2) */}
+                  {step >= 2 && (
+                    <div className="pt-4 border-t border-[#E5E3E0] space-y-2">
+                      <div className="p-4 rounded-2xl bg-[#F8F7F5] space-y-1">
+                        <span className="text-xs text-[#8E8B85]">Request type</span>
+                        <p className="text-sm font-semibold text-[#1C1C1C]">{requestType}</p>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* 3 Figma Disclaimers */}
+                  <div className="pt-4 border-t border-[#E5E3E0] space-y-3.5 text-xs text-[#6E6B68] leading-relaxed">
+                    <div className="flex items-start gap-2.5">
+                      <Info size={15} className="text-[#8E8B85] shrink-0 mt-0.5" />
+                      <span>
+                        Your property is not published automatically — our office reviews every request personally.
+                      </span>
+                    </div>
+                    <div className="flex items-start gap-2.5">
+                      <Info size={15} className="text-[#8E8B85] shrink-0 mt-0.5" />
+                      <span>
+                        Agreements and the review of your documents are handled directly with our office.
+                      </span>
+                    </div>
+                    <div className="flex items-start gap-2.5">
+                      <Info size={15} className="text-[#8E8B85] shrink-0 mt-0.5" />
+                      <span>
+                        The sale or rental itself is arranged with our office and completed outside this website.
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+      </main>
+
+      <Footer />
+    </div>
+  );
+}

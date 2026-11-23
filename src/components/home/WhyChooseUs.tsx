@@ -1,74 +1,95 @@
 import React from "react";
-import Link from "next/link";
-import { ArrowRight, ShieldCheck, Laptop, Scale, Network } from "lucide-react";
+import { ShieldCheck, MapPin, Calendar, FileText } from "lucide-react";
 
-const features = [
+const benefits = [
   {
-    icon: <ShieldCheck size={20} className="text-[#D10101]" />,
-    title: "Verified Listings",
-    desc: "Every property is thoroughly inspected with complete legal & cadastral records.",
+    num: "01",
+    title: "Local Focus",
+    desc: "Based in Hockenheim and focused on properties across the Rhein-Neckar-Kreis region.",
+    icon: <MapPin size={20} className="text-white" />,
   },
   {
-    icon: <Laptop size={20} className="text-[#D10101]" />,
-    title: "Digital Client Portal",
-    desc: "Track inquiries, scheduled viewings, and contracts in real time from any device.",
+    num: "02",
+    title: "Easy Scheduling",
+    desc: "Book free consultations and viewings online, and reschedule when plans change.",
+    icon: <Calendar size={20} className="text-white" />,
   },
   {
-    icon: <Scale size={20} className="text-[#D10101]" />,
-    title: "Legal & Notary Support",
-    desc: "Full assistance through German real estate law, drafting agreements, and notary closing.",
+    num: "03",
+    title: "Digital Processes",
+    desc: "Review and electronically sign brokerage documents and follow your requests in one place.",
+    icon: <FileText size={20} className="text-white" />,
   },
   {
-    icon: <Network size={20} className="text-[#D10101]" />,
-    title: "Regional Network & Off-Market Access",
-    desc: "Direct connections to private owners, developers, and exclusive off-market properties.",
+    num: "04",
+    title: "Secure Document Access",
+    desc: "Confidential property documents unlock only after the required authorisation.",
+    icon: <ShieldCheck size={20} className="text-white" />,
   },
 ];
 
 export function WhyChooseUs() {
   return (
-    <section className="py-20 px-4 md:px-8 max-w-[1392px] mx-auto">
-      <div className="bg-[#1C1C1C] rounded-[32px] p-8 sm:p-12 md:p-16 text-white border border-neutral-800 shadow-2xl">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-          {/* Left Column: Heading & Callout */}
-          <div className="lg:col-span-5 flex flex-col gap-6">
-            <span className="text-xs font-bold uppercase tracking-wider text-[#D10101]">
-              Why Choose Us
-            </span>
-            <h2
-              className="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-white leading-tight"
-              style={{ fontFamily: "var(--font-manrope)" }}
-            >
-              Local Expertise. <br />
-              Clear Digital Processes.
-            </h2>
-            <p className="text-base text-neutral-300 leading-relaxed font-normal">
-              We bridge traditional personal brokerage with modern digital convenience. Experience complete transparency through our 24/7 client portal.
-            </p>
-            <Link
-              href="#about"
-              className="inline-flex items-center gap-2 text-sm font-semibold text-[#D10101] hover:text-white transition-colors group pt-2"
-            >
-              Learn More About Our Approach
-              <ArrowRight size={16} className="transition-transform group-hover:translate-x-1" />
-            </Link>
+    <section className="pt-20 pb-20 px-4 md:px-8 max-w-[1392px] mx-auto w-full">
+      {/* 08 — Why Choose Us Dark Panel (Figma: bg-[#1C1C1C], borderRadius: 32px, padding: 104px 80px) */}
+      <div className="bg-[#1C1C1C] rounded-[32px] p-8 sm:p-14 lg:p-20 text-white border border-neutral-800 shadow-2xl">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
+          {/* Left Column: Statement & Licence Note */}
+          <div className="lg:col-span-6 flex flex-col justify-between gap-10 h-full">
+            <div className="flex flex-col gap-6">
+              <span className="text-xs font-bold uppercase tracking-wider text-[#EB4545]">
+                Why Choose Us
+              </span>
+              <h2
+                className="text-4xl sm:text-5xl md:text-6xl lg:text-[68px] font-bold tracking-tight text-white leading-[1.04]"
+                style={{ fontFamily: "var(--font-manrope)" }}
+              >
+                Local Expertise. <br />
+                Clear Digital <br />
+                Processes<span className="text-[#D10101]">.</span>
+              </h2>
+              <p className="text-base sm:text-lg text-white/80 leading-relaxed font-normal max-w-lg pt-2">
+                A brokerage experience designed around clarity and security — from your first search to the viewing.
+              </p>
+            </div>
+
+            {/* Licence Note */}
+            <div className="pt-6 border-t border-white/20 flex items-center gap-3.5">
+              <div className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center shrink-0">
+                <ShieldCheck size={18} className="text-white" />
+              </div>
+              <span className="text-xs sm:text-sm text-white/90 font-medium">
+                Licensed under §34c Abs. 1 GewO · IHK Rhein-Neckar-Kreis
+              </span>
+            </div>
           </div>
 
-          {/* Right Column: 4 Feature Rows */}
-          <div className="lg:col-span-7 flex flex-col gap-6">
-            {features.map((item, idx) => (
+          {/* Right Column: 4 Benefits Rows */}
+          <div className="lg:col-span-6 flex flex-col divide-y divide-white/15">
+            {benefits.map((item) => (
               <div
-                key={idx}
-                className="flex items-start gap-5 p-5 rounded-2xl bg-neutral-900/60 border border-neutral-800 hover:border-neutral-700 transition-colors"
+                key={item.num}
+                className="py-7 first:pt-0 last:pb-0 flex items-start gap-6 group"
               >
-                <div className="w-10 h-10 rounded-xl bg-neutral-800 flex items-center justify-center shrink-0">
+                {/* Round Icon */}
+                <div className="w-12 h-12 rounded-full border border-white/30 group-hover:border-white group-hover:bg-white/10 flex items-center justify-center shrink-0 transition-colors">
                   {item.icon}
                 </div>
-                <div className="flex flex-col gap-1">
-                  <h4 className="text-base font-bold text-white" style={{ fontFamily: "var(--font-manrope)" }}>
-                    {item.title}
-                  </h4>
-                  <p className="text-sm text-neutral-400 leading-relaxed">
+
+                {/* Text Content */}
+                <div className="flex-1 flex flex-col gap-1.5">
+                  <div className="flex items-center justify-between">
+                    <h3
+                      className="text-xl sm:text-2xl font-bold text-white"
+                      style={{ fontFamily: "var(--font-manrope)" }}
+                    >
+                      {item.title}
+                    </h3>
+                    <span className="text-xs font-mono font-bold text-[#EB4545]">
+                      {item.num}
+                    </span>
+                  </div>
+                  <p className="text-sm text-white/70 leading-relaxed max-w-md">
                     {item.desc}
                   </p>
                 </div>
