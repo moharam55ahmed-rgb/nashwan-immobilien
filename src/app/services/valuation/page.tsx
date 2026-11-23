@@ -1736,34 +1736,39 @@ export default function ValuationPage() {
                   </div>
                 )}
 
-                {/* Step Action Buttons (Always Present) */}
-                <div className="bg-white rounded-[24px] p-6 border border-[#E5E3E0] shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4">
-                  <div className="flex items-center gap-4">
-                    {currentStep > 1 && (
+                {/* Step Action Buttons (Image 4 & Image 5: Red button on the right, Previous on the left) */}
+                <div className="space-y-3 pt-4">
+                  <div className="flex items-center justify-between">
+                    {currentStep > 1 ? (
                       <button
                         type="button"
                         onClick={handleBack}
-                        className="px-6 py-3 rounded-full border border-[#1C1C1C] text-xs font-semibold text-[#1C1C1C] hover:bg-[#F8F7F5] flex items-center gap-1.5 transition-colors cursor-pointer"
+                        className="h-12 px-8 rounded-full border border-[#1C1C1C] bg-white hover:bg-[#F8F7F5] text-[#1C1C1C] text-sm font-semibold flex items-center gap-2 transition-colors cursor-pointer"
                       >
-                        <ArrowLeft size={14} />
+                        <ArrowLeft size={16} />
                         <span>Previous Step</span>
                       </button>
+                    ) : (
+                      <span className="text-xs text-[#8E8B85]">All fields marked * are required.</span>
                     )}
-                    <span className="text-xs text-[#8E8B85]">
+
+                    <button
+                      type="button"
+                      onClick={handleContinue}
+                      className="h-12 px-8 rounded-full bg-[#D10101] hover:bg-[#B50000] text-white text-sm font-semibold flex items-center justify-center gap-2 shadow-sm transition-all active:scale-98 cursor-pointer ml-auto"
+                    >
+                      <span>{currentStep === 5 ? "Submit Valuation Request" : "Continue"}</span>
+                      <ArrowRight size={16} />
+                    </button>
+                  </div>
+
+                  {currentStep > 1 && (
+                    <p className="text-xs text-[#8E8B85]">
                       {currentStep === 5
                         ? "Free of charge. No price is calculated on this website — our office prepares the valuation manually."
                         : "All fields marked * are required."}
-                    </span>
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={handleContinue}
-                    className="w-full sm:w-auto h-[52px] px-8 rounded-full bg-[#D10101] hover:bg-[#B50000] text-white text-sm font-bold flex items-center justify-center gap-2 shadow-sm transition-all active:scale-98 cursor-pointer"
-                  >
-                    <span>{currentStep === 5 ? "Submit Valuation Request" : "Continue"}</span>
-                    <ArrowRight size={16} />
-                  </button>
+                    </p>
+                  )}
                 </div>
               </div>
 

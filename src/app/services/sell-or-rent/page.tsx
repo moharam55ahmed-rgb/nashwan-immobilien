@@ -437,7 +437,7 @@ export default function SellOrRentPage() {
                       </div>
                     </div>
 
-                    {/* Card 2: How it works */}
+                    {/* Card 2: How it works (Exact Figma 4 items vertical list - Images 1 & 4) */}
                     <div className="bg-white rounded-[32px] p-6 sm:p-10 border border-[#E5E3E0] shadow-sm space-y-6">
                       <h3
                         className="text-2xl font-semibold text-[#1C1C1C] tracking-tight"
@@ -445,45 +445,68 @@ export default function SellOrRentPage() {
                       >
                         How it works
                       </h3>
-                      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                        <div className="space-y-2">
-                          <div className="w-8 h-8 rounded-full bg-[#FFF1F1] text-[#D10101] font-bold text-sm flex items-center justify-center">
+                      <div className="space-y-6">
+                        <div className="flex items-start gap-4">
+                          <div className="w-8 h-8 rounded-full bg-[#FFF1F1] text-[#D10101] font-bold text-sm flex items-center justify-center shrink-0">
                             1
                           </div>
-                          <h4 className="font-semibold text-sm text-[#1C1C1C]">
-                            Share your property details
-                          </h4>
-                          <p className="text-xs text-[#6E6B68] leading-relaxed">
-                            Tell us about your property and upload photos or documents if available.
-                          </p>
+                          <div>
+                            <h4 className="font-semibold text-base text-[#1C1C1C]">
+                              Share your property details
+                            </h4>
+                            <p className="text-sm text-[#6E6B68] leading-relaxed mt-0.5">
+                              Tell us about your property and whether you would like to sell it or rent it out.
+                            </p>
+                          </div>
                         </div>
-                        <div className="space-y-2">
-                          <div className="w-8 h-8 rounded-full bg-[#FFF1F1] text-[#D10101] font-bold text-sm flex items-center justify-center">
+
+                        <div className="flex items-start gap-4">
+                          <div className="w-8 h-8 rounded-full bg-[#FFF1F1] text-[#D10101] font-bold text-sm flex items-center justify-center shrink-0">
                             2
                           </div>
-                          <h4 className="font-semibold text-sm text-[#1C1C1C]">
-                            Initial consultation & valuation
-                          </h4>
-                          <p className="text-xs text-[#6E6B68] leading-relaxed">
-                            Our team will review your details, discuss pricing with you and plan the marketing strategy.
-                          </p>
+                          <div>
+                            <h4 className="font-semibold text-base text-[#1C1C1C]">
+                              We review your request
+                            </h4>
+                            <p className="text-sm text-[#6E6B68] leading-relaxed mt-0.5">
+                              Our team reviews your details and contacts you to discuss the next steps.
+                            </p>
+                          </div>
                         </div>
-                        <div className="space-y-2">
-                          <div className="w-8 h-8 rounded-full bg-[#FFF1F1] text-[#D10101] font-bold text-sm flex items-center justify-center">
+
+                        <div className="flex items-start gap-4">
+                          <div className="w-8 h-8 rounded-full bg-[#FFF1F1] text-[#D10101] font-bold text-sm flex items-center justify-center shrink-0">
                             3
                           </div>
-                          <h4 className="font-semibold text-sm text-[#1C1C1C]">
-                            Professional marketing & closing
-                          </h4>
-                          <p className="text-xs text-[#6E6B68] leading-relaxed">
-                            We create an exposé, coordinate viewings with verified prospects and guide you through to the contract.
-                          </p>
+                          <div>
+                            <h4 className="font-semibold text-base text-[#1C1C1C]">
+                              Agreements and documents
+                            </h4>
+                            <p className="text-sm text-[#6E6B68] leading-relaxed mt-0.5">
+                              Agreements and the review of your documents are handled directly with our office.
+                            </p>
+                          </div>
+                        </div>
+
+                        <div className="flex items-start gap-4">
+                          <div className="w-8 h-8 rounded-full bg-[#FFF1F1] text-[#D10101] font-bold text-sm flex items-center justify-center shrink-0">
+                            4
+                          </div>
+                          <div>
+                            <h4 className="font-semibold text-base text-[#1C1C1C]">
+                              Your property goes to market
+                            </h4>
+                            <p className="text-sm text-[#6E6B68] leading-relaxed mt-0.5">
+                              Once everything has been agreed, our office prepares and publishes your property listing.
+                            </p>
+                          </div>
                         </div>
                       </div>
                     </div>
 
-                    {/* Navigation */}
-                    <div className="pt-2">
+                    {/* Navigation: Image 4 (Text on left, Red Continue button on right) */}
+                    <div className="flex items-center justify-between pt-2">
+                      <p className="text-xs text-[#8E8B85]">All fields marked * are required.</p>
                       <button
                         type="button"
                         onClick={handleContinue}
@@ -708,9 +731,9 @@ export default function SellOrRentPage() {
                       </div>
                     </div>
 
-                    {/* Navigation Buttons */}
+                    {/* Navigation Buttons: Previous on left, Continue on right */}
                     <div className="space-y-3 pt-2">
-                      <div className="flex items-center gap-3.5">
+                      <div className="flex items-center justify-between">
                         <button
                           type="button"
                           onClick={handleBack}
@@ -1080,9 +1103,9 @@ export default function SellOrRentPage() {
                       </div>
                     </div>
 
-                    {/* Navigation Buttons */}
+                    {/* Navigation Buttons: Previous on left, Continue on right */}
                     <div className="space-y-3 pt-2">
-                      <div className="flex items-center gap-3.5">
+                      <div className="flex items-center justify-between">
                         <button
                           type="button"
                           onClick={handleBack}
@@ -1271,9 +1294,9 @@ export default function SellOrRentPage() {
                       </div>
                     </div>
 
-                    {/* Navigation Buttons */}
+                    {/* Navigation Buttons: Previous on left, Submit on right */}
                     <div className="space-y-3 pt-4">
-                      <div className="flex items-center gap-3.5">
+                      <div className="flex items-center justify-between">
                         <button
                           type="button"
                           onClick={handleBack}

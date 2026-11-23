@@ -445,8 +445,9 @@ export default function SearchRequestPage() {
                       </p>
                     </div>
 
-                    {/* Navigation */}
-                    <div className="pt-2">
+                    {/* Navigation: Image 4 */}
+                    <div className="flex items-center justify-between pt-2">
+                      <p className="text-xs text-[#8E8B85]">All fields marked * are required.</p>
                       <button
                         type="button"
                         onClick={handleContinue}
@@ -685,9 +686,9 @@ export default function SearchRequestPage() {
                       </div>
                     </div>
 
-                    {/* Navigation */}
+                    {/* Navigation: Previous on left, Continue on right */}
                     <div className="space-y-3 pt-2">
-                      <div className="flex items-center gap-3.5">
+                      <div className="flex items-center justify-between">
                         <button
                           type="button"
                           onClick={handleBack}
@@ -958,9 +959,9 @@ export default function SearchRequestPage() {
                       </div>
                     </div>
 
-                    {/* Navigation */}
+                    {/* Navigation: Previous on left, Continue on right */}
                     <div className="space-y-3 pt-2">
-                      <div className="flex items-center gap-3.5">
+                      <div className="flex items-center justify-between">
                         <button
                           type="button"
                           onClick={handleBack}
@@ -1165,9 +1166,9 @@ export default function SearchRequestPage() {
                       </div>
                     </div>
 
-                    {/* Navigation */}
+                    {/* Navigation: Previous on left, Continue on right */}
                     <div className="space-y-3 pt-2">
-                      <div className="flex items-center gap-3.5">
+                      <div className="flex items-center justify-between">
                         <button
                           type="button"
                           onClick={handleBack}
@@ -1381,7 +1382,7 @@ export default function SearchRequestPage() {
 
                     {/* Navigation Buttons */}
                     <div className="space-y-3 pt-4">
-                      <div className="flex items-center gap-3.5">
+                      <div className="flex items-center justify-between">
                         <button
                           type="button"
                           onClick={handleBack}
