@@ -201,7 +201,21 @@ export function Footer() {
 
         {/* Bottom Legal Bar (Figma #513:32963) */}
         <div className="pt-8 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-neutral-500">
-          <p>© 2026 Nashwan Immobilien</p>
+          <div className="flex flex-col sm:flex-row items-center gap-2 sm:gap-3">
+            <p>© 2026 Nashwan Immobilien</p>
+            <span className="hidden sm:inline text-neutral-700">·</span>
+            <p>
+              Designed by{" "}
+              <a
+                href="https://qeematech.net"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-neutral-400 hover:text-white transition-colors underline underline-offset-4 decoration-neutral-600 hover:decoration-white font-medium"
+              >
+                Qeema Tech 2026
+              </a>
+            </p>
+          </div>
           <p className="text-center md:text-right text-[11px] max-w-xl">
             Licensed under §34c Abs. 1 GewO · Supervisory authority: IHK Rhein-Neckar-Kreis, L 1, 2, 68161 Mannheim
           </p>
