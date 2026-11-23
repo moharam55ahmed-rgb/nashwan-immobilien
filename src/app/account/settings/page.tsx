@@ -1,0 +1,112 @@
+"use client";
+
+import React, { useState } from "react";
+import Link from "next/link";
+import { PortalLayout } from "@/components/portal/PortalLayout";
+import { Settings, CheckCircle2, User, Mail, Phone, Lock, Save } from "lucide-react";
+
+export default function AccountSettingsPage() {
+  const [name, setName] = useState("Marwa Elsodany");
+  const [email, setEmail] = useState("name@example.com");
+  const [phone, setPhone] = useState("+49 176 63262176");
+  const [saved, setSaved] = useState(false);
+
+  const handleSave = (e: React.FormEvent) => {
+    e.preventDefault();
+    setSaved(true);
+    setTimeout(() => setSaved(false), 3000);
+  };
+
+  return (
+    <PortalLayout activeTab="settings">
+      <div className="space-y-8 max-w-3xl">
+        {/* Breadcrumbs */}
+        <div className="text-xs font-medium text-[#8E8B85] flex items-center gap-2">
+          <Link href="/account/property-requests" className="hover:text-[#1C1C1C]">
+            Client Portal
+          </Link>
+          <span>&gt;</span>
+          <span className="text-[#1C1C1C] font-semibold">Account Settings</span>
+        </div>
+
+        {/* Header */}
+        <div>
+          <h1 className="text-2xl sm:text-3xl font-bold text-[#1C1C1C] tracking-tight">
+            Account Settings
+          </h1>
+          <p className="text-sm text-[#6E6B68] mt-1">
+            Manage your personal profile, email notifications, and contact preferences.
+          </p>
+        </div>
+
+        {saved && (
+          <div className="p-4 rounded-xl bg-[#DCFCE7] border border-[#16A34A]/30 text-[#16A34A] text-xs font-semibold flex items-center gap-2">
+            <CheckCircle2 size={16} />
+            <span>Your account settings have been updated successfully.</span>
+          </div>
+        )}
+
+        {/* Form Card */}
+        <form onSubmit={handleSave} className="p-6 sm:p-8 rounded-2xl bg-white border border-[#E5E3E0] space-y-6 shadow-sm">
+          <div className="space-y-4">
+            <h3 className="text-sm font-bold text-[#1C1C1C]">Personal Information</h3>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="space-y-1.5">
+                <label className="text-xs font-semibold text-[#1C1C1C]">Full Name</label>
+                <div className="relative">
+                  <User size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#8E8B85]" />
+                  <input
+                    type="text"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    className="w-full pl-9 pr-4 py-2.5 bg-[#F8F7F5] border border-[#E5E3E0] rounded-xl text-xs text-[#1C1C1C] focus:outline-none focus:border-[#1C1C1C]"
+                    required
+                  />
+                </div>
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="text-xs font-semibold text-[#1C1C1C]">Email Address</label>
+                <div className="relative">
+                  <Mail size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#8E8B85]" />
+                  <input
+                    type="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    className="w-full pl-9 pr-4 py-2.5 bg-[#F8F7F5] border border-[#E5E3E0] rounded-xl text-xs text-[#1C1C1C] focus:outline-none focus:border-[#1C1C1C]"
+                    required
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div className="space-y-1.5 pt-1">
+              <label className="text-xs font-semibold text-[#1C1C1C]">Phone Number</label>
+              <div className="relative sm:w-1/2">
+                <Phone size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#8E8B85]" />
+                <input
+                  type="tel"
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  className="w-full pl-9 pr-4 py-2.5 bg-[#F8F7F5] border border-[#E5E3E0] rounded-xl text-xs text-[#1C1C1C] focus:outline-none focus:border-[#1C1C1C]"
+                />
+              </div>
+            </div>
+          </div>
+
+          <div className="pt-4 border-t border-[#E5E3E0]/70 flex items-center justify-between">
+            <span className="text-xs text-[#8E8B85]">All changes are saved to your profile</span>
+            <button
+              type="submit"
+              className="px-6 h-11 rounded-full bg-[#D10101] hover:bg-[#B50000] text-white text-xs font-bold transition-all shadow-sm active:scale-95 flex items-center gap-2 cursor-pointer"
+            >
+              <Save size={14} />
+              <span>Save Changes</span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </PortalLayout>
+  );
+}

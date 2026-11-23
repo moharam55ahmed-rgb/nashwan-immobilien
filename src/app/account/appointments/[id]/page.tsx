@@ -1,0 +1,241 @@
+"use client";
+
+import React from "react";
+import Link from "next/link";
+import Image from "next/image";
+import { useParams } from "next/navigation";
+import { PortalLayout } from "@/components/portal/PortalLayout";
+import {
+  ArrowLeft,
+  Calendar,
+  Clock,
+  Info,
+  MapPin,
+  Phone,
+  Mail,
+  ArrowRight,
+} from "lucide-react";
+
+export default function AppointmentDetailPage() {
+  const params = useParams();
+  const id = params?.id || "BK-0000";
+
+  return (
+    <PortalLayout activeTab="appointments">
+      <div className="space-y-8 max-w-5xl">
+        {/* Breadcrumbs */}
+        <div className="text-xs font-medium text-[#8E8B85] flex items-center gap-2">
+          <Link href="/account/property-requests" className="hover:text-[#1C1C1C]">
+            Client Portal
+          </Link>
+          <span>&gt;</span>
+          <Link href="/account/appointments" className="hover:text-[#1C1C1C]">
+            My Appointments
+          </Link>
+          <span>&gt;</span>
+          <span className="text-[#1C1C1C] font-semibold">Appointment Details</span>
+        </div>
+
+        {/* Header & Back Action (Image 7) */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="space-y-1.5">
+            <h1 className="text-2xl sm:text-3xl font-bold text-[#1C1C1C] tracking-tight">
+              Appointment Details
+            </h1>
+            <div className="flex items-center gap-2 text-xs flex-wrap">
+              <span className="font-bold text-[#1C1C1C]">{id}</span>
+              <span>·</span>
+              <span className="flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-neutral-100 text-[#1C1C1C] font-semibold">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#16A34A]" />
+                <span>Upcoming</span>
+              </span>
+              <span className="px-2.5 py-0.5 rounded border border-dashed border-[#8E8B85]/40 text-[#8E8B85] font-mono text-[11px]">
+                Proposed status
+              </span>
+              <span>·</span>
+              <span className="text-neutral-600 font-medium">Property Viewing</span>
+            </div>
+          </div>
+
+          <Link
+            href="/account/appointments"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-[#1C1C1C] hover:bg-[#F8F7F5] text-xs font-semibold text-[#1C1C1C] transition-colors self-start sm:self-auto shrink-0"
+          >
+            <span>Back to My Appointments</span>
+            <ArrowLeft size={14} className="rotate-180" />
+          </Link>
+        </div>
+
+        {/* Read-Only Notice Box (Image 7) */}
+        <div className="p-4 rounded-xl bg-white border border-[#E5E3E0] flex items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <Info size={18} className="text-[#3B82F6] shrink-0" />
+            <p className="text-xs text-neutral-600">
+              Appointment details are read-only. The date, time and location cannot be changed in the Client Portal.
+            </p>
+          </div>
+          <span className="hidden sm:inline-block text-[11px] text-[#8E8B85] px-2.5 py-0.5 rounded border border-dashed border-[#8E8B85]/40 font-mono shrink-0">
+            Sample data — fictional values for layout only
+          </span>
+        </div>
+
+        {/* Two-Column Grid: Left Info + Right Cards */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+          {/* Left Column (lg:col-span-2) */}
+          <div className="lg:col-span-2 space-y-6">
+            {/* Property Card */}
+            <div className="rounded-2xl bg-white border border-[#E5E3E0] overflow-hidden p-6 space-y-4">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-[#8E8B85] block">
+                PROPERTY
+              </span>
+
+              <div className="flex flex-col sm:flex-row gap-5 items-start">
+                <div className="relative w-full sm:w-48 h-32 rounded-xl overflow-hidden bg-neutral-100 shrink-0">
+                  <Image
+                    src="/images/hero-main.png"
+                    alt="Property Title"
+                    fill
+                    className="object-cover"
+                  />
+                </div>
+
+                <div className="space-y-1.5 flex-1">
+                  <h3 className="text-lg font-bold text-[#1C1C1C]">Property Title</h3>
+                  <span className="text-xs text-[#8E8B85] block">Reference REF-0000</span>
+                  <div className="flex items-center gap-1.5 text-xs text-[#8E8B85] pt-1">
+                    <MapPin size={13} />
+                    <span>Location placeholder, Rhein-Neckar-Kreis</span>
+                  </div>
+                  <Link
+                    href="/properties"
+                    className="inline-flex items-center gap-1 text-xs font-bold text-[#D10101] hover:text-[#B50000] pt-2"
+                  >
+                    <span>View Property Details</span>
+                    <ArrowRight size={13} />
+                  </Link>
+                </div>
+              </div>
+            </div>
+
+            {/* Appointment Information Card */}
+            <div className="rounded-2xl bg-white border border-[#E5E3E0] p-6 space-y-4">
+              <div className="flex items-center gap-2">
+                <div className="w-6 h-6 rounded-md bg-[#FFF1F1] text-[#D10101] flex items-center justify-center">
+                  <Calendar size={14} />
+                </div>
+                <h3 className="text-sm font-bold text-[#1C1C1C]">Appointment Information</h3>
+              </div>
+
+              <div className="divide-y divide-[#E5E3E0]/60 text-xs">
+                <div className="py-3 flex justify-between">
+                  <span className="text-[#8E8B85]">Booking reference</span>
+                  <span className="font-semibold text-[#1C1C1C]">{id}</span>
+                </div>
+                <div className="py-3 flex justify-between">
+                  <span className="text-[#8E8B85]">Date</span>
+                  <span className="font-medium text-[#1C1C1C]">DD.MM.YYYY</span>
+                </div>
+                <div className="py-3 flex justify-between">
+                  <span className="text-[#8E8B85]">Time</span>
+                  <span className="font-medium text-[#1C1C1C]">00:00</span>
+                </div>
+                <div className="py-3 flex justify-between">
+                  <span className="text-[#8E8B85]">Appointment type</span>
+                  <span className="font-medium text-[#1C1C1C]">Property Viewing</span>
+                </div>
+                <div className="py-3 flex justify-between gap-4">
+                  <span className="text-[#8E8B85] shrink-0">Meeting location</span>
+                  <span className="font-medium text-[#1C1C1C] text-right">
+                    [Confirmed meeting location or property address]
+                  </span>
+                </div>
+                <div className="py-3 flex justify-between">
+                  <span className="text-[#8E8B85]">Status</span>
+                  <span className="font-medium text-[#1C1C1C]">Upcoming (proposed status)</span>
+                </div>
+              </div>
+            </div>
+
+            {/* Notes Card */}
+            <div className="rounded-2xl bg-white border border-[#E5E3E0] p-6 space-y-3">
+              <div className="flex items-center gap-2">
+                <div className="w-6 h-6 rounded-md bg-[#FFF1F1] text-[#D10101] flex items-center justify-center">
+                  <Info size={14} />
+                </div>
+                <h3 className="text-sm font-bold text-[#1C1C1C]">Notes from Nashwan &amp; Partner</h3>
+              </div>
+              <p className="text-xs text-neutral-500 leading-relaxed italic">
+                [Additional instructions or notes, if provided by the company.]
+              </p>
+            </div>
+          </div>
+
+          {/* Right Column (lg:col-span-1) */}
+          <div className="space-y-6">
+            {/* Date & Time Card (Red outlined card in Image 7) */}
+            <div className="rounded-2xl bg-white border-2 border-[#D10101]/40 p-6 space-y-5 shadow-sm">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-[#D10101] block">
+                DATE &amp; TIME
+              </span>
+
+              <div className="space-y-4">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-xl bg-[#FFF1F1] text-[#D10101] flex items-center justify-center shrink-0">
+                    <Calendar size={18} />
+                  </div>
+                  <div>
+                    <span className="text-xs text-[#8E8B85] block">Date</span>
+                    <span className="text-sm font-bold text-[#1C1C1C]">DD.MM.YYYY</span>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-xl bg-[#FFF1F1] text-[#D10101] flex items-center justify-center shrink-0">
+                    <Clock size={18} />
+                  </div>
+                  <div>
+                    <span className="text-xs text-[#8E8B85] block">Time</span>
+                    <span className="text-sm font-bold text-[#1C1C1C]">00:00</span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="pt-2 border-t border-neutral-100">
+                <span className="text-xs text-neutral-600 font-medium">⊙ Property Viewing</span>
+              </div>
+            </div>
+
+            {/* Contact Nashwan & Partner Card */}
+            <div className="rounded-2xl bg-white border border-[#E5E3E0] p-6 space-y-4 shadow-sm">
+              <h3 className="text-sm font-bold text-[#1C1C1C]">Contact Nashwan &amp; Partner</h3>
+              <p className="text-xs text-[#6E6B68]">
+                Questions about this appointment? Get in touch with our team.
+              </p>
+
+              <div className="space-y-3 pt-2 text-xs">
+                <a
+                  href="tel:+4917663262176"
+                  className="flex items-center gap-3 text-neutral-700 hover:text-[#D10101] transition-colors"
+                >
+                  <Phone size={15} className="text-[#8E8B85]" />
+                  <span>+49 176 63262176</span>
+                </a>
+                <a
+                  href="mailto:info@nashwan-immobilien.de"
+                  className="flex items-center gap-3 text-neutral-700 hover:text-[#D10101] transition-colors break-all"
+                >
+                  <Mail size={15} className="text-[#8E8B85]" />
+                  <span>info@nashwan-immobilien.de</span>
+                </a>
+                <div className="flex items-start gap-3 text-neutral-600 pt-1">
+                  <MapPin size={15} className="text-[#8E8B85] shrink-0 mt-0.5" />
+                  <span>Hinter Den Bergen 14A, 68766 Hockenheim</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </PortalLayout>
+  );
+}

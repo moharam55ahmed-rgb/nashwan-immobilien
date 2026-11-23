@@ -1,0 +1,350 @@
+"use client";
+
+import React, { useState } from "react";
+import Link from "next/link";
+import Image from "next/image";
+import { PortalLayout } from "@/components/portal/PortalLayout";
+import {
+  FileText,
+  Lock,
+  Clock,
+  Unlock,
+  Search,
+  ChevronDown,
+  ArrowRight,
+  Download,
+  CheckCircle2,
+} from "lucide-react";
+
+interface ExposeItem {
+  id: string;
+  ref: string;
+  title: string;
+  propertyType: "House" | "Apartment";
+  location: string;
+  image: string;
+  requestedDate: string;
+  status: "locked" | "signature_pending" | "available";
+}
+
+const EXPOSES_DATA: ExposeItem[] = [
+  {
+    id: "1",
+    ref: "REF-0101",
+    title: "Property Title A",
+    propertyType: "House",
+    location: "Location placeholder, Rhein-Neckar-Kreis",
+    image: "/images/hero-main.png",
+    requestedDate: "DD.MM.YYYY",
+    status: "locked",
+  },
+  {
+    id: "2",
+    ref: "REF-0102",
+    title: "Property Title B",
+    propertyType: "Apartment",
+    location: "Location placeholder, Rhein-Neckar-Kreis",
+    image: "/images/hero-main.png",
+    requestedDate: "DD.MM.YYYY",
+    status: "available",
+  },
+  {
+    id: "3",
+    ref: "REF-0103",
+    title: "Property Title C",
+    propertyType: "Apartment",
+    location: "Location placeholder, Rhein-Neckar-Kreis",
+    image: "/images/hero-main.png",
+    requestedDate: "DD.MM.YYYY",
+    status: "signature_pending",
+  },
+  {
+    id: "4",
+    ref: "REF-0104",
+    title: "Property Title D",
+    propertyType: "Apartment",
+    location: "Location placeholder, Rhein-Neckar-Kreis",
+    image: "/images/hero-main.png",
+    requestedDate: "DD.MM.YYYY",
+    status: "locked",
+  },
+  {
+    id: "5",
+    ref: "REF-0105",
+    title: "Property Title E",
+    propertyType: "House",
+    location: "Location placeholder, Rhein-Neckar-Kreis",
+    image: "/images/hero-main.png",
+    requestedDate: "DD.MM.YYYY",
+    status: "signature_pending",
+  },
+  {
+    id: "6",
+    ref: "REF-0106",
+    title: "Property Title F",
+    propertyType: "House",
+    location: "Location placeholder, Rhein-Neckar-Kreis",
+    image: "/images/hero-main.png",
+    requestedDate: "DD.MM.YYYY",
+    status: "available",
+  },
+];
+
+export default function MyPropertyExposesPage() {
+  const [filter, setFilter] = useState<"all" | "locked" | "signature_pending" | "available">("all");
+  const [search, setSearch] = useState("");
+  const [sort, setSort] = useState("Newest First");
+
+  const filtered = EXPOSES_DATA.filter((item) => {
+    if (filter !== "all" && item.status !== filter) return false;
+    if (search && !item.title.toLowerCase().includes(search.toLowerCase()) && !item.ref.toLowerCase().includes(search.toLowerCase())) {
+      return false;
+    }
+    return true;
+  });
+
+  return (
+    <PortalLayout activeTab="exposes">
+      <div className="space-y-8">
+        {/* Breadcrumbs */}
+        <div className="text-xs font-medium text-[#8E8B85] flex items-center gap-2">
+          <Link href="/account/property-requests" className="hover:text-[#1C1C1C]">
+            Client Portal
+          </Link>
+          <span>&gt;</span>
+          <span className="text-[#1C1C1C] font-semibold">My Property Exposés</span>
+        </div>
+
+        {/* Header */}
+        <div>
+          <h1 className="text-2xl sm:text-3xl font-bold text-[#1C1C1C] tracking-tight">
+            My Property Exposés
+          </h1>
+          <p className="text-sm text-[#6E6B68] mt-1">
+            Access property information and documents for the properties you&apos;re interested in.
+          </p>
+        </div>
+
+        {/* 3 Metric Cards (Figma Image 6 & 9) */}
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div className="p-6 rounded-2xl bg-white border border-[#E5E3E0] flex flex-col gap-3">
+            <div className="w-10 h-10 rounded-xl bg-[#FFF1F1] text-[#D10101] flex items-center justify-center">
+              <FileText size={20} />
+            </div>
+            <div>
+              <span className="text-xs font-semibold text-[#8E8B85] block">Total Exposés</span>
+              <span className="text-3xl font-bold text-[#1C1C1C] tracking-tight">06</span>
+              <span className="text-xs text-[#8E8B85] mt-0.5 block">Properties requested</span>
+            </div>
+          </div>
+
+          <div className="p-6 rounded-2xl bg-white border border-[#E5E3E0] flex flex-col gap-3">
+            <div className="w-10 h-10 rounded-xl bg-[#FFF1F1] text-[#D10101] flex items-center justify-center">
+              <Clock size={20} />
+            </div>
+            <div>
+              <span className="text-xs font-semibold text-[#8E8B85] block">Awaiting Signature</span>
+              <span className="text-3xl font-bold text-[#1C1C1C] tracking-tight">02</span>
+              <span className="text-xs text-[#8E8B85] mt-0.5 block">Signature pending</span>
+            </div>
+          </div>
+
+          <div className="p-6 rounded-2xl bg-white border border-[#E5E3E0] flex flex-col gap-3">
+            <div className="w-10 h-10 rounded-xl bg-[#FFF1F1] text-[#D10101] flex items-center justify-center">
+              <Unlock size={20} />
+            </div>
+            <div>
+              <span className="text-xs font-semibold text-[#8E8B85] block">Available Exposés</span>
+              <span className="text-3xl font-bold text-[#1C1C1C] tracking-tight">02</span>
+              <span className="text-xs text-[#8E8B85] mt-0.5 block">Unlocked exposés</span>
+            </div>
+          </div>
+        </div>
+
+        {/* Filter Bar (Image 6 & 9) */}
+        <div className="p-4 rounded-2xl bg-white border border-[#E5E3E0] flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4">
+          {/* Access Status Filter */}
+          <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+            <span className="text-xs font-semibold text-[#8E8B85] px-1">Access status</span>
+            <div className="flex items-center gap-1.5 flex-wrap">
+              {[
+                { id: "all", label: "All Exposés" },
+                { id: "locked", label: "Locked" },
+                { id: "signature_pending", label: "Signature Pending" },
+                { id: "available", label: "Available" },
+              ].map((f) => (
+                <button
+                  key={f.id}
+                  type="button"
+                  onClick={() => setFilter(f.id as any)}
+                  className={`px-4 py-2 rounded-full text-xs font-semibold transition-all cursor-pointer ${
+                    filter === f.id
+                      ? "bg-[#1C1C1C] text-white shadow-sm"
+                      : "bg-[#F8F7F5] text-[#6E6B68] hover:text-[#1C1C1C] hover:bg-neutral-200"
+                  }`}
+                >
+                  {f.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Search & Sort */}
+          <div className="flex items-center gap-3">
+            <div className="relative flex-1 sm:w-64">
+              <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#8E8B85]" />
+              <input
+                type="text"
+                placeholder="Property name or reference"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                className="w-full pl-9 pr-4 py-2 bg-[#F8F7F5] border border-transparent focus:border-[#E5E3E0] rounded-full text-xs text-[#1C1C1C] focus:outline-none transition-colors"
+              />
+            </div>
+            <div className="relative">
+              <select
+                value={sort}
+                onChange={(e) => setSort(e.target.value)}
+                className="appearance-none pl-4 pr-9 py-2 bg-[#F8F7F5] border border-transparent rounded-full text-xs font-semibold text-[#1C1C1C] cursor-pointer focus:outline-none"
+              >
+                <option>Newest First</option>
+                <option>Oldest First</option>
+              </select>
+              <ChevronDown size={14} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#8E8B85] pointer-events-none" />
+            </div>
+          </div>
+        </div>
+
+        {/* Showing Count */}
+        <div className="text-xs font-medium text-[#8E8B85]">
+          Showing {filtered.length} of {EXPOSES_DATA.length} exposés
+        </div>
+
+        {/* 3-Column Exposé Cards Grid (Image 6 & 9) */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {filtered.map((item) => (
+            <div
+              key={item.id}
+              className="rounded-2xl bg-white border border-[#E5E3E0] overflow-hidden flex flex-col justify-between shadow-sm hover:shadow-md transition-shadow"
+            >
+              {/* Image & Status Badge */}
+              <div className="relative w-full h-52 bg-neutral-100 overflow-hidden">
+                <Image
+                  src={item.image}
+                  alt={item.title}
+                  fill
+                  className="object-cover"
+                />
+                <div className="absolute top-3.5 left-3.5 z-10">
+                  {item.status === "locked" && (
+                    <span className="flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-white/90 backdrop-blur-sm text-[#1C1C1C] shadow-sm">
+                      <Lock size={13} className="text-[#8E8B85]" />
+                      <span>Locked</span>
+                    </span>
+                  )}
+                  {item.status === "signature_pending" && (
+                    <span className="flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-white/90 backdrop-blur-sm text-[#B45309] shadow-sm">
+                      <Clock size={13} className="text-[#F59E0B]" />
+                      <span>Signature pending</span>
+                    </span>
+                  )}
+                  {item.status === "available" && (
+                    <span className="flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-white/90 backdrop-blur-sm text-[#16A34A] shadow-sm">
+                      <Unlock size={13} className="text-[#16A34A]" />
+                      <span>Available</span>
+                    </span>
+                  )}
+                </div>
+              </div>
+
+              {/* Card Body */}
+              <div className="p-6 flex-1 flex flex-col justify-between gap-5">
+                <div className="space-y-1.5">
+                  <span className="text-xs text-[#8E8B85] block truncate">
+                    {item.location}
+                  </span>
+                  <h3 className="text-lg font-bold text-[#1C1C1C]">{item.title}</h3>
+                  <div className="flex items-center gap-2 text-xs text-[#8E8B85]">
+                    <span>{item.ref}</span>
+                    <span>·</span>
+                    <span>{item.propertyType}</span>
+                  </div>
+                  <span className="text-xs text-[#8E8B85] block pt-1">
+                    Requested {item.requestedDate}
+                  </span>
+                </div>
+
+                {/* Status Box */}
+                <div className="p-3.5 rounded-xl bg-[#F8F7F5] border border-[#E5E3E0]/60 text-xs flex items-start gap-2.5">
+                  {item.status === "locked" && (
+                    <>
+                      <Lock size={15} className="text-[#8E8B85] shrink-0 mt-0.5" />
+                      <p className="text-neutral-600 leading-relaxed">
+                        Sign the brokerage agreement and withdrawal acknowledgment for this property to unlock its exposé.
+                      </p>
+                    </>
+                  )}
+                  {item.status === "signature_pending" && (
+                    <>
+                      <Clock size={15} className="text-[#F59E0B] shrink-0 mt-0.5" />
+                      <p className="text-neutral-600 leading-relaxed">
+                        Your electronic signature is awaiting confirmation. The exposé stays locked until signing is confirmed.
+                      </p>
+                    </>
+                  )}
+                  {item.status === "available" && (
+                    <>
+                      <Unlock size={15} className="text-[#16A34A] shrink-0 mt-0.5" />
+                      <p className="text-neutral-600 leading-relaxed">
+                        The full exposé is unlocked for this property.
+                      </p>
+                    </>
+                  )}
+                </div>
+
+                {/* Actions */}
+                <div className="flex flex-col gap-2 pt-1">
+                  {item.status === "locked" && (
+                    <button
+                      type="button"
+                      onClick={() => alert(`Agreement for ${item.title} will be sent to your email.`)}
+                      className="w-full h-11 rounded-full bg-[#D10101] hover:bg-[#B50000] text-white text-xs font-bold transition-all shadow-sm active:scale-95 cursor-pointer flex items-center justify-center"
+                    >
+                      Review &amp; Sign Agreements
+                    </button>
+                  )}
+                  {item.status === "signature_pending" && (
+                    <button
+                      type="button"
+                      onClick={() => alert(`Signature status for ${item.title}: Waiting for verification.`)}
+                      className="w-full h-11 rounded-full border border-[#1C1C1C] hover:bg-[#F8F7F5] text-[#1C1C1C] text-xs font-semibold transition-all active:scale-95 cursor-pointer flex items-center justify-center"
+                    >
+                      View Signing Status
+                    </button>
+                  )}
+                  {item.status === "available" && (
+                    <>
+                      <Link
+                        href="/account/exposes/ready"
+                        className="w-full h-11 rounded-full bg-[#D10101] hover:bg-[#B50000] text-white text-xs font-bold transition-all shadow-sm active:scale-95 flex items-center justify-center"
+                      >
+                        View Full Exposé
+                      </Link>
+                      <Link
+                        href="/account/exposes/ready"
+                        className="w-full h-11 rounded-full border border-[#E5E3E0] hover:bg-[#F8F7F5] text-[#1C1C1C] text-xs font-semibold transition-all flex items-center justify-center gap-2"
+                      >
+                        <span>Download Exposé</span>
+                        <Download size={14} />
+                      </Link>
+                    </>
+                  )}
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </PortalLayout>
+  );
+}

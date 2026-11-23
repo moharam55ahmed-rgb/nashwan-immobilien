@@ -1,0 +1,274 @@
+"use client";
+
+import React, { useState } from "react";
+import Link from "next/link";
+import { useParams } from "next/navigation";
+import { PortalLayout } from "@/components/portal/PortalLayout";
+import {
+  ArrowLeft,
+  CheckCircle2,
+  Download,
+  FileText,
+  Home,
+  Info,
+  MapPin,
+  X,
+  ArrowRight,
+} from "lucide-react";
+
+export default function ValuationDetailPage() {
+  const params = useParams();
+  const id = params?.id || "REF-0003";
+  const [isPdfModalOpen, setIsPdfModalOpen] = useState(false);
+
+  const handleDownloadPdf = () => {
+    const element = document.createElement("a");
+    const file = new Blob(
+      [
+        "PROPERTY VALUATION REPORT\nNashwan & Partner Immobilien\nReference: " +
+          id +
+          "\nReport date: 28.10.2026\n\nProperty: Single-family house (Einfamilienhaus)\nAddress: Lindenstraße 8, 68766 Hockenheim\nLiving area: 145 m2\nPlot area: 480 m2\nYear built: 1998\n\nESTIMATED MARKET VALUE: EUR 520,000 - EUR 560,000\nCompleted on: 28.10.2026\n\nSummary:\nBased on the location, size and condition of your property and recent comparable sales in Hockenheim, we estimate its market value within the range shown above.",
+      ],
+      { type: "text/plain" }
+    );
+    element.href = URL.createObjectURL(file);
+    element.download = `valuation-report-${id}.pdf`;
+    document.body.appendChild(element);
+    element.click();
+    document.body.removeChild(element);
+    setIsPdfModalOpen(false);
+  };
+
+  return (
+    <PortalLayout activeTab="valuation-requests">
+      <div className="space-y-8 max-w-5xl">
+        {/* Breadcrumbs */}
+        <div className="text-xs font-medium text-[#8E8B85] flex items-center gap-2">
+          <Link href="/account/property-requests" className="hover:text-[#1C1C1C]">
+            Client Portal
+          </Link>
+          <span>&gt;</span>
+          <Link href="/account/valuation-requests" className="hover:text-[#1C1C1C]">
+            My Valuation Requests
+          </Link>
+          <span>&gt;</span>
+          <span className="text-[#1C1C1C] font-semibold">Valuation Details</span>
+        </div>
+
+        {/* Header & Back Action (Image 2) */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="space-y-1.5">
+            <h1 className="text-2xl sm:text-3xl font-bold text-[#1C1C1C] tracking-tight">
+              Valuation Request Details
+            </h1>
+            <div className="flex items-center gap-2.5 text-xs">
+              <span className="font-bold text-[#1C1C1C]">{id}</span>
+              <span>·</span>
+              <span className="flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#DCFCE7] text-[#16A34A] font-semibold">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#16A34A]" />
+                <span>Result available</span>
+              </span>
+              <span className="text-[#8E8B85]">Submitted 14.10.2026</span>
+            </div>
+          </div>
+
+          <Link
+            href="/account/valuation-requests"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-[#1C1C1C] hover:bg-[#F8F7F5] text-xs font-semibold text-[#1C1C1C] transition-colors self-start sm:self-auto shrink-0"
+          >
+            <span>Back to My Valuation Requests</span>
+            <ArrowLeft size={14} className="rotate-180" />
+          </Link>
+        </div>
+
+        {/* Notice Info Box (Image 2) */}
+        <div className="p-4 rounded-xl bg-white border border-[#E5E3E0] flex items-center gap-3">
+          <Info size={18} className="text-[#3B82F6] shrink-0" />
+          <p className="text-xs text-neutral-600">
+            This is the property information you submitted. &ldquo;Not applicable&rdquo; means the field does not apply to this property.
+          </p>
+        </div>
+
+        {/* Two-Column Grid: Left Property Info + Right Result Card */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+          {/* Left Column (lg:col-span-2) */}
+          <div className="lg:col-span-2 space-y-6">
+            {/* Property Overview Card */}
+            <div className="rounded-2xl bg-white border border-[#E5E3E0] p-6 sm:p-7 space-y-5 shadow-sm">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-8 h-8 rounded-lg bg-[#FFF1F1] text-[#D10101] flex items-center justify-center">
+                    <Home size={16} />
+                  </div>
+                  <h3 className="text-base font-bold text-[#1C1C1C]">Property Overview</h3>
+                </div>
+                <span className="text-[11px] text-[#8E8B85] font-mono">
+                  Submitted on 14.10.2026 · read-only
+                </span>
+              </div>
+
+              <div className="divide-y divide-[#E5E3E0]/60 text-xs">
+                <div className="py-3 flex justify-between">
+                  <span className="text-[#8E8B85]">Property type</span>
+                  <span className="font-semibold text-[#1C1C1C]">Single-family house (Einfamilienhaus)</span>
+                </div>
+                <div className="py-3 flex justify-between">
+                  <span className="text-[#8E8B85]">Living area</span>
+                  <span className="font-medium text-[#1C1C1C]">145 m²</span>
+                </div>
+                <div className="py-3 flex justify-between">
+                  <span className="text-[#8E8B85]">Plot area</span>
+                  <span className="font-medium text-[#1C1C1C]">480 m²</span>
+                </div>
+                <div className="py-3 flex justify-between">
+                  <span className="text-[#8E8B85]">Reason for the valuation</span>
+                  <span className="font-medium text-[#1C1C1C]">Market value inquiry (Marktwert)</span>
+                </div>
+                <div className="py-3 flex justify-between">
+                  <span className="text-[#8E8B85]">Considering selling</span>
+                  <span className="font-medium text-[#1C1C1C]">Yes</span>
+                </div>
+                <div className="py-3 flex justify-between">
+                  <span className="text-[#8E8B85]">Expected selling timeframe</span>
+                  <span className="font-medium text-[#1C1C1C]">In 6 months</span>
+                </div>
+              </div>
+            </div>
+
+            {/* Property Location Card */}
+            <div className="rounded-2xl bg-white border border-[#E5E3E0] p-6 sm:p-7 space-y-4 shadow-sm">
+              <div className="flex items-center gap-2.5">
+                <div className="w-8 h-8 rounded-lg bg-[#FFF1F1] text-[#D10101] flex items-center justify-center">
+                  <MapPin size={16} />
+                </div>
+                <h3 className="text-base font-bold text-[#1C1C1C]">Property Location</h3>
+              </div>
+
+              <div className="divide-y divide-[#E5E3E0]/60 text-xs">
+                <div className="py-3 flex justify-between">
+                  <span className="text-[#8E8B85]">Property address</span>
+                  <span className="font-semibold text-[#1C1C1C]">Lindenstraße 8, 68766 Hockenheim</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Right Column: VALUATION RESULT Card (Image 2) */}
+          <div className="rounded-2xl bg-white border-2 border-[#D10101]/30 p-6 space-y-5 shadow-sm">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-[#D10101] block">
+              VALUATION RESULT
+            </span>
+
+            <div className="space-y-1">
+              <span className="text-xs text-[#8E8B85] block">Estimated market value</span>
+              <span className="text-2xl sm:text-3xl font-extrabold text-[#1C1C1C] tracking-tight">
+                € 520,000 – € 560,000
+              </span>
+            </div>
+
+            <div className="divide-y divide-neutral-100 text-xs pt-1">
+              <div className="py-2 flex justify-between">
+                <span className="text-[#8E8B85]">Completed on</span>
+                <span className="font-medium text-[#1C1C1C]">28.10.2026</span>
+              </div>
+              <div className="py-2 flex justify-between">
+                <span className="text-[#8E8B85]">Valuation reference</span>
+                <span className="font-medium text-[#1C1C1C]">{id}</span>
+              </div>
+            </div>
+
+            <p className="text-xs text-neutral-600 leading-relaxed pt-2">
+              Based on the location, size and condition of your property and recent comparable sales in Hockenheim, we estimate its market value within the range shown above.
+            </p>
+
+            <div className="p-3.5 rounded-xl bg-[#F8F7F5] border border-[#E5E3E0]/60 space-y-1.5 text-xs">
+              <span className="font-bold text-[#1C1C1C] block">Notes from our team</span>
+              <p className="text-neutral-600 leading-relaxed">
+                The renovated kitchen and bathroom have a positive effect on the value. We would be happy to discuss the result with you in person.
+              </p>
+            </div>
+
+            {/* Actions */}
+            <div className="space-y-2.5 pt-2">
+              <Link
+                href={`/account/valuation-requests/${id}/result`}
+                className="w-full h-11 rounded-full bg-[#D10101] hover:bg-[#B50000] text-white text-xs font-bold transition-all shadow-sm active:scale-95 flex items-center justify-center gap-1.5"
+              >
+                <span>View Valuation Result</span>
+                <ArrowRight size={14} />
+              </Link>
+
+              <button
+                type="button"
+                onClick={() => setIsPdfModalOpen(true)}
+                className="w-full h-11 rounded-full border border-[#1C1C1C] hover:bg-[#F8F7F5] text-[#1C1C1C] text-xs font-semibold transition-all flex items-center justify-center gap-2 cursor-pointer"
+              >
+                <span>Download PDF Report</span>
+                <Download size={14} />
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {/* Modal: Your PDF report is ready (Image 2) */}
+        {isPdfModalOpen && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
+            <div className="w-full max-w-md bg-white rounded-3xl p-6 sm:p-8 space-y-6 shadow-2xl relative animate-in zoom-in-95 duration-200">
+              <button
+                type="button"
+                onClick={() => setIsPdfModalOpen(false)}
+                className="absolute top-5 right-5 p-2 rounded-full text-neutral-400 hover:text-[#1C1C1C] hover:bg-neutral-100 transition-colors"
+                aria-label="Close"
+              >
+                <X size={18} />
+              </button>
+
+              <div className="flex flex-col items-center text-center space-y-3">
+                <div className="w-14 h-14 rounded-2xl bg-[#FFF1F1] text-[#D10101] flex items-center justify-center shadow-inner">
+                  <FileText size={28} />
+                </div>
+                <h3 className="text-xl font-bold text-[#1C1C1C]">Your PDF report is ready</h3>
+                <p className="text-xs text-[#6E6B68] max-w-xs leading-relaxed">
+                  The PDF contains the same valuation result shown in your Client Portal.
+                </p>
+              </div>
+
+              {/* PDF Document Pill (Image 2) */}
+              <div className="p-4 rounded-2xl bg-[#F8F7F5] border border-[#E5E3E0] flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-white border border-[#E5E3E0] text-[#D10101] flex items-center justify-center shadow-sm shrink-0">
+                  <FileText size={20} />
+                </div>
+                <div className="text-left flex-1 min-w-0">
+                  <span className="font-bold text-xs text-[#1C1C1C] block truncate">
+                    valuation-report-{id}.pdf
+                  </span>
+                  <span className="text-[11px] text-[#8E8B85]">PDF · 1.2 MB</span>
+                </div>
+              </div>
+
+              {/* Modal Buttons */}
+              <div className="space-y-2.5 pt-2">
+                <button
+                  type="button"
+                  onClick={handleDownloadPdf}
+                  className="w-full h-12 rounded-full bg-[#D10101] hover:bg-[#B50000] text-white text-xs font-bold transition-all shadow-md active:scale-95 cursor-pointer flex items-center justify-center gap-2"
+                >
+                  <span>Download PDF</span>
+                  <Download size={15} />
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setIsPdfModalOpen(false)}
+                  className="w-full h-11 rounded-full border border-[#E5E3E0] hover:bg-[#F8F7F5] text-[#1C1C1C] text-xs font-semibold transition-colors cursor-pointer"
+                >
+                  Close
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+    </PortalLayout>
+  );
+}
