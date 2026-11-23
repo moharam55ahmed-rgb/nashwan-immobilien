@@ -1,0 +1,23 @@
+@import "tailwindcss";
+
+:root {
+  --brand-red: #D10101;
+  --brand-red-hover: #B50000;
+  --brand-red-light: #FFF1F1;
+  --brand-dark: #1C1C1C;
+  --brand-gray: #626262;
+  --brand-gray-light: #F8F7F5;
+  --brand-border: #E5E3E0;
+  --brand-card: #FFFFFF;
+}
+
+body {
+  background-color: #F8F7F5;
+  color: #1C1C1C;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  overflow-x: hidden;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
