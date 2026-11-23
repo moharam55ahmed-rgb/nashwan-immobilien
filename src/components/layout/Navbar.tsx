@@ -42,7 +42,7 @@ export function Navbar() {
   };
 
   return (
-    <header className="fixed top-6 left-0 right-0 z-50 flex justify-center px-4 sm:px-6 pointer-events-none transition-all duration-300">
+    <header className="fixed top-8 sm:top-10 left-0 right-0 z-50 flex justify-center px-4 sm:px-6 pointer-events-none transition-all duration-300">
       {/* 01 — Floating Pill Navbar (Width: 1344px, Height: 76px, Border-radius: 999px) */}
       <nav
         className={`pointer-events-auto w-full max-w-[1344px] h-[76px] pl-6 md:pl-7 pr-3 md:pr-3.5 bg-white border border-[#E5E3E0] rounded-full flex items-center justify-between shadow-[0px_12px_32px_0px_rgba(28,28,28,0.08)] transition-all duration-300 ${

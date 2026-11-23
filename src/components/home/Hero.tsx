@@ -47,7 +47,7 @@ export function Hero() {
   };
 
   return (
-    <section className="relative pt-4 sm:pt-6 pb-8 px-4 sm:px-6 lg:px-8 flex justify-center w-full">
+    <section className="relative pt-3 sm:pt-4 pb-8 px-4 sm:px-6 lg:px-8 flex justify-center w-full">
       {/* 02 — Hero Media (Figma Dimensions: 1392px x 912px, border-radius: 32px) */}
       <div className="relative w-full max-w-[1392px] min-h-[740px] sm:min-h-[820px] lg:h-[912px] rounded-[32px] overflow-hidden flex flex-col justify-between shadow-2xl">
         {/* Background Image: Authentic Figma Hero Image */}
@@ -72,7 +72,7 @@ export function Hero() {
         </div>
 
         {/* Top spacer for floating navbar clearance */}
-        <div className="relative z-10 h-16 sm:h-20" />
+        <div className="relative z-10 h-20 sm:h-24" />
 
         {/* Hero Bottom Area containing Copy on left and Search on right */}
         <div className="relative z-20 flex flex-col lg:flex-row lg:items-end justify-between mt-auto">
@@ -112,20 +112,20 @@ export function Hero() {
             </div>
           </div>
 
-          {/* Right: Exact Figma Carve — Search Notch (#62:847, bg-[#F8F7F5], rounded-tl-[32px]) */}
+          {/* Right: Exact Figma Carve — Search Notch (#62:847, bg-[#EFECE6], rounded-tl-[32px]) */}
           <div className="w-full lg:w-auto relative z-30 lg:absolute lg:bottom-0 lg:right-0">
-            {/* The #F8F7F5 Carve Notch wrapper */}
-            <div className="relative bg-[#F8F7F5] rounded-t-[28px] sm:rounded-t-[32px] lg:rounded-none lg:rounded-tl-[32px] p-3 sm:p-4 lg:pt-5 lg:pl-5 lg:pb-4 lg:pr-4">
+            {/* The #EFECE6 Carve Notch wrapper */}
+            <div className="relative bg-[#EFECE6] rounded-t-[28px] sm:rounded-t-[32px] lg:rounded-none lg:rounded-tl-[32px] p-3 sm:p-4 lg:pt-5 lg:pl-5 lg:pb-4 lg:pr-4">
               {/* Concave Corner Top: right: 0, top: -24px */}
               <svg
-                className="hidden lg:block absolute -top-[24px] right-0 w-[24px] h-[24px] text-[#F8F7F5] fill-current pointer-events-none"
+                className="hidden lg:block absolute -top-[24px] right-0 w-[24px] h-[24px] text-[#EFECE6] fill-current pointer-events-none"
                 viewBox="0 0 24 24"
               >
                 <path d="M24,0 C24,13.255 13.255,24 0,24 L24,24 Z" />
               </svg>
               {/* Concave Corner Left: bottom: 0, left: -24px */}
               <svg
-                className="hidden lg:block absolute bottom-0 -left-[24px] w-[24px] h-[24px] text-[#F8F7F5] fill-current pointer-events-none"
+                className="hidden lg:block absolute bottom-0 -left-[24px] w-[24px] h-[24px] text-[#EFECE6] fill-current pointer-events-none"
                 viewBox="0 0 24 24"
               >
                 <path d="M0,24 C13.255,24 24,13.255 24,0 L24,24 Z" />
