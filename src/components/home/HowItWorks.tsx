@@ -1,30 +1,29 @@
 import React from "react";
-import { MessageSquareText, Search, FileSignature, KeyRound } from "lucide-react";
 
 const steps = [
   {
-    step: "01",
-    title: "Erstberatung & Analyse",
-    desc: "In einem persönlichen Gespräch besprechen wir Ihre individuellen Ziele, Anforderungen und Budgetrahmen.",
-    icon: <MessageSquareText size={22} />,
+    num: "01",
+    title: "Initial Consultation",
+    desc: "We define your exact criteria, financial scope, and timeline in a personal advisory session.",
+    isActive: false,
   },
   {
-    step: "02",
-    title: "Objektauswahl & Besichtigung",
-    desc: "Exklusiver Zugriff auf geprüfte Immobilien und flexible Koordination von Vor-Ort-Besichtigungsterminen.",
-    icon: <Search size={22} />,
+    num: "02",
+    title: "Property Selection",
+    desc: "Access verified listings and schedule flexible on-site or virtual viewings tailored to your schedule.",
+    isActive: false,
   },
   {
-    step: "03",
-    title: "Prüfung & Vertragsgestaltung",
-    desc: "Transparente Einsicht in alle relevanten Objektunterlagen, Grundbuchauszüge und Vorbereitung des Notarvertrags.",
-    icon: <FileSignature size={22} />,
+    num: "03",
+    title: "Valuation & Offer",
+    desc: "In-depth documentation review, fair market price validation, and structured purchase or lease offer preparation.",
+    isActive: false,
   },
   {
-    step: "04",
-    title: "Notartermin & Schlüsselübergabe",
-    desc: "Begleitung zum Notar und professionelle Übergabe Ihres neuen Heims mit rechtssicherem Übergabeprotokoll.",
-    icon: <KeyRound size={22} />,
+    num: "04",
+    title: "Handover & Closing",
+    desc: "Complete notary support, certified lease signing, and formal key handover protocol.",
+    isActive: true,
   },
 ];
 
@@ -32,50 +31,66 @@ export function HowItWorks() {
   return (
     <section className="py-24 px-4 md:px-8 max-w-[1392px] mx-auto">
       {/* Header */}
-      <div className="text-center max-w-2xl mx-auto mb-20 flex flex-col gap-3">
-        <span className="text-xs font-bold uppercase tracking-wider text-[#D10101]">
-          How It Works
-        </span>
-        <h2
-          className="text-3xl sm:text-4xl md:text-5xl font-bold text-[#1C1C1C] tracking-tight"
-          style={{ fontFamily: "var(--font-manrope)" }}
-        >
-          Ihr Weg zur Wunschimmobilie.
-        </h2>
-        <p className="text-base text-[#626262]">
-          In vier einfachen und transparenten Schritten begleiten wir Sie sicher durch den gesamten Prozess.
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-16">
+        <div className="flex flex-col gap-2.5">
+          <span className="text-xs font-bold uppercase tracking-wider text-[#D10101]">
+            How It Works
+          </span>
+          <h2
+            className="text-3xl sm:text-4xl md:text-5xl font-bold text-[#1C1C1C] tracking-tight"
+            style={{ fontFamily: "var(--font-manrope)" }}
+          >
+            From First Search to Viewing.
+          </h2>
+        </div>
+        <p className="text-sm text-[#626262] max-w-md">
+          A structured, transparent journey from initial consultation to key handover.
         </p>
       </div>
 
-      {/* 4-Step Process Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 relative">
+      {/* 4 Steps Horizontal Columns matching Figma */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
         {steps.map((item, idx) => (
           <div
             key={idx}
-            className="group relative bg-white rounded-3xl p-8 border border-[#E5E3E0] hover:border-[#D10101] shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col justify-between"
+            className={`rounded-3xl p-8 border transition-all duration-300 flex flex-col justify-between min-h-[300px] ${
+              item.isActive
+                ? "bg-[#D10101] text-white border-[#D10101] shadow-xl shadow-red-700/20"
+                : "bg-white text-[#1C1C1C] border-[#E5E3E0] hover:border-[#D10101]/40"
+            }`}
           >
-            {/* Step Top */}
             <div>
-              <div className="flex items-center justify-between mb-8">
-                <span className="text-3xl font-black text-[#D10101] tracking-tight">
-                  {item.step}
-                </span>
-                <div className="w-12 h-12 rounded-2xl bg-[#FFF1F1] text-[#D10101] group-hover:bg-[#D10101] group-hover:text-white flex items-center justify-center transition-colors">
-                  {item.icon}
-                </div>
+              <div
+                className={`text-4xl font-extrabold tracking-tight mb-6 ${
+                  item.isActive ? "text-white" : "text-[#D10101]"
+                }`}
+                style={{ fontFamily: "var(--font-manrope)" }}
+              >
+                {item.num}
               </div>
-
-              <h3 className="text-lg font-bold text-[#1C1C1C] mb-3 group-hover:text-[#D10101] transition-colors">
+              <h3
+                className={`text-xl font-bold mb-3 ${
+                  item.isActive ? "text-white" : "text-[#1C1C1C]"
+                }`}
+                style={{ fontFamily: "var(--font-manrope)" }}
+              >
                 {item.title}
               </h3>
-              <p className="text-sm text-[#626262] leading-relaxed">
+              <p
+                className={`text-sm leading-relaxed ${
+                  item.isActive ? "text-white/90" : "text-[#626262]"
+                }`}
+              >
                 {item.desc}
               </p>
             </div>
 
-            {/* Bottom active line */}
-            <div className="mt-8 pt-4 border-t border-[#E5E3E0]">
-              <div className="w-0 group-hover:w-full h-1 bg-[#D10101] rounded-full transition-all duration-300" />
+            <div className="pt-6">
+              <div
+                className={`w-full h-1 rounded-full ${
+                  item.isActive ? "bg-white/40" : "bg-neutral-100"
+                }`}
+              />
             </div>
           </div>
         ))}

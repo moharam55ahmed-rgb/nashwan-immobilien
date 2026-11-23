@@ -6,7 +6,6 @@ import { Logo } from "@/components/ui/Logo";
 import { Button } from "@/components/ui/Button";
 import {
   ChevronDown,
-  Calendar,
   Building2,
   FileCheck2,
   Search,
@@ -30,25 +29,25 @@ export function Navbar() {
   }, []);
 
   return (
-    <header className="fixed top-4 left-0 right-0 z-50 flex justify-center px-4 transition-all duration-300">
-      {/* Desktop Floating Pill Navbar */}
+    <header className="fixed top-5 left-0 right-0 z-50 flex justify-center px-4 transition-all duration-300">
+      {/* Floating Pill Navbar matching Figma dimensions & styling */}
       <nav
-        className={`w-full max-w-[1280px] h-[76px] px-7 py-2 bg-white/95 backdrop-blur-md border border-[#E5E3E0] rounded-full flex items-center justify-between shadow-[0_8px_30px_rgb(0,0,0,0.06)] transition-all duration-300 ${
+        className={`w-full max-w-[1280px] h-[72px] px-6 sm:px-8 bg-white/95 backdrop-blur-md border border-[#E5E3E0] rounded-full flex items-center justify-between shadow-[0_8px_30px_rgb(0,0,0,0.06)] transition-all duration-300 ${
           isScrolled ? "shadow-lg bg-white" : ""
         }`}
       >
-        {/* Left: Brand Logo */}
-        <Link href="/" className="hover:opacity-95 transition-opacity">
-          <Logo />
+        {/* Left: Official SVG Logo */}
+        <Link href="/" className="hover:opacity-95 transition-opacity flex items-center">
+          <Logo variant="light" width={175} height={42} />
         </Link>
 
-        {/* Center: Navigation Links */}
+        {/* Center: English Navigation Links */}
         <div className="hidden md:flex items-center gap-8">
           <Link
             href="#properties"
             className="text-sm font-medium text-[#1C1C1C] hover:text-[#D10101] transition-colors"
           >
-            Immobilien
+            Properties
           </Link>
 
           {/* Services Menu Trigger */}
@@ -60,9 +59,9 @@ export function Navbar() {
             <button
               className="flex items-center gap-1.5 text-sm font-medium text-[#1C1C1C] hover:text-[#D10101] py-2 transition-colors cursor-pointer"
             >
-              Leistungen
+              Services
               <ChevronDown
-                size={16}
+                size={15}
                 className={`transition-transform duration-200 ${
                   isServicesOpen ? "rotate-180 text-[#D10101]" : ""
                 }`}
@@ -77,12 +76,12 @@ export function Navbar() {
                     href="#services"
                     className="flex items-center gap-3 p-3 rounded-xl hover:bg-[#FFF1F1] text-[#1C1C1C] hover:text-[#D10101] transition-colors group"
                   >
-                    <div className="w-9 h-9 rounded-lg bg-neutral-100 group-hover:bg-[#D10101]/10 flex items-center justify-center text-neutral-700 group-hover:text-[#D10101]">
-                      <Building2 size={18} />
+                    <div className="w-8 h-8 rounded-lg bg-neutral-100 group-hover:bg-[#D10101]/10 flex items-center justify-center text-neutral-700 group-hover:text-[#D10101]">
+                      <Building2 size={16} />
                     </div>
                     <div>
-                      <div className="text-sm font-semibold">Verkauf & Vermietung</div>
-                      <div className="text-xs text-[#626262]">Ihr Objekt zum Bestpreis</div>
+                      <div className="text-sm font-semibold">Buy & Rent</div>
+                      <div className="text-xs text-[#626262]">Find your next home</div>
                     </div>
                   </Link>
 
@@ -90,38 +89,38 @@ export function Navbar() {
                     href="#valuation"
                     className="flex items-center gap-3 p-3 rounded-xl hover:bg-[#FFF1F1] text-[#1C1C1C] hover:text-[#D10101] transition-colors group"
                   >
-                    <div className="w-9 h-9 rounded-lg bg-neutral-100 group-hover:bg-[#D10101]/10 flex items-center justify-center text-neutral-700 group-hover:text-[#D10101]">
-                      <Scale size={18} />
+                    <div className="w-8 h-8 rounded-lg bg-neutral-100 group-hover:bg-[#D10101]/10 flex items-center justify-center text-neutral-700 group-hover:text-[#D10101]">
+                      <Scale size={16} />
                     </div>
                     <div>
-                      <div className="text-sm font-semibold">Immobilienbewertung</div>
-                      <div className="text-xs text-[#626262]">Marktwert kostenlos ermitteln</div>
+                      <div className="text-sm font-semibold">Property Valuation</div>
+                      <div className="text-xs text-[#626262]">Free market appraisal</div>
                     </div>
                   </Link>
 
                   <Link
-                    href="#search-request"
+                    href="#search"
                     className="flex items-center gap-3 p-3 rounded-xl hover:bg-[#FFF1F1] text-[#1C1C1C] hover:text-[#D10101] transition-colors group"
                   >
-                    <div className="w-9 h-9 rounded-lg bg-neutral-100 group-hover:bg-[#D10101]/10 flex items-center justify-center text-neutral-700 group-hover:text-[#D10101]">
-                      <Search size={18} />
+                    <div className="w-8 h-8 rounded-lg bg-neutral-100 group-hover:bg-[#D10101]/10 flex items-center justify-center text-neutral-700 group-hover:text-[#D10101]">
+                      <Search size={16} />
                     </div>
                     <div>
-                      <div className="text-sm font-semibold">Suchauftrag anlegen</div>
-                      <div className="text-xs text-[#626262]">Wunschimmobilie finden</div>
+                      <div className="text-sm font-semibold">Search Request</div>
+                      <div className="text-xs text-[#626262]">Priority off-market access</div>
                     </div>
                   </Link>
 
                   <Link
-                    href="#contracts"
+                    href="#services"
                     className="flex items-center gap-3 p-3 rounded-xl hover:bg-[#FFF1F1] text-[#1C1C1C] hover:text-[#D10101] transition-colors group"
                   >
-                    <div className="w-9 h-9 rounded-lg bg-neutral-100 group-hover:bg-[#D10101]/10 flex items-center justify-center text-neutral-700 group-hover:text-[#D10101]">
-                      <FileCheck2 size={18} />
+                    <div className="w-8 h-8 rounded-lg bg-neutral-100 group-hover:bg-[#D10101]/10 flex items-center justify-center text-neutral-700 group-hover:text-[#D10101]">
+                      <FileCheck2 size={16} />
                     </div>
                     <div>
-                      <div className="text-sm font-semibold">Digitale Verträge</div>
-                      <div className="text-xs text-[#626262]">Online sicher signieren</div>
+                      <div className="text-sm font-semibold">Digital Contracts</div>
+                      <div className="text-xs text-[#626262]">Secure e-signatures</div>
                     </div>
                   </Link>
                 </div>
@@ -133,27 +132,29 @@ export function Navbar() {
             href="#about"
             className="text-sm font-medium text-[#1C1C1C] hover:text-[#D10101] transition-colors"
           >
-            Über uns
+            About Us
           </Link>
 
           <Link
             href="#contact"
             className="text-sm font-medium text-[#1C1C1C] hover:text-[#D10101] transition-colors"
           >
-            Kontakt
+            Contact
           </Link>
         </div>
 
         {/* Right: Actions */}
         <div className="hidden md:flex items-center gap-3">
-          <Link href="#portal">
-            <Button variant="secondary" size="sm" icon={<User size={14} />}>
-              Kundenportal
-            </Button>
+          <Link
+            href="#portal"
+            className="w-10 h-10 rounded-full border border-[#E5E3E0] hover:border-[#D10101] text-[#1C1C1C] hover:text-[#D10101] flex items-center justify-center transition-colors"
+            title="Client Portal"
+          >
+            <User size={18} />
           </Link>
           <Link href="#contact">
-            <Button variant="primary" size="sm" icon={<Calendar size={14} />}>
-              Termin buchen
+            <Button variant="primary" size="sm" className="bg-[#D10101] text-white hover:bg-[#B50000] px-5 py-2.5 text-xs font-bold rounded-full">
+              Book a Consultation
             </Button>
           </Link>
         </div>
@@ -176,35 +177,32 @@ export function Navbar() {
             onClick={() => setIsMobileMenuOpen(false)}
             className="text-base font-semibold text-[#1C1C1C] py-2 border-b border-neutral-100"
           >
-            Immobilien
+            Properties
           </Link>
           <Link
             href="#services"
             onClick={() => setIsMobileMenuOpen(false)}
             className="text-base font-semibold text-[#1C1C1C] py-2 border-b border-neutral-100"
           >
-            Leistungen
+            Services
           </Link>
           <Link
             href="#about"
             onClick={() => setIsMobileMenuOpen(false)}
             className="text-base font-semibold text-[#1C1C1C] py-2 border-b border-neutral-100"
           >
-            Über uns
+            About Us
           </Link>
           <Link
             href="#contact"
             onClick={() => setIsMobileMenuOpen(false)}
             className="text-base font-semibold text-[#1C1C1C] py-2 border-b border-neutral-100"
           >
-            Kontakt
+            Contact
           </Link>
           <div className="flex flex-col gap-2 pt-2">
-            <Button variant="secondary" size="md" className="w-full">
-              Kundenportal
-            </Button>
             <Button variant="primary" size="md" className="w-full">
-              Termin buchen
+              Book a Consultation
             </Button>
           </div>
         </div>
