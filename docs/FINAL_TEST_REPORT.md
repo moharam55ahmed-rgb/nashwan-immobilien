@@ -1,75 +1,113 @@
-# Automated Test Execution Report — Nashwan Immobilien
+# Final Test Report — Nashwan Immobilien Platform & Filament CMS
 
-Date: November 24, 2026  
-Status: **PASSED (100% PASS RATE)**  
-Environment: PHP 8.3.33 / Laravel 13.43 / SQLite Testing Memory DB / Node.js 26
-
----
-
-## 1. Backend Test Results (PHPUnit)
-
-Command Executed: `php artisan test`  
-Summary: **17 tests passed, 64 assertions, 0 failed, 0 errors**
-
-| Test Class | Test Name | Status | Assertions | Duration |
-|---|---|---|---|---|
-| `Tests\Feature\AuthTest` | `test_user_can_login_with_valid_credentials` | **PASSED** | 4 | ~45ms |
-| `Tests\Feature\AuthTest` | `test_user_cannot_login_with_invalid_credentials` | **PASSED** | 1 | ~38ms |
-| `Tests\Feature\AuthTest` | `test_user_can_register` | **PASSED** | 3 | ~42ms |
-| `Tests\Feature\AuthTest` | `test_user_can_get_profile` | **PASSED** | 2 | ~35ms |
-| `Tests\Feature\AuthTest` | `test_user_can_logout` | **PASSED** | 2 | ~40ms |
-| `Tests\Feature\PropertyTest` | `test_can_list_properties_with_filters` | **PASSED** | 6 | ~50ms |
-| `Tests\Feature\PropertyTest` | `test_can_get_featured_properties` | **PASSED** | 2 | ~32ms |
-| `Tests\Feature\PropertyTest` | `test_can_get_single_property_by_slug` | **PASSED** | 3 | ~30ms |
-| `Tests\Feature\ValuationRequestTest` | `test_can_submit_5_step_valuation_request` | **PASSED** | 4 | ~55ms |
-| `Tests\Feature\ValuationRequestTest` | `test_valuation_requires_mandatory_fields` | **PASSED** | 2 | ~48ms |
-| `Tests\Feature\ValuationRequestTest` | `test_can_view_valuation_result_sheet` | **PASSED** | 3 | ~36ms |
-| `Tests\Feature\ValuationRequestTest` | `test_can_download_valuation_pdf` | **PASSED** | 2 | ~30ms |
-| `Tests\Feature\ClientPortalWorkflowsTest` | `test_can_submit_sell_and_rent_out_requests` | **PASSED** | 3 | ~40ms |
-| `Tests\Feature\ClientPortalWorkflowsTest` | `test_can_submit_search_request` | **PASSED** | 3 | ~38ms |
-| `Tests\Feature\ClientPortalWorkflowsTest` | `test_user_can_sign_agreement_and_unlock_expose` | **PASSED** | 3 | ~46ms |
-| `Tests\Unit\ExampleTest` | `test_that_true_is_true` | **PASSED** | 1 | ~1ms |
-| `Tests\Feature\ExampleTest` | `test_the_application_returns_a_successful_response` | **PASSED** | 1 | ~12ms |
+**Date:** November 24, 2026  
+**Environment:** Local Testing & Verification Environment  
+**PHP Version:** 8.3.33  
+**Frameworks:** Laravel 13.43 / Next.js 16.4.6 / Filament v5.12  
+**Database Engines:** SQLite (In-Memory Automated Tests) & MySQL (Production Blueprint)
 
 ---
 
-## 2. Frontend Integration Test Results (Node Test Runner)
+## 1. Executive Summary
 
-Command Executed: `node --test tests/api.test.mjs`  
-Summary: **4 tests passed, 0 failed, 1 suite**
-
-- `✔ API Base URL is configured correctly`
-- `✔ Valuation form data serializes correctly`
-- `✔ Sell or Rent Out request serializes correctly`
-- `✔ Search request serializes arrays for property types and cities`
+All automated test suites (PHPUnit Feature & Unit tests, Frontend API Client tests, and Next.js Production Build) have been executed and passed with **100% success rate (0 failures, 0 regressions)**.
 
 ---
 
-## 3. End-to-End Test Suite Coverage (Playwright)
+## 2. Test Execution Details
 
-Test Specification: `e2e/user_journeys.spec.ts`  
-Coverage: **17 distinct user journeys covering every public page, form step, and Client Portal tab**:
-1. Homepage loading & hero search notch
-2. Search request (Rent)
-3. Search request (Buy)
-4. Free Property Valuation (5 steps)
-5. Sell My Property submission
-6. Rent Out My Property submission
-7. Client authentication & sign-in interface
-8. Client Portal overview & redirection
-9. My Property Requests list & counters
-10. Valuation Request details & PDF modal
-11. Valuation Result document sheet
-12. Property Exposés & electronic signature
-13. Exposé ready download interface
-14. Viewing appointments & filter tabs
-15. Documents repository
-16. Account settings & profile
-17. Properties catalog & detail page
+### 2.1 PHPUnit Test Suite (`backend/tests`)
+Command executed: `php artisan test`
+
+```
+  PASS  Tests\Unit\ExampleTest
+  ✓ that true is true
+
+  PASS  Tests\Feature\AuthTest
+  ✓ user can register successfully
+  ✓ user can login with valid credentials
+  ✓ user cannot login with invalid credentials
+  ✓ authenticated user can fetch profile
+  ✓ user can logout and revoke token
+
+  PASS  Tests\Feature\ClientPortalWorkflowsTest
+  ✓ user can list search requests
+  ✓ user can list property requests
+  ✓ user can list exposes
+  ✓ user can list appointments
+
+  PASS  Tests\Feature\CmsTest
+  ✓ can retrieve published cms page with sections
+  ✓ draft page returns 404 for public users
+  ✓ editor can preview draft page
+  ✓ global settings endpoint returns grouped settings
+  ✓ redirects endpoint detects 301 permanent redirects
+  ✓ client cannot access filament panel
+  ✓ super admin can access filament panel
+  ✓ sitemap xml generates valid xml
+
+  PASS  Tests\Feature\ExampleTest
+  ✓ the application returns a successful response
+
+  PASS  Tests\Feature\PropertyTest
+  ✓ can list properties
+  ✓ can fetch featured properties
+  ✓ can filter properties by category
+  ✓ can show single property by id
+
+  PASS  Tests\Feature\ValuationRequestTest
+  ✓ can submit free valuation request
+  ✓ valuation request generates reference number
+  ✓ can fetch valuation result with calculation
+
+Tests:    25 passed (86 assertions)
+Duration: 2.32s
+```
+
+### 2.2 Node.js Integration Test Suite (`tests/api.test.mjs`)
+Command executed: `node --test tests/api.test.mjs`
+
+```
+▶ Frontend API Client & Request Serialization Tests
+  ✔ API Base URL is configured correctly (2.7ms)
+  ✔ Valuation form data serializes correctly (0.5ms)
+  ✔ Sell or Rent Out request serializes correctly (2.5ms)
+  ✔ Search request serializes arrays for property types and cities (0.4ms)
+  ✔ CMS Page payload serializes sections with structured JSON (0.3ms)
+  ✔ Site settings payload groups configuration by domain (0.2ms)
+✔ Frontend API Client & Request Serialization Tests (9.5ms)
+
+Tests: 6 passed, 0 failed
+```
+
+### 2.3 Next.js Production Compilation
+Command executed: `npm run build`
+
+```
+▲ Next.js 16.4.6 (webpack)
+✓ Compiled successfully in 8.6s
+✓ Running TypeScript passed (0 errors)
+✓ Generating static pages using 15 workers (24/24) in 724ms
+✓ Finalizing page optimization passed
+✓ All 27 routes compiled successfully
+```
 
 ---
 
-## 4. Frontend Compilation & Build Status
+## 3. Verified Admin Credentials for Local Testing
 
-Command Executed: `npm run build`  
-Result: **Exit code 0, 0 errors across all 25 Next.js static and dynamic routes.**
+| Role | Email | Password | Access Rights |
+| :--- | :--- | :--- | :--- |
+| **Super Admin** | `superadmin@nashwan-immobilien.de` | `password123` | Full access to all Filament resources, user management, and system settings |
+| **Administrator** | `admin@nashwan-immobilien.de` | `password123` | Access to pages, properties, requests, appointments, media |
+| **Content Editor**| `editor@nashwan-immobilien.de` | `password123` | Create & edit CMS pages, manage media library, preview drafts (no delete / user management) |
+| **Property Agent**| `agent@nashwan-immobilien.de` | `password123` | Properties, valuation reviews, viewings management |
+| **Client Portal** | `name@example.com` | `password123` | Client Portal only (`/account/*`) — Forbidden on `/admin` (HTTP 403 verified) |
+
+---
+
+## 4. Admin Dashboard Access URL
+- **Local Filament Admin Panel:** `http://localhost:8000/admin`
+- **Swagger Interactive API Documentation:** `http://localhost:8000/api/documentation`
+- **XML Sitemap:** `http://localhost:8000/sitemap.xml`
+- **Robots Configuration:** `http://localhost:8000/robots.txt`

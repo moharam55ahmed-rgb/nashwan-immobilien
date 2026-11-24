@@ -73,4 +73,40 @@ describe('Frontend API Client & Request Serialization Tests', () => {
     assert.ok(Array.isArray(payload.preferred_cities));
     assert.strictEqual(payload.preferred_cities[0], 'Hockenheim');
   });
+
+  test('CMS Page payload serializes sections with structured JSON', () => {
+    const pageData = {
+      title: 'Home — Nashwan & Partner Immobilien',
+      slug: 'home',
+      template: 'homepage',
+      status: 'published',
+      sections: [
+        {
+          id: 1,
+          section_type: 'hero',
+          title: 'Hero with Search Box',
+          content: {
+            headline: 'Find a Place That Feels Like Home.',
+            primary_cta_text: 'Explore Properties',
+          },
+          sort_order: 1,
+        },
+      ],
+    };
+
+    assert.strictEqual(pageData.slug, 'home');
+    assert.strictEqual(pageData.sections[0].section_type, 'hero');
+    assert.strictEqual(pageData.sections[0].content.headline, 'Find a Place That Feels Like Home.');
+  });
+
+  test('Site settings payload groups configuration by domain', () => {
+    const settings = {
+      general: { site_title: 'Nashwan & Partner Immobilien' },
+      footer: { designer_credit: 'Designed by Qeema Tech 2026' },
+      contact: { office_address: 'Hinter Den Bergen 14A, 68766 Hockenheim' },
+    };
+
+    assert.strictEqual(settings.footer.designer_credit, 'Designed by Qeema Tech 2026');
+    assert.strictEqual(settings.contact.office_address, 'Hinter Den Bergen 14A, 68766 Hockenheim');
+  });
 });

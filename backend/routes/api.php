@@ -7,6 +7,7 @@ use App\Http\Controllers\Admin\AdminPropertyController;
 use App\Http\Controllers\Admin\AdminValuationController;
 use App\Http\Controllers\Api\V1\AppointmentController;
 use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\CmsController;
 use App\Http\Controllers\Api\V1\DocumentController;
 use App\Http\Controllers\Api\V1\InquiryController;
 use App\Http\Controllers\Api\V1\NotificationController;
@@ -54,6 +55,12 @@ Route::post('appointments', [AppointmentController::class, 'store']);
 Route::get('appointments/{id}', [AppointmentController::class, 'show']);
 Route::post('uploads', [DocumentController::class, 'upload']);
 Route::get('documents/{id}/download', [DocumentController::class, 'download']);
+
+// Public CMS Pages, Modular Sections, and Website Settings
+Route::get('cms/pages', [CmsController::class, 'index']);
+Route::get('cms/pages/{slug}', [CmsController::class, 'show']);
+Route::get('settings', [CmsController::class, 'settings']);
+Route::get('redirects/check', [CmsController::class, 'checkRedirect']);
 
 // Authenticated Routes (Sanctum)
 Route::middleware('auth:sanctum')->group(function () {

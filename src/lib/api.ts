@@ -260,3 +260,70 @@ export const portalApi = {
     });
   },
 };
+
+// ----------------- CMS & Global Settings -----------------
+export interface CmsSection {
+  id: number;
+  section_type: string;
+  title?: string;
+  content: Record<string, any>;
+  settings?: Record<string, any>;
+  sort_order: number;
+}
+
+export interface CmsPageData {
+  id: number;
+  title: string;
+  slug: string;
+  template: string;
+  status: string;
+  seo: {
+    meta_title: string;
+    meta_description?: string;
+    canonical_url?: string;
+    og_image?: string;
+    no_index: boolean;
+    schema_markup?: Record<string, any>;
+  };
+  sections: CmsSection[];
+  updated_at: string;
+}
+
+export const cmsApi = {
+  getPage: async (slug: string, options?: { preview?: boolean }): Promise<CmsPageData | null> => {
+    try {
+      const query = options?.preview ? "?preview=1" : "";
+      const res = await fetchApi<{ status: string; data: CmsPageData }>(`/cms/pages/${slug}${query}`);
+      return res.data;
+    } catch {
+      return null;
+    }
+  },
+
+  getAllPages: async () => {
+    try {
+      const res = await fetchApi<{ status: string; data: any[] }>("/cms/pages");
+      return res.data;
+    } catch {
+      return [];
+    }
+  },
+
+  getSettings: async () => {
+    try {
+      const res = await fetchApi<{ status: string; data: Record<string, Record<string, any>> }>("/settings");
+      return res.data;
+    } catch {
+      return {};
+    }
+  },
+
+  checkRedirect: async (path: string) => {
+    try {
+      const res = await fetchApi<{ status: string; redirect_to?: string; status_code?: number }>(`/redirects/check?path=${encodeURIComponent(path)}`);
+      return res;
+    } catch {
+      return { status: "none" };
+    }
+  },
+};

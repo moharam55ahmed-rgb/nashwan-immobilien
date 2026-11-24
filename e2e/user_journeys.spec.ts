@@ -143,4 +143,30 @@ test.describe('Nashwan Immobilien — 17 Complete User Journeys', () => {
     await expect(page.locator('h1:has-text("Properties")')).toBeVisible();
   });
 
+  // Journey 18: Filament Admin Dashboard Login
+  test('Journey 18: Admin Dashboard login page loads at /admin/login', async ({ page }) => {
+    await page.goto('http://localhost:8000/admin/login');
+    await expect(page.locator('text=Sign in')).toBeVisible();
+  });
+
+  // Journey 19: Dynamic CMS Page Rendering
+  test('Journey 19: Dynamic CMS Page loads correctly via /pages/about', async ({ page }) => {
+    await page.goto('/pages/about');
+    await expect(page.locator('text=About Us')).toBeVisible();
+  });
+
+  // Journey 20: XML Sitemap & Robots.txt accessibility
+  test('Journey 20: XML Sitemap is served correctly', async ({ request }) => {
+    const res = await request.get('http://localhost:8000/sitemap.xml');
+    expect(res.status()).toBe(200);
+    expect(res.headers()['content-type']).toContain('xml');
+  });
+
+  // Journey 21: On-demand Revalidation Webhook
+  test('Journey 21: On-demand cache revalidation endpoint protects unauthorized requests', async ({ request }) => {
+    const res = await request.post('/api/revalidate', {
+      data: { path: '/', secret: 'invalid_secret' },
+    });
+    expect(res.status()).toBe(401);
+  });
 });

@@ -1,0 +1,151 @@
+<?php
+
+namespace App\Http\Controllers\Api\V1;
+
+use App\Http\Controllers\Controller;
+use App\Models\Page;
+use App\Models\Redirect;
+use App\Models\SiteSetting;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+
+class CmsController extends Controller
+{
+    /**
+     * Get list of all published pages for frontend navigation and sitemap.
+     */
+    public function index(): JsonResponse
+    {
+        $pages = Page::where('status', 'published')
+            ->where(function ($q) {
+                $q->whereNull('published_at')->orWhere('published_at', '<=', now());
+            })
+            ->orderBy('sort_order')
+            ->get(['id', 'title', 'slug', 'template', 'meta_title', 'meta_description', 'canonical_url', 'updated_at']);
+
+        return response()->json([
+            'status' => 'success',
+            'data' => $pages,
+        ]);
+    }
+
+    /**
+     * Get single page by slug with its active modular sections and SEO meta.
+     */
+    public function show(string $slug, Request $request): JsonResponse
+    {
+        $query = Page::where('slug', $slug);
+
+        // Allow previewing draft pages if authenticated with CMS access token
+        $isPreview = $request->boolean('preview');
+        if ($isPreview && $request->user() && in_array($request->user()->role, ['super_admin', 'admin', 'editor'])) {
+            // Preview allowed
+        } else {
+            $query->where('status', 'published')
+                ->where(function ($q) {
+                    $q->whereNull('published_at')->orWhere('published_at', '<=', now());
+                });
+        }
+
+        $page = $query->with(['activeSections' => function ($q) {
+            $q->orderBy('sort_order');
+        }])->first();
+
+        if (!$page) {
+            // Check if there is an active 301/302 redirect for this slug
+            $redirect = Redirect::where('from_path', '/' . ltrim($slug, '/'))
+                ->where('is_active', true)
+                ->first();
+
+            if ($redirect) {
+                return response()->json([
+                    'status' => 'redirect',
+                    'redirect_to' => $redirect->to_path,
+                    'status_code' => $redirect->status_code,
+                ], $redirect->status_code);
+            }
+
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Page not found',
+            ], 404);
+        }
+
+        return response()->json([
+            'status' => 'success',
+            'data' => [
+                'id' => $page->id,
+                'title' => $page->title,
+                'slug' => $page->slug,
+                'template' => $page->template,
+                'status' => $page->status,
+                'seo' => [
+                    'meta_title' => $page->meta_title ?: $page->title,
+                    'meta_description' => $page->meta_description,
+                    'canonical_url' => $page->canonical_url,
+                    'og_image' => $page->og_image,
+                    'no_index' => (bool)$page->no_index,
+                    'schema_markup' => $page->schema_markup,
+                ],
+                'sections' => $page->activeSections->map(function ($section) {
+                    return [
+                        'id' => $section->id,
+                        'section_type' => $section->section_type,
+                        'title' => $section->title,
+                        'content' => $section->content,
+                        'settings' => $section->settings,
+                        'sort_order' => $section->sort_order,
+                    ];
+                }),
+                'updated_at' => $page->updated_at->toIso8601String(),
+            ],
+        ]);
+    }
+
+    /**
+     * Get global site settings (branding, navigation, footer, contact, social).
+     */
+    public function settings(): JsonResponse
+    {
+        $settings = SiteSetting::all();
+        $grouped = [];
+
+        foreach ($settings as $setting) {
+            $val = $setting->value;
+            if ($setting->type === 'json' || $setting->type === 'array') {
+                $val = json_decode($setting->value, true);
+            } elseif ($setting->type === 'boolean') {
+                $val = filter_var($setting->value, FILTER_VALIDATE_BOOLEAN);
+            }
+            $grouped[$setting->group][$setting->key] = $val;
+        }
+
+        return response()->json([
+            'status' => 'success',
+            'data' => $grouped,
+        ]);
+    }
+
+    /**
+     * Check redirects table.
+     */
+    public function checkRedirect(Request $request): JsonResponse
+    {
+        $path = $request->query('path', '/');
+        $redirect = Redirect::where('from_path', $path)
+            ->where('is_active', true)
+            ->first();
+
+        if ($redirect) {
+            return response()->json([
+                'status' => 'redirect',
+                'redirect_to' => $redirect->to_path,
+                'status_code' => $redirect->status_code,
+            ]);
+        }
+
+        return response()->json([
+            'status' => 'none',
+        ]);
+    }
+}

@@ -36,6 +36,8 @@ tags:
     description: General contact inquiries and consultation booking
   - name: Client Portal
     description: Endpoints dedicated to logged-in client dashboard tabs
+  - name: CMS & Content Management
+    description: Dynamic pages, modular sections, media library, and global website settings
   - name: Administration
     description: Administrative back-office management for Nashwan staff
 
@@ -482,6 +484,54 @@ paths:
       responses:
         '200':
           description: Administrative dashboard metrics
+
+  /cms/pages:
+    get:
+      tags: [CMS & Content Management]
+      summary: Retrieve all published CMS pages
+      responses:
+        '200':
+          description: List of published pages for navigation and sitemaps
+
+  /cms/pages/{slug}:
+    get:
+      tags: [CMS & Content Management]
+      summary: Retrieve a single CMS page by slug with modular dynamic sections
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema: { type: string }
+        - name: preview
+          in: query
+          required: false
+          schema: { type: boolean }
+      responses:
+        '200':
+          description: Complete page data with structured section components and SEO
+        '404':
+          description: Page not found
+
+  /settings:
+    get:
+      tags: [CMS & Content Management]
+      summary: Retrieve global website settings (branding, navigation, footer, contact, social)
+      responses:
+        '200':
+          description: Grouped key-value dictionary of website settings
+
+  /redirects/check:
+    get:
+      tags: [CMS & Content Management]
+      summary: Check if a requested path has a 301/302 redirect
+      parameters:
+        - name: path
+          in: query
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Redirect status and destination path
 
 components:
   securitySchemes:
