@@ -10,6 +10,7 @@ use Filament\Pages\Dashboard;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
+use Filament\View\PanelsRenderHook;
 use Filament\Widgets\AccountWidget;
 use Filament\Widgets\FilamentInfoWidget;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
@@ -29,13 +30,19 @@ class AdminPanelProvider extends PanelProvider
             ->path('admin')
             ->login()
             ->profile()
+            ->darkMode(false)
             ->brandName('Nashwan & Partner Immobilien')
+            ->brandLogo(fn () => view('filament.brand-logo'))
+            ->brandLogoHeight('2.5rem')
             ->font('Inter')
             ->colors([
                 'primary' => Color::hex('#D10101'),
                 'gray' => Color::Slate,
             ])
             ->sidebarCollapsibleOnDesktop()
+            ->renderHook(PanelsRenderHook::HEAD_END, fn () => view('filament.custom-theme'))
+            ->renderHook(PanelsRenderHook::TOPBAR_START, fn () => view('filament.topbar-header'))
+            ->renderHook(PanelsRenderHook::SIDEBAR_NAV_END, fn () => view('filament.sidebar-assistance'))
             ->navigationGroups([
                 'Overview',
                 'Analytics & Reports',
@@ -51,8 +58,10 @@ class AdminPanelProvider extends PanelProvider
             ])
             ->widgets([
                 \App\Filament\Widgets\StatsOverview::class,
+                \App\Filament\Widgets\QuickActions::class,
                 \App\Filament\Widgets\PropertyTypeChart::class,
                 \App\Filament\Widgets\RequestTrendsChart::class,
+                \App\Filament\Widgets\RecentActivity::class,
                 \App\Filament\Widgets\RecentProperties::class,
             ])
             ->middleware([
