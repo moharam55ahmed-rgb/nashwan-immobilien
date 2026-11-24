@@ -30,26 +30,30 @@ class AdminPanelProvider extends PanelProvider
             ->login()
             ->profile()
             ->brandName('Nashwan & Partner Immobilien')
+            ->font('Inter')
             ->colors([
                 'primary' => Color::hex('#D10101'),
+                'gray' => Color::Slate,
             ])
             ->sidebarCollapsibleOnDesktop()
             ->navigationGroups([
+                'Overview',
+                'Analytics & Reports',
                 'Content Management',
                 'Real Estate',
                 'Client Requests',
                 'Administration',
-                'System Settings',
             ])
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')
             ->pages([
                 Dashboard::class,
             ])
-            ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\Filament\Widgets')
             ->widgets([
-                AccountWidget::class,
-                FilamentInfoWidget::class,
+                \App\Filament\Widgets\StatsOverview::class,
+                \App\Filament\Widgets\PropertyTypeChart::class,
+                \App\Filament\Widgets\RequestTrendsChart::class,
+                \App\Filament\Widgets\RecentProperties::class,
             ])
             ->middleware([
                 EncryptCookies::class,

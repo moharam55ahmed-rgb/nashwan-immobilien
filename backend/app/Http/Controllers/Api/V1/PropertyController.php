@@ -34,26 +34,27 @@ class PropertyController extends Controller
     {
         $query = Property::with(['images' => function ($q) {
             $q->orderBy('sort_order');
-        }])->where('status', 'active');
+        }])->whereIn('status', ['active', 'published']);
 
         // Filter: Type (Buy / Rent)
         if ($request->filled('type') && strtolower($request->type) !== 'all') {
-            $query->where('type', ucfirst(strtolower($request->type)));
+            $query->whereRaw('LOWER(type) = ?', [strtolower($request->type)]);
         }
 
         // Filter: Property Category
         if ($request->filled('category') && strtolower($request->category) !== 'all' && strtolower($request->category) !== 'all types') {
-            $query->where('property_category', 'like', '%' . $request->category . '%');
+            $cat = strtolower($request->category);
+            $query->whereRaw('LOWER(property_category) LIKE ?', ["%{$cat}%"]);
         }
 
         // Filter: Location (City / Postal Code)
         if ($request->filled('location') && strtolower($request->location) !== 'all' && strtolower($request->location) !== 'city or postcode') {
-            $loc = $request->location;
+            $loc = strtolower($request->location);
             $query->where(function ($q) use ($loc) {
-                $q->where('city', 'like', "%{$loc}%")
-                  ->orWhere('postal_code', 'like', "%{$loc}%")
-                  ->orWhere('address', 'like', "%{$loc}%")
-                  ->orWhere('region', 'like', "%{$loc}%");
+                $q->whereRaw('LOWER(city) LIKE ?', ["%{$loc}%"])
+                  ->orWhereRaw('LOWER(postal_code) LIKE ?', ["%{$loc}%"])
+                  ->orWhereRaw('LOWER(address) LIKE ?', ["%{$loc}%"])
+                  ->orWhereRaw('LOWER(region) LIKE ?', ["%{$loc}%"]);
             });
         }
 
@@ -101,8 +102,10 @@ class PropertyController extends Controller
      */
     public function featured(): JsonResponse
     {
-        $featured = Property::with('images')
-            ->where('status', 'active')
+        $featured = Property::with(['images' => function ($q) {
+            $q->orderBy('sort_order');
+        }])
+            ->whereIn('status', ['active', 'published'])
             ->where('is_featured', true)
             ->take(6)
             ->get();

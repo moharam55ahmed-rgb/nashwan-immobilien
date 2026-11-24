@@ -1,16 +1,37 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight, Heart } from "lucide-react";
-import { ALL_PROPERTIES } from "@/data/properties";
+import { ALL_PROPERTIES, Property } from "@/data/properties";
+import { propertyApi } from "@/lib/api";
+import { adaptBackendProperty } from "@/lib/propertyAdapter";
 
 export function FeaturedProperties() {
+  const [properties, setProperties] = useState<Property[]>(ALL_PROPERTIES.slice(0, 3));
   const [favorites, setFavorites] = useState<Record<string, boolean>>({});
   const [currentIndex, setCurrentIndex] = useState(0);
 
-  const properties = ALL_PROPERTIES.slice(0, 3);
+  useEffect(() => {
+    let isMounted = true;
+    async function fetchFeatured() {
+      try {
+        const res = await propertyApi.getFeatured();
+        const rawItems = (res as any)?.data || (Array.isArray(res) ? res : []);
+        if (Array.isArray(rawItems) && rawItems.length > 0 && isMounted) {
+          const adapted = rawItems.map(adaptBackendProperty);
+          setProperties(adapted.slice(0, 3));
+        }
+      } catch (err) {
+        console.warn("[FeaturedProperties] Using initial properties:", err);
+      }
+    }
+    fetchFeatured();
+    return () => {
+      isMounted = false;
+    };
+  }, []);
 
   const toggleFavorite = (id: string, e: React.MouseEvent) => {
     e.preventDefault();

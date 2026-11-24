@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -18,8 +18,12 @@ import {
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { ALL_PROPERTIES, Property } from "@/data/properties";
+import { propertyApi } from "@/lib/api";
+import { adaptBackendProperty } from "@/lib/propertyAdapter";
 
 export default function PropertiesPage() {
+  const [properties, setProperties] = useState<Property[]>(ALL_PROPERTIES);
+  const [isLoading, setIsLoading] = useState(true);
   const [activeTab, setActiveTab] = useState<"All" | "Buy" | "Rent">("All");
   const [selectedType, setSelectedType] = useState<string>("All");
   const [locationSearch, setLocationSearch] = useState<string>("");
@@ -28,13 +32,35 @@ export default function PropertiesPage() {
   const [favorites, setFavorites] = useState<Record<string, boolean>>({});
   const [isSavedSearch, setIsSavedSearch] = useState(false);
 
+  useEffect(() => {
+    let isMounted = true;
+    async function fetchProperties() {
+      try {
+        const res = await propertyApi.getAll();
+        const rawItems = (res as any)?.data || (Array.isArray(res) ? res : []);
+        if (Array.isArray(rawItems) && rawItems.length > 0 && isMounted) {
+          const adapted = rawItems.map(adaptBackendProperty);
+          setProperties(adapted);
+        }
+      } catch (err) {
+        console.warn("[PropertiesPage] API fetch fallback to mock properties:", err);
+      } finally {
+        if (isMounted) setIsLoading(false);
+      }
+    }
+    fetchProperties();
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
   const toggleFavorite = (id: string, e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
     setFavorites((prev) => ({ ...prev, [id]: !prev[id] }));
   };
 
-  const filteredProperties = ALL_PROPERTIES.filter((p) => {
+  const filteredProperties = properties.filter((p) => {
     if (activeTab !== "All" && p.type !== activeTab) return false;
     if (selectedType !== "All" && p.category !== selectedType) return false;
     if (

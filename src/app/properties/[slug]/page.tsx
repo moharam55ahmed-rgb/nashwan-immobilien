@@ -28,11 +28,34 @@ import {
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { ALL_PROPERTIES, getPropertyBySlug, Property } from "@/data/properties";
+import { propertyApi } from "@/lib/api";
+import { adaptBackendProperty } from "@/lib/propertyAdapter";
 
 export default function SinglePropertyPage() {
   const params = useParams();
   const slug = params?.slug as string;
-  const property = getPropertyBySlug(slug) || ALL_PROPERTIES[0];
+  const initialProp = getPropertyBySlug(slug) || ALL_PROPERTIES[0];
+  const [property, setProperty] = useState<Property>(initialProp);
+
+  useEffect(() => {
+    let isMounted = true;
+    if (slug) {
+      propertyApi
+        .getBySlug(slug)
+        .then((res: any) => {
+          const p = res?.data || res;
+          if (p && p.id && isMounted) {
+            setProperty(adaptBackendProperty(p));
+          }
+        })
+        .catch((err) => {
+          console.warn("[SinglePropertyPage] Fetch error, using initial property:", err);
+        });
+    }
+    return () => {
+      isMounted = false;
+    };
+  }, [slug]);
 
   const [isFavorite, setIsFavorite] = useState(false);
   const [lightboxOpen, setLightboxOpen] = useState(false);

@@ -29,41 +29,77 @@ class SectionsRelationManager extends RelationManager
         return $schema
             ->components([
                 Select::make('section_type')
+                    ->label('Section Type')
                     ->options([
-                        'hero' => 'Hero with Search Box',
+                        'hero' => 'Hero Banner with Search Box',
                         'featured_properties' => 'Featured Properties Showcase',
                         'property_types' => 'Explore by Property Type',
-                        'about_us' => 'About Nashwan & Partner',
-                        'services' => 'Our Real Estate Services',
-                        'how_it_works' => 'How It Works (4 Steps)',
-                        'why_choose_us' => 'Why Choose Us (Dark Panel)',
-                        'consultation_cta' => 'Consultation CTA Banner',
-                        'contact_location' => 'Visit Us in Hockenheim (Contact)',
-                        'text_image' => 'Text & Image Section',
+                        'about_us' => 'About Nashwan & Partner (Story & Mission)',
+                        'services' => 'Our Core Brokerage Services',
+                        'how_it_works' => 'Our 4-Step Process',
+                        'why_choose_us' => 'Why Discerning Clients Choose Us (Dark Section)',
+                        'consultation_cta' => 'Consultation Booking Banner',
+                        'contact_location' => 'Visit Us in Hockenheim (Contact & Office)',
+                        'text_image' => 'General Text & Image Block',
+                        'legal_content' => 'Legal Disclosure & Policy Content',
                         'faq_accordion' => 'FAQ Accordion',
-                        'gallery' => 'Image Gallery',
-                        'custom' => 'Custom Section',
+                        'custom' => 'Custom Block',
                     ])
                     ->required(),
                 TextInput::make('title')
-                    ->label('Internal Section Title / Headline'),
-                Textarea::make('content')
-                    ->label('Section Content (JSON Payload)')
-                    ->helperText('Structured JSON fields mapping to frontend component props.')
-                    ->rows(6)
-                    ->columnSpanFull(),
-                Textarea::make('settings')
-                    ->label('Section Settings (JSON)')
-                    ->helperText('Theme, spacing, and presentation overrides.')
-                    ->rows(3)
-                    ->columnSpanFull(),
+                    ->label('Internal Section Title')
+                    ->required()
+                    ->helperText('Administrative label for this section.'),
                 TextInput::make('sort_order')
+                    ->label('Display Order')
                     ->required()
                     ->numeric()
                     ->default(0),
                 Toggle::make('is_active')
                     ->label('Active on Website')
                     ->default(true),
+
+                // Content Fields (Directly mapped to JSON content)
+                TextInput::make('content.headline')
+                    ->label('Main Headline / Section Title')
+                    ->helperText('Prominent heading displayed to website visitors.')
+                    ->columnSpanFull(),
+                TextInput::make('content.badge')
+                    ->label('Category Eyebrow / Small Red Badge')
+                    ->helperText('Small uppercase tag above the title, e.g. "Services", "Process", "Selected Portfolio".'),
+                TextInput::make('content.subheadline')
+                    ->label('Subheadline / Lead Text')
+                    ->helperText('Subtitle or secondary emphasis line.'),
+                Textarea::make('content.body')
+                    ->label('Body Paragraph / Description')
+                    ->helperText('Primary explanatory paragraph or markdown narrative.')
+                    ->rows(4)
+                    ->columnSpanFull(),
+                TextInput::make('content.primary_cta_text')
+                    ->label('Primary CTA Button Text')
+                    ->placeholder('Explore Properties / Book a Consultation'),
+                TextInput::make('content.primary_cta_link')
+                    ->label('Primary CTA Target Link')
+                    ->placeholder('/properties or #consultation'),
+                TextInput::make('content.secondary_cta_text')
+                    ->label('Secondary CTA Button Text')
+                    ->placeholder('Optional secondary action'),
+                TextInput::make('content.secondary_cta_link')
+                    ->label('Secondary CTA Target Link')
+                    ->placeholder('/contact or /properties'),
+                TextInput::make('content.background_image')
+                    ->label('Background / Featured Image Path')
+                    ->placeholder('/images/hero-main.png')
+                    ->columnSpanFull(),
+                TextInput::make('content.address')
+                    ->label('Office Address (Contact Sections)')
+                    ->placeholder('Hinter Den Bergen 14A, 68766 Hockenheim'),
+                TextInput::make('content.phone')
+                    ->label('Telephone Number')
+                    ->placeholder('+49 176 63262176'),
+                TextInput::make('content.email')
+                    ->label('Contact Email')
+                    ->placeholder('info@nashwan-immobilien.de'),
             ]);
     }
 
@@ -72,34 +108,38 @@ class SectionsRelationManager extends RelationManager
         return $table
             ->recordTitleAttribute('title')
             ->columns([
-                TextColumn::make('section_type')
-                    ->searchable(),
-                TextColumn::make('title')
-                    ->searchable(),
                 TextColumn::make('sort_order')
+                    ->label('#')
                     ->numeric()
-                    ->sortable(),
+                    ->sortable()
+                    ->width('60px'),
+                TextColumn::make('title')
+                    ->label('Section Title')
+                    ->searchable()
+                    ->weight('bold'),
+                TextColumn::make('section_type')
+                    ->label('Type')
+                    ->badge()
+                    ->color('danger')
+                    ->searchable(),
                 IconColumn::make('is_active')
+                    ->label('Active')
                     ->boolean(),
-                TextColumn::make('created_at')
-                    ->dateTime()
-                    ->sortable()
-                    ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('updated_at')
-                    ->dateTime()
-                    ->sortable()
-                    ->toggleable(isToggledHiddenByDefault: true),
+                    ->label('Last Modified')
+                    ->dateTime('d.m.Y H:i')
+                    ->sortable(),
             ])
+            ->defaultSort('sort_order', 'asc')
             ->filters([
                 //
             ])
             ->headerActions([
-                CreateAction::make(),
+                CreateAction::make()->label('Add New Section'),
                 AssociateAction::make(),
             ])
             ->recordActions([
                 EditAction::make(),
-                DissociateAction::make(),
                 DeleteAction::make(),
             ])
             ->toolbarActions([
