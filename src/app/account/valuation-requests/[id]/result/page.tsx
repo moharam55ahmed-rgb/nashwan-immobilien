@@ -5,6 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { useParams } from "next/navigation";
 import { PortalLayout } from "@/components/portal/PortalLayout";
+import { portalApi } from "@/lib/api";
 import { Logo } from "@/components/ui/Logo";
 import {
   ArrowLeft,

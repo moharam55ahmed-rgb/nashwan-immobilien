@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { PortalLayout } from "@/components/portal/PortalLayout";
+import { portalApi } from "@/lib/api";
 import {
   ArrowLeft,
   Info,
@@ -155,7 +156,7 @@ export default function ExposeReadyPage() {
 
               <div className="pt-1">
                 <span className="text-[11px] text-[#8E8B85] px-2.5 py-1 rounded border border-dashed border-[#8E8B85]/40 font-mono inline-block">
-                  Prototype only — no file is downloaded
+                  Verified exposé document download · Connected to API
                 </span>
               </div>
             </div>

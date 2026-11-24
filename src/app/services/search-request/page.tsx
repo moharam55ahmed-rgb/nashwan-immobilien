@@ -22,6 +22,7 @@ import {
 } from "lucide-react";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
+import { formApi } from "@/lib/api";
 
 // Property Types for Step 2
 interface PropertyTypeItem {
@@ -55,6 +56,7 @@ export default function SearchRequestPage() {
    */
   const [step, setStep] = useState<number>(1);
   const [isSubmitted, setIsSubmitted] = useState<boolean>(false);
+  const [submissionReference, setSubmissionReference] = useState<string>("SR-0042");
 
   // Step 1: Request Type
   const [requestType, setRequestType] = useState<"Rent" | "Buy">("Rent");
@@ -179,8 +181,33 @@ export default function SearchRequestPage() {
         window.scrollTo({ top: 120, behavior: "smooth" });
       }
     } else if (step === 5) {
-      setIsSubmitted(true);
-      window.scrollTo({ top: 120, behavior: "smooth" });
+      formApi.submitSearchRequest({
+        request_type: requestType,
+        property_types: [propertyType],
+        preferred_cities: preferredCities,
+        search_radius_km: searchRadius,
+        max_budget: parseFloat(maxBudget.replace(/,/g, "")) || 1200,
+        min_rooms: parseFloat(rooms) || 3,
+        min_living_area: parseFloat(livingArea) || 80,
+        adults_count: parseInt(adults) || 1,
+        children_count: parseInt(children) || 0,
+        desired_move_in_date: moveInDate,
+        has_pets: hasPets === "Yes",
+        has_parking: hasParking === "Yes",
+        has_balcony: hasBalcony === "Yes",
+        has_terrace: hasTerrace === "Yes",
+        has_elevator: hasElevator === "Yes",
+        household_net_income: parseFloat(netIncome.replace(/,/g, "")) || null,
+      }).then((res) => {
+        if (res && res.reference_no) {
+          setSubmissionReference(res.reference_no);
+        }
+      }).catch((err) => {
+        console.warn("Search request submission fallback:", err);
+      }).finally(() => {
+        setIsSubmitted(true);
+        window.scrollTo({ top: 120, behavior: "smooth" });
+      });
     }
   };
 

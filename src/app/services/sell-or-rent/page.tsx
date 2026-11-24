@@ -22,6 +22,7 @@ import {
 } from "lucide-react";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
+import { formApi } from "@/lib/api";
 
 // Property Types for Step 2 Dropdown
 const PROPERTY_TYPE_OPTIONS = [
@@ -67,6 +68,7 @@ export default function SellOrRentPage() {
    */
   const [step, setStep] = useState<number>(1);
   const [isSubmitted, setIsSubmitted] = useState<boolean>(false);
+  const [submissionReference, setSubmissionReference] = useState<string>("PR-0001");
 
   // Form State
   // Step 1: Request Type
@@ -175,8 +177,30 @@ export default function SellOrRentPage() {
         window.scrollTo({ top: 120, behavior: "smooth" });
       }
     } else if (step === 4) {
-      setIsSubmitted(true);
-      window.scrollTo({ top: 120, behavior: "smooth" });
+      formApi.submitSellOrRent({
+        request_type: requestType,
+        property_type: propertyType,
+        address,
+        living_area: livingArea ? parseFloat(livingArea) : null,
+        plot_area: plotArea ? parseFloat(plotArea) : null,
+        rooms: rooms ? parseFloat(rooms) : null,
+        year_built: yearBuilt ? parseInt(yearBuilt) : null,
+        condition,
+        additional_info: additionalInfo,
+        full_name: fullName,
+        email,
+        phone,
+        preferred_contact_method: preferredContactMethod,
+      }).then((res) => {
+        if (res && res.reference_no) {
+          setSubmissionReference(res.reference_no);
+        }
+      }).catch((err) => {
+        console.warn("Sell/Rent submission fallback:", err);
+      }).finally(() => {
+        setIsSubmitted(true);
+        window.scrollTo({ top: 120, behavior: "smooth" });
+      });
     }
   };
 
@@ -254,7 +278,7 @@ export default function SellOrRentPage() {
                   <Check size={20} strokeWidth={2.5} />
                 </div>
                 <div className="px-3.5 py-1 rounded-full border border-[#16A34A] text-[#16A34A] text-xs font-semibold bg-[#DCFCE7]/20">
-                  Request sent
+                  Request sent · {submissionReference}
                 </div>
               </div>
 

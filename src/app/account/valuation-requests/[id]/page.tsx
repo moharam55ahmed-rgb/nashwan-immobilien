@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { PortalLayout } from "@/components/portal/PortalLayout";
+import { portalApi } from "@/lib/api";
 import {
   ArrowLeft,
   CheckCircle2,

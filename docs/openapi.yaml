@@ -1,0 +1,492 @@
+openapi: 3.1.0
+info:
+  title: Nashwan Immobilien REST API
+  description: |
+    Comprehensive production REST API for the Nashwan Immobilien real estate platform.
+    Powers the Next.js public website, 5-step property valuation journey, multi-step search & sell requests, and Client Portal.
+  version: 1.0.0
+  contact:
+    name: Nashwan & Partner Immobilien
+    email: info@nashwan-immobilien.de
+    url: https://nashwan-immobilien.de
+servers:
+  - url: http://localhost:8000/api/v1
+    description: Local Laravel Development Server
+  - url: https://api.nashwan-immobilien.de/api/v1
+    description: Production API Server
+
+tags:
+  - name: Authentication
+    description: User authentication, session management & profile operations
+  - name: Properties
+    description: Real estate property catalog, search filters & listings
+  - name: Valuation Requests
+    description: Free property valuation workflow, calculations & report generation
+  - name: Property Requests
+    description: Sell or Rent Out property requests
+  - name: Search Requests
+    description: Property seekers defining desired purchase/rental criteria
+  - name: Property Exposés
+    description: Client exposé access, electronic signature workflow & downloads
+  - name: Appointments
+    description: Property viewing scheduling and status management
+  - name: Documents & Uploads
+    description: Secure document storage, categorical uploads & downloads
+  - name: Inquiries
+    description: General contact inquiries and consultation booking
+  - name: Client Portal
+    description: Endpoints dedicated to logged-in client dashboard tabs
+  - name: Administration
+    description: Administrative back-office management for Nashwan staff
+
+paths:
+  /auth/login:
+    post:
+      tags: [Authentication]
+      summary: Authenticate user and issue Sanctum token
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email:
+                  type: string
+                  format: email
+                  example: name@example.com
+                password:
+                  type: string
+                  format: password
+                  example: password123
+      responses:
+        '200':
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message: { type: string, example: "Login successful" }
+                  token: { type: string }
+                  token_type: { type: string, example: "Bearer" }
+                  user:
+                    type: object
+                    properties:
+                      id: { type: integer, example: 2 }
+                      name: { type: string, example: "Marwa Elsodany" }
+                      email: { type: string, example: "name@example.com" }
+                      role: { type: string, example: "client" }
+                      phone: { type: string, example: "+49 176 63262176" }
+                      avatar_initials: { type: string, example: "ME" }
+                      email_verified: { type: boolean, example: true }
+        '422':
+          description: Validation error or invalid credentials
+
+  /auth/register:
+    post:
+      tags: [Authentication]
+      summary: Register a new client account
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, email, password, password_confirmation]
+              properties:
+                name: { type: string, example: "Marwa Elsodany" }
+                email: { type: string, format: email, example: "name@example.com" }
+                password: { type: string, format: password, example: "password123" }
+                password_confirmation: { type: string, format: password, example: "password123" }
+                phone: { type: string, example: "+49 176 63262176" }
+      responses:
+        '201':
+          description: Registration successful
+
+  /auth/logout:
+    post:
+      tags: [Authentication]
+      summary: Revoke current Sanctum token
+      security:
+        - sanctum: []
+      responses:
+        '200':
+          description: Logged out successfully
+
+  /auth/me:
+    get:
+      tags: [Authentication]
+      summary: Get authenticated user details
+      security:
+        - sanctum: []
+      responses:
+        '200':
+          description: Authenticated user object
+
+  /properties:
+    get:
+      tags: [Properties]
+      summary: Search and paginate properties
+      parameters:
+        - name: type
+          in: query
+          schema: { type: string, enum: [Buy, Rent] }
+        - name: category
+          in: query
+          schema: { type: string }
+        - name: location
+          in: query
+          schema: { type: string }
+        - name: min_price
+          in: query
+          schema: { type: number }
+        - name: max_price
+          in: query
+          schema: { type: number }
+        - name: rooms
+          in: query
+          schema: { type: number }
+        - name: is_featured
+          in: query
+          schema: { type: boolean }
+      responses:
+        '200':
+          description: Paginated properties list
+
+  /properties/featured:
+    get:
+      tags: [Properties]
+      summary: Retrieve featured properties for homepage carousel
+      responses:
+        '200':
+          description: List of 6 featured properties
+
+  /properties/{identifier}:
+    get:
+      tags: [Properties]
+      summary: Get property details by slug or numeric ID
+      parameters:
+        - name: identifier
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Single property entity with gallery images
+
+  /valuation-requests:
+    post:
+      tags: [Valuation Requests]
+      summary: Submit 5-step property valuation form
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [property_type, address, year_built, living_area, rooms, bathrooms, condition, usage, full_name, email]
+              properties:
+                property_type: { type: string, example: "Single-family house (Einfamilienhaus)" }
+                address: { type: string, example: "Lindenstraße 8, 68766 Hockenheim" }
+                year_built: { type: integer, example: 1998 }
+                living_area: { type: number, example: 145 }
+                plot_area: { type: number, example: 480 }
+                rooms: { type: number, example: 5 }
+                bathrooms: { type: integer, example: 2 }
+                floors: { type: integer, example: 2 }
+                has_basement: { type: boolean, example: true }
+                has_garage: { type: boolean, example: true }
+                condition: { type: string, example: "Well maintained (Gepflegt)" }
+                usage: { type: string, example: "Rented (Vermietung)" }
+                rental_income: { type: string, example: "€ 1,450 / month" }
+                considering_selling: { type: boolean, example: true }
+                selling_timeframe: { type: string, example: "In 6 months" }
+                valuation_reason: { type: string, example: "Market value inquiry (Marktwert)" }
+                full_name: { type: string, example: "Marwa Elsodany" }
+                email: { type: string, format: email, example: "name@example.com" }
+                phone: { type: string, example: "+49 176 63262176" }
+                preferred_contact_method: { type: string, example: "Email" }
+      responses:
+        '201':
+          description: Valuation request received and reference generated (e.g. REF-0004)
+
+  /valuation-requests/{reference}:
+    get:
+      tags: [Valuation Requests]
+      summary: Get details of a valuation request
+      parameters:
+        - name: reference
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Valuation request entity
+
+  /valuation-requests/{reference}/result:
+    get:
+      tags: [Valuation Requests]
+      summary: Get formal Valuation Result report sheet details
+      parameters:
+        - name: reference
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Valuation report with estimated value range, summary and broker notes
+
+  /valuation-requests/{reference}/pdf:
+    get:
+      tags: [Valuation Requests]
+      summary: Download valuation PDF report
+      parameters:
+        - name: reference
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: PDF report stream
+
+  /property-requests:
+    post:
+      tags: [Property Requests]
+      summary: Submit sell or rent out property request
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [request_type, property_type, address, full_name, email, phone]
+              properties:
+                request_type: { type: string, enum: [Sell, Rent Out] }
+                property_type: { type: string }
+                address: { type: string }
+                living_area: { type: number }
+                plot_area: { type: number }
+                rooms: { type: number }
+                full_name: { type: string }
+                email: { type: string }
+                phone: { type: string }
+      responses:
+        '201':
+          description: Property request created (e.g. PR-0004)
+
+  /search-requests:
+    post:
+      tags: [Search Requests]
+      summary: Submit property search criteria
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [request_type, property_types, preferred_cities, max_budget, min_rooms, min_living_area]
+              properties:
+                request_type: { type: string, enum: [Rent, Buy] }
+                property_types: { type: array, items: { type: string } }
+                preferred_cities: { type: array, items: { type: string } }
+                max_budget: { type: number }
+                min_rooms: { type: number }
+                min_living_area: { type: number }
+      responses:
+        '201':
+          description: Search request created (e.g. SR-0043)
+
+  /inquiries:
+    post:
+      tags: [Inquiries]
+      summary: Submit general inquiry or consultation request
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, email, message]
+              properties:
+                name: { type: string }
+                email: { type: string, format: email }
+                phone: { type: string }
+                message: { type: string }
+                type: { type: string, enum: [general, consultation, property_inquiry] }
+      responses:
+        '201':
+          description: Inquiry stored
+
+  /appointments:
+    post:
+      tags: [Appointments]
+      summary: Book a viewing appointment
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [appointment_date, appointment_time, location]
+              properties:
+                property_id: { type: integer }
+                appointment_date: { type: string, format: date }
+                appointment_time: { type: string }
+                location: { type: string }
+                notes: { type: string }
+      responses:
+        '201':
+          description: Appointment booked (e.g. BK-0006)
+
+  /uploads:
+    post:
+      tags: [Documents & Uploads]
+      summary: Upload a file (photos, floor plans, SCHUFA)
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file: { type: string, format: binary }
+                category: { type: string }
+      responses:
+        '201':
+          description: Upload metadata
+
+  /user/property-requests:
+    get:
+      tags: [Client Portal]
+      summary: Get user submitted property requests with metrics
+      security:
+        - sanctum: []
+      responses:
+        '200':
+          description: List of requests and summary metrics
+
+  /user/valuation-requests:
+    get:
+      tags: [Client Portal]
+      summary: Get user valuation requests
+      security:
+        - sanctum: []
+      responses:
+        '200':
+          description: List of valuation requests
+
+  /user/search-requests:
+    get:
+      tags: [Client Portal]
+      summary: Get user active search criteria
+      security:
+        - sanctum: []
+      responses:
+        '200':
+          description: List of search requests
+
+  /user/exposes:
+    get:
+      tags: [Client Portal]
+      summary: Get user 6 exposés with lock/pending/available metrics
+      security:
+        - sanctum: []
+      responses:
+        '200':
+          description: Exposés with metrics (total, awaiting signature, available)
+
+  /user/exposes/{id}/sign-agreement:
+    post:
+      tags: [Client Portal]
+      summary: Digitally sign agreement to unlock property exposé
+      security:
+        - sanctum: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Agreement signed and exposé unlocked
+
+  /user/exposes/{id}/download:
+    get:
+      tags: [Client Portal]
+      summary: Download unlocked full property exposé
+      security:
+        - sanctum: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Exposé file stream
+
+  /user/appointments:
+    get:
+      tags: [Client Portal]
+      summary: Get user viewing appointments with counters
+      security:
+        - sanctum: []
+      parameters:
+        - name: filter
+          in: query
+          schema: { type: string, enum: [all, upcoming, past] }
+      responses:
+        '200':
+          description: Appointments list with counters (total, upcoming, completed)
+
+  /user/notifications:
+    get:
+      tags: [Client Portal]
+      summary: Get user notifications
+      security:
+        - sanctum: []
+      responses:
+        '200':
+          description: List of notifications
+
+  /user/profile:
+    put:
+      tags: [Client Portal]
+      summary: Update user profile
+      security:
+        - sanctum: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, email]
+              properties:
+                name: { type: string }
+                email: { type: string, format: email }
+                phone: { type: string }
+      responses:
+        '200':
+          description: Profile updated
+
+  /admin/dashboard:
+    get:
+      tags: [Administration]
+      summary: Get back-office statistics and recent activity
+      security:
+        - sanctum: []
+      responses:
+        '200':
+          description: Administrative dashboard metrics
+
+components:
+  securitySchemes:
+    sanctum:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Enter Sanctum bearer token in format 'Bearer <token>'
