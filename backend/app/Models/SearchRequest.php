@@ -4,10 +4,11 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class SearchRequest extends Model
 {
-    use HasFactory;
+    use HasFactory, SoftDeletes;
 
     protected $fillable = [
         'reference_no',
@@ -30,6 +31,7 @@ class SearchRequest extends Model
         'household_net_income',
         'equity_capital',
         'status',
+        'custom_answers',
     ];
 
     protected function casts(): array
@@ -50,6 +52,7 @@ class SearchRequest extends Model
             'has_elevator' => 'boolean',
             'household_net_income' => 'decimal:2',
             'equity_capital' => 'decimal:2',
+            'custom_answers' => 'array',
         ];
     }
 

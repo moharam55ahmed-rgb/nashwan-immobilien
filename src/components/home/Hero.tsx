@@ -6,7 +6,19 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Search, ChevronDown, ArrowRight } from "lucide-react";
 
-export function Hero() {
+interface HeroProps {
+  content?: {
+    headline?: string;
+    subheadline?: string;
+    primary_cta_text?: string;
+    primary_cta_link?: string;
+    secondary_cta_text?: string;
+    secondary_cta_link?: string;
+    background_image?: string;
+  };
+}
+
+export function Hero({ content }: HeroProps = {}) {
   const router = useRouter();
   const [activeTab, setActiveTab] = useState<"buy" | "rent">("buy");
   const [location, setLocation] = useState("City or postcode");
@@ -53,7 +65,7 @@ export function Hero() {
         {/* Background Image: Authentic Figma Hero Image */}
         <div className="absolute inset-0 z-0">
           <Image
-            src="/images/hero-main.png"
+            src={content?.background_image || "/images/hero-main.png"}
             alt="Nashwan & Partner Luxury Real Estate"
             fill
             priority
@@ -82,23 +94,33 @@ export function Hero() {
               className="text-4xl sm:text-6xl md:text-7xl lg:text-[76px] xl:text-[84px] font-bold tracking-tight leading-[1.02]"
               style={{ fontFamily: "var(--font-manrope)", letterSpacing: "-0.035em" }}
             >
-              Find a Place That <br />
-              Feels Like Home.
+              {content?.headline ? (
+                content.headline
+              ) : (
+                <>
+                  Find a Place That <br />
+                  Feels Like Home.
+                </>
+              )}
             </h1>
 
             <p className="text-base sm:text-lg text-white/95 max-w-[460px] leading-[1.6] font-normal pt-1">
-              Discover exceptional properties for sale and rent <br className="hidden sm:inline" />
-              across the Rhein-Neckar-Kreis region.
+              {content?.subheadline || (
+                <>
+                  Discover exceptional properties for sale and rent <br className="hidden sm:inline" />
+                  across the Rhein-Neckar-Kreis region.
+                </>
+              )}
             </p>
 
             {/* CTAs (#49:208) */}
             <div className="flex flex-wrap items-center gap-3.5 pt-2 sm:pt-4">
               <Link
-                href="/properties"
+                href={content?.primary_cta_link || "/properties"}
                 className="flex items-center gap-2.5 bg-[#D10101] hover:bg-[#B50000] text-white h-[52px] px-8 rounded-full font-semibold text-base shadow-xl shadow-red-950/30 transition-all active:scale-95"
                 style={{ fontFamily: "var(--font-manrope)" }}
               >
-                <span>Explore Properties</span>
+                <span>{content?.primary_cta_text || "Explore Properties"}</span>
                 <ArrowRight size={18} />
               </Link>
               <button
@@ -107,7 +129,7 @@ export function Hero() {
                 className="flex items-center justify-center bg-white hover:bg-neutral-100 text-[#1C1C1C] h-[52px] px-8 rounded-full font-semibold text-base transition-all shadow-md active:scale-95 cursor-pointer"
                 style={{ fontFamily: "var(--font-manrope)" }}
               >
-                Book a Consultation
+                {content?.secondary_cta_text || "Book a Consultation"}
               </button>
             </div>
           </div>

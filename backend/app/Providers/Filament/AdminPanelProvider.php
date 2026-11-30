@@ -6,7 +6,7 @@ use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
-use Filament\Pages\Dashboard;
+use App\Filament\Pages\Dashboard;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
@@ -30,7 +30,8 @@ class AdminPanelProvider extends PanelProvider
             ->path('admin')
             ->login()
             ->profile()
-            ->darkMode(false)
+            ->darkMode(true)
+            ->defaultThemeMode(\Filament\Enums\ThemeMode::Light)
             ->brandName('Nashwan & Partner Immobilien')
             ->brandLogo(fn () => view('filament.brand-logo'))
             ->brandLogoHeight('2.5rem')
@@ -41,11 +42,9 @@ class AdminPanelProvider extends PanelProvider
             ])
             ->sidebarCollapsibleOnDesktop()
             ->renderHook(PanelsRenderHook::HEAD_END, fn () => view('filament.custom-theme'))
-            ->renderHook(PanelsRenderHook::TOPBAR_START, fn () => view('filament.topbar-header'))
-            ->renderHook(PanelsRenderHook::SIDEBAR_NAV_END, fn () => view('filament.sidebar-assistance'))
+            ->renderHook(PanelsRenderHook::TOPBAR_LOGO_AFTER, fn () => view('filament.topbar-header'))
             ->navigationGroups([
                 'Overview',
-                'Analytics & Reports',
                 'Content Management',
                 'Real Estate',
                 'Client Requests',

@@ -15,4 +15,7 @@ The Nashwan Immobilien platform has achieved 100% full-stack integration between
 | **Exposés Signature & Unlock** | Digital agreement signing via `/api/v1/user/exposes/{id}/sign-agreement` | Feature test & Playwright journey 12 |
 | **Viewing Appointments** | Lists upcoming/completed viewings via `/api/v1/user/appointments` | Feature test & Playwright journey 14 |
 | **Admin Back-Office** | Stats, status updates, and valuations via `/api/v1/admin/*` | Controller integration & route coverage |
+| **Media Library & CMS Assets** | WordPress-style visual grid, auto metadata extraction & modal picker | Headless CDP audit & `MediaLibraryTest` |
+| **CMS & Modular Pages Editor** | Modular section builder with drag & drop reordering, live sync & preview | CDP audit, PHPUnit tests & seeder verification |
+| **Admin Dark Mode System** | Instant toggle, full palette matching `#121214`/`#1E1E22` & localStorage | Automated Chrome CDP visual QA suite |
 | **OpenAPI / Swagger** | Served at `/api/documentation` and documented in `docs/openapi.yaml` | L5-Swagger route test |

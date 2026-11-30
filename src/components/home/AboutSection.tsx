@@ -3,20 +3,34 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 
-export function AboutSection() {
+interface AboutSectionProps {
+  content?: {
+    badge?: string;
+    headline?: string;
+    subheadline?: string;
+    body?: string;
+    image?: string;
+  };
+}
+
+export function AboutSection({ content }: AboutSectionProps = {}) {
   return (
     <section id="about" className="pt-28 pb-20 px-4 md:px-8 max-w-[1392px] mx-auto w-full">
       {/* 05 — About Nashwan & Partner Header */}
       <div className="text-center max-w-3xl mx-auto mb-20 flex flex-col gap-3">
         <span className="text-xs font-bold uppercase tracking-wider text-[#D10101]">
-          About Nashwan & Partner
+          {content?.badge || "About Nashwan & Partner"}
         </span>
         <h2
           className="text-3xl sm:text-4xl md:text-5xl lg:text-[64px] font-bold text-[#1C1C1C] tracking-tight leading-[1.06]"
           style={{ fontFamily: "var(--font-manrope)" }}
         >
-          More Than Property. <br />
-          A Partner You Can Trust.
+          {content?.headline || (
+            <>
+              More Than Property. <br />
+              A Partner You Can Trust.
+            </>
+          )}
         </h2>
       </div>
 
@@ -47,7 +61,7 @@ export function AboutSection() {
               Personal Guidance
             </h3>
             <p className="text-base text-[#6E6B68] leading-relaxed">
-              From the first search to the viewing, we advise you personally — clearly and without pressure.
+              {content?.body || "From the first search to the viewing, we advise you personally — clearly and without pressure."}
             </p>
           </div>
         </div>
@@ -57,7 +71,7 @@ export function AboutSection() {
           {/* Office Image (Figma: width 410px, height 600px, borderRadius 24px) */}
           <div className="relative w-full max-w-[410px] h-[520px] sm:h-[600px] rounded-[24px] overflow-hidden shadow-lg bg-[#EFECE6] border border-[#E5E3E0]">
             <Image
-              src="/images/about-office.png"
+              src={content?.image || "/images/about-office.png"}
               alt="Nashwan & Partner Office Hockenheim"
               fill
               className="object-cover"

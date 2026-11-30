@@ -13,6 +13,7 @@ use Filament\Actions\EditAction;
 use Filament\Actions\ForceDeleteBulkAction;
 use Filament\Actions\RestoreBulkAction;
 use Filament\Forms\Components\DatePicker;
+use Filament\Forms\Components\KeyValue;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Textarea;
@@ -126,7 +127,17 @@ class ValuationRequestResource extends Resource
                     ->columnSpanFull(),
                 Textarea::make('admin_notes')
                     ->columnSpanFull(),
-                TextInput::make('pdf_report_path'),
+                \App\Filament\Forms\Components\MediaPicker::make('pdf_report_path')
+                    ->label('Valuation PDF Report (Media Library or Upload)')
+                    ->allowDocuments()
+                    ->defaultFolder('documents')
+                    ->columnSpanFull()
+                    ->helperText('Click "Media Library" to pick an existing valuation PDF or upload a new one from your device.'),
+                KeyValue::make('custom_answers')
+                    ->label('Extra Question Answers')
+                    ->keyLabel('Question')
+                    ->valueLabel('Client Answer')
+                    ->columnSpanFull(),
             ]);
     }
 
@@ -135,106 +146,76 @@ class ValuationRequestResource extends Resource
         return $table
             ->columns([
                 TextColumn::make('reference_no')
-                    ->searchable(),
-                TextColumn::make('user_id')
-                    ->numeric()
-                    ->sortable(),
-                TextColumn::make('property_type')
-                    ->searchable(),
-                TextColumn::make('address')
-                    ->searchable(),
-                TextColumn::make('postal_code')
-                    ->searchable(),
-                TextColumn::make('city')
-                    ->searchable(),
-                TextColumn::make('year_built')
-                    ->numeric()
-                    ->sortable(),
-                TextColumn::make('living_area')
-                    ->numeric()
-                    ->sortable(),
-                TextColumn::make('plot_area')
-                    ->numeric()
-                    ->sortable(),
-                TextColumn::make('rooms')
-                    ->numeric()
-                    ->sortable(),
-                TextColumn::make('bathrooms')
-                    ->numeric()
-                    ->sortable(),
-                TextColumn::make('floors')
-                    ->numeric()
-                    ->sortable(),
-                IconColumn::make('has_basement')
-                    ->boolean(),
-                IconColumn::make('has_garage')
-                    ->boolean(),
-                IconColumn::make('has_balcony')
-                    ->boolean(),
-                TextColumn::make('condition')
-                    ->searchable(),
-                TextColumn::make('roof_status')
-                    ->searchable(),
-                TextColumn::make('windows_status')
-                    ->searchable(),
-                TextColumn::make('heating_status')
-                    ->searchable(),
-                TextColumn::make('energy_certificate_info')
-                    ->searchable(),
-                TextColumn::make('usage')
-                    ->searchable(),
-                TextColumn::make('rental_income')
-                    ->searchable(),
-                TextColumn::make('vacancy')
-                    ->searchable(),
-                TextColumn::make('rental_contracts')
-                    ->searchable(),
-                IconColumn::make('considering_selling')
-                    ->boolean(),
-                TextColumn::make('selling_timeframe')
-                    ->searchable(),
-                TextColumn::make('monthly_hausgeld')
-                    ->numeric()
-                    ->sortable(),
-                TextColumn::make('maintenance_reserve')
-                    ->numeric()
-                    ->sortable(),
-                TextColumn::make('building_units')
-                    ->numeric()
-                    ->sortable(),
-                TextColumn::make('valuation_reason')
-                    ->searchable(),
+                    ->label('Reference')
+                    ->searchable()
+                    ->weight('bold'),
                 TextColumn::make('full_name')
-                    ->searchable(),
-                TextColumn::make('email')
-                    ->label('Email address')
-                    ->searchable(),
-                TextColumn::make('phone')
-                    ->searchable(),
-                TextColumn::make('preferred_contact_method')
-                    ->searchable(),
-                TextColumn::make('status')
-                    ->searchable(),
-                TextColumn::make('estimated_min_value')
+                    ->label('Client')
+                    ->searchable()
+                    ->description(fn ($record) => $record->phone ?: $record->email),
+                TextColumn::make('property_type')
+                    ->label('Type')
+                    ->searchable()
+                    ->limit(18),
+                TextColumn::make('address')
+                    ->label('Address / City')
+                    ->searchable()
+                    ->limit(22),
+                TextColumn::make('living_area')
+                    ->label('Area')
                     ->numeric()
+                    ->suffix(' m²')
                     ->sortable(),
                 TextColumn::make('estimated_max_value')
-                    ->numeric()
+                    ->label('Est. Value')
+                    ->money('EUR')
                     ->sortable(),
-                TextColumn::make('valuation_date')
-                    ->date()
-                    ->sortable(),
-                TextColumn::make('pdf_report_path')
+                TextColumn::make('status')
+                    ->badge()
+                    ->color(fn (string $state): string => match ($state) {
+                        'result_ready', 'result_available', 'completed' => 'success',
+                        'in_review' => 'warning',
+                        default => 'danger',
+                    })
                     ->searchable(),
-                TextColumn::make('created_at')
-                    ->dateTime()
-                    ->sortable()
-                    ->toggleable(isToggledHiddenByDefault: true),
-                TextColumn::make('updated_at')
-                    ->dateTime()
-                    ->sortable()
-                    ->toggleable(isToggledHiddenByDefault: true),
+
+                // Secondary technical columns (hidden by default, toggleable)
+                TextColumn::make('user_id')->numeric()->sortable()->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('city')->searchable()->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('postal_code')->searchable()->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('year_built')->numeric()->sortable()->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('plot_area')->numeric()->sortable()->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('rooms')->numeric()->sortable()->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('bathrooms')->numeric()->sortable()->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('floors')->numeric()->sortable()->toggleable(isToggledHiddenByDefault: true),
+                IconColumn::make('has_basement')->boolean()->toggleable(isToggledHiddenByDefault: true),
+                IconColumn::make('has_garage')->boolean()->toggleable(isToggledHiddenByDefault: true),
+                IconColumn::make('has_balcony')->boolean()->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('condition')->searchable()->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('roof_status')->searchable()->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('windows_status')->searchable()->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('heating_status')->searchable()->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('energy_certificate_info')->searchable()->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('usage')->searchable()->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('rental_income')->searchable()->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('vacancy')->searchable()->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('rental_contracts')->searchable()->toggleable(isToggledHiddenByDefault: true),
+                IconColumn::make('considering_selling')->boolean()->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('selling_timeframe')->searchable()->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('monthly_hausgeld')->numeric()->sortable()->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('maintenance_reserve')->numeric()->sortable()->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('building_units')->numeric()->sortable()->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('valuation_reason')->searchable()->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('email')->label('Email address')->searchable()->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('phone')->searchable()->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('preferred_contact_method')->searchable()->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('estimated_min_value')->numeric()->sortable()->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('valuation_date')->date()->sortable()->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('pdf_report_path')->searchable()->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('created_at')->dateTime()->sortable()->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('updated_at')->dateTime()->sortable()->toggleable(isToggledHiddenByDefault: true),
             ])
+            ->defaultSort('id', 'desc')
             ->filters([
                 TrashedFilter::make(),
             ])

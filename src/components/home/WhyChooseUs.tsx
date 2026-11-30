@@ -28,7 +28,35 @@ const benefits = [
   },
 ];
 
-export function WhyChooseUs() {
+interface WhyChooseUsProps {
+  content?: {
+    badge?: string;
+    headline?: string;
+    subheadline?: string;
+    pillars?: Array<{ title: string; description: string }>;
+  };
+}
+
+export function WhyChooseUs({ content }: WhyChooseUsProps = {}) {
+  const badge = content?.badge || "Why Choose Us";
+  const headline = content?.headline || (
+    <>
+      Local Expertise. <br />
+      Clear Digital <br />
+      Processes<span className="text-[#D10101]">.</span>
+    </>
+  );
+  const subheadline = content?.subheadline || "A brokerage experience designed around clarity and security — from your first search to the viewing.";
+  const items =
+    Array.isArray(content?.pillars) && content.pillars.length > 0
+      ? content.pillars.map((p: any, idx: number) => ({
+          num: `0${idx + 1}`,
+          title: p.title,
+          desc: p.description || p.desc || "",
+          icon: benefits[idx % benefits.length].icon,
+        }))
+      : benefits;
+
   return (
     <section className="pt-20 pb-20 px-4 md:px-8 max-w-[1392px] mx-auto w-full">
       {/* 08 — Why Choose Us Dark Panel (Figma: bg-[#1C1C1C], borderRadius: 32px, padding: 104px 80px) */}
@@ -38,18 +66,16 @@ export function WhyChooseUs() {
           <div className="lg:col-span-6 flex flex-col justify-between gap-10 h-full">
             <div className="flex flex-col gap-6">
               <span className="text-xs font-bold uppercase tracking-wider text-[#EB4545]">
-                Why Choose Us
+                {badge}
               </span>
               <h2
                 className="text-4xl sm:text-5xl md:text-6xl lg:text-[68px] font-bold tracking-tight text-white leading-[1.04]"
                 style={{ fontFamily: "var(--font-manrope)" }}
               >
-                Local Expertise. <br />
-                Clear Digital <br />
-                Processes<span className="text-[#D10101]">.</span>
+                {headline}
               </h2>
               <p className="text-base sm:text-lg text-white/80 leading-relaxed font-normal max-w-lg pt-2">
-                A brokerage experience designed around clarity and security — from your first search to the viewing.
+                {subheadline}
               </p>
             </div>
 
@@ -66,7 +92,7 @@ export function WhyChooseUs() {
 
           {/* Right Column: 4 Benefits Rows */}
           <div className="lg:col-span-6 flex flex-col divide-y divide-white/15">
-            {benefits.map((item) => (
+            {items.map((item) => (
               <div
                 key={item.num}
                 className="py-7 first:pt-0 last:pb-0 flex items-start gap-6 group"

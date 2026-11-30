@@ -4,10 +4,11 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class ValuationRequest extends Model
 {
-    use HasFactory;
+    use HasFactory, SoftDeletes;
 
     protected $fillable = [
         'reference_no',
@@ -51,6 +52,7 @@ class ValuationRequest extends Model
         'summary_notes',
         'admin_notes',
         'pdf_report_path',
+        'custom_answers',
     ];
 
     protected function casts(): array
@@ -68,6 +70,7 @@ class ValuationRequest extends Model
             'estimated_min_value' => 'decimal:2',
             'estimated_max_value' => 'decimal:2',
             'valuation_date' => 'date',
+            'custom_answers' => 'array',
         ];
     }
 

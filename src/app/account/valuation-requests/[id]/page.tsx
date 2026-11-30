@@ -1,13 +1,12 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { PortalLayout } from "@/components/portal/PortalLayout";
-import { portalApi } from "@/lib/api";
+import { portalApi, fetchApi } from "@/lib/api";
 import {
   ArrowLeft,
-  CheckCircle2,
   Download,
   FileText,
   Home,
@@ -19,24 +18,50 @@ import {
 
 export default function ValuationDetailPage() {
   const params = useParams();
-  const id = params?.id || "REF-0003";
+  const id = (params?.id as string) || "REF-0003";
   const [isPdfModalOpen, setIsPdfModalOpen] = useState(false);
+  const [record, setRecord] = useState<any>(null);
+
+  useEffect(() => {
+    fetchApi<{ data: any }>(`/valuation-requests/${id}`)
+      .then((res) => {
+        if (res?.data) setRecord(res.data);
+      })
+      .catch(() => {});
+  }, [id]);
+
+  const propertyType = record?.property_type || "Single-family house (Einfamilienhaus)";
+  const livingArea = record?.living_area ? `${record.living_area} m²` : "145 m²";
+  const plotArea = record?.plot_area ? `${record.plot_area} m²` : "480 m²";
+  const reason = record?.valuation_reason || "Market value inquiry (Marktwert)";
+  const consideringSelling = record ? (record.considering_selling ? "Yes" : "No") : "Yes";
+  const timeframe = record?.selling_timeframe || "In 6 months";
+  const address = record?.address || "Lindenstraße 8, 68766 Hockenheim";
+  const submittedDate = record?.created_at
+    ? new Date(record.created_at).toLocaleDateString("de-DE")
+    : "14.10.2026";
+  const completedDate = record?.valuation_date
+    ? new Date(record.valuation_date).toLocaleDateString("de-DE")
+    : "28.10.2026";
+  const minVal = record?.estimated_min_value
+    ? Number(record.estimated_min_value).toLocaleString("de-DE")
+    : "520,000";
+  const maxVal = record?.estimated_max_value
+    ? Number(record.estimated_max_value).toLocaleString("de-DE")
+    : "560,000";
+  const estRange =
+    record && !record.estimated_min_value && !record.estimated_max_value
+      ? "Pending valuation by our team"
+      : `€ ${minVal} – € ${maxVal}`;
+  const summaryNotes =
+    record?.summary_notes ||
+    "Based on the location, size and condition of your property and recent comparable sales in Hockenheim, we estimate its market value within the range shown above.";
+  const adminNotes =
+    record?.admin_notes ||
+    "The renovated kitchen and bathroom have a positive effect on the value. We would be happy to discuss the result with you in person.";
 
   const handleDownloadPdf = () => {
-    const element = document.createElement("a");
-    const file = new Blob(
-      [
-        "PROPERTY VALUATION REPORT\nNashwan & Partner Immobilien\nReference: " +
-          id +
-          "\nReport date: 28.10.2026\n\nProperty: Single-family house (Einfamilienhaus)\nAddress: Lindenstraße 8, 68766 Hockenheim\nLiving area: 145 m2\nPlot area: 480 m2\nYear built: 1998\n\nESTIMATED MARKET VALUE: EUR 520,000 - EUR 560,000\nCompleted on: 28.10.2026\n\nSummary:\nBased on the location, size and condition of your property and recent comparable sales in Hockenheim, we estimate its market value within the range shown above.",
-      ],
-      { type: "text/plain" }
-    );
-    element.href = URL.createObjectURL(file);
-    element.download = `valuation-report-${id}.pdf`;
-    document.body.appendChild(element);
-    element.click();
-    document.body.removeChild(element);
+    window.open(portalApi.downloadValuationPdfUrl(id), "_blank");
     setIsPdfModalOpen(false);
   };
 
@@ -69,7 +94,7 @@ export default function ValuationDetailPage() {
                 <span className="w-1.5 h-1.5 rounded-full bg-[#16A34A]" />
                 <span>Result available</span>
               </span>
-              <span className="text-[#8E8B85]">Submitted 14.10.2026</span>
+              <span className="text-[#8E8B85]">Submitted {submittedDate}</span>
             </div>
           </div>
 
@@ -104,34 +129,34 @@ export default function ValuationDetailPage() {
                   <h3 className="text-base font-bold text-[#1C1C1C]">Property Overview</h3>
                 </div>
                 <span className="text-[11px] text-[#8E8B85] font-mono">
-                  Submitted on 14.10.2026 · read-only
+                  Submitted on {submittedDate} · read-only
                 </span>
               </div>
 
               <div className="divide-y divide-[#E5E3E0]/60 text-xs">
                 <div className="py-3 flex justify-between">
                   <span className="text-[#8E8B85]">Property type</span>
-                  <span className="font-semibold text-[#1C1C1C]">Single-family house (Einfamilienhaus)</span>
+                  <span className="font-semibold text-[#1C1C1C]">{propertyType}</span>
                 </div>
                 <div className="py-3 flex justify-between">
                   <span className="text-[#8E8B85]">Living area</span>
-                  <span className="font-medium text-[#1C1C1C]">145 m²</span>
+                  <span className="font-medium text-[#1C1C1C]">{livingArea}</span>
                 </div>
                 <div className="py-3 flex justify-between">
                   <span className="text-[#8E8B85]">Plot area</span>
-                  <span className="font-medium text-[#1C1C1C]">480 m²</span>
+                  <span className="font-medium text-[#1C1C1C]">{plotArea}</span>
                 </div>
                 <div className="py-3 flex justify-between">
                   <span className="text-[#8E8B85]">Reason for the valuation</span>
-                  <span className="font-medium text-[#1C1C1C]">Market value inquiry (Marktwert)</span>
+                  <span className="font-medium text-[#1C1C1C]">{reason}</span>
                 </div>
                 <div className="py-3 flex justify-between">
                   <span className="text-[#8E8B85]">Considering selling</span>
-                  <span className="font-medium text-[#1C1C1C]">Yes</span>
+                  <span className="font-medium text-[#1C1C1C]">{consideringSelling}</span>
                 </div>
                 <div className="py-3 flex justify-between">
                   <span className="text-[#8E8B85]">Expected selling timeframe</span>
-                  <span className="font-medium text-[#1C1C1C]">In 6 months</span>
+                  <span className="font-medium text-[#1C1C1C]">{timeframe}</span>
                 </div>
               </div>
             </div>
@@ -148,7 +173,7 @@ export default function ValuationDetailPage() {
               <div className="divide-y divide-[#E5E3E0]/60 text-xs">
                 <div className="py-3 flex justify-between">
                   <span className="text-[#8E8B85]">Property address</span>
-                  <span className="font-semibold text-[#1C1C1C]">Lindenstraße 8, 68766 Hockenheim</span>
+                  <span className="font-semibold text-[#1C1C1C]">{address}</span>
                 </div>
               </div>
             </div>
@@ -163,14 +188,14 @@ export default function ValuationDetailPage() {
             <div className="space-y-1">
               <span className="text-xs text-[#8E8B85] block">Estimated market value</span>
               <span className="text-2xl sm:text-3xl font-extrabold text-[#1C1C1C] tracking-tight">
-                € 520,000 – € 560,000
+                {estRange}
               </span>
             </div>
 
             <div className="divide-y divide-neutral-100 text-xs pt-1">
               <div className="py-2 flex justify-between">
                 <span className="text-[#8E8B85]">Completed on</span>
-                <span className="font-medium text-[#1C1C1C]">28.10.2026</span>
+                <span className="font-medium text-[#1C1C1C]">{completedDate}</span>
               </div>
               <div className="py-2 flex justify-between">
                 <span className="text-[#8E8B85]">Valuation reference</span>
@@ -179,13 +204,13 @@ export default function ValuationDetailPage() {
             </div>
 
             <p className="text-xs text-neutral-600 leading-relaxed pt-2">
-              Based on the location, size and condition of your property and recent comparable sales in Hockenheim, we estimate its market value within the range shown above.
+              {summaryNotes}
             </p>
 
             <div className="p-3.5 rounded-xl bg-[#F8F7F5] border border-[#E5E3E0]/60 space-y-1.5 text-xs">
               <span className="font-bold text-[#1C1C1C] block">Notes from our team</span>
               <p className="text-neutral-600 leading-relaxed">
-                The renovated kitchen and bathroom have a positive effect on the value. We would be happy to discuss the result with you in person.
+                {adminNotes}
               </p>
             </div>
 

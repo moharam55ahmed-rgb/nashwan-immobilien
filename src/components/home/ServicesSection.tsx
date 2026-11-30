@@ -57,8 +57,28 @@ const servicesData: ServiceItem[] = [
   },
 ];
 
-export function ServicesSection() {
+export function ServicesSection({ content }: { content?: any } = {}) {
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
+
+  const badge = content?.badge || "Our Services";
+  const headline = content?.headline || (
+    <>
+      Our Real Estate <br className="hidden sm:inline" />
+      Services.
+    </>
+  );
+  const subheadline = content?.subheadline || "Personal brokerage for buying and renting property in the Rhein-Neckar-Kreis region — clear advice at every step.";
+  const items: ServiceItem[] =
+    Array.isArray(content?.services) && content.services.length > 0
+      ? content.services.map((s: any, idx: number) => ({
+          number: s.num || `0${idx + 1}`,
+          title: s.title || servicesData[idx]?.title || "Service",
+          description: s.description || s.desc || servicesData[idx]?.description || "",
+          actionText: s.action || servicesData[idx]?.actionText || "Explore",
+          image: s.image || servicesData[idx % servicesData.length]?.image || "/images/category-houses.png",
+          link: s.href || servicesData[idx]?.link || "/services",
+        }))
+      : servicesData;
 
   return (
     <section id="services" className="pt-28 pb-20 px-6 sm:px-8 md:px-12 max-w-[1392px] mx-auto w-full">
@@ -66,24 +86,23 @@ export function ServicesSection() {
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8 mb-16 lg:mb-20">
         <div className="flex flex-col gap-3">
           <span className="text-xs font-bold uppercase tracking-wider text-[#D10101]">
-            Our Services
+            {badge}
           </span>
           <h2
             className="text-3xl sm:text-4xl md:text-5xl lg:text-[60px] font-semibold text-[#1C1C1C] tracking-tight leading-[1.08]"
             style={{ fontFamily: "var(--font-manrope)" }}
           >
-            Our Real Estate <br className="hidden sm:inline" />
-            Services.
+            {headline}
           </h2>
         </div>
         <p className="text-base sm:text-lg text-[#6E6B68] max-w-md font-normal leading-relaxed">
-          Personal brokerage for buying and renting property in the Rhein-Neckar-Kreis region — clear advice at every step.
+          {subheadline}
         </p>
       </div>
 
       {/* Service Directory Rows (Figma #80:770: editorial directory layout) */}
       <div className="flex flex-col border-t border-[#1C1C1C]/10">
-        {servicesData.map((item, index) => {
+        {items.map((item, index) => {
           const isHovered = hoveredIndex === index;
 
           return (

@@ -21,9 +21,9 @@ class Analytics extends Page
 {
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedChartBarSquare;
 
-    protected static string|\UnitEnum|null $navigationGroup = 'Analytics & Reports';
+    protected static string|\UnitEnum|null $navigationGroup = 'Overview';
 
-    protected static ?int $navigationSort = 1;
+    protected static ?int $navigationSort = 2;
 
     protected string $view = 'filament.pages.analytics';
 
@@ -58,8 +58,8 @@ class Analytics extends Page
         $rentProperties = Property::whereRaw('LOWER(type) = "rent"')->count();
 
         $valuationRequests = ValuationRequest::count();
-        $pendingValuations = ValuationRequest::where('status', 'pending')->count();
-        $completedValuations = ValuationRequest::where('status', 'result_available')->count();
+        $pendingValuations = ValuationRequest::whereIn('status', ['received', 'in_review', 'pending'])->count();
+        $completedValuations = ValuationRequest::whereIn('status', ['result_available', 'result_ready', 'completed'])->count();
 
         $propertyRequests = PropertyRequest::count();
         $searchRequests = SearchRequest::count();

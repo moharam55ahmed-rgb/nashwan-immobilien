@@ -12,7 +12,19 @@ class RequestTrendsChart extends ChartWidget
 {
     protected ?string $heading = 'Client Request Volume & Workflow Distribution';
 
-    protected static ?int $sort = 3;
+    protected ?string $description = 'Total client submissions across all intake channels';
+
+    protected static ?int $sort = 4;
+
+    protected static bool $isLazy = false;
+
+    protected int | string | array $columnSpan = [
+        'default' => 'full',
+        'lg' => 1,
+        'xl' => 1,
+    ];
+
+    protected ?string $maxHeight = '280px';
 
     protected function getData(): array
     {
@@ -24,22 +36,31 @@ class RequestTrendsChart extends ChartWidget
         return [
             'datasets' => [
                 [
-                    'label' => 'Total Submissions',
+                    'label' => 'Submissions',
                     'data' => [$valuations, $propertyRequests, $searches, $inquiries],
                     'backgroundColor' => [
+                        '#D97706',
                         '#D10101',
-                        '#E05353',
-                        '#1C1C1C',
-                        '#6E6B68',
+                        '#16A34A',
+                        '#0284C7',
                     ],
-                    'borderRadius' => 8,
+                    'hoverBackgroundColor' => [
+                        '#B45309',
+                        '#B50000',
+                        '#15803D',
+                        '#0369A1',
+                    ],
+                    'borderRadius' => 10,
+                    'borderSkipped' => false,
+                    'maxBarThickness' => 48,
+                    'barPercentage' => 0.65,
                 ],
             ],
             'labels' => [
-                'Property Valuations',
-                'Sell / Rent Submissions',
-                'Search Requests',
-                'Contact & Consultations',
+                'Valuations',
+                'Sell / Rent',
+                'Searches',
+                'Inquiries',
             ],
         ];
     }
@@ -47,5 +68,62 @@ class RequestTrendsChart extends ChartWidget
     protected function getType(): string
     {
         return 'bar';
+    }
+
+    protected function getOptions(): array
+    {
+        return [
+            'maintainAspectRatio' => false,
+            'plugins' => [
+                'legend' => [
+                    'display' => false,
+                ],
+                'tooltip' => [
+                    'enabled' => true,
+                    'backgroundColor' => '#18181B',
+                    'titleColor' => '#FFFFFF',
+                    'bodyColor' => '#F4F4F5',
+                    'borderColor' => 'rgba(209, 1, 1, 0.5)',
+                    'borderWidth' => 1,
+                    'padding' => 12,
+                    'cornerRadius' => 10,
+                    'displayColors' => true,
+                    'boxPadding' => 6,
+                ],
+            ],
+            'scales' => [
+                'x' => [
+                    'grid' => [
+                        'display' => false,
+                    ],
+                    'border' => [
+                        'display' => false,
+                    ],
+                    'ticks' => [
+                        'maxRotation' => 0,
+                        'minRotation' => 0,
+                        'color' => '#4B5563',
+                        'font' => [
+                            'size' => 12,
+                            'weight' => '600',
+                        ],
+                    ],
+                ],
+                'y' => [
+                    'beginAtZero' => true,
+                    'border' => [
+                        'display' => false,
+                    ],
+                    'grid' => [
+                        'color' => 'rgba(142, 139, 133, 0.16)',
+                    ],
+                    'ticks' => [
+                        'precision' => 0,
+                        'color' => '#6E6B68',
+                        'padding' => 8,
+                    ],
+                ],
+            ],
+        ];
     }
 }

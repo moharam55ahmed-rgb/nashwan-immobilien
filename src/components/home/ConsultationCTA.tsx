@@ -3,7 +3,33 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 
-export function ConsultationCTA() {
+interface ConsultationCTAProps {
+  content?: {
+    badge?: string;
+    headline?: string;
+    subheadline?: string;
+    primary_cta_text?: string;
+    primary_cta_link?: string;
+    phone?: string;
+    background_image?: string;
+    image?: string;
+  };
+}
+
+export function ConsultationCTA({ content }: ConsultationCTAProps = {}) {
+  const imgSrc = content?.background_image || content?.image || "/images/cta-consultation.png";
+  const badgeText = content?.badge || "Free Consultation";
+  const headline = content?.headline || (
+    <>
+      Your Next Move <br />
+      Starts Here.
+    </>
+  );
+  const subheadline = content?.subheadline || "Book a free initial consultation and talk to us about your property plans in the Rhein-Neckar-Kreis region.";
+  const ctaText = content?.primary_cta_text || "Book a Free Consultation";
+  const ctaLink = content?.primary_cta_link || "/contact";
+  const phone = content?.phone || "+49 176 63262176";
+
   return (
     <section
       id="consultation"
@@ -14,7 +40,7 @@ export function ConsultationCTA() {
         {/* Right Media: Figma #84:758 (x: 440, y: 0, w: 840, h: 640, r: 32px) */}
         <div className="w-full lg:w-[840px] h-[340px] sm:h-[440px] md:h-[500px] lg:h-[640px] lg:absolute lg:right-0 lg:top-0 rounded-[32px] overflow-hidden shadow-xl bg-[#EFECE6] relative order-1 lg:order-none">
           <Image
-            src="/images/cta-consultation.png"
+            src={imgSrc}
             alt="Nashwan & Partner Luxury Villa Consultation"
             fill
             priority
@@ -27,33 +53,32 @@ export function ConsultationCTA() {
         <div className="relative z-10 w-full lg:w-[640px] bg-[#D10101] rounded-[32px] p-8 sm:p-12 lg:p-16 text-white shadow-2xl flex flex-col justify-between -mt-16 sm:-mt-20 lg:mt-0 lg:absolute lg:left-0 lg:top-[67px] order-2 lg:order-none">
           <div className="flex flex-col gap-5 sm:gap-6">
             <span className="text-xs font-semibold uppercase tracking-[0.08em] text-white">
-              Free Consultation
+              {badgeText}
             </span>
             <h2
               className="text-4xl sm:text-5xl lg:text-[68px] font-bold tracking-tight text-white leading-[1.02]"
               style={{ fontFamily: "var(--font-manrope)", letterSpacing: "-0.035em" }}
             >
-              Your Next Move <br />
-              Starts Here.
+              {headline}
             </h2>
             <p className="text-base sm:text-lg text-white/95 max-w-[460px] leading-[1.6] font-normal pt-1">
-              Book a free initial consultation and talk to us about your property plans in the Rhein-Neckar-Kreis region.
+              {subheadline}
             </p>
           </div>
 
           <div className="pt-8 sm:pt-10 flex flex-wrap items-center gap-6">
             <Link
-              href="/contact"
+              href={ctaLink}
               className="h-[52px] px-8 rounded-full bg-white hover:bg-neutral-100 text-[#1C1C1C] text-base font-semibold transition-all shadow-[0_1px_2px_rgba(28,28,28,0.04),0_8px_24px_rgba(28,28,28,0.06)] active:scale-95 flex items-center justify-center gap-3"
             >
-              <span>Book a Free Consultation</span>
+              <span>{ctaText}</span>
               <ArrowRight size={20} />
             </Link>
             <a
-              href="tel:+4917663262176"
+              href={`tel:${phone.replace(/\s+/g, "")}`}
               className="text-sm font-medium text-white underline underline-offset-4 hover:text-white/80 transition-colors"
             >
-              or call +49 176 63262176
+              or call {phone}
             </a>
           </div>
         </div>

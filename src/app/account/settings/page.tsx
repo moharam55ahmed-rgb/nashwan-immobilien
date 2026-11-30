@@ -1,20 +1,64 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { PortalLayout } from "@/components/portal/PortalLayout";
-import { Settings, CheckCircle2, User, Mail, Phone, Lock, Save } from "lucide-react";
+import { authApi, portalApi } from "@/lib/api";
+import { CheckCircle2, User, Mail, Phone, Save, AlertCircle } from "lucide-react";
 
 export default function AccountSettingsPage() {
-  const [name, setName] = useState("Marwa Elsodany");
-  const [email, setEmail] = useState("name@example.com");
-  const [phone, setPhone] = useState("+49 176 63262176");
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
+  const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
-  const handleSave = (e: React.FormEvent) => {
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      try {
+        const raw = localStorage.getItem("nashwan_user");
+        if (raw) {
+          const u = JSON.parse(raw);
+          setName(u.name || "");
+          setEmail(u.email || "");
+          setPhone(u.phone || "");
+        }
+      } catch {}
+    }
+    authApi
+      .getMe()
+      .then((me) => {
+        if (me) {
+          setName(me.name || "");
+          setEmail(me.email || "");
+          setPhone(me.phone || "");
+        }
+      })
+      .catch(() => {});
+  }, []);
+
+  const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
-    setSaved(true);
-    setTimeout(() => setSaved(false), 3000);
+    setSaving(true);
+    setError(null);
+    try {
+      const res: any = await portalApi.updateProfile({ name, email, phone });
+      if (typeof window !== "undefined") {
+        const current = JSON.parse(localStorage.getItem("nashwan_user") || "{}");
+        localStorage.setItem(
+          "nashwan_user",
+          JSON.stringify({ ...current, ...(res?.user || { name, email, phone }) })
+        );
+        window.dispatchEvent(new Event("nashwan-auth-change"));
+      }
+      setSaved(true);
+      setTimeout(() => setSaved(false), 3000);
+    } catch (err: any) {
+      setError(err?.message || "Could not save profile changes.");
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
@@ -43,6 +87,12 @@ export default function AccountSettingsPage() {
           <div className="p-4 rounded-xl bg-[#DCFCE7] border border-[#16A34A]/30 text-[#16A34A] text-xs font-semibold flex items-center gap-2">
             <CheckCircle2 size={16} />
             <span>Your account settings have been updated successfully.</span>
+          </div>
+        )}
+        {error && (
+          <div className="p-4 rounded-xl bg-[#FFF1F1] border border-[#D10101]/30 text-[#D10101] text-xs font-semibold flex items-center gap-2">
+            <AlertCircle size={16} />
+            <span>{error}</span>
           </div>
         )}
 

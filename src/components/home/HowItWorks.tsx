@@ -51,10 +51,19 @@ const stepsData: StepItem[] = [
   },
 ];
 
-export function HowItWorks() {
+export function HowItWorks({ content }: { content?: any } = {}) {
   const sectionRef = useRef<HTMLElement>(null);
   const [activeStep, setActiveStep] = useState<number>(1);
   const [hoveredStep, setHoveredStep] = useState<number | null>(null);
+
+  const badge = content?.badge || "How It Works";
+  const headline = content?.headline || (
+    <>
+      From First Search <br className="hidden sm:inline" />
+      to Viewing.
+    </>
+  );
+  const subheadline = content?.subheadline || "Four clear steps. Initial consultations and property viewings are free of charge.";
 
   useEffect(() => {
     // Check reduced motion
@@ -107,18 +116,17 @@ export function HowItWorks() {
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8 mb-16 lg:mb-24">
         <div className="flex flex-col gap-4">
           <span className="text-xs font-semibold uppercase tracking-[0.08em] text-[#D10101]">
-            How It Works
+            {badge}
           </span>
           <h2
             className="text-4xl sm:text-5xl lg:text-[64px] font-bold text-[#1C1C1C] tracking-[-0.03em] leading-[1.06]"
             style={{ fontFamily: "var(--font-manrope)" }}
           >
-            From First Search <br className="hidden sm:inline" />
-            to Viewing.
+            {headline}
           </h2>
         </div>
         <p className="text-base sm:text-lg text-[#6E6B68] max-w-[392px] font-normal leading-[1.6]">
-          Four clear steps. Initial consultations and property viewings are free of charge.
+          {subheadline}
         </p>
       </div>
 

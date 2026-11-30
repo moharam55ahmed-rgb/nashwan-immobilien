@@ -1,13 +1,37 @@
-<div class="hidden md:flex items-center gap-4 pl-4 border-l border-[#E5E3E0] my-auto">
-    <div class="flex flex-col">
-        <span class="text-[10px] font-bold uppercase tracking-wider text-[#8E8B85] leading-none">
+<div style="display: flex; align-items: center; gap: 1rem; padding-left: 1rem; border-left: 1px solid var(--nw-border); height: 42px; margin-top: auto; margin-bottom: auto;" class="topbar-header-container">
+    <div style="display: flex; flex-direction: column; line-height: 1.2;">
+        <span style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--nw-muted);" class="topbar-portal-label">
             ADMIN PORTAL
         </span>
-        <h2 class="text-sm font-bold text-[#1C1C1C] leading-normal mt-0.5">
+        <h2 style="font-size: 14px; font-weight: 700; color: var(--nw-text); margin: 0; padding: 0;" class="topbar-user-greeting">
             Welcome back, {{ auth()->user()?->name ?? 'Administrator' }}
         </h2>
     </div>
-    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold tracking-wide uppercase bg-[#FFF1F1] text-[#D10101] border border-[#D10101]/25">
+
+    <!-- Role Badge -->
+    <span class="topbar-role-badge" style="padding: 2px 10px; border-radius: 9999px; font-size: 10px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; background-color: #FFF1F1; color: #D10101; border: 1px solid rgba(209, 1, 1, 0.25); white-space: nowrap;">
         {{ auth()->user()?->role ? str_replace('_', ' ', auth()->user()->role) : 'Super Admin' }}
     </span>
+
+    <!-- Light / Dark toggle: uses Filament's own theme mechanism (`theme-changed` event, `filament:theme:mode` storage, Alpine `theme` store) -->
+    <button
+        type="button"
+        id="theme-toggle-btn"
+        x-data
+        x-on:click="$dispatch('theme-changed', $store.theme === 'dark' ? 'light' : 'dark')"
+        x-bind:aria-label="$store.theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'"
+        x-bind:title="$store.theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'"
+        class="theme-toggle-button"
+    >
+        <svg id="theme-toggle-sun" x-show="$store.theme === 'dark'" x-cloak viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:#F59E0B">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+        </svg>
+        <svg id="theme-toggle-moon" x-show="$store.theme !== 'dark'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+        </svg>
+    </button>
 </div>

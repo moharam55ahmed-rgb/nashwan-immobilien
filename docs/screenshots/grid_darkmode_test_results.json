@@ -1,0 +1,952 @@
+[
+  {
+    "name": "[1440] 8 KPI cards",
+    "ok": true,
+    "detail": "count=8"
+  },
+  {
+    "name": "[1440] exactly 4 KPI cards per row, 2 rows",
+    "ok": true,
+    "detail": "[4,4]"
+  },
+  {
+    "name": "[1440] KPI cards equal width",
+    "ok": true,
+    "detail": "254-254px"
+  },
+  {
+    "name": "[1440] KPI row spans full content width (no empty right region)",
+    "ok": true,
+    "detail": "content 304-1393, rows [[304,1393],[304,1393]]"
+  },
+  {
+    "name": "[1440] KPI card width >= 180px (not squeezed)",
+    "ok": true,
+    "detail": "254px"
+  },
+  {
+    "name": "[1440] Quick Operations full width",
+    "ok": true,
+    "detail": "quick=1089 content=1089"
+  },
+  {
+    "name": "[1440] two charts side by side, equal width",
+    "ok": true,
+    "detail": "[[304,533,688],[861,533,688]]"
+  },
+  {
+    "name": "[1440] charts fill the row",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "[1440] Recent Properties table full width",
+    "ok": true,
+    "detail": "1089 vs 1089"
+  },
+  {
+    "name": "[1440] Recent Activity full width",
+    "ok": true,
+    "detail": "1089 vs 1089"
+  },
+  {
+    "name": "[1440] no horizontal body overflow",
+    "ok": true,
+    "detail": "1425/1440"
+  },
+  {
+    "name": "[1920] 8 KPI cards",
+    "ok": true,
+    "detail": "count=8"
+  },
+  {
+    "name": "[1920] exactly 4 KPI cards per row, 2 rows",
+    "ok": true,
+    "detail": "[4,4]"
+  },
+  {
+    "name": "[1920] KPI cards equal width",
+    "ok": true,
+    "detail": "366-366px"
+  },
+  {
+    "name": "[1920] KPI row spans full content width (no empty right region)",
+    "ok": true,
+    "detail": "content 321-1857, rows [[321,1857],[321,1857]]"
+  },
+  {
+    "name": "[1920] KPI card width >= 180px (not squeezed)",
+    "ok": true,
+    "detail": "366px"
+  },
+  {
+    "name": "[1920] Quick Operations full width",
+    "ok": true,
+    "detail": "quick=1536 content=1536"
+  },
+  {
+    "name": "[1920] two charts side by side, equal width",
+    "ok": true,
+    "detail": "[[321,756,688],[1101,756,688]]"
+  },
+  {
+    "name": "[1920] charts fill the row",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "[1920] Recent Properties table full width",
+    "ok": true,
+    "detail": "1536 vs 1536"
+  },
+  {
+    "name": "[1920] Recent Activity full width",
+    "ok": true,
+    "detail": "1536 vs 1536"
+  },
+  {
+    "name": "[1920] no horizontal body overflow",
+    "ok": true,
+    "detail": "1905/1920"
+  },
+  {
+    "name": "[768] KPI grid is 2-column",
+    "ok": true,
+    "detail": "[2,2,2,2]"
+  },
+  {
+    "name": "[768] charts stacked",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "[768] no horizontal body overflow",
+    "ok": true,
+    "detail": "753/768"
+  },
+  {
+    "name": "[390] KPI grid is 1-column",
+    "ok": true,
+    "detail": "[1,1,1,1,1,1,1,1]"
+  },
+  {
+    "name": "[390] charts stacked",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "[390] no horizontal body overflow",
+    "ok": true,
+    "detail": "390/390"
+  },
+  {
+    "name": "default theme is Light",
+    "ok": true,
+    "detail": "{\"html\":\"light\",\"stored\":\"light\"}"
+  },
+  {
+    "name": "light body bg = #F8F7F5",
+    "ok": true,
+    "detail": "rgb(248, 247, 245)"
+  },
+  {
+    "name": "light sidebar bg = #FFFFFF",
+    "ok": true,
+    "detail": "rgb(255, 255, 255)"
+  },
+  {
+    "name": "light toggle shows Moon",
+    "ok": true,
+    "detail": "moon"
+  },
+  {
+    "name": "desktop shows brand logo in sidebar header only (no duplicate in topbar)",
+    "ok": true,
+    "detail": "{\"sidebarLogo\":true,\"topbarLogoHidden\":true}"
+  },
+  {
+    "name": "click Moon -> html.dark applied immediately",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "stored preference = dark (filament:theme:mode)",
+    "ok": true,
+    "detail": "dark"
+  },
+  {
+    "name": "dark body bg = #121214",
+    "ok": true,
+    "detail": "rgb(18, 18, 20)"
+  },
+  {
+    "name": "dark sidebar bg = #18181B",
+    "ok": true,
+    "detail": "rgb(24, 24, 27)"
+  },
+  {
+    "name": "dark topbar bg = #18181B",
+    "ok": true,
+    "detail": "rgb(24, 24, 27)"
+  },
+  {
+    "name": "dark KPI card bg = #1E1E22",
+    "ok": true,
+    "detail": "rgb(30, 30, 34)"
+  },
+  {
+    "name": "dark Quick Ops card bg = #1E1E22",
+    "ok": true,
+    "detail": "rgb(30, 30, 34)"
+  },
+  {
+    "name": "dark chart/section card bg = #1E1E22",
+    "ok": true,
+    "detail": "rgb(30, 30, 34)"
+  },
+  {
+    "name": "toggle shows Sun in dark",
+    "ok": true,
+    "detail": "sun"
+  },
+  {
+    "name": "computed body bg changed light->dark",
+    "ok": true,
+    "detail": "rgb(248, 247, 245) -> rgb(18, 18, 20)"
+  },
+  {
+    "name": "computed sidebar bg changed light->dark",
+    "ok": true,
+    "detail": "rgb(255, 255, 255) -> rgb(24, 24, 27)"
+  },
+  {
+    "name": "computed topbar bg changed light->dark",
+    "ok": true,
+    "detail": "rgb(255, 255, 255) -> rgb(24, 24, 27)"
+  },
+  {
+    "name": "computed statCard bg changed light->dark",
+    "ok": true,
+    "detail": "rgb(255, 255, 255) -> rgb(30, 30, 34)"
+  },
+  {
+    "name": "computed quickActions bg changed light->dark",
+    "ok": true,
+    "detail": "rgb(255, 255, 255) -> rgb(30, 30, 34)"
+  },
+  {
+    "name": "computed section bg changed light->dark",
+    "ok": true,
+    "detail": "rgb(255, 255, 255) -> rgb(30, 30, 34)"
+  },
+  {
+    "name": "dark persists after refresh",
+    "ok": true,
+    "detail": "{\"html\":\"dark\",\"body\":\"rgb(18, 18, 20)\"}"
+  },
+  {
+    "name": "toggle icon correct after refresh (Sun)",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "dark persists after in-app (SPA) navigation to /admin/pages",
+    "ok": true,
+    "detail": "{\"html\":\"dark\",\"body\":\"rgb(18, 18, 20)\"}"
+  },
+  {
+    "name": "dark table container bg on /admin/pages",
+    "ok": true,
+    "detail": "rgb(30, 30, 34)"
+  },
+  {
+    "name": "dark table header bg on /admin/pages",
+    "ok": true,
+    "detail": "rgb(18, 18, 20)"
+  },
+  {
+    "name": "dark persists after SPA navigation to /admin/properties",
+    "ok": true,
+    "detail": "{\"html\":\"dark\"}"
+  },
+  {
+    "name": "dark persists after full page load /admin/pages",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "dark form input bg = #24242A",
+    "ok": true,
+    "detail": "rgb(36, 36, 42)"
+  },
+  {
+    "name": "dark media library page is dark",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "click Sun -> Light restored",
+    "ok": true,
+    "detail": "{\"html\":\"light\",\"body\":\"rgb(248, 247, 245)\"}"
+  },
+  {
+    "name": "stored preference = light",
+    "ok": true,
+    "detail": "light"
+  },
+  {
+    "name": "toggle shows Moon again",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "light persists after navigation",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "overflow light /admin @1920",
+    "ok": true,
+    "detail": "scroll=1905/1920"
+  },
+  {
+    "name": "overflow light /admin @1440",
+    "ok": true,
+    "detail": "scroll=1425/1440"
+  },
+  {
+    "name": "overflow light /admin @1280",
+    "ok": true,
+    "detail": "scroll=1265/1280"
+  },
+  {
+    "name": "overflow light /admin @1024",
+    "ok": true,
+    "detail": "scroll=1009/1024"
+  },
+  {
+    "name": "overflow light /admin @768",
+    "ok": true,
+    "detail": "scroll=753/768"
+  },
+  {
+    "name": "overflow light /admin @390",
+    "ok": true,
+    "detail": "scroll=390/390"
+  },
+  {
+    "name": "overflow light /admin/pages @1920",
+    "ok": true,
+    "detail": "scroll=1905/1920"
+  },
+  {
+    "name": "overflow light /admin/pages @1440",
+    "ok": true,
+    "detail": "scroll=1425/1440"
+  },
+  {
+    "name": "overflow light /admin/pages @1280",
+    "ok": true,
+    "detail": "scroll=1265/1280"
+  },
+  {
+    "name": "overflow light /admin/pages @1024",
+    "ok": true,
+    "detail": "scroll=1009/1024"
+  },
+  {
+    "name": "overflow light /admin/pages @768",
+    "ok": true,
+    "detail": "scroll=753/768"
+  },
+  {
+    "name": "overflow light /admin/pages @390",
+    "ok": true,
+    "detail": "scroll=390/390"
+  },
+  {
+    "name": "overflow light /admin/media-items @1920",
+    "ok": true,
+    "detail": "scroll=1905/1920"
+  },
+  {
+    "name": "overflow light /admin/media-items @1440",
+    "ok": true,
+    "detail": "scroll=1425/1440"
+  },
+  {
+    "name": "overflow light /admin/media-items @1280",
+    "ok": true,
+    "detail": "scroll=1265/1280"
+  },
+  {
+    "name": "overflow light /admin/media-items @1024",
+    "ok": true,
+    "detail": "scroll=1009/1024"
+  },
+  {
+    "name": "overflow light /admin/media-items @768",
+    "ok": true,
+    "detail": "scroll=753/768"
+  },
+  {
+    "name": "overflow light /admin/media-items @390",
+    "ok": true,
+    "detail": "scroll=390/390"
+  },
+  {
+    "name": "overflow light /admin/properties @1920",
+    "ok": true,
+    "detail": "scroll=1905/1920"
+  },
+  {
+    "name": "overflow light /admin/properties @1440",
+    "ok": true,
+    "detail": "scroll=1425/1440"
+  },
+  {
+    "name": "overflow light /admin/properties @1280",
+    "ok": true,
+    "detail": "scroll=1265/1280"
+  },
+  {
+    "name": "overflow light /admin/properties @1024",
+    "ok": true,
+    "detail": "scroll=1009/1024"
+  },
+  {
+    "name": "overflow light /admin/properties @768",
+    "ok": true,
+    "detail": "scroll=753/768"
+  },
+  {
+    "name": "overflow light /admin/properties @390",
+    "ok": true,
+    "detail": "scroll=390/390"
+  },
+  {
+    "name": "overflow light /admin/site-settings @1920",
+    "ok": true,
+    "detail": "scroll=1905/1920"
+  },
+  {
+    "name": "overflow light /admin/site-settings @1440",
+    "ok": true,
+    "detail": "scroll=1425/1440"
+  },
+  {
+    "name": "overflow light /admin/site-settings @1280",
+    "ok": true,
+    "detail": "scroll=1265/1280"
+  },
+  {
+    "name": "overflow light /admin/site-settings @1024",
+    "ok": true,
+    "detail": "scroll=1009/1024"
+  },
+  {
+    "name": "overflow light /admin/site-settings @768",
+    "ok": true,
+    "detail": "scroll=753/768"
+  },
+  {
+    "name": "overflow light /admin/site-settings @390",
+    "ok": true,
+    "detail": "scroll=390/390"
+  },
+  {
+    "name": "overflow light /admin/valuation-requests @1920",
+    "ok": true,
+    "detail": "scroll=1905/1920"
+  },
+  {
+    "name": "overflow light /admin/valuation-requests @1440",
+    "ok": true,
+    "detail": "scroll=1425/1440"
+  },
+  {
+    "name": "overflow light /admin/valuation-requests @1280",
+    "ok": true,
+    "detail": "scroll=1265/1280"
+  },
+  {
+    "name": "overflow light /admin/valuation-requests @1024",
+    "ok": true,
+    "detail": "scroll=1009/1024"
+  },
+  {
+    "name": "overflow light /admin/valuation-requests @768",
+    "ok": true,
+    "detail": "scroll=753/768"
+  },
+  {
+    "name": "overflow light /admin/valuation-requests @390",
+    "ok": true,
+    "detail": "scroll=390/390"
+  },
+  {
+    "name": "overflow light /admin/property-requests @1920",
+    "ok": true,
+    "detail": "scroll=1905/1920"
+  },
+  {
+    "name": "overflow light /admin/property-requests @1440",
+    "ok": true,
+    "detail": "scroll=1425/1440"
+  },
+  {
+    "name": "overflow light /admin/property-requests @1280",
+    "ok": true,
+    "detail": "scroll=1265/1280"
+  },
+  {
+    "name": "overflow light /admin/property-requests @1024",
+    "ok": true,
+    "detail": "scroll=1009/1024"
+  },
+  {
+    "name": "overflow light /admin/property-requests @768",
+    "ok": true,
+    "detail": "scroll=753/768"
+  },
+  {
+    "name": "overflow light /admin/property-requests @390",
+    "ok": true,
+    "detail": "scroll=390/390"
+  },
+  {
+    "name": "overflow light /admin/search-requests @1920",
+    "ok": true,
+    "detail": "scroll=1905/1920"
+  },
+  {
+    "name": "overflow light /admin/search-requests @1440",
+    "ok": true,
+    "detail": "scroll=1425/1440"
+  },
+  {
+    "name": "overflow light /admin/search-requests @1280",
+    "ok": true,
+    "detail": "scroll=1265/1280"
+  },
+  {
+    "name": "overflow light /admin/search-requests @1024",
+    "ok": true,
+    "detail": "scroll=1009/1024"
+  },
+  {
+    "name": "overflow light /admin/search-requests @768",
+    "ok": true,
+    "detail": "scroll=753/768"
+  },
+  {
+    "name": "overflow light /admin/search-requests @390",
+    "ok": true,
+    "detail": "scroll=390/390"
+  },
+  {
+    "name": "overflow light /admin/appointments @1920",
+    "ok": true,
+    "detail": "scroll=1905/1920"
+  },
+  {
+    "name": "overflow light /admin/appointments @1440",
+    "ok": true,
+    "detail": "scroll=1425/1440"
+  },
+  {
+    "name": "overflow light /admin/appointments @1280",
+    "ok": true,
+    "detail": "scroll=1265/1280"
+  },
+  {
+    "name": "overflow light /admin/appointments @1024",
+    "ok": true,
+    "detail": "scroll=1009/1024"
+  },
+  {
+    "name": "overflow light /admin/appointments @768",
+    "ok": true,
+    "detail": "scroll=753/768"
+  },
+  {
+    "name": "overflow light /admin/appointments @390",
+    "ok": true,
+    "detail": "scroll=390/390"
+  },
+  {
+    "name": "overflow light /admin/property-exposes @1920",
+    "ok": true,
+    "detail": "scroll=1905/1920"
+  },
+  {
+    "name": "overflow light /admin/property-exposes @1440",
+    "ok": true,
+    "detail": "scroll=1425/1440"
+  },
+  {
+    "name": "overflow light /admin/property-exposes @1280",
+    "ok": true,
+    "detail": "scroll=1265/1280"
+  },
+  {
+    "name": "overflow light /admin/property-exposes @1024",
+    "ok": true,
+    "detail": "scroll=1009/1024"
+  },
+  {
+    "name": "overflow light /admin/property-exposes @768",
+    "ok": true,
+    "detail": "scroll=753/768"
+  },
+  {
+    "name": "overflow light /admin/property-exposes @390",
+    "ok": true,
+    "detail": "scroll=390/390"
+  },
+  {
+    "name": "overflow light /admin/contact-inquiries @1920",
+    "ok": true,
+    "detail": "scroll=1905/1920"
+  },
+  {
+    "name": "overflow light /admin/contact-inquiries @1440",
+    "ok": true,
+    "detail": "scroll=1425/1440"
+  },
+  {
+    "name": "overflow light /admin/contact-inquiries @1280",
+    "ok": true,
+    "detail": "scroll=1265/1280"
+  },
+  {
+    "name": "overflow light /admin/contact-inquiries @1024",
+    "ok": true,
+    "detail": "scroll=1009/1024"
+  },
+  {
+    "name": "overflow light /admin/contact-inquiries @768",
+    "ok": true,
+    "detail": "scroll=753/768"
+  },
+  {
+    "name": "overflow light /admin/contact-inquiries @390",
+    "ok": true,
+    "detail": "scroll=390/390"
+  },
+  {
+    "name": "overflow light /admin/redirects @1920",
+    "ok": true,
+    "detail": "scroll=1905/1920"
+  },
+  {
+    "name": "overflow light /admin/redirects @1440",
+    "ok": true,
+    "detail": "scroll=1425/1440"
+  },
+  {
+    "name": "overflow light /admin/redirects @1280",
+    "ok": true,
+    "detail": "scroll=1265/1280"
+  },
+  {
+    "name": "overflow light /admin/redirects @1024",
+    "ok": true,
+    "detail": "scroll=1009/1024"
+  },
+  {
+    "name": "overflow light /admin/redirects @768",
+    "ok": true,
+    "detail": "scroll=753/768"
+  },
+  {
+    "name": "overflow light /admin/redirects @390",
+    "ok": true,
+    "detail": "scroll=390/390"
+  },
+  {
+    "name": "overflow light /admin/analytics @1920",
+    "ok": true,
+    "detail": "scroll=1905/1920"
+  },
+  {
+    "name": "overflow light /admin/analytics @1440",
+    "ok": true,
+    "detail": "scroll=1425/1440"
+  },
+  {
+    "name": "overflow light /admin/analytics @1280",
+    "ok": true,
+    "detail": "scroll=1265/1280"
+  },
+  {
+    "name": "overflow light /admin/analytics @1024",
+    "ok": true,
+    "detail": "scroll=1009/1024"
+  },
+  {
+    "name": "overflow light /admin/analytics @768",
+    "ok": true,
+    "detail": "scroll=753/768"
+  },
+  {
+    "name": "overflow light /admin/analytics @390",
+    "ok": true,
+    "detail": "scroll=390/390"
+  },
+  {
+    "name": "overflow light /admin/users @1920",
+    "ok": true,
+    "detail": "scroll=1905/1920"
+  },
+  {
+    "name": "overflow light /admin/users @1440",
+    "ok": true,
+    "detail": "scroll=1425/1440"
+  },
+  {
+    "name": "overflow light /admin/users @1280",
+    "ok": true,
+    "detail": "scroll=1265/1280"
+  },
+  {
+    "name": "overflow light /admin/users @1024",
+    "ok": true,
+    "detail": "scroll=1009/1024"
+  },
+  {
+    "name": "overflow light /admin/users @768",
+    "ok": true,
+    "detail": "scroll=753/768"
+  },
+  {
+    "name": "overflow light /admin/users @390",
+    "ok": true,
+    "detail": "scroll=390/390"
+  },
+  {
+    "name": "overflow light /admin/properties/create @1920",
+    "ok": true,
+    "detail": "scroll=1905/1920"
+  },
+  {
+    "name": "overflow light /admin/properties/create @1440",
+    "ok": true,
+    "detail": "scroll=1425/1440"
+  },
+  {
+    "name": "overflow light /admin/properties/create @1280",
+    "ok": true,
+    "detail": "scroll=1265/1280"
+  },
+  {
+    "name": "overflow light /admin/properties/create @1024",
+    "ok": true,
+    "detail": "scroll=1009/1024"
+  },
+  {
+    "name": "overflow light /admin/properties/create @768",
+    "ok": true,
+    "detail": "scroll=753/768"
+  },
+  {
+    "name": "overflow light /admin/properties/create @390",
+    "ok": true,
+    "detail": "scroll=390/390"
+  },
+  {
+    "name": "overflow light /admin/pages/create @1920",
+    "ok": true,
+    "detail": "scroll=1905/1920"
+  },
+  {
+    "name": "overflow light /admin/pages/create @1440",
+    "ok": true,
+    "detail": "scroll=1425/1440"
+  },
+  {
+    "name": "overflow light /admin/pages/create @1280",
+    "ok": true,
+    "detail": "scroll=1265/1280"
+  },
+  {
+    "name": "overflow light /admin/pages/create @1024",
+    "ok": true,
+    "detail": "scroll=1009/1024"
+  },
+  {
+    "name": "overflow light /admin/pages/create @768",
+    "ok": true,
+    "detail": "scroll=753/768"
+  },
+  {
+    "name": "overflow light /admin/pages/create @390",
+    "ok": true,
+    "detail": "scroll=390/390"
+  },
+  {
+    "name": "overflow dark /admin @1440",
+    "ok": true,
+    "detail": "scroll=1425/1440"
+  },
+  {
+    "name": "overflow dark /admin @390",
+    "ok": true,
+    "detail": "scroll=390/390"
+  },
+  {
+    "name": "overflow dark /admin/pages @1440",
+    "ok": true,
+    "detail": "scroll=1425/1440"
+  },
+  {
+    "name": "overflow dark /admin/pages @390",
+    "ok": true,
+    "detail": "scroll=390/390"
+  },
+  {
+    "name": "overflow dark /admin/media-items @1440",
+    "ok": true,
+    "detail": "scroll=1425/1440"
+  },
+  {
+    "name": "overflow dark /admin/media-items @390",
+    "ok": true,
+    "detail": "scroll=390/390"
+  },
+  {
+    "name": "overflow dark /admin/properties @1440",
+    "ok": true,
+    "detail": "scroll=1425/1440"
+  },
+  {
+    "name": "overflow dark /admin/properties @390",
+    "ok": true,
+    "detail": "scroll=390/390"
+  },
+  {
+    "name": "overflow dark /admin/site-settings @1440",
+    "ok": true,
+    "detail": "scroll=1425/1440"
+  },
+  {
+    "name": "overflow dark /admin/site-settings @390",
+    "ok": true,
+    "detail": "scroll=390/390"
+  },
+  {
+    "name": "overflow dark /admin/valuation-requests @1440",
+    "ok": true,
+    "detail": "scroll=1425/1440"
+  },
+  {
+    "name": "overflow dark /admin/valuation-requests @390",
+    "ok": true,
+    "detail": "scroll=390/390"
+  },
+  {
+    "name": "overflow dark /admin/property-requests @1440",
+    "ok": true,
+    "detail": "scroll=1425/1440"
+  },
+  {
+    "name": "overflow dark /admin/property-requests @390",
+    "ok": true,
+    "detail": "scroll=390/390"
+  },
+  {
+    "name": "overflow dark /admin/search-requests @1440",
+    "ok": true,
+    "detail": "scroll=1425/1440"
+  },
+  {
+    "name": "overflow dark /admin/search-requests @390",
+    "ok": true,
+    "detail": "scroll=390/390"
+  },
+  {
+    "name": "overflow dark /admin/appointments @1440",
+    "ok": true,
+    "detail": "scroll=1425/1440"
+  },
+  {
+    "name": "overflow dark /admin/appointments @390",
+    "ok": true,
+    "detail": "scroll=390/390"
+  },
+  {
+    "name": "overflow dark /admin/property-exposes @1440",
+    "ok": true,
+    "detail": "scroll=1425/1440"
+  },
+  {
+    "name": "overflow dark /admin/property-exposes @390",
+    "ok": true,
+    "detail": "scroll=390/390"
+  },
+  {
+    "name": "overflow dark /admin/contact-inquiries @1440",
+    "ok": true,
+    "detail": "scroll=1425/1440"
+  },
+  {
+    "name": "overflow dark /admin/contact-inquiries @390",
+    "ok": true,
+    "detail": "scroll=390/390"
+  },
+  {
+    "name": "overflow dark /admin/redirects @1440",
+    "ok": true,
+    "detail": "scroll=1425/1440"
+  },
+  {
+    "name": "overflow dark /admin/redirects @390",
+    "ok": true,
+    "detail": "scroll=390/390"
+  },
+  {
+    "name": "overflow dark /admin/analytics @1440",
+    "ok": true,
+    "detail": "scroll=1425/1440"
+  },
+  {
+    "name": "overflow dark /admin/analytics @390",
+    "ok": true,
+    "detail": "scroll=390/390"
+  },
+  {
+    "name": "overflow dark /admin/users @1440",
+    "ok": true,
+    "detail": "scroll=1425/1440"
+  },
+  {
+    "name": "overflow dark /admin/users @390",
+    "ok": true,
+    "detail": "scroll=390/390"
+  },
+  {
+    "name": "overflow dark /admin/properties/create @1440",
+    "ok": true,
+    "detail": "scroll=1425/1440"
+  },
+  {
+    "name": "overflow dark /admin/properties/create @390",
+    "ok": true,
+    "detail": "scroll=390/390"
+  },
+  {
+    "name": "overflow dark /admin/pages/create @1440",
+    "ok": true,
+    "detail": "scroll=1425/1440"
+  },
+  {
+    "name": "overflow dark /admin/pages/create @390",
+    "ok": true,
+    "detail": "scroll=390/390"
+  },
+  {
+    "name": "Properties table scrolls inside its own container",
+    "ok": true,
+    "detail": "{\"client\":1087,\"scroll\":3789,\"ox\":\"auto\",\"table\":3789,\"actionsInView\":false}"
+  }
+]

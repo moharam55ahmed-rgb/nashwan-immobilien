@@ -1,12 +1,14 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { PortalLayout } from "@/components/portal/PortalLayout";
+import { portalApi } from "@/lib/api";
 import { Search, ArrowRight } from "lucide-react";
 
 interface PropertyRequest {
   id: string;
+  referenceNo?: string;
   property: string;
   request: "Sell" | "Rent Out";
   propertyType: string;
@@ -44,11 +46,38 @@ const SAMPLE_REQUESTS: PropertyRequest[] = [
 ];
 
 export default function MyPropertyRequestsPage() {
+  const [requests, setRequests] = useState<PropertyRequest[]>([]);
+  const [metrics, setMetrics] = useState({ total: 0, sell_requests: 0, rent_out_requests: 0 });
   const [filterType, setFilterType] = useState<"All" | "Sell" | "Rent Out">("All");
   const [searchQuery, setSearchQuery] = useState("");
   const [sortBy, setSortBy] = useState("Newest First");
 
-  const filteredRequests = SAMPLE_REQUESTS.filter((req) => {
+  useEffect(() => {
+    portalApi
+      .getMyPropertyRequests()
+      .then((res) => {
+        if (Array.isArray(res?.data)) {
+          setRequests(
+            res.data.map((r: any) => ({
+              id: String(r.id),
+              referenceNo: r.reference_no,
+              property: r.address || "—",
+              request: r.request_type === "Rent Out" ? "Rent Out" : "Sell",
+              propertyType: r.property_type || "Property",
+              submitted: r.created_at
+                ? new Date(r.created_at).toLocaleDateString("de-DE")
+                : "—",
+              latestUpdate: r.latest_update_text || r.status || "Request received",
+              isNew: Boolean(r.is_new),
+            }))
+          );
+          if (res.metrics) setMetrics(res.metrics);
+        }
+      })
+      .catch(() => {});
+  }, []);
+
+  const filteredRequests = requests.filter((req) => {
     if (filterType !== "All" && req.request !== filterType) return false;
     if (
       searchQuery &&
@@ -90,15 +119,21 @@ export default function MyPropertyRequestsPage() {
           <div className="bg-white rounded-2xl border border-[#E5E3E0] p-4 flex items-center divide-x divide-[#E5E3E0] shadow-xs">
             <div className="px-5 text-left space-y-0.5">
               <span className="text-xs text-[#8E8B85]">Total Requests</span>
-              <span className="text-2xl font-bold text-[#1C1C1C] block">03</span>
+              <span className="text-2xl font-bold text-[#1C1C1C] block">
+                {String(metrics.total).padStart(2, "0")}
+              </span>
             </div>
             <div className="px-5 text-left space-y-0.5">
               <span className="text-xs text-[#8E8B85]">Sell Requests</span>
-              <span className="text-2xl font-bold text-[#1C1C1C] block">02</span>
+              <span className="text-2xl font-bold text-[#1C1C1C] block">
+                {String(metrics.sell_requests).padStart(2, "0")}
+              </span>
             </div>
             <div className="px-5 text-left space-y-0.5">
               <span className="text-xs text-[#8E8B85]">Rent Out Requests</span>
-              <span className="text-2xl font-bold text-[#1C1C1C] block">01</span>
+              <span className="text-2xl font-bold text-[#1C1C1C] block">
+                {String(metrics.rent_out_requests).padStart(2, "0")}
+              </span>
             </div>
           </div>
         </div>

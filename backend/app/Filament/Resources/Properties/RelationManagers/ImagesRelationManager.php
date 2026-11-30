@@ -27,8 +27,8 @@ class ImagesRelationManager extends RelationManager
     {
         return $schema
             ->components([
-                TextInput::make('url')
-                    ->label('Image URL or Path (e.g. /images/properties/prop-1.png)')
+                \App\Filament\Forms\Components\MediaPicker::make('url')
+                    ->label('Property Image Asset (Select from Library or Upload)')
                     ->required(),
                 TextInput::make('title')
                     ->label('Caption / Title'),

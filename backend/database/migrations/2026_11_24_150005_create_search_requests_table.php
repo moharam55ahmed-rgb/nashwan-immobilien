@@ -31,6 +31,7 @@ return new class extends Migration
             $table->decimal('equity_capital', 12, 2)->nullable();
             $table->string('status')->default('active')->index(); // active, paused, matched, closed
             $table->timestamps();
+            $table->softDeletes();
         });
     }
 

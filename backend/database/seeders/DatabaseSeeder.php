@@ -777,5 +777,11 @@ class DatabaseSeeder extends Seeder
                 'no_index' => true,
             ]
         );
+
+        // 6. Media Library Assets & CMS Sections
+        $this->call([
+            MediaItemSeeder::class,
+            CmsSectionsSeeder::class,
+        ]);
     }
 }

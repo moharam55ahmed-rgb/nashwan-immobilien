@@ -6,6 +6,9 @@ import { Footer } from "@/components/layout/Footer";
 import { SectionRegistry } from "@/components/cms/SectionRegistry";
 import { cmsApi } from "@/lib/api";
 
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
+
 interface DynamicPageProps {
   params: Promise<{
     slug: string;

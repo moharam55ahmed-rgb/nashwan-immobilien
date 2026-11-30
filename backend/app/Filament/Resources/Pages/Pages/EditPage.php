@@ -15,6 +15,11 @@ class EditPage extends EditRecord
     protected function getHeaderActions(): array
     {
         return [
+            \Filament\Actions\Action::make('viewLive')
+                ->label('View Live on Website')
+                ->icon('heroicon-o-arrow-top-right-on-square')
+                ->color('gray')
+                ->url(fn () => PageResource::frontendUrl($this->getRecord()), shouldOpenInNewTab: true),
             DeleteAction::make(),
             ForceDeleteAction::make(),
             RestoreAction::make(),

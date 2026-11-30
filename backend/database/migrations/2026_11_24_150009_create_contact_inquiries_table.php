@@ -19,6 +19,7 @@ return new class extends Migration
             $table->foreignId('property_id')->nullable()->constrained('properties')->nullOnDelete();
             $table->string('status')->default('new')->index(); // new, in_progress, replied, closed
             $table->timestamps();
+            $table->softDeletes();
         });
     }
 

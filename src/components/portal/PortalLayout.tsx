@@ -1,8 +1,9 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { authApi, UserProfile } from "@/lib/api";
 import {
   Bell,
   CheckCircle2,
@@ -37,12 +38,95 @@ interface PortalLayoutProps {
     | "settings";
 }
 
+let cachedPortalUser: UserProfile | null = null;
+let hasVerifiedSession = false;
+
 export function PortalLayout({ children, activeTab }: PortalLayoutProps) {
   const pathname = usePathname();
   const router = useRouter();
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [user, setUser] = useState<UserProfile | null>(cachedPortalUser);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const token = localStorage.getItem("nashwan_token");
+    if (!token) {
+      cachedPortalUser = null;
+      hasVerifiedSession = false;
+      window.location.href = "/auth/signin";
+      return;
+    }
+    if (!cachedPortalUser) {
+      try {
+        const saved = localStorage.getItem("nashwan_user");
+        if (saved) {
+          cachedPortalUser = JSON.parse(saved);
+          setUser(cachedPortalUser);
+        }
+      } catch {
+        // ignore parse error
+      }
+    }
+    if (!hasVerifiedSession) {
+      hasVerifiedSession = true;
+      authApi
+        .getMe()
+        .then((me) => {
+          if (me && me.id) {
+            cachedPortalUser = me;
+            setUser(me);
+            localStorage.setItem("nashwan_user", JSON.stringify(me));
+          }
+        })
+        .catch((err: any) => {
+          // Only sign out if the backend explicitly says Unauthenticated (401)
+          const msg = String(err?.message || "").toLowerCase();
+          if (msg.includes("unauthenticated") || msg.includes("401")) {
+            cachedPortalUser = null;
+            hasVerifiedSession = false;
+            localStorage.removeItem("nashwan_token");
+            localStorage.removeItem("nashwan_user");
+            window.dispatchEvent(new Event("nashwan-auth-change"));
+            window.location.href = "/auth/signin";
+          } else {
+            hasVerifiedSession = false;
+          }
+        });
+    }
+  }, [router]);
+
+  const handleSignOut = async () => {
+    cachedPortalUser = null;
+    hasVerifiedSession = false;
+    try {
+      await authApi.logout();
+    } catch {
+      if (typeof window !== "undefined") {
+        localStorage.removeItem("nashwan_token");
+        localStorage.removeItem("nashwan_user");
+      }
+    }
+    if (typeof window !== "undefined") {
+      window.dispatchEvent(new Event("nashwan-auth-change"));
+      window.location.href = "/auth/signin";
+      return;
+    }
+    router.replace("/auth/signin");
+  };
+
+  const displayName = user?.name || "Client";
+  const displayEmail = user?.email || "";
+  const displayInitials =
+    user?.avatar_initials ||
+    displayName
+      .split(" ")
+      .map((w) => w[0])
+      .join("")
+      .toUpperCase()
+      .slice(0, 2) ||
+    "CL";
 
   // Determine current active tab from prop or pathname
   const currentTab =
@@ -122,7 +206,7 @@ export function PortalLayout({ children, activeTab }: PortalLayoutProps) {
               CLIENT PORTAL
             </span>
             <h2 className="text-base lg:text-lg font-bold text-[#1C1C1C]">
-              Welcome back, Marwa Elsodany
+              Welcome back, {displayName}
             </h2>
           </div>
         </div>
@@ -184,11 +268,11 @@ export function PortalLayout({ children, activeTab }: PortalLayoutProps) {
               className="flex items-center gap-2.5 sm:gap-3 pl-1 sm:pl-2 sm:border-l sm:border-[#E5E3E0] cursor-pointer"
             >
               <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-[#FEE2E2] text-[#B91C1C] font-bold text-xs sm:text-sm flex items-center justify-center">
-                ME
+                {displayInitials}
               </div>
               <div className="hidden sm:block text-left text-xs">
-                <span className="font-bold text-[#1C1C1C] block">Marwa Elsodany</span>
-                <span className="text-[#8E8B85]">name@example.com</span>
+                <span className="font-bold text-[#1C1C1C] block">{displayName}</span>
+                <span className="text-[#8E8B85]">{displayEmail}</span>
               </div>
               <ChevronDown size={14} className="text-[#8E8B85]" />
             </button>
@@ -197,8 +281,8 @@ export function PortalLayout({ children, activeTab }: PortalLayoutProps) {
             {isProfileOpen && (
               <div className="absolute right-0 mt-2 w-56 bg-white border border-[#E5E3E0] rounded-2xl shadow-xl p-2 z-50 text-xs flex flex-col gap-1">
                 <div className="px-3 py-2 border-b border-[#E5E3E0]/60">
-                  <span className="font-bold text-[#1C1C1C] block">Marwa Elsodany</span>
-                  <span className="text-neutral-400 text-[11px]">name@example.com</span>
+                  <span className="font-bold text-[#1C1C1C] block">{displayName}</span>
+                  <span className="text-neutral-400 text-[11px]">{displayEmail}</span>
                 </div>
                 <Link
                   href="/account/settings"
@@ -207,13 +291,14 @@ export function PortalLayout({ children, activeTab }: PortalLayoutProps) {
                   <Settings size={15} className="text-[#6E6B68]" />
                   <span>Account Settings</span>
                 </Link>
-                <Link
-                  href="/"
-                  className="px-3 py-2 rounded-xl hover:bg-[#FFF1F1] text-[#D10101] flex items-center gap-2.5 font-medium"
+                <button
+                  type="button"
+                  onClick={handleSignOut}
+                  className="w-full text-left px-3 py-2 rounded-xl hover:bg-[#FFF1F1] text-[#D10101] flex items-center gap-2.5 font-medium cursor-pointer"
                 >
                   <LogOut size={15} />
                   <span>Sign Out</span>
-                </Link>
+                </button>
               </div>
             )}
           </div>
@@ -284,13 +369,14 @@ export function PortalLayout({ children, activeTab }: PortalLayoutProps) {
                 <Settings size={18} className={currentTab === "settings" ? "text-[#D10101]" : "text-[#8E8B85]"} />
                 <span>Account Settings</span>
               </Link>
-              <Link
-                href="/"
-                className="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[#6E6B68] hover:text-[#D10101] hover:bg-[#FFF1F1] transition-colors"
+              <button
+                type="button"
+                onClick={handleSignOut}
+                className="w-full text-left flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[#6E6B68] hover:text-[#D10101] hover:bg-[#FFF1F1] transition-colors cursor-pointer"
               >
                 <LogOut size={18} className="text-[#8E8B85]" />
                 <span>Sign Out</span>
-              </Link>
+              </button>
             </nav>
           </div>
 

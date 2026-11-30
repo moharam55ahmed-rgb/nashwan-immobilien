@@ -29,6 +29,7 @@ return new class extends Migration
             $table->string('latest_update_text')->default('Request received');
             $table->boolean('is_new')->default(true);
             $table->timestamps();
+            $table->softDeletes();
         });
     }
 

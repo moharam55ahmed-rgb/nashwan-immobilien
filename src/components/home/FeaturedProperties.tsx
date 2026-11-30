@@ -8,10 +8,15 @@ import { ALL_PROPERTIES, Property } from "@/data/properties";
 import { propertyApi } from "@/lib/api";
 import { adaptBackendProperty } from "@/lib/propertyAdapter";
 
-export function FeaturedProperties() {
+export function FeaturedProperties({ content }: { content?: Record<string, any> } = {}) {
   const [properties, setProperties] = useState<Property[]>(ALL_PROPERTIES.slice(0, 3));
   const [favorites, setFavorites] = useState<Record<string, boolean>>({});
   const [currentIndex, setCurrentIndex] = useState(0);
+  const badgeText = content?.badge || "Featured Properties";
+  const headlineText = content?.headline || "Discover Exceptional Spaces.";
+  const subheadlineText = content?.subheadline || "A curated selection of homes for sale and rent across the Rhein-Neckar-Kreis region.";
+  const ctaText = content?.primary_cta_text || content?.cta_text || "View All Properties";
+  const ctaLink = content?.primary_cta_link || content?.cta_link || "/properties";
 
   useEffect(() => {
     let isMounted = true;
@@ -45,25 +50,25 @@ export function FeaturedProperties() {
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-16">
         <div className="flex flex-col gap-3">
           <span className="text-xs font-bold uppercase tracking-wider text-[#D10101]">
-            Featured Properties
+            {badgeText}
           </span>
           <h2
             className="text-3xl sm:text-4xl md:text-5xl lg:text-[60px] font-semibold text-[#1C1C1C] tracking-tight leading-[1.08]"
             style={{ fontFamily: "var(--font-manrope)" }}
           >
-            Discover Exceptional Spaces.
+            {headlineText}
           </h2>
           <p className="text-base sm:text-lg text-[#6E6B68] max-w-xl font-normal pt-1">
-            A curated selection of homes for sale and rent across the Rhein-Neckar-Kreis region.
+            {subheadlineText}
           </p>
         </div>
 
         {/* View All Properties Action */}
         <Link
-          href="/properties"
+          href={ctaLink}
           className="h-11 px-6 rounded-full border border-[#1C1C1C] text-[#1C1C1C] hover:bg-[#1C1C1C] hover:text-white text-sm font-semibold flex items-center gap-2 transition-all group shrink-0"
         >
-          <span>View All Properties</span>
+          <span>{ctaText}</span>
           <ArrowRight size={15} className="transition-transform group-hover:translate-x-1" />
         </Link>
       </div>

@@ -10,7 +10,19 @@ class PropertyTypeChart extends ChartWidget
 {
     protected ?string $heading = 'Portfolio Distribution by Property Category';
 
-    protected static ?int $sort = 2;
+    protected ?string $description = 'Live breakdown of properties in the database by category';
+
+    protected static ?int $sort = 3;
+
+    protected static bool $isLazy = false;
+
+    protected int | string | array $columnSpan = [
+        'default' => 'full',
+        'lg' => 1,
+        'xl' => 1,
+    ];
+
+    protected ?string $maxHeight = '280px';
 
     protected function getData(): array
     {
@@ -19,11 +31,16 @@ class PropertyTypeChart extends ChartWidget
             ->pluck('count', 'property_category')
             ->toArray();
 
-        $labels = array_keys($categories);
-        $data = array_values($categories);
+        $labels = [];
+        $data = [];
+        foreach ($categories as $category => $count) {
+            $name = trim((string) $category) !== '' ? $category : 'Other';
+            $labels[] = "{$name} ({$count})";
+            $data[] = (int) $count;
+        }
 
         if (empty($labels)) {
-            $labels = ['House', 'Apartment', 'Villa', 'Commercial'];
+            $labels = ['House (0)', 'Apartment (0)', 'Villa (0)', 'Commercial (0)'];
             $data = [0, 0, 0, 0];
         }
 
@@ -33,12 +50,16 @@ class PropertyTypeChart extends ChartWidget
                     'label' => 'Properties',
                     'data' => $data,
                     'backgroundColor' => [
-                        '#D10101', // Nashwan Brand Crimson Red
-                        '#1C1C1C', // Dark Charcoal
-                        '#6E6B68', // Muted Gray
-                        '#B50000', // Deep Red
-                        '#C29B38', // Gold Accent
+                        '#D10101',
+                        '#27272A',
+                        '#0284C7',
+                        '#D97706',
+                        '#16A34A',
+                        '#7C3AED',
                     ],
+                    'borderColor' => '#FFFFFF',
+                    'borderWidth' => 3,
+                    'hoverOffset' => 8,
                 ],
             ],
             'labels' => $labels,
@@ -48,5 +69,47 @@ class PropertyTypeChart extends ChartWidget
     protected function getType(): string
     {
         return 'doughnut';
+    }
+
+    protected function getOptions(): array
+    {
+        return [
+            'cutout' => '66%',
+            'maintainAspectRatio' => false,
+            'scales' => [
+                'x' => ['display' => false],
+                'y' => ['display' => false],
+            ],
+            'plugins' => [
+                'legend' => [
+                    'display' => true,
+                    'position' => 'bottom',
+                    'labels' => [
+                        'usePointStyle' => true,
+                        'pointStyle' => 'circle',
+                        'padding' => 18,
+                        'boxWidth' => 10,
+                        'boxHeight' => 10,
+                        'color' => '#4B5563',
+                        'font' => [
+                            'size' => 12,
+                            'weight' => '600',
+                        ],
+                    ],
+                ],
+                'tooltip' => [
+                    'enabled' => true,
+                    'backgroundColor' => '#18181B',
+                    'titleColor' => '#FFFFFF',
+                    'bodyColor' => '#F4F4F5',
+                    'borderColor' => 'rgba(209, 1, 1, 0.5)',
+                    'borderWidth' => 1,
+                    'padding' => 12,
+                    'cornerRadius' => 10,
+                    'displayColors' => true,
+                    'boxPadding' => 6,
+                ],
+            ],
+        ];
     }
 }

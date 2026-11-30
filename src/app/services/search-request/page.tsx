@@ -22,6 +22,7 @@ import {
 } from "lucide-react";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
+import { useServiceFormConfig, CustomQuestionsBlock } from "@/components/forms/DynamicServiceFields";
 import { formApi } from "@/lib/api";
 
 // Property Types for Step 2
@@ -56,6 +57,8 @@ export default function SearchRequestPage() {
    */
   const [step, setStep] = useState<number>(1);
   const [isSubmitted, setIsSubmitted] = useState<boolean>(false);
+  const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const [submissionReference, setSubmissionReference] = useState<string>("SR-0042");
 
   // Step 1: Request Type
@@ -87,6 +90,24 @@ export default function SearchRequestPage() {
 
   // Validation errors
   const [errors, setErrors] = useState<{ [key: string]: string }>({});
+
+  // Dynamic service fields & custom admin questions
+  const serviceConfig = useServiceFormConfig("search_request");
+  const [customAnswers, setCustomAnswers] = useState<Record<string, string>>({});
+  const setCustomAnswer = (key: string, value: string) => {
+    setCustomAnswers((prev) => ({ ...prev, [key]: value }));
+    if (errors[`custom_${key}`]) {
+      setErrors((prev) => ({ ...prev, [`custom_${key}`]: "" }));
+    }
+  };
+
+  const fMaxBudget = serviceConfig.getField("max_budget", { label: requestType === "Rent" ? "Maximum base rent (max. Kaltmiete)" : "Maximum purchase price (max. Kaufpreis)", placeholder: requestType === "Rent" ? "Amount in € per month" : "Amount in €", required: true });
+  const fMinRooms = serviceConfig.getField("min_rooms", { label: "Number of rooms (Zimmer)", placeholder: "e.g. 3", required: true });
+  const fMinLivingArea = serviceConfig.getField("min_living_area", { label: "Living area (Wohnfläche)", placeholder: "Area in m²", required: true });
+  const fAdults = serviceConfig.getField("adults_count", { label: "Number of adults (Erwachsene)", placeholder: "e.g. 2", required: true });
+  const fChildren = serviceConfig.getField("children_count", { label: "Number of children (Kinder)", placeholder: "e.g. 0", required: false });
+  const fMoveIn = serviceConfig.getField("desired_move_in_date", { label: "Desired move-in date (Einzugsdatum)", placeholder: "DD.MM.YYYY", required: true });
+  const fNetIncome = serviceConfig.getField("net_income", { label: "Household net income (Haushaltsnettoeinkommen)", placeholder: "Amount in € per month", required: true });
 
   // File input refs
   const schufaInputRef = useRef<HTMLInputElement>(null);
@@ -138,25 +159,31 @@ export default function SearchRequestPage() {
 
   // Step validations
   const validateStep2 = () => {
-    const errs: { [key: string]: string } = {};
-    if (!maxBudget.trim()) errs.maxBudget = "Budget is required";
-    if (!rooms.trim()) errs.rooms = "Rooms count is required";
-    if (!livingArea.trim()) errs.livingArea = "Living area is required";
+    const errs: { [key: string]: string } = {
+      ...serviceConfig.validateCustomStep(2, customAnswers),
+    };
+    if (fMaxBudget.visible && fMaxBudget.required && !maxBudget.trim()) errs.maxBudget = "Budget is required";
+    if (fMinRooms.visible && fMinRooms.required && !rooms.trim()) errs.rooms = "Rooms count is required";
+    if (fMinLivingArea.visible && fMinLivingArea.required && !livingArea.trim()) errs.livingArea = "Living area is required";
     setErrors(errs);
     return Object.keys(errs).length === 0;
   };
 
   const validateStep3 = () => {
-    const errs: { [key: string]: string } = {};
-    if (!adults.trim()) errs.adults = "Number of adults is required";
-    if (!moveInDate.trim()) errs.moveInDate = "Desired move-in date is required";
+    const errs: { [key: string]: string } = {
+      ...serviceConfig.validateCustomStep(3, customAnswers),
+    };
+    if (fAdults.visible && fAdults.required && !adults.trim()) errs.adults = "Number of adults is required";
+    if (fMoveIn.visible && fMoveIn.required && !moveInDate.trim()) errs.moveInDate = "Desired move-in date is required";
     setErrors(errs);
     return Object.keys(errs).length === 0;
   };
 
   const validateStep4 = () => {
-    const errs: { [key: string]: string } = {};
-    if (!netIncome.trim()) errs.netIncome = "Household net income is required";
+    const errs: { [key: string]: string } = {
+      ...serviceConfig.validateCustomStep(4, customAnswers),
+    };
+    if (fNetIncome.visible && fNetIncome.required && !netIncome.trim()) errs.netIncome = "Household net income is required";
     setErrors(errs);
     return Object.keys(errs).length === 0;
   };
@@ -181,33 +208,41 @@ export default function SearchRequestPage() {
         window.scrollTo({ top: 120, behavior: "smooth" });
       }
     } else if (step === 5) {
-      formApi.submitSearchRequest({
-        request_type: requestType,
-        property_types: [propertyType],
-        preferred_cities: preferredCities,
-        search_radius_km: searchRadius,
-        max_budget: parseFloat(maxBudget.replace(/,/g, "")) || 1200,
-        min_rooms: parseFloat(rooms) || 3,
-        min_living_area: parseFloat(livingArea) || 80,
-        adults_count: parseInt(adults) || 1,
-        children_count: parseInt(children) || 0,
-        desired_move_in_date: moveInDate,
-        has_pets: hasPets === "Yes",
-        has_parking: hasParking === "Yes",
-        has_balcony: hasBalcony === "Yes",
-        has_terrace: hasTerrace === "Yes",
-        has_elevator: hasElevator === "Yes",
-        household_net_income: parseFloat(netIncome.replace(/,/g, "")) || null,
-      }).then((res) => {
-        if (res && res.reference_no) {
-          setSubmissionReference(res.reference_no);
-        }
-      }).catch((err) => {
-        console.warn("Search request submission fallback:", err);
-      }).finally(() => {
-        setIsSubmitted(true);
-        window.scrollTo({ top: 120, behavior: "smooth" });
-      });
+      setSubmitError(null);
+      setIsSubmitting(true);
+      formApi
+        .submitSearchRequest({
+          request_type: requestType,
+          property_types: [propertyType],
+          preferred_cities: preferredCities,
+          search_radius_km: searchRadius,
+          max_budget: parseFloat(maxBudget.replace(/,/g, "")) || 1200,
+          min_rooms: parseFloat(rooms) || 3,
+          min_living_area: parseFloat(livingArea) || 80,
+          adults_count: parseInt(adults) || 1,
+          children_count: parseInt(children) || 0,
+          desired_move_in_date: moveInDate,
+          has_pets: hasPets === "Yes",
+          has_parking: hasParking === "Yes",
+          has_balcony: hasBalcony === "Yes",
+          has_terrace: hasTerrace === "Yes",
+          has_elevator: hasElevator === "Yes",
+          household_net_income: parseFloat(netIncome.replace(/,/g, "")) || null,
+          custom_answers: serviceConfig.buildCustomPayload(customAnswers),
+        })
+        .then((res) => {
+          if (res && res.reference_no) {
+            setSubmissionReference(res.reference_no);
+          }
+          setIsSubmitted(true);
+          window.scrollTo({ top: 120, behavior: "smooth" });
+        })
+        .catch((err: any) => {
+          setSubmitError(err?.message || "Could not submit your search request. Please try again.");
+        })
+        .finally(() => {
+          setIsSubmitting(false);
+        });
     }
   };
 
@@ -316,11 +351,11 @@ export default function SearchRequestPage() {
                 </div>
                 <div className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-1">
                   <span className="text-[#8E8B85]">Submitted on</span>
-                  <span className="font-semibold text-[#1C1C1C]">24.11.2026 (sample)</span>
+                  <span className="font-semibold text-[#1C1C1C]">{new Date().toLocaleDateString("de-DE")}</span>
                 </div>
                 <div className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-1">
                   <span className="text-[#8E8B85]">Reference</span>
-                  <span className="font-semibold text-[#1C1C1C]">[SR-0000] — sample reference</span>
+                  <span className="font-semibold text-[#1C1C1C]">{submissionReference}</span>
                 </div>
                 <div className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-1">
                   <span className="text-[#8E8B85]">Cost</span>
@@ -339,7 +374,7 @@ export default function SearchRequestPage() {
               {/* Action Buttons */}
               <div className="pt-2 flex flex-col sm:flex-row items-center gap-3.5">
                 <Link
-                  href="/account/property-requests"
+                  href="/account/search-requests"
                   className="w-full sm:w-auto h-[52px] px-8 rounded-full bg-[#D10101] hover:bg-[#B50000] text-white text-sm font-bold flex items-center justify-center gap-2.5 shadow-sm transition-all cursor-pointer"
                 >
                   <span>View My Request</span>
@@ -628,90 +663,98 @@ export default function SearchRequestPage() {
                       </h3>
 
                       {/* Maximum base rent or purchase price */}
-                      <div className="space-y-1.5">
-                        <label className="text-sm font-medium text-[#1C1C1C] block">
-                          {requestType === "Rent"
-                            ? "Maximum base rent (max. Kaltmiete) *"
-                            : "Maximum purchase price (max. Kaufpreis) *"}
-                        </label>
-                        <input
-                          type="text"
-                          value={maxBudget}
-                          onChange={(e) => {
-                            setMaxBudget(e.target.value);
-                            if (errors.maxBudget) setErrors((prev) => ({ ...prev, maxBudget: "" }));
-                          }}
-                          placeholder={
-                            requestType === "Rent"
-                              ? "Amount in € per month"
-                              : "Amount in €"
-                          }
-                          className={`w-full h-12 px-4 rounded-xl border bg-white text-sm text-[#1C1C1C] placeholder:text-[#8E8B85] focus:outline-none transition-colors ${
-                            errors.maxBudget
-                              ? "border-[#D10101] bg-[#FFF1F1]"
-                              : "border-[#E5E3E0] focus:border-[#D10101]"
-                          }`}
-                        />
-                        {errors.maxBudget && (
-                          <p className="text-xs text-[#D10101] font-medium">{errors.maxBudget}</p>
-                        )}
-                        <p className="text-xs text-[#8E8B85]">
-                          {requestType === "Rent"
-                            ? "Base rent only (Kaltmiete), excluding utilities and heating."
-                            : "Purchase price excluding notary, land registry and property transfer tax."}
-                        </p>
-                      </div>
+                      {fMaxBudget.visible && (
+                        <div className="space-y-1.5">
+                          <label className="text-sm font-medium text-[#1C1C1C] block">
+                            {fMaxBudget.labelWithStar}
+                          </label>
+                          <input
+                            type="text"
+                            value={maxBudget}
+                            onChange={(e) => {
+                              setMaxBudget(e.target.value);
+                              if (errors.maxBudget) setErrors((prev) => ({ ...prev, maxBudget: "" }));
+                            }}
+                            placeholder={fMaxBudget.placeholder}
+                            className={`w-full h-12 px-4 rounded-xl border bg-white text-sm text-[#1C1C1C] placeholder:text-[#8E8B85] focus:outline-none transition-colors ${
+                              errors.maxBudget
+                                ? "border-[#D10101] bg-[#FFF1F1]"
+                                : "border-[#E5E3E0] focus:border-[#D10101]"
+                            }`}
+                          />
+                          {errors.maxBudget && (
+                            <p className="text-xs text-[#D10101] font-medium">{errors.maxBudget}</p>
+                          )}
+                          <p className="text-xs text-[#8E8B85]">
+                            {fMaxBudget.helperText ||
+                              (requestType === "Rent"
+                                ? "Base rent only (Kaltmiete), excluding utilities and heating."
+                                : "Purchase price excluding notary, land registry and property transfer tax.")}
+                          </p>
+                        </div>
+                      )}
 
                       {/* Number of rooms & Living area in 2 columns */}
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                        <div className="space-y-1.5">
-                          <label className="text-sm font-medium text-[#1C1C1C] block">
-                            Number of rooms (Zimmer) *
-                          </label>
-                          <input
-                            type="text"
-                            value={rooms}
-                            onChange={(e) => {
-                              setRooms(e.target.value);
-                              if (errors.rooms) setErrors((prev) => ({ ...prev, rooms: "" }));
-                            }}
-                            placeholder="e.g. 3"
-                            className={`w-full h-12 px-4 rounded-xl border bg-white text-sm text-[#1C1C1C] placeholder:text-[#8E8B85] focus:outline-none transition-colors ${
-                              errors.rooms
-                                ? "border-[#D10101] bg-[#FFF1F1]"
-                                : "border-[#E5E3E0] focus:border-[#D10101]"
-                            }`}
-                          />
-                          {errors.rooms && (
-                            <p className="text-xs text-[#D10101] font-medium">{errors.rooms}</p>
-                          )}
-                        </div>
+                        {fMinRooms.visible && (
+                          <div className="space-y-1.5">
+                            <label className="text-sm font-medium text-[#1C1C1C] block">
+                              {fMinRooms.labelWithStar}
+                            </label>
+                            <input
+                              type="text"
+                              value={rooms}
+                              onChange={(e) => {
+                                setRooms(e.target.value);
+                                if (errors.rooms) setErrors((prev) => ({ ...prev, rooms: "" }));
+                              }}
+                              placeholder={fMinRooms.placeholder}
+                              className={`w-full h-12 px-4 rounded-xl border bg-white text-sm text-[#1C1C1C] placeholder:text-[#8E8B85] focus:outline-none transition-colors ${
+                                errors.rooms
+                                  ? "border-[#D10101] bg-[#FFF1F1]"
+                                  : "border-[#E5E3E0] focus:border-[#D10101]"
+                              }`}
+                            />
+                            {errors.rooms && (
+                              <p className="text-xs text-[#D10101] font-medium">{errors.rooms}</p>
+                            )}
+                          </div>
+                        )}
 
-                        <div className="space-y-1.5">
-                          <label className="text-sm font-medium text-[#1C1C1C] block">
-                            Living area (Wohnfläche) *
-                          </label>
-                          <input
-                            type="text"
-                            value={livingArea}
-                            onChange={(e) => {
-                              setLivingArea(e.target.value);
-                              if (errors.livingArea)
-                                setErrors((prev) => ({ ...prev, livingArea: "" }));
-                            }}
-                            placeholder="Area in m²"
-                            className={`w-full h-12 px-4 rounded-xl border bg-white text-sm text-[#1C1C1C] placeholder:text-[#8E8B85] focus:outline-none transition-colors ${
-                              errors.livingArea
-                                ? "border-[#D10101] bg-[#FFF1F1]"
-                                : "border-[#E5E3E0] focus:border-[#D10101]"
-                            }`}
-                          />
-                          {errors.livingArea && (
-                            <p className="text-xs text-[#D10101] font-medium">{errors.livingArea}</p>
-                          )}
-                        </div>
+                        {fMinLivingArea.visible && (
+                          <div className="space-y-1.5">
+                            <label className="text-sm font-medium text-[#1C1C1C] block">
+                              {fMinLivingArea.labelWithStar}
+                            </label>
+                            <input
+                              type="text"
+                              value={livingArea}
+                              onChange={(e) => {
+                                setLivingArea(e.target.value);
+                                if (errors.livingArea)
+                                  setErrors((prev) => ({ ...prev, livingArea: "" }));
+                              }}
+                              placeholder={fMinLivingArea.placeholder}
+                              className={`w-full h-12 px-4 rounded-xl border bg-white text-sm text-[#1C1C1C] placeholder:text-[#8E8B85] focus:outline-none transition-colors ${
+                                errors.livingArea
+                                  ? "border-[#D10101] bg-[#FFF1F1]"
+                                  : "border-[#E5E3E0] focus:border-[#D10101]"
+                              }`}
+                            />
+                            {errors.livingArea && (
+                              <p className="text-xs text-[#D10101] font-medium">{errors.livingArea}</p>
+                            )}
+                          </div>
+                        )}
                       </div>
                     </div>
+
+                    <CustomQuestionsBlock
+                      fields={serviceConfig.getCustomFieldsForStep(2)}
+                      values={customAnswers}
+                      errors={errors}
+                      onChange={setCustomAnswer}
+                    />
 
                     {/* Navigation: Previous on left, Continue on right */}
                     <div className="space-y-3 pt-2">
@@ -751,72 +794,78 @@ export default function SearchRequestPage() {
                       </h3>
 
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                        <div className="space-y-1.5">
-                          <label className="text-sm font-medium text-[#1C1C1C] block">
-                            Number of adults (Erwachsene) *
-                          </label>
-                          <input
-                            type="text"
-                            value={adults}
-                            onChange={(e) => {
-                              setAdults(e.target.value);
-                              if (errors.adults) setErrors((prev) => ({ ...prev, adults: "" }));
-                            }}
-                            placeholder="e.g. 2"
-                            className={`w-full h-12 px-4 rounded-xl border bg-white text-sm text-[#1C1C1C] placeholder:text-[#8E8B85] focus:outline-none transition-colors ${
-                              errors.adults
-                                ? "border-[#D10101] bg-[#FFF1F1]"
-                                : "border-[#E5E3E0] focus:border-[#D10101]"
-                            }`}
-                          />
-                          {errors.adults && (
-                            <p className="text-xs text-[#D10101] font-medium">{errors.adults}</p>
-                          )}
-                        </div>
+                        {fAdults.visible && (
+                          <div className="space-y-1.5">
+                            <label className="text-sm font-medium text-[#1C1C1C] block">
+                              {fAdults.labelWithStar}
+                            </label>
+                            <input
+                              type="text"
+                              value={adults}
+                              onChange={(e) => {
+                                setAdults(e.target.value);
+                                if (errors.adults) setErrors((prev) => ({ ...prev, adults: "" }));
+                              }}
+                              placeholder={fAdults.placeholder}
+                              className={`w-full h-12 px-4 rounded-xl border bg-white text-sm text-[#1C1C1C] placeholder:text-[#8E8B85] focus:outline-none transition-colors ${
+                                errors.adults
+                                  ? "border-[#D10101] bg-[#FFF1F1]"
+                                  : "border-[#E5E3E0] focus:border-[#D10101]"
+                              }`}
+                            />
+                            {errors.adults && (
+                              <p className="text-xs text-[#D10101] font-medium">{errors.adults}</p>
+                            )}
+                          </div>
+                        )}
 
-                        <div className="space-y-1.5">
-                          <label className="text-sm font-medium text-[#1C1C1C] block">
-                            Number of children (Kinder) *
-                          </label>
-                          <input
-                            type="text"
-                            value={children}
-                            onChange={(e) => setChildren(e.target.value)}
-                            placeholder="e.g. 0"
-                            className="w-full h-12 px-4 rounded-xl border border-[#E5E3E0] bg-white text-sm text-[#1C1C1C] placeholder:text-[#8E8B85] focus:outline-none focus:border-[#D10101]"
-                          />
-                        </div>
-                      </div>
-
-                      <div className="space-y-1.5">
-                        <label className="text-sm font-medium text-[#1C1C1C] block">
-                          Desired move-in date (Einzugsdatum) *
-                        </label>
-                        <div className="relative">
-                          <Calendar
-                            size={16}
-                            className="absolute left-4 top-1/2 -translate-y-1/2 text-[#8E8B85]"
-                          />
-                          <input
-                            type="text"
-                            value={moveInDate}
-                            onChange={(e) => {
-                              setMoveInDate(e.target.value);
-                              if (errors.moveInDate)
-                                setErrors((prev) => ({ ...prev, moveInDate: "" }));
-                            }}
-                            placeholder="DD.MM.YYYY"
-                            className={`w-full h-12 pl-11 pr-4 rounded-xl border bg-white text-sm text-[#1C1C1C] placeholder:text-[#8E8B85] focus:outline-none transition-colors ${
-                              errors.moveInDate
-                                ? "border-[#D10101] bg-[#FFF1F1]"
-                                : "border-[#E5E3E0] focus:border-[#D10101]"
-                            }`}
-                          />
-                        </div>
-                        {errors.moveInDate && (
-                          <p className="text-xs text-[#D10101] font-medium">{errors.moveInDate}</p>
+                        {fChildren.visible && (
+                          <div className="space-y-1.5">
+                            <label className="text-sm font-medium text-[#1C1C1C] block">
+                              {fChildren.labelWithStar}
+                            </label>
+                            <input
+                              type="text"
+                              value={children}
+                              onChange={(e) => setChildren(e.target.value)}
+                              placeholder={fChildren.placeholder}
+                              className="w-full h-12 px-4 rounded-xl border border-[#E5E3E0] bg-white text-sm text-[#1C1C1C] placeholder:text-[#8E8B85] focus:outline-none focus:border-[#D10101]"
+                            />
+                          </div>
                         )}
                       </div>
+
+                      {fMoveIn.visible && (
+                        <div className="space-y-1.5">
+                          <label className="text-sm font-medium text-[#1C1C1C] block">
+                            {fMoveIn.labelWithStar}
+                          </label>
+                          <div className="relative">
+                            <Calendar
+                              size={16}
+                              className="absolute left-4 top-1/2 -translate-y-1/2 text-[#8E8B85]"
+                            />
+                            <input
+                              type="text"
+                              value={moveInDate}
+                              onChange={(e) => {
+                                setMoveInDate(e.target.value);
+                                if (errors.moveInDate)
+                                  setErrors((prev) => ({ ...prev, moveInDate: "" }));
+                              }}
+                              placeholder={fMoveIn.placeholder}
+                              className={`w-full h-12 pl-11 pr-4 rounded-xl border bg-white text-sm text-[#1C1C1C] placeholder:text-[#8E8B85] focus:outline-none transition-colors ${
+                                errors.moveInDate
+                                  ? "border-[#D10101] bg-[#FFF1F1]"
+                                  : "border-[#E5E3E0] focus:border-[#D10101]"
+                              }`}
+                            />
+                          </div>
+                          {errors.moveInDate && (
+                            <p className="text-xs text-[#D10101] font-medium">{errors.moveInDate}</p>
+                          )}
+                        </div>
+                      )}
                     </div>
 
                     {/* Card 2: Requirements (Stacked Yes/No Rows matching Image 6 & 7) */}
@@ -986,6 +1035,13 @@ export default function SearchRequestPage() {
                       </div>
                     </div>
 
+                    <CustomQuestionsBlock
+                      fields={serviceConfig.getCustomFieldsForStep(3)}
+                      values={customAnswers}
+                      errors={errors}
+                      onChange={setCustomAnswer}
+                    />
+
                     {/* Navigation: Previous on left, Continue on right */}
                     <div className="space-y-3 pt-2">
                       <div className="flex items-center justify-between">
@@ -1015,37 +1071,39 @@ export default function SearchRequestPage() {
                 {step === 4 && (
                   <div className="space-y-8">
                     {/* Card 1: Financial details */}
-                    <div className="bg-white rounded-[32px] p-6 sm:p-10 border border-[#E5E3E0] shadow-sm space-y-6">
-                      <h3
-                        className="text-2xl font-semibold text-[#1C1C1C] tracking-tight"
-                        style={{ fontFamily: "var(--font-manrope)" }}
-                      >
-                        Financial details
-                      </h3>
+                    {fNetIncome.visible && (
+                      <div className="bg-white rounded-[32px] p-6 sm:p-10 border border-[#E5E3E0] shadow-sm space-y-6">
+                        <h3
+                          className="text-2xl font-semibold text-[#1C1C1C] tracking-tight"
+                          style={{ fontFamily: "var(--font-manrope)" }}
+                        >
+                          Financial details
+                        </h3>
 
-                      <div className="space-y-1.5">
-                        <label className="text-sm font-medium text-[#1C1C1C] block">
-                          Household net income (Haushaltsnettoeinkommen) *
-                        </label>
-                        <input
-                          type="text"
-                          value={netIncome}
-                          onChange={(e) => {
-                            setNetIncome(e.target.value);
-                            if (errors.netIncome) setErrors((prev) => ({ ...prev, netIncome: "" }));
-                          }}
-                          placeholder="Amount in € per month"
-                          className={`w-full h-12 px-4 rounded-xl border bg-white text-sm text-[#1C1C1C] placeholder:text-[#8E8B85] focus:outline-none transition-colors ${
-                            errors.netIncome
-                              ? "border-[#D10101] bg-[#FFF1F1]"
-                              : "border-[#E5E3E0] focus:border-[#D10101]"
-                          }`}
-                        />
-                        {errors.netIncome && (
-                          <p className="text-xs text-[#D10101] font-medium">{errors.netIncome}</p>
-                        )}
+                        <div className="space-y-1.5">
+                          <label className="text-sm font-medium text-[#1C1C1C] block">
+                            {fNetIncome.labelWithStar}
+                          </label>
+                          <input
+                            type="text"
+                            value={netIncome}
+                            onChange={(e) => {
+                              setNetIncome(e.target.value);
+                              if (errors.netIncome) setErrors((prev) => ({ ...prev, netIncome: "" }));
+                            }}
+                            placeholder={fNetIncome.placeholder}
+                            className={`w-full h-12 px-4 rounded-xl border bg-white text-sm text-[#1C1C1C] placeholder:text-[#8E8B85] focus:outline-none transition-colors ${
+                              errors.netIncome
+                                ? "border-[#D10101] bg-[#FFF1F1]"
+                                : "border-[#E5E3E0] focus:border-[#D10101]"
+                            }`}
+                          />
+                          {errors.netIncome && (
+                            <p className="text-xs text-[#D10101] font-medium">{errors.netIncome}</p>
+                          )}
+                        </div>
                       </div>
-                    </div>
+                    )}
 
                     {/* Card 2: Documents */}
                     <div className="bg-white rounded-[32px] p-6 sm:p-10 border border-[#E5E3E0] shadow-sm space-y-8">
@@ -1192,6 +1250,13 @@ export default function SearchRequestPage() {
                         )}
                       </div>
                     </div>
+
+                    <CustomQuestionsBlock
+                      fields={serviceConfig.getCustomFieldsForStep(4)}
+                      values={customAnswers}
+                      errors={errors}
+                      onChange={setCustomAnswer}
+                    />
 
                     {/* Navigation: Previous on left, Continue on right */}
                     <div className="space-y-3 pt-2">
@@ -1406,6 +1471,24 @@ export default function SearchRequestPage() {
                         </div>
                       </div>
                     </div>
+
+                    {serviceConfig.getAllVisibleCustomFields().some((cf) => (customAnswers[cf.field_key] ?? "").trim() !== "") && (
+                      <div className="bg-white rounded-2xl p-6 border border-[#E5E3E0] shadow-xs space-y-3">
+                        <h4 className="font-semibold text-lg text-[#1C1C1C]">Additional Questions</h4>
+                        <div className="border-t border-[#F0EEEB] divide-y divide-[#F0EEEB] text-sm">
+                          {serviceConfig.getAllVisibleCustomFields().map((cf) => {
+                            const ans = (customAnswers[cf.field_key] ?? "").trim();
+                            if (!ans) return null;
+                            return (
+                              <div key={cf.field_key} className="py-2.5 flex items-center justify-between gap-4">
+                                <span className="text-[#8E8B85]">{cf.label}</span>
+                                <span className="font-semibold text-[#1C1C1C] text-right">{ans}</span>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    )}
 
                     {/* Navigation Buttons */}
                     <div className="space-y-3 pt-4">

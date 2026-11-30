@@ -3,22 +3,25 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 
-export function PropertyTypes() {
+export function PropertyTypes({ content }: { content?: Record<string, any> } = {}) {
+  const badgeText = content?.badge || "Property Types";
+  const headlineText = content?.headline || "Explore by Property Type";
+  const subheadlineText = content?.subheadline || "Apartments, houses, land and commercial property for sale and rent.";
   return (
     <section className="pt-24 pb-16 px-4 md:px-8 max-w-[1392px] mx-auto w-full">
       {/* 04 — Explore by Property Type Header */}
       <div className="flex flex-col gap-3 mb-14">
         <span className="text-xs font-bold uppercase tracking-wider text-[#D10101]">
-          Property Types
+          {badgeText}
         </span>
         <h2
           className="text-3xl sm:text-4xl md:text-5xl font-semibold text-[#1C1C1C] tracking-tight"
           style={{ fontFamily: "var(--font-manrope)" }}
         >
-          Explore by Property Type
+          {headlineText}
         </h2>
         <p className="text-base sm:text-lg text-[#6E6B68] max-w-xl font-normal">
-          Apartments, houses, land and commercial property for sale and rent.
+          {subheadlineText}
         </p>
       </div>
 

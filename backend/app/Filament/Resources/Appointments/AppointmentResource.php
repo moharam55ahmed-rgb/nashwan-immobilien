@@ -13,6 +13,7 @@ use Filament\Actions\EditAction;
 use Filament\Actions\ForceDeleteBulkAction;
 use Filament\Actions\RestoreBulkAction;
 use Filament\Forms\Components\DatePicker;
+use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Textarea;
 use Filament\Resources\Resource;
@@ -54,7 +55,13 @@ class AppointmentResource extends Resource
                     ->required(),
                 TextInput::make('location')
                     ->required(),
-                TextInput::make('status')
+                Select::make('status')
+                    ->options([
+                        'pending_confirmation' => 'Pending Confirmation',
+                        'upcoming' => 'Confirmed / Upcoming',
+                        'completed' => 'Completed',
+                        'cancelled' => 'Cancelled',
+                    ])
                     ->required()
                     ->default('pending_confirmation'),
                 Textarea::make('notes')
@@ -69,33 +76,41 @@ class AppointmentResource extends Resource
         return $table
             ->columns([
                 TextColumn::make('booking_reference')
+                    ->label('Booking Ref')
+                    ->searchable()
+                    ->weight('bold'),
+                TextColumn::make('user.name')
+                    ->label('Client')
                     ->searchable(),
-                TextColumn::make('user_id')
-                    ->numeric()
-                    ->sortable(),
-                TextColumn::make('property_id')
-                    ->numeric()
-                    ->sortable(),
-                TextColumn::make('appointment_type')
-                    ->searchable(),
+                TextColumn::make('property.title')
+                    ->label('Property')
+                    ->searchable()
+                    ->description(fn ($record) => $record->location),
                 TextColumn::make('appointment_date')
-                    ->date()
+                    ->label('Date')
+                    ->date('d.m.Y')
                     ->sortable(),
                 TextColumn::make('appointment_time')
-                    ->searchable(),
-                TextColumn::make('location')
+                    ->label('Time')
                     ->searchable(),
                 TextColumn::make('status')
+                    ->badge()
+                    ->color(fn (string $state): string => match ($state) {
+                        'upcoming', 'confirmed', 'completed' => 'success',
+                        'pending_confirmation', 'pending' => 'warning',
+                        default => 'danger',
+                    })
                     ->searchable(),
-                TextColumn::make('created_at')
-                    ->dateTime()
-                    ->sortable()
-                    ->toggleable(isToggledHiddenByDefault: true),
-                TextColumn::make('updated_at')
-                    ->dateTime()
-                    ->sortable()
-                    ->toggleable(isToggledHiddenByDefault: true),
+
+                // Secondary technical columns (hidden by default)
+                TextColumn::make('user_id')->numeric()->sortable()->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('property_id')->numeric()->sortable()->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('appointment_type')->searchable()->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('location')->searchable()->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('created_at')->dateTime()->sortable()->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('updated_at')->dateTime()->sortable()->toggleable(isToggledHiddenByDefault: true),
             ])
+            ->defaultSort('id', 'desc')
             ->filters([
                 TrashedFilter::make(),
             ])

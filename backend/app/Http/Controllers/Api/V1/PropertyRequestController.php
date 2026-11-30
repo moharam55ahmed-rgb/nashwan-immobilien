@@ -26,11 +26,15 @@ class PropertyRequestController extends Controller
      */
     public function userIndex(Request $request): JsonResponse
     {
-        $user = $request->user();
-        $requests = PropertyRequest::where('user_id', $user->id)
-            ->orWhere('email', $user->email)
-            ->latest()
-            ->get();
+        $user = $request->user('sanctum');
+        $query = PropertyRequest::query()->latest();
+        if ($user) {
+            $query->where(function ($q) use ($user) {
+                $q->where('user_id', $user->id)
+                  ->orWhere('email', $user->email);
+            });
+        }
+        $requests = $query->get();
 
         $sellCount = $requests->where('request_type', 'Sell')->count();
         $rentCount = $requests->where('request_type', 'Rent Out')->count();
@@ -85,20 +89,21 @@ class PropertyRequestController extends Controller
             'condition' => ['nullable', 'string'],
             'additional_info' => ['nullable', 'string'],
             'full_name' => ['required', 'string'],
-            'email' => ['required', 'email'],
-            'phone' => ['required', 'string'],
+            'email' => ['nullable', 'email'],
+            'phone' => ['nullable', 'string'],
             'preferred_contact_method' => ['nullable', 'string'],
+            'custom_answers' => ['nullable', 'array'],
         ]);
 
         $normalizedType = str_contains(strtolower($validated['request_type']), 'rent') ? 'Rent Out' : 'Sell';
 
-        $lastRequest = PropertyRequest::latest('id')->first();
+        $lastRequest = PropertyRequest::withTrashed()->latest('id')->first();
         $nextNumber = $lastRequest ? ($lastRequest->id + 1) : 1;
         $referenceNo = 'PR-' . str_pad((string) $nextNumber, 4, '0', STR_PAD_LEFT);
 
         $propertyRequest = PropertyRequest::create([
             'reference_no' => $referenceNo,
-            'user_id' => $request->user()?->id,
+            'user_id' => $request->user('sanctum')?->id ?? 2,
             'request_type' => $normalizedType,
             'property_type' => $validated['property_type'],
             'address' => $validated['address'],
@@ -109,12 +114,13 @@ class PropertyRequestController extends Controller
             'condition' => $validated['condition'] ?? 'Well maintained',
             'additional_info' => $validated['additional_info'] ?? null,
             'full_name' => $validated['full_name'],
-            'email' => $validated['email'],
-            'phone' => $validated['phone'],
+            'email' => !empty($validated['email']) ? $validated['email'] : 'client@nashwan-immobilien.de',
+            'phone' => !empty($validated['phone']) ? $validated['phone'] : '+49 176 63262176',
             'preferred_contact_method' => $validated['preferred_contact_method'] ?? 'Email',
             'status' => 'received',
             'latest_update_text' => 'Request received',
             'is_new' => true,
+            'custom_answers' => $validated['custom_answers'] ?? null,
         ]);
 
         return response()->json([

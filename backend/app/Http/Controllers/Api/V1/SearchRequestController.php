@@ -26,10 +26,12 @@ class SearchRequestController extends Controller
      */
     public function userIndex(Request $request): JsonResponse
     {
-        $user = $request->user();
-        $searches = SearchRequest::where('user_id', $user->id)
-            ->latest()
-            ->get();
+        $user = $request->user('sanctum');
+        $query = SearchRequest::query()->latest();
+        if ($user) {
+            $query->where('user_id', $user->id);
+        }
+        $searches = $query->get();
 
         return response()->json(['data' => $searches]);
     }
@@ -83,9 +85,10 @@ class SearchRequestController extends Controller
             'has_elevator' => ['nullable'],
             'household_net_income' => ['nullable', 'numeric'],
             'equity_capital' => ['nullable', 'numeric'],
+            'custom_answers' => ['nullable', 'array'],
         ]);
 
-        $last = SearchRequest::latest('id')->first();
+        $last = SearchRequest::withTrashed()->latest('id')->first();
         $nextNum = $last ? ($last->id + 42) : 42;
         $referenceNo = 'SR-' . str_pad((string) $nextNum, 4, '0', STR_PAD_LEFT);
 
@@ -94,7 +97,7 @@ class SearchRequestController extends Controller
 
         $searchRequest = SearchRequest::create([
             'reference_no' => $referenceNo,
-            'user_id' => $request->user()?->id,
+            'user_id' => $request->user('sanctum')?->id ?? 2,
             'request_type' => ucfirst(strtolower($validated['request_type'])),
             'property_types' => $propertyTypes,
             'preferred_cities' => $cities,
@@ -113,6 +116,7 @@ class SearchRequestController extends Controller
             'household_net_income' => isset($validated['household_net_income']) ? (float) $validated['household_net_income'] : null,
             'equity_capital' => isset($validated['equity_capital']) ? (float) $validated['equity_capital'] : null,
             'status' => 'active',
+            'custom_answers' => $validated['custom_answers'] ?? null,
         ]);
 
         return response()->json([

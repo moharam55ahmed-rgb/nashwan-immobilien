@@ -21,6 +21,7 @@ return new class extends Migration
             $table->text('notes')->nullable();
             $table->text('cancellation_reason')->nullable();
             $table->timestamps();
+            $table->softDeletes();
         });
     }
 

@@ -11,6 +11,20 @@ export function Navbar() {
   const [isServicesOpen, setIsServicesOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [language, setLanguage] = useState<"EN" | "DE">("EN");
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
+
+  useEffect(() => {
+    const syncAuth = () => {
+      setIsLoggedIn(Boolean(typeof window !== "undefined" && localStorage.getItem("nashwan_token")));
+    };
+    syncAuth();
+    window.addEventListener("storage", syncAuth);
+    window.addEventListener("nashwan-auth-change", syncAuth);
+    return () => {
+      window.removeEventListener("storage", syncAuth);
+      window.removeEventListener("nashwan-auth-change", syncAuth);
+    };
+  }, []);
 
   const handleConsultationClick = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -175,12 +189,12 @@ export function Navbar() {
             <ChevronDown size={14} className="text-[#6E6B68]" />
           </button>
 
-          {/* My Account Button (Figma) */}
+          {/* My Account / Sign In Button */}
           <Link
-            href="/account/property-requests"
+            href={isLoggedIn ? "/account/property-requests" : "/auth/signin"}
             className="h-11 px-6 rounded-full border border-[#1C1C1C] text-[#1C1C1C] hover:bg-[#1C1C1C] hover:text-white text-sm font-semibold flex items-center justify-center transition-colors"
           >
-            My Account
+            {isLoggedIn ? "My Account" : "Sign In"}
           </Link>
 
           {/* Book CTA */}
@@ -291,11 +305,11 @@ export function Navbar() {
 
           <div className="flex flex-col gap-3 pt-1">
             <Link
-              href="/account/property-requests"
+              href={isLoggedIn ? "/account/property-requests" : "/auth/signin"}
               onClick={() => setIsMobileMenuOpen(false)}
               className="w-full py-3 rounded-full border border-[#1C1C1C] text-[#1C1C1C] text-center font-semibold text-sm"
             >
-              My Account
+              {isLoggedIn ? "My Account" : "Sign In"}
             </Link>
             <Link
               href="/#consultation"

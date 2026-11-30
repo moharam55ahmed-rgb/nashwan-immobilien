@@ -3,14 +3,29 @@
  * Connects Next.js Frontend to Laravel /api/v1 Endpoints
  */
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api/v1";
+const SERVER_API_BASE_URL = (process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000/api/v1").replace(
+  "://localhost:8000",
+  "://127.0.0.1:8000"
+);
+
+function getApiBaseUrl(): string {
+  // In the browser, use same-origin /api/v1 (proxied to Laravel by next.config.ts)
+  // so CORS or localhost vs 127.0.0.1 mismatches can never break submissions.
+  if (typeof window !== "undefined") {
+    return "/api/v1";
+  }
+  return SERVER_API_BASE_URL;
+}
+
+const API_BASE_URL = SERVER_API_BASE_URL;
 
 interface RequestOptions extends RequestInit {
   token?: string;
 }
 
 export async function fetchApi<T>(endpoint: string, options: RequestOptions = {}): Promise<T> {
-  const url = endpoint.startsWith("http") ? endpoint : `${API_BASE_URL}${endpoint.startsWith("/") ? "" : "/"}${endpoint}`;
+  const base = getApiBaseUrl();
+  const url = endpoint.startsWith("http") ? endpoint : `${base}${endpoint.startsWith("/") ? "" : "/"}${endpoint}`;
 
   const headers: Record<string, string> = {
     Accept: "application/json",
@@ -31,6 +46,7 @@ export async function fetchApi<T>(endpoint: string, options: RequestOptions = {}
 
   try {
     const res = await fetch(url, {
+      cache: "no-store",
       ...options,
       headers,
     });
@@ -180,6 +196,20 @@ export const formApi = {
     });
   },
 
+  submitAppointment: async (appointmentData: any): Promise<{ booking_reference: string; message: string; data: any }> => {
+    return fetchApi("/appointments", {
+      method: "POST",
+      body: JSON.stringify(appointmentData),
+    });
+  },
+
+  requestExposeAccess: async (propertyId: number): Promise<{ message: string; data: any }> => {
+    return fetchApi("/exposes/request", {
+      method: "POST",
+      body: JSON.stringify({ property_id: propertyId }),
+    });
+  },
+
   uploadFile: async (file: File, category?: string): Promise<{ id: string; name: string; size: string; url: string }> => {
     const body = new FormData();
     body.append("file", file);
@@ -219,6 +249,10 @@ export const portalApi = {
     return fetchApi<{ metrics: { total: number; awaiting_signature: number; available: number }; data: any[] }>(`/user/exposes${query}`);
   },
 
+  getMyExposeById: async (id: string | number) => {
+    return fetchApi<{ data: any }>(`/user/exposes/${id}`);
+  },
+
   signExposeAgreement: async (id: string | number) => {
     return fetchApi<{ message: string }>(`/user/exposes/${id}/sign-agreement`, {
       method: "POST",
@@ -226,7 +260,7 @@ export const portalApi = {
   },
 
   downloadExposeUrl: (id: string | number) => {
-    return `${API_BASE_URL}/user/exposes/${id}/download`;
+    return `${getApiBaseUrl()}/user/exposes/${id}/download`;
   },
 
   getMyAppointments: async (filter?: string) => {
@@ -269,6 +303,7 @@ export interface CmsSection {
   content: Record<string, any>;
   settings?: Record<string, any>;
   sort_order: number;
+  is_active?: boolean;
 }
 
 export interface CmsPageData {
@@ -293,7 +328,9 @@ export const cmsApi = {
   getPage: async (slug: string, options?: { preview?: boolean }): Promise<CmsPageData | null> => {
     try {
       const query = options?.preview ? "?preview=1" : "";
-      const res = await fetchApi<{ status: string; data: CmsPageData }>(`/cms/pages/${slug}${query}`);
+      const res = await fetchApi<{ status: string; data: CmsPageData }>(`/cms/pages/${slug}${query}`, {
+        cache: "no-store",
+      });
       return res.data;
     } catch {
       return null;
@@ -326,4 +363,55 @@ export const cmsApi = {
       return { status: "none" };
     }
   },
+
+  getLocalContacts: async (): Promise<LocalContactItem[]> => {
+    try {
+      const res = await fetchApi<{ status: string; data: LocalContactItem[] }>("/local-contacts");
+      return res.data || [];
+    } catch {
+      return [];
+    }
+  },
+
+  getServiceFields: async (serviceKey: "valuation" | "sell_or_rent" | "search_request"): Promise<ServiceFormFieldItem[]> => {
+    try {
+      const res = await fetchApi<{ status: string; data: ServiceFormFieldItem[] }>(`/service-fields/${serviceKey}`);
+      return res.data || [];
+    } catch {
+      return [];
+    }
+  },
 };
+
+export interface LocalContactItem {
+  id: number;
+  area_name: string;
+  agent_name: string;
+  agent_role: string;
+  agent_photo?: string | null;
+  agent_photo_url?: string | null;
+  initials?: string;
+  phone: string;
+  email: string;
+  address?: string | null;
+  description?: string | null;
+  sort_order: number;
+  is_active: boolean;
+}
+
+export interface ServiceFormFieldItem {
+  id: number;
+  service_key: string;
+  step_number: number;
+  section_title?: string | null;
+  field_key: string;
+  label: string;
+  placeholder?: string | null;
+  helper_text?: string | null;
+  field_type: "text" | "number" | "textarea" | "select" | "yes_no" | "date";
+  options?: string[] | null;
+  is_required: boolean;
+  is_visible: boolean;
+  is_custom: boolean;
+  sort_order: number;
+}

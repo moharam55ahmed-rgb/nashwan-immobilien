@@ -12,6 +12,7 @@ use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Actions\ForceDeleteBulkAction;
 use Filament\Actions\RestoreBulkAction;
+use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Textarea;
 use Filament\Resources\Resource;
@@ -54,7 +55,13 @@ class ContactInquiryResource extends Resource
                     ->default('general'),
                 TextInput::make('property_id')
                     ->numeric(),
-                TextInput::make('status')
+                Select::make('status')
+                    ->options([
+                        'new' => 'New',
+                        'in_progress' => 'In Progress',
+                        'replied' => 'Replied',
+                        'closed' => 'Closed',
+                    ])
                     ->required()
                     ->default('new'),
             ]);
@@ -65,30 +72,34 @@ class ContactInquiryResource extends Resource
         return $table
             ->columns([
                 TextColumn::make('name')
-                    ->searchable(),
-                TextColumn::make('email')
-                    ->label('Email address')
-                    ->searchable(),
+                    ->label('Sender')
+                    ->searchable()
+                    ->weight('bold')
+                    ->description(fn ($record) => $record->email),
                 TextColumn::make('phone')
                     ->searchable(),
                 TextColumn::make('subject')
-                    ->searchable(),
+                    ->searchable()
+                    ->limit(32),
                 TextColumn::make('type')
+                    ->badge()
+                    ->color('info')
                     ->searchable(),
-                TextColumn::make('property_id')
-                    ->numeric()
-                    ->sortable(),
                 TextColumn::make('status')
+                    ->badge()
+                    ->color(fn (string $state): string => $state === 'new' ? 'danger' : 'success')
                     ->searchable(),
                 TextColumn::make('created_at')
-                    ->dateTime()
-                    ->sortable()
-                    ->toggleable(isToggledHiddenByDefault: true),
-                TextColumn::make('updated_at')
-                    ->dateTime()
-                    ->sortable()
-                    ->toggleable(isToggledHiddenByDefault: true),
+                    ->label('Received')
+                    ->dateTime('d.m.Y H:i')
+                    ->sortable(),
+
+                // Secondary technical columns (hidden by default)
+                TextColumn::make('email')->label('Email address')->searchable()->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('property_id')->numeric()->sortable()->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('updated_at')->dateTime()->sortable()->toggleable(isToggledHiddenByDefault: true),
             ])
+            ->defaultSort('id', 'desc')
             ->filters([
                 TrashedFilter::make(),
             ])

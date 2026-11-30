@@ -4,10 +4,11 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class PropertyRequest extends Model
 {
-    use HasFactory;
+    use HasFactory, SoftDeletes;
 
     protected $fillable = [
         'reference_no',
@@ -28,6 +29,7 @@ class PropertyRequest extends Model
         'status',
         'latest_update_text',
         'is_new',
+        'custom_answers',
     ];
 
     protected function casts(): array
@@ -37,6 +39,7 @@ class PropertyRequest extends Model
             'plot_area' => 'decimal:2',
             'rooms' => 'decimal:1',
             'is_new' => 'boolean',
+            'custom_answers' => 'array',
         ];
     }
 

@@ -87,14 +87,30 @@ const ALL_APPOINTMENTS: AppointmentItem[] = [
 ];
 
 export default function MyAppointmentsPage() {
+  const [appointments, setAppointments] = useState<AppointmentItem[]>([]);
+  const [metrics, setMetrics] = useState({ total: 0, upcoming: 0, completed: 0 });
   const [filter, setFilter] = useState<"all" | "upcoming" | "past">("upcoming");
   const [search, setSearch] = useState("");
   const [sort, setSort] = useState("Newest First");
 
-  const upcomingList = ALL_APPOINTMENTS.filter(
+  React.useEffect(() => {
+    import("@/lib/api").then(({ portalApi }) => {
+      portalApi
+        .getMyAppointments("all")
+        .then((res) => {
+          if (Array.isArray(res?.data)) {
+            setAppointments(res.data);
+            if (res.metrics) setMetrics(res.metrics);
+          }
+        })
+        .catch(() => {});
+    });
+  }, []);
+
+  const upcomingList = appointments.filter(
     (a) => a.status === "upcoming" || a.status === "pending_confirmation"
   );
-  const pastList = ALL_APPOINTMENTS.filter(
+  const pastList = appointments.filter(
     (a) => a.status === "completed" || a.status === "cancelled"
   );
 
@@ -137,7 +153,9 @@ export default function MyAppointmentsPage() {
             </div>
             <div>
               <span className="text-xs font-semibold text-[#8E8B85] block">Total Appointments</span>
-              <span className="text-3xl font-bold text-[#1C1C1C] tracking-tight">05</span>
+              <span className="text-3xl font-bold text-[#1C1C1C] tracking-tight">
+                {String(metrics.total).padStart(2, "0")}
+              </span>
               <span className="text-xs text-[#8E8B85] mt-0.5 block">All appointments</span>
             </div>
           </div>
@@ -148,7 +166,9 @@ export default function MyAppointmentsPage() {
             </div>
             <div>
               <span className="text-xs font-semibold text-[#8E8B85] block">Upcoming Appointments</span>
-              <span className="text-3xl font-bold text-[#1C1C1C] tracking-tight">02</span>
+              <span className="text-3xl font-bold text-[#1C1C1C] tracking-tight">
+                {String(metrics.upcoming).padStart(2, "0")}
+              </span>
               <span className="text-xs text-[#8E8B85] mt-0.5 block">Scheduled viewings</span>
             </div>
           </div>
@@ -159,7 +179,9 @@ export default function MyAppointmentsPage() {
             </div>
             <div>
               <span className="text-xs font-semibold text-[#8E8B85] block">Completed Appointments</span>
-              <span className="text-3xl font-bold text-[#1C1C1C] tracking-tight">02</span>
+              <span className="text-3xl font-bold text-[#1C1C1C] tracking-tight">
+                {String(metrics.completed).padStart(2, "0")}
+              </span>
               <span className="text-xs text-[#8E8B85] mt-0.5 block">Past viewings</span>
             </div>
           </div>

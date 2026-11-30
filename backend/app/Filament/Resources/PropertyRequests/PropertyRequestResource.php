@@ -12,6 +12,8 @@ use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Actions\ForceDeleteBulkAction;
 use Filament\Actions\RestoreBulkAction;
+use Filament\Forms\Components\KeyValue;
+use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\Toggle;
@@ -72,7 +74,16 @@ class PropertyRequestResource extends Resource
                 TextInput::make('preferred_contact_method')
                     ->required()
                     ->default('Email'),
-                TextInput::make('status')
+                Select::make('status')
+                    ->options([
+                        'received' => 'Received (New)',
+                        'in_review' => 'In Review',
+                        'visit_arranged' => 'Property Visit Arranged',
+                        'document_shared' => 'Document Shared',
+                        'in_progress' => 'In Progress',
+                        'completed' => 'Completed',
+                        'cancelled' => 'Cancelled',
+                    ])
                     ->required()
                     ->default('received'),
                 TextInput::make('latest_update_text')
@@ -80,6 +91,11 @@ class PropertyRequestResource extends Resource
                     ->default('Request received'),
                 Toggle::make('is_new')
                     ->required(),
+                KeyValue::make('custom_answers')
+                    ->label('Extra Question Answers')
+                    ->keyLabel('Question')
+                    ->valueLabel('Client Answer')
+                    ->columnSpanFull(),
             ]);
     }
 
@@ -88,54 +104,54 @@ class PropertyRequestResource extends Resource
         return $table
             ->columns([
                 TextColumn::make('reference_no')
-                    ->searchable(),
-                TextColumn::make('user_id')
-                    ->numeric()
-                    ->sortable(),
+                    ->label('Reference')
+                    ->searchable()
+                    ->weight('bold'),
+                TextColumn::make('full_name')
+                    ->label('Client')
+                    ->searchable()
+                    ->description(fn ($record) => $record->phone ?: $record->email),
                 TextColumn::make('request_type')
+                    ->label('Type')
+                    ->badge()
+                    ->color(fn (string $state): string => strtolower($state) === 'sell' ? 'danger' : 'info')
                     ->searchable(),
                 TextColumn::make('property_type')
-                    ->searchable(),
-                TextColumn::make('address')
-                    ->searchable(),
+                    ->label('Property')
+                    ->searchable()
+                    ->description(fn ($record) => $record->address),
                 TextColumn::make('living_area')
+                    ->label('Area')
                     ->numeric()
+                    ->suffix(' m²')
                     ->sortable(),
-                TextColumn::make('plot_area')
-                    ->numeric()
-                    ->sortable(),
-                TextColumn::make('rooms')
-                    ->numeric()
-                    ->sortable(),
-                TextColumn::make('year_built')
-                    ->numeric()
-                    ->sortable(),
-                TextColumn::make('condition')
-                    ->searchable(),
-                TextColumn::make('full_name')
-                    ->searchable(),
-                TextColumn::make('email')
-                    ->label('Email address')
-                    ->searchable(),
-                TextColumn::make('phone')
-                    ->searchable(),
-                TextColumn::make('preferred_contact_method')
-                    ->searchable(),
                 TextColumn::make('status')
-                    ->searchable(),
-                TextColumn::make('latest_update_text')
+                    ->badge()
+                    ->color(fn (string $state): string => match ($state) {
+                        'document_shared', 'completed' => 'success',
+                        'visit_arranged' => 'info',
+                        default => 'warning',
+                    })
                     ->searchable(),
                 IconColumn::make('is_new')
+                    ->label('New')
                     ->boolean(),
-                TextColumn::make('created_at')
-                    ->dateTime()
-                    ->sortable()
-                    ->toggleable(isToggledHiddenByDefault: true),
-                TextColumn::make('updated_at')
-                    ->dateTime()
-                    ->sortable()
-                    ->toggleable(isToggledHiddenByDefault: true),
+
+                // Secondary technical columns (hidden by default)
+                TextColumn::make('user_id')->numeric()->sortable()->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('address')->searchable()->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('plot_area')->numeric()->sortable()->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('rooms')->numeric()->sortable()->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('year_built')->numeric()->sortable()->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('condition')->searchable()->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('email')->label('Email address')->searchable()->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('phone')->searchable()->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('preferred_contact_method')->searchable()->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('latest_update_text')->searchable()->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('created_at')->dateTime()->sortable()->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('updated_at')->dateTime()->sortable()->toggleable(isToggledHiddenByDefault: true),
             ])
+            ->defaultSort('id', 'desc')
             ->filters([
                 TrashedFilter::make(),
             ])

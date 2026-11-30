@@ -3,7 +3,31 @@ import Image from "next/image";
 import Link from "next/link";
 import { MapPin, Phone, Mail, Globe, ArrowRight } from "lucide-react";
 
-export function ContactSection() {
+interface ContactSectionProps {
+  content?: {
+    badge?: string;
+    headline?: string;
+    subheadline?: string;
+    address?: string;
+    phone?: string;
+    email?: string;
+    hours?: string;
+  };
+}
+
+export function ContactSection({ content }: ContactSectionProps = {}) {
+  const badge = content?.badge || "Contact & Location";
+  const headline = content?.headline || (
+    <>
+      Visit Us in <br className="hidden sm:inline" />
+      Hockenheim.
+    </>
+  );
+  const subheadline = content?.subheadline || "Get in touch about buying, renting or a free property valuation in the Rhein-Neckar-Kreis region.";
+  const address = content?.address || "Hinter Den Bergen 14A, 68766 Hockenheim, Germany";
+  const phone = content?.phone || "+49 176 63262176";
+  const email = content?.email || "info@nashwan-immobilien.de";
+
   return (
     <section id="contact" className="pt-20 pb-28 px-4 md:px-8 max-w-[1392px] mx-auto w-full">
       {/* 10 — Contact & Location Composition */}
@@ -12,17 +36,16 @@ export function ContactSection() {
         <div className="lg:col-span-6 flex flex-col gap-8">
           <div className="flex flex-col gap-3">
             <span className="text-xs font-bold uppercase tracking-wider text-[#D10101]">
-              Contact & Location
+              {badge}
             </span>
             <h2
               className="text-3xl sm:text-4xl md:text-5xl lg:text-[60px] font-semibold text-[#1C1C1C] tracking-tight leading-[1.08]"
               style={{ fontFamily: "var(--font-manrope)" }}
             >
-              Visit Us in <br className="hidden sm:inline" />
-              Hockenheim.
+              {headline}
             </h2>
             <p className="text-base sm:text-lg text-[#6E6B68] max-w-lg font-normal leading-relaxed pt-1">
-              Get in touch about buying, renting or a free property valuation in the Rhein-Neckar-Kreis region.
+              {subheadline}
             </p>
           </div>
 
@@ -38,7 +61,7 @@ export function ContactSection() {
                   Address
                 </span>
                 <span className="text-sm sm:text-base font-semibold text-[#1C1C1C] pt-0.5">
-                  Hinter Den Bergen 14A, 68766 Hockenheim, Germany
+                  {address}
                 </span>
               </div>
             </div>
@@ -53,10 +76,10 @@ export function ContactSection() {
                   Phone
                 </span>
                 <a
-                  href="tel:+4917663262176"
+                  href={`tel:${phone.replace(/\s+/g, "")}`}
                   className="text-sm sm:text-base font-semibold text-[#1C1C1C] hover:text-[#D10101] transition-colors pt-0.5"
                 >
-                  +49 176 63262176
+                  {phone}
                 </a>
               </div>
             </div>
@@ -71,10 +94,10 @@ export function ContactSection() {
                   Email
                 </span>
                 <a
-                  href="mailto:info@nashwan-immobilien.de"
+                  href={`mailto:${email}`}
                   className="text-sm sm:text-base font-semibold text-[#1C1C1C] hover:text-[#D10101] transition-colors pt-0.5"
                 >
-                  info@nashwan-immobilien.de
+                  {email}
                 </a>
               </div>
             </div>

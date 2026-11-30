@@ -2,8 +2,25 @@ import React from "react";
 import Link from "next/link";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
+import { SectionRegistry } from "@/components/cms/SectionRegistry";
+import { cmsApi } from "@/lib/api";
 
-export default function PrivacyPage() {
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
+
+export default async function PrivacyPage() {
+  let cmsPage = null;
+  let cmsSections = null;
+
+  try {
+    cmsPage = await cmsApi.getPage("privacy");
+    if (cmsPage?.sections && cmsPage.sections.length > 0) {
+      cmsSections = cmsPage.sections.filter((s) => s.is_active !== false);
+    }
+  } catch {
+    // Fall back to static content if backend is unreachable
+  }
+
   return (
     <div className="min-h-screen bg-[#F8F7F5] text-[#1C1C1C] flex flex-col justify-between selection:bg-[#D10101] selection:text-white">
       <Navbar />
@@ -26,14 +43,21 @@ export default function PrivacyPage() {
             className="text-4xl sm:text-5xl font-bold tracking-tight text-[#1C1C1C]"
             style={{ fontFamily: "var(--font-manrope)" }}
           >
-            Privacy Policy
+            {cmsPage?.title || "Privacy Policy"}
           </h1>
           <p className="text-sm text-[#8E8B85] mt-2">
-            Information regarding the collection and processing of personal data under GDPR / DSGVO
+            {cmsPage?.seo?.meta_description || "Information regarding the collection and processing of personal data under GDPR / DSGVO"}
           </p>
         </div>
 
-        {/* Content Card */}
+        {cmsSections && cmsSections.length > 0 ? (
+          <div className="space-y-8">
+            {cmsSections.map((section) => (
+              <SectionRegistry key={section.id} section={section} />
+            ))}
+          </div>
+        ) : (
+        /* Content Card */
         <div className="bg-white rounded-[32px] p-8 sm:p-12 border border-[#E5E3E0] shadow-sm space-y-10 text-sm sm:text-base text-[#6E6B68] leading-relaxed">
           {/* Controller */}
           <section className="space-y-3">
@@ -100,6 +124,7 @@ export default function PrivacyPage() {
             </p>
           </section>
         </div>
+        )}
       </main>
 
       <div className="h-24" />

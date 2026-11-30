@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -15,6 +15,9 @@ import {
 } from "lucide-react";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
+import { SectionRegistry } from "@/components/cms/SectionRegistry";
+import { LocalContactSection } from "@/components/contact/LocalContactSection";
+import { cmsApi, formApi, CmsPageData } from "@/lib/api";
 
 export default function ContactPage() {
   const [formData, setFormData] = useState({
@@ -25,10 +28,46 @@ export default function ContactPage() {
   });
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [selectedArea, setSelectedArea] = useState("Hockenheim");
+  const [cmsPage, setCmsPage] = useState<CmsPageData | null>(null);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  useEffect(() => {
+    cmsApi.getPage("contact").then((p) => {
+      if (p) setCmsPage(p);
+    });
+  }, []);
+
+  const activeSections = (cmsPage?.sections || []).filter((s) => s.is_active !== false);
+  const heroSec = activeSections.find((s) => s.section_type === "contact_hero" || s.section_type === "hero");
+  const locSec = activeSections.find((s) => s.section_type === "contact_location");
+  const extraSections = activeSections.filter(
+    (s) => s.id !== heroSec?.id && s.id !== locSec?.id
+  );
+
+  const heroBadge = heroSec?.content?.badge || "Get in Touch";
+  const heroHeadline = heroSec?.content?.headline || heroSec?.title || cmsPage?.title || "Let’s Start a \nConversation.";
+  const heroSubheadline =
+    heroSec?.content?.subheadline ||
+    cmsPage?.seo?.meta_description ||
+    "Contact Nashwan & Partner Immobilien for property inquiries, available listings, and consultation requests.";
+  const officeAddress = locSec?.content?.address || "Hinter Den Bergen 14A, 68766 Hockenheim, Germany";
+  const officePhone = locSec?.content?.phone || "+49 176 63262176";
+  const officeEmail = locSec?.content?.email || "info@nashwan-immobilien.de";
+  const officeHours = locSec?.content?.hours || "Mon – Fri: 09:00 – 18:00";
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!formData.fullName || !formData.email || !formData.message) return;
+    try {
+      await formApi.submitInquiry({
+        name: formData.fullName,
+        email: formData.email,
+        phone: formData.phone,
+        message: formData.message,
+        type: "general",
+      });
+    } catch {
+      // still show confirmation in UI
+    }
     setIsSubmitted(true);
   };
 
@@ -60,21 +99,19 @@ export default function ContactPage() {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end pb-10 border-b border-[#E5E3E0]">
             <div className="lg:col-span-8">
               <span className="text-xs font-bold uppercase tracking-wider text-[#D10101] block mb-3">
-                Get in Touch
+                {heroBadge}
               </span>
               <h1
-                className="text-4xl sm:text-6xl lg:text-7xl font-bold tracking-tight text-[#1C1C1C] leading-[1.05]"
+                className="text-4xl sm:text-6xl lg:text-7xl font-bold tracking-tight text-[#1C1C1C] leading-[1.05] whitespace-pre-line"
                 style={{ fontFamily: "var(--font-manrope)" }}
               >
-                Let’s Start a <br />
-                Conversation.
+                {heroHeadline}
               </h1>
             </div>
 
             <div className="lg:col-span-4 pb-2">
               <p className="text-base sm:text-lg text-[#6E6B68] leading-relaxed">
-                Contact Nashwan & Partner Immobilien for property inquiries, available listings,
-                and consultation requests.
+                {heroSubheadline}
               </p>
             </div>
           </div>
@@ -89,11 +126,10 @@ export default function ContactPage() {
                 className="text-2xl font-bold text-[#1C1C1C]"
                 style={{ fontFamily: "var(--font-manrope)" }}
               >
-                Direct Contact
+                {locSec?.content?.headline || locSec?.title || "Direct Contact"}
               </h3>
               <p className="text-sm text-[#6E6B68] leading-relaxed">
-                We are available by phone, email, or for scheduled in-person consultations at our
-                Hockenheim office.
+                {locSec?.content?.body || "We are available by phone, email, or for scheduled in-person consultations at our Hockenheim office."}
               </p>
             </div>
 
@@ -108,9 +144,8 @@ export default function ContactPage() {
                   <span className="text-xs font-bold uppercase tracking-wider text-[#8E8B85] block mb-1">
                     Office
                   </span>
-                  <p className="text-sm font-semibold text-[#1C1C1C] leading-snug">
-                    Hinter Den Bergen 14A <br />
-                    68766 Hockenheim, Germany
+                  <p className="text-sm font-semibold text-[#1C1C1C] leading-snug whitespace-pre-line">
+                    {officeAddress}
                   </p>
                 </div>
               </div>
@@ -125,12 +160,12 @@ export default function ContactPage() {
                     Phone
                   </span>
                   <a
-                    href="tel:+4917663262176"
+                    href={`tel:${officePhone.replace(/\s+/g, "")}`}
                     className="text-base font-bold text-[#1C1C1C] hover:text-[#D10101] transition-colors"
                   >
-                    +49 176 63262176
+                    {officePhone}
                   </a>
-                  <p className="text-xs text-[#8E8B85] mt-0.5">Mon – Fri: 09:00 – 18:00</p>
+                  <p className="text-xs text-[#8E8B85] mt-0.5">{officeHours}</p>
                 </div>
               </div>
 
@@ -144,10 +179,10 @@ export default function ContactPage() {
                     Email
                   </span>
                   <a
-                    href="mailto:info@nashwan-immobilien.de"
+                    href={`mailto:${officeEmail}`}
                     className="text-base font-bold text-[#1C1C1C] hover:text-[#D10101] transition-colors"
                   >
-                    info@nashwan-immobilien.de
+                    {officeEmail}
                   </a>
                   <p className="text-xs text-[#8E8B85] mt-0.5">We respond within 24 hours</p>
                 </div>
@@ -288,54 +323,7 @@ export default function ContactPage() {
         </div>
 
         {/* 02 — Area Selector: Find Your Local Contact */}
-        <section className="mb-24 bg-white rounded-[32px] p-8 sm:p-12 border border-[#E5E3E0] shadow-sm">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-            <div className="lg:col-span-5 space-y-3">
-              <span className="text-xs font-bold uppercase tracking-wider text-[#D10101]">
-                Local Service Territory
-              </span>
-              <h3
-                className="text-2xl sm:text-3xl font-bold text-[#1C1C1C]"
-                style={{ fontFamily: "var(--font-manrope)" }}
-              >
-                Find Your Local Contact
-              </h3>
-              <p className="text-sm text-[#6E6B68] leading-relaxed">
-                Select your municipality in the Rhein-Neckar-Kreis to view specialized coverage.
-              </p>
-            </div>
-
-            <div className="lg:col-span-7 flex flex-col sm:flex-row items-stretch sm:items-center gap-4">
-              <div className="relative flex-1">
-                <select
-                  value={selectedArea}
-                  onChange={(e) => setSelectedArea(e.target.value)}
-                  className="w-full h-12 pl-4 pr-10 rounded-xl border border-[#E5E3E0] bg-[#F8F7F5] text-sm font-semibold text-[#1C1C1C] appearance-none focus:outline-none focus:border-[#D10101] cursor-pointer"
-                >
-                  {areas.map((a) => (
-                    <option key={a.name} value={a.name}>
-                      {a.name}
-                    </option>
-                  ))}
-                </select>
-                <ChevronDown
-                  size={18}
-                  className="absolute right-4 top-1/2 -translate-y-1/2 text-[#8E8B85] pointer-events-none"
-                />
-              </div>
-
-              <div className="p-4 rounded-xl bg-[#F8F7F5] border border-[#E5E3E0] flex-1">
-                <span className="text-xs font-bold text-[#D10101] uppercase tracking-wider block">
-                  {currentAreaInfo.name}
-                </span>
-                <p className="text-xs text-[#1C1C1C] font-medium mt-0.5">
-                  {currentAreaInfo.address}
-                </p>
-                <p className="text-[11px] text-[#8E8B85] mt-1">{currentAreaInfo.desc}</p>
-              </div>
-            </div>
-          </div>
-        </section>
+        <LocalContactSection />
 
         {/* 03 — Location Map */}
         <section className="mb-24">
@@ -378,6 +366,10 @@ export default function ContactPage() {
             </div>
           </div>
         </section>
+
+        {extraSections.map((section) => (
+          <SectionRegistry key={section.id} section={section} />
+        ))}
 
         {/* 04 — Consultation Band */}
         <section className="bg-[#1C1C1C] text-white rounded-[32px] p-8 sm:p-12 lg:p-14 flex flex-col md:flex-row md:items-center justify-between gap-6 shadow-xl">

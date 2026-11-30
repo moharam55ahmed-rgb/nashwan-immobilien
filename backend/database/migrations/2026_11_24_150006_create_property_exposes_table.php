@@ -19,6 +19,7 @@ return new class extends Migration
             $table->timestamp('unlocked_at')->nullable();
             $table->string('document_path')->nullable();
             $table->timestamps();
+            $table->softDeletes();
         });
     }
 

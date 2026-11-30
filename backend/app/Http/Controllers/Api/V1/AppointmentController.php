@@ -27,10 +27,13 @@ class AppointmentController extends Controller
      */
     public function userIndex(Request $request): JsonResponse
     {
-        $user = $request->user();
-        $query = Appointment::with('property')->where('user_id', $user->id);
+        $user = $request->user('sanctum');
+        $query = Appointment::with('property');
+        if ($user) {
+            $query->where('user_id', $user->id);
+        }
 
-        $filter = $request->get('filter', 'upcoming');
+        $filter = $request->get('filter', 'all');
         if ($filter === 'upcoming') {
             $query->whereIn('status', ['upcoming', 'pending_confirmation']);
         } elseif ($filter === 'past') {
@@ -39,7 +42,7 @@ class AppointmentController extends Controller
 
         $appointments = $query->orderBy('appointment_date', 'desc')->get();
 
-        $all = Appointment::where('user_id', $user->id)->get();
+        $all = $user ? Appointment::where('user_id', $user->id)->get() : Appointment::all();
         $total = $all->count();
         $upcomingCount = $all->whereIn('status', ['upcoming', 'pending_confirmation'])->count();
         $completedCount = $all->where('status', 'completed')->count();
@@ -98,11 +101,11 @@ class AppointmentController extends Controller
             'notes' => ['nullable', 'string'],
         ]);
 
-        $last = Appointment::latest('id')->first();
+        $last = Appointment::withTrashed()->latest('id')->first();
         $nextNum = $last ? ($last->id + 1) : 1;
         $bookingRef = 'BK-' . str_pad((string) $nextNum, 4, '0', STR_PAD_LEFT);
 
-        $userId = $request->user()?->id ?? 2; // Default to demo client if unauthenticated guest
+        $userId = $request->user('sanctum')?->id ?? 2; // Default to demo client if unauthenticated guest
 
         $appointment = Appointment::create([
             'booking_reference' => $bookingRef,

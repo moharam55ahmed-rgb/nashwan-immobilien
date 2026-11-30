@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useParams } from "next/navigation";
@@ -8,33 +8,50 @@ import { PortalLayout } from "@/components/portal/PortalLayout";
 import { portalApi } from "@/lib/api";
 import { Logo } from "@/components/ui/Logo";
 import {
-  ArrowLeft,
   Download,
-  CheckCircle2,
-  Phone,
-  Mail,
-  MapPin,
 } from "lucide-react";
 
 export default function ValuationResultSheetPage() {
   const params = useParams();
-  const id = params?.id || "REF-0003";
+  const id = (params?.id as string) || "REF-0003";
+  const [data, setData] = useState<any>(null);
+
+  useEffect(() => {
+    portalApi
+      .getValuationResult(id)
+      .then((res) => {
+        if (res) setData(res);
+      })
+      .catch(() => {});
+  }, [id]);
+
+  const reportDate = data?.report_date || "28.10.2026";
+  const propType = data?.property_summary?.type || "Single-family house (Einfamilienhaus)";
+  const address = data?.property_summary?.address || "Lindenstraße 8, 68766 Hockenheim";
+  const livingArea = data?.property_summary?.living_area || "145 m²";
+  const plotArea = data?.property_summary?.plot_area || "480 m²";
+  const yearBuilt = data?.property_summary?.year_built || "1998";
+  const formattedRange = data?.valuation_result?.formatted_range || "€ 520,000 – € 560,000";
+  const completedOn = data?.valuation_result?.completed_on || "28.10.2026";
+  const summaryText =
+    data?.summary ||
+    "Based on the location, size and condition of your property and recent comparable sales in Hockenheim, we estimate its market value within the range shown above.";
+  const brokerNotes =
+    data?.broker_notes ||
+    "The renovated kitchen and bathroom have a positive effect on the value. We would be happy to discuss the result with you in person.";
+  const details = data?.relevant_details || {
+    rooms: "5",
+    bathrooms: "2",
+    floors: "2",
+    condition: "Well maintained",
+    usage: "Rented (Vermietung)",
+    reason: "Market value inquiry (Marktwert)",
+    basement: "Yes",
+    garage: "Yes",
+  };
 
   const handleDownloadPdf = () => {
-    const element = document.createElement("a");
-    const file = new Blob(
-      [
-        "PROPERTY VALUATION REPORT\nNashwan & Partner Immobilien\nReference: " +
-          id +
-          "\nReport date: 28.10.2026\n\nProperty: Single-family house (Einfamilienhaus)\nAddress: Lindenstraße 8, 68766 Hockenheim\nLiving area: 145 m2 · Plot area: 480 m2 · Year built: 1998\n\nESTIMATED MARKET VALUE: EUR 520,000 - EUR 560,000\nCompleted on: 28.10.2026\n\nSummary:\nBased on the location, size and condition of your property and recent comparable sales in Hockenheim, we estimate its market value within the range shown above.\n\nRelevant Property Details:\nRooms: 5\nBathrooms: 2\nFloors: 2\nOverall condition: Well maintained\nUsage: Rented (Vermietung)\nReason: Market value inquiry (Marktwert)\nBasement: Yes\nGarage: Yes\n\nNotes from Nashwan & Partner:\nThe renovated kitchen and bathroom have a positive effect on the value. We would be happy to discuss the result with you in person.",
-      ],
-      { type: "text/plain" }
-    );
-    element.href = URL.createObjectURL(file);
-    element.download = `valuation-report-${id}.pdf`;
-    document.body.appendChild(element);
-    element.click();
-    document.body.removeChild(element);
+    window.open(portalApi.downloadValuationPdfUrl(id), "_blank");
   };
 
   return (
@@ -97,7 +114,7 @@ export default function ValuationResultSheetPage() {
               <span className="text-[11px] font-bold uppercase tracking-wider text-[#D10101] block">
                 PROPERTY VALUATION REPORT
               </span>
-              <span className="text-xs text-[#8E8B85] block">Report date 28.10.2026</span>
+              <span className="text-xs text-[#8E8B85] block">Report date {reportDate}</span>
               <span className="text-xs font-medium text-[#1C1C1C] block">
                 Valuation reference {id}
               </span>
@@ -120,17 +137,17 @@ export default function ValuationResultSheetPage() {
                 PROPERTY SUMMARY
               </span>
               <h2 className="text-xl sm:text-2xl font-bold text-[#1C1C1C]">
-                Single-family house (Einfamilienhaus)
+                {propType}
               </h2>
               <p className="text-xs text-[#6E6B68]">
-                Lindenstraße 8, 68766 Hockenheim
+                {address}
               </p>
               <div className="flex items-center gap-2 text-xs text-[#8E8B85] pt-1">
-                <span>Living area 145 m²</span>
+                <span>Living area {livingArea}</span>
                 <span>·</span>
-                <span>Plot area 480 m²</span>
+                <span>Plot area {plotArea}</span>
                 <span>·</span>
-                <span>Year built 1998</span>
+                <span>Year built {yearBuilt}</span>
               </div>
             </div>
           </div>
@@ -142,10 +159,10 @@ export default function ValuationResultSheetPage() {
             </span>
             <span className="text-xs text-[#8E8B85] block">Estimated market value</span>
             <div className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-[#1C1C1C] tracking-tight py-1">
-              € 520,000 – € 560,000
+              {formattedRange}
             </div>
             <span className="text-xs text-[#8E8B85] block">
-              Completed on 28.10.2026
+              Completed on {completedOn}
             </span>
           </div>
 
@@ -153,7 +170,7 @@ export default function ValuationResultSheetPage() {
           <div className="space-y-2">
             <h3 className="text-sm font-bold text-[#1C1C1C]">Summary</h3>
             <p className="text-xs sm:text-sm text-neutral-600 leading-relaxed">
-              Based on the location, size and condition of your property and recent comparable sales in Hockenheim, we estimate its market value within the range shown above.
+              {summaryText}
             </p>
           </div>
 
@@ -165,38 +182,38 @@ export default function ValuationResultSheetPage() {
               <div className="divide-y divide-[#E5E3E0]/60">
                 <div className="py-3 flex justify-between">
                   <span className="text-[#8E8B85]">Rooms</span>
-                  <span className="font-medium text-[#1C1C1C]">5</span>
+                  <span className="font-medium text-[#1C1C1C]">{details.rooms}</span>
                 </div>
                 <div className="py-3 flex justify-between">
                   <span className="text-[#8E8B85]">Floors</span>
-                  <span className="font-medium text-[#1C1C1C]">2</span>
+                  <span className="font-medium text-[#1C1C1C]">{details.floors}</span>
                 </div>
                 <div className="py-3 flex justify-between">
                   <span className="text-[#8E8B85]">Usage</span>
-                  <span className="font-medium text-[#1C1C1C]">Rented (Vermietung)</span>
+                  <span className="font-medium text-[#1C1C1C]">{details.usage}</span>
                 </div>
                 <div className="py-3 flex justify-between">
                   <span className="text-[#8E8B85]">Basement</span>
-                  <span className="font-medium text-[#1C1C1C]">Yes</span>
+                  <span className="font-medium text-[#1C1C1C]">{details.basement}</span>
                 </div>
               </div>
 
               <div className="divide-y divide-[#E5E3E0]/60">
                 <div className="py-3 flex justify-between">
                   <span className="text-[#8E8B85]">Bathrooms</span>
-                  <span className="font-medium text-[#1C1C1C]">2</span>
+                  <span className="font-medium text-[#1C1C1C]">{details.bathrooms}</span>
                 </div>
                 <div className="py-3 flex justify-between">
                   <span className="text-[#8E8B85]">Overall condition</span>
-                  <span className="font-medium text-[#1C1C1C]">Well maintained</span>
+                  <span className="font-medium text-[#1C1C1C]">{details.condition}</span>
                 </div>
                 <div className="py-3 flex justify-between">
                   <span className="text-[#8E8B85]">Reason for the valuation</span>
-                  <span className="font-medium text-[#1C1C1C]">Market value inquiry (Marktwert)</span>
+                  <span className="font-medium text-[#1C1C1C]">{details.reason}</span>
                 </div>
                 <div className="py-3 flex justify-between">
                   <span className="text-[#8E8B85]">Garage</span>
-                  <span className="font-medium text-[#1C1C1C]">Yes</span>
+                  <span className="font-medium text-[#1C1C1C]">{details.garage}</span>
                 </div>
               </div>
             </div>
@@ -206,7 +223,7 @@ export default function ValuationResultSheetPage() {
           <div className="space-y-2">
             <h3 className="text-sm font-bold text-[#1C1C1C]">Notes from Nashwan &amp; Partner</h3>
             <p className="text-xs sm:text-sm text-neutral-600 leading-relaxed">
-              The renovated kitchen and bathroom have a positive effect on the value. We would be happy to discuss the result with you in person.
+              {brokerNotes}
             </p>
           </div>
 

@@ -53,14 +53,27 @@ Route::get('search-requests/{reference}', [SearchRequestController::class, 'show
 Route::post('inquiries', [InquiryController::class, 'store']);
 Route::post('appointments', [AppointmentController::class, 'store']);
 Route::get('appointments/{id}', [AppointmentController::class, 'show']);
+Route::post('exposes/request', [PropertyExposeController::class, 'requestAccess']);
 Route::post('uploads', [DocumentController::class, 'upload']);
 Route::get('documents/{id}/download', [DocumentController::class, 'download']);
+
+// Client Portal Data (accessible in demo/guest mode as well as authenticated Sanctum session)
+Route::get('user/valuation-requests', [ValuationRequestController::class, 'userIndex']);
+Route::get('user/property-requests', [PropertyRequestController::class, 'userIndex']);
+Route::get('user/search-requests', [SearchRequestController::class, 'userIndex']);
+Route::get('user/exposes', [PropertyExposeController::class, 'userIndex']);
+Route::get('user/exposes/{id}', [PropertyExposeController::class, 'show']);
+Route::post('user/exposes/{id}/sign-agreement', [PropertyExposeController::class, 'signAgreement']);
+Route::get('user/exposes/{id}/download', [PropertyExposeController::class, 'download']);
+Route::get('user/appointments', [AppointmentController::class, 'userIndex']);
 
 // Public CMS Pages, Modular Sections, and Website Settings
 Route::get('cms/pages', [CmsController::class, 'index']);
 Route::get('cms/pages/{slug}', [CmsController::class, 'show']);
 Route::get('settings', [CmsController::class, 'settings']);
 Route::get('redirects/check', [CmsController::class, 'checkRedirect']);
+Route::get('local-contacts', [CmsController::class, 'localContacts']);
+Route::get('service-fields/{serviceKey}', [CmsController::class, 'serviceFields']);
 
 // Authenticated Routes (Sanctum)
 Route::middleware('auth:sanctum')->group(function () {
@@ -70,14 +83,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::put('user/profile', [UserProfileController::class, 'update']);
     Route::put('user/password', [UserProfileController::class, 'updatePassword']);
 
-    // Client Portal Data
-    Route::get('user/valuation-requests', [ValuationRequestController::class, 'userIndex']);
-    Route::get('user/property-requests', [PropertyRequestController::class, 'userIndex']);
-    Route::get('user/search-requests', [SearchRequestController::class, 'userIndex']);
-    Route::get('user/exposes', [PropertyExposeController::class, 'userIndex']);
-    Route::post('user/exposes/{id}/sign-agreement', [PropertyExposeController::class, 'signAgreement']);
-    Route::get('user/exposes/{id}/download', [PropertyExposeController::class, 'download']);
-    Route::get('user/appointments', [AppointmentController::class, 'userIndex']);
+    // Client Portal Protected Actions
     Route::get('user/documents', [DocumentController::class, 'userIndex']);
     Route::get('user/notifications', [NotificationController::class, 'index']);
     Route::post('user/notifications/mark-read', [NotificationController::class, 'markAllRead']);

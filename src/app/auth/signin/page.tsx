@@ -1,23 +1,93 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Logo } from "@/components/ui/Logo";
-import { Mail, Lock, ArrowRight, CheckCircle2 } from "lucide-react";
+import { authApi } from "@/lib/api";
+import { Mail, Lock, ArrowRight, User, Phone, AlertCircle, CheckCircle2 } from "lucide-react";
 
 export default function SignInPage() {
   const router = useRouter();
-  const [email, setEmail] = useState("name@example.com");
-  const [password, setPassword] = useState("••••••••••••");
-  const [loading, setLoading] = useState(false);
+  const [mode, setMode] = useState<"signin" | "register">("signin");
 
-  const handleSubmit = (e: React.FormEvent) => {
+  // Sign In state
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+
+  // Register state
+  const [name, setName] = useState("");
+  const [regEmail, setRegEmail] = useState("");
+  const [phone, setPhone] = useState("");
+  const [regPassword, setRegPassword] = useState("");
+  const [regPasswordConfirm, setRegPasswordConfirm] = useState("");
+
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (typeof window !== "undefined" && localStorage.getItem("nashwan_token")) {
+      router.replace("/account/property-requests");
+    }
+  }, [router]);
+
+  const handleSignIn = async (e: React.FormEvent) => {
     e.preventDefault();
+    setError(null);
     setLoading(true);
-    setTimeout(() => {
+    try {
+      await authApi.login(email.trim(), password);
+      if (typeof window !== "undefined") {
+        window.dispatchEvent(new Event("nashwan-auth-change"));
+        window.location.href = "/account/property-requests";
+        return;
+      }
       router.push("/account/property-requests");
-    }, 600);
+    } catch (err: any) {
+      setError(err?.message || "Invalid email or password. Please try again.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleRegister = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    if (regPassword.length < 8) {
+      setError("Password must be at least 8 characters.");
+      return;
+    }
+    if (regPassword !== regPasswordConfirm) {
+      setError("Passwords do not match.");
+      return;
+    }
+    setLoading(true);
+    try {
+      await authApi.register({
+        name: name.trim(),
+        email: regEmail.trim(),
+        phone: phone.trim() || undefined,
+        password: regPassword,
+        password_confirmation: regPasswordConfirm,
+      });
+      if (typeof window !== "undefined") {
+        window.dispatchEvent(new Event("nashwan-auth-change"));
+        window.location.href = "/account/property-requests";
+        return;
+      }
+      router.push("/account/property-requests");
+    } catch (err: any) {
+      setError(err?.message || "Could not create account. Please check your details.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const fillDemoCredentials = () => {
+    setMode("signin");
+    setEmail("name@example.com");
+    setPassword("password123");
+    setError(null);
   };
 
   return (
@@ -29,74 +99,209 @@ export default function SignInPage() {
         </Link>
       </div>
 
-      {/* Sign In Card */}
-      <div className="w-full max-w-md bg-white rounded-3xl border border-[#E5E3E0] shadow-xl p-8 sm:p-10 space-y-8">
+      {/* Auth Card */}
+      <div className="w-full max-w-md bg-white rounded-3xl border border-[#E5E3E0] shadow-xl p-8 sm:p-10 space-y-6">
         <div className="text-center space-y-2">
           <span className="text-[11px] font-bold uppercase tracking-wider text-[#D10101]">
             CLIENT PORTAL
           </span>
           <h1 className="text-2xl sm:text-3xl font-bold text-[#1C1C1C]">
-            Sign in to your account
+            {mode === "signin" ? "Sign in to your account" : "Create your account"}
           </h1>
           <p className="text-xs text-[#6E6B68]">
-            Access your exposés, valuation reports, and viewing appointments.
+            {mode === "signin"
+              ? "Access your exposés, valuation reports, and viewing appointments."
+              : "Register to track your property requests, valuations, and viewings."}
           </p>
         </div>
 
-        {/* Demo Fast Login Banner */}
-        <div className="p-3.5 rounded-xl bg-[#DCFCE7]/60 border border-[#16A34A]/30 text-xs text-[#16A34A] flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <CheckCircle2 size={16} />
-            <span className="font-semibold">Demo credentials loaded</span>
-          </div>
-          <span className="text-[11px] underline cursor-pointer" onClick={() => router.push("/account/property-requests")}>
-            Skip to Portal &rarr;
-          </span>
+        {/* Mode Tabs */}
+        <div className="grid grid-cols-2 p-1 rounded-full bg-[#F8F7F5] border border-[#E5E3E0]">
+          <button
+            type="button"
+            onClick={() => {
+              setMode("signin");
+              setError(null);
+            }}
+            className={`py-2 rounded-full text-xs font-bold transition-all cursor-pointer ${
+              mode === "signin"
+                ? "bg-white text-[#1C1C1C] shadow-xs"
+                : "text-[#6E6B68] hover:text-[#1C1C1C]"
+            }`}
+          >
+            Sign In
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setMode("register");
+              setError(null);
+            }}
+            className={`py-2 rounded-full text-xs font-bold transition-all cursor-pointer ${
+              mode === "register"
+                ? "bg-white text-[#1C1C1C] shadow-xs"
+                : "text-[#6E6B68] hover:text-[#1C1C1C]"
+            }`}
+          >
+            Create Account
+          </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-[#1C1C1C]">Email address</label>
-            <div className="relative">
-              <Mail size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#8E8B85]" />
-              <input
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className="w-full pl-9 pr-4 py-3 bg-[#F8F7F5] border border-[#E5E3E0] rounded-xl text-xs text-[#1C1C1C] focus:outline-none focus:border-[#D10101] transition-colors"
-                required
-              />
-            </div>
+        {error && (
+          <div className="p-3.5 rounded-xl bg-[#FFF1F1] border border-[#D10101]/30 text-xs text-[#D10101] flex items-start gap-2">
+            <AlertCircle size={16} className="shrink-0 mt-0.5" />
+            <span>{error}</span>
           </div>
+        )}
 
-          <div className="space-y-1.5">
-            <div className="flex items-center justify-between">
-              <label className="text-xs font-semibold text-[#1C1C1C]">Password</label>
-              <Link href="#" className="text-xs text-[#D10101] hover:underline">
-                Forgot password?
-              </Link>
+        {mode === "signin" ? (
+          <>
+            {/* Demo helper */}
+            <div className="p-3 rounded-xl bg-[#DCFCE7]/50 border border-[#16A34A]/30 text-xs text-[#16A34A] flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <CheckCircle2 size={15} />
+                <span className="font-semibold">Demo client account available</span>
+              </div>
+              <button
+                type="button"
+                onClick={fillDemoCredentials}
+                className="text-[11px] font-bold underline cursor-pointer shrink-0"
+              >
+                Fill Demo
+              </button>
             </div>
-            <div className="relative">
-              <Lock size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#8E8B85]" />
-              <input
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className="w-full pl-9 pr-4 py-3 bg-[#F8F7F5] border border-[#E5E3E0] rounded-xl text-xs text-[#1C1C1C] focus:outline-none focus:border-[#D10101] transition-colors"
-                required
-              />
-            </div>
-          </div>
 
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full h-12 rounded-full bg-[#D10101] hover:bg-[#B50000] text-white text-sm font-bold shadow-md transition-all active:scale-95 cursor-pointer flex items-center justify-center gap-2 mt-4"
-          >
-            <span>{loading ? "Signing in..." : "Sign in to Client Portal"}</span>
-            <ArrowRight size={16} />
-          </button>
-        </form>
+            <form onSubmit={handleSignIn} className="space-y-4">
+              <div className="space-y-1.5">
+                <label className="text-xs font-semibold text-[#1C1C1C]">Email address</label>
+                <div className="relative">
+                  <Mail size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#8E8B85]" />
+                  <input
+                    type="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="name@example.com"
+                    className="w-full pl-9 pr-4 py-3 bg-[#F8F7F5] border border-[#E5E3E0] rounded-xl text-xs text-[#1C1C1C] focus:outline-none focus:border-[#D10101] transition-colors"
+                    required
+                  />
+                </div>
+              </div>
+
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between">
+                  <label className="text-xs font-semibold text-[#1C1C1C]">Password</label>
+                </div>
+                <div className="relative">
+                  <Lock size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#8E8B85]" />
+                  <input
+                    type="password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="Enter your password"
+                    className="w-full pl-9 pr-4 py-3 bg-[#F8F7F5] border border-[#E5E3E0] rounded-xl text-xs text-[#1C1C1C] focus:outline-none focus:border-[#D10101] transition-colors"
+                    required
+                  />
+                </div>
+              </div>
+
+              <button
+                type="submit"
+                disabled={loading}
+                className="w-full h-12 rounded-full bg-[#D10101] hover:bg-[#B50000] disabled:opacity-60 text-white text-sm font-bold shadow-md transition-all active:scale-95 cursor-pointer flex items-center justify-center gap-2 mt-4"
+              >
+                <span>{loading ? "Signing in..." : "Sign in to Client Portal"}</span>
+                <ArrowRight size={16} />
+              </button>
+            </form>
+          </>
+        ) : (
+          <form onSubmit={handleRegister} className="space-y-4">
+            <div className="space-y-1.5">
+              <label className="text-xs font-semibold text-[#1C1C1C]">Full Name *</label>
+              <div className="relative">
+                <User size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#8E8B85]" />
+                <input
+                  type="text"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  placeholder="Your full name"
+                  className="w-full pl-9 pr-4 py-3 bg-[#F8F7F5] border border-[#E5E3E0] rounded-xl text-xs text-[#1C1C1C] focus:outline-none focus:border-[#D10101] transition-colors"
+                  required
+                />
+              </div>
+            </div>
+
+            <div className="space-y-1.5">
+              <label className="text-xs font-semibold text-[#1C1C1C]">Email address *</label>
+              <div className="relative">
+                <Mail size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#8E8B85]" />
+                <input
+                  type="email"
+                  value={regEmail}
+                  onChange={(e) => setRegEmail(e.target.value)}
+                  placeholder="your@email.com"
+                  className="w-full pl-9 pr-4 py-3 bg-[#F8F7F5] border border-[#E5E3E0] rounded-xl text-xs text-[#1C1C1C] focus:outline-none focus:border-[#D10101] transition-colors"
+                  required
+                />
+              </div>
+            </div>
+
+            <div className="space-y-1.5">
+              <label className="text-xs font-semibold text-[#1C1C1C]">Phone (optional)</label>
+              <div className="relative">
+                <Phone size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#8E8B85]" />
+                <input
+                  type="tel"
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  placeholder="+49 176 ..."
+                  className="w-full pl-9 pr-4 py-3 bg-[#F8F7F5] border border-[#E5E3E0] rounded-xl text-xs text-[#1C1C1C] focus:outline-none focus:border-[#D10101] transition-colors"
+                />
+              </div>
+            </div>
+
+            <div className="space-y-1.5">
+              <label className="text-xs font-semibold text-[#1C1C1C]">Password (min 8 chars) *</label>
+              <div className="relative">
+                <Lock size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#8E8B85]" />
+                <input
+                  type="password"
+                  value={regPassword}
+                  onChange={(e) => setRegPassword(e.target.value)}
+                  placeholder="At least 8 characters"
+                  className="w-full pl-9 pr-4 py-3 bg-[#F8F7F5] border border-[#E5E3E0] rounded-xl text-xs text-[#1C1C1C] focus:outline-none focus:border-[#D10101] transition-colors"
+                  required
+                  minLength={8}
+                />
+              </div>
+            </div>
+
+            <div className="space-y-1.5">
+              <label className="text-xs font-semibold text-[#1C1C1C]">Confirm Password *</label>
+              <div className="relative">
+                <Lock size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#8E8B85]" />
+                <input
+                  type="password"
+                  value={regPasswordConfirm}
+                  onChange={(e) => setRegPasswordConfirm(e.target.value)}
+                  placeholder="Repeat your password"
+                  className="w-full pl-9 pr-4 py-3 bg-[#F8F7F5] border border-[#E5E3E0] rounded-xl text-xs text-[#1C1C1C] focus:outline-none focus:border-[#D10101] transition-colors"
+                  required
+                  minLength={8}
+                />
+              </div>
+            </div>
+
+            <button
+              type="submit"
+              disabled={loading}
+              className="w-full h-12 rounded-full bg-[#D10101] hover:bg-[#B50000] disabled:opacity-60 text-white text-sm font-bold shadow-md transition-all active:scale-95 cursor-pointer flex items-center justify-center gap-2 mt-4"
+            >
+              <span>{loading ? "Creating account..." : "Create Account"}</span>
+              <ArrowRight size={16} />
+            </button>
+          </form>
+        )}
 
         <div className="text-center pt-2 border-t border-[#E5E3E0]">
           <p className="text-xs text-[#8E8B85]">

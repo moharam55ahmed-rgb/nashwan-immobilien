@@ -126,72 +126,118 @@ class PropertyResource extends Resource
     {
         return $table
             ->columns([
-                TextColumn::make('slug')
-                    ->searchable(),
                 TextColumn::make('title')
-                    ->searchable(),
+                    ->label('Property')
+                    ->searchable()
+                    ->sortable()
+                    ->weight('bold')
+                    ->description(fn (Property $record): string => $record->city . ' · ' . $record->address),
                 TextColumn::make('type')
+                    ->label('Type')
+                    ->badge()
+                    ->color(fn (string $state): string => strtolower($state) === 'rent' ? 'info' : 'danger')
                     ->searchable(),
                 TextColumn::make('property_category')
+                    ->label('Category')
+                    ->badge()
+                    ->color('gray')
                     ->searchable(),
                 TextColumn::make('price')
-                    ->money()
-                    ->sortable(),
-                TextColumn::make('formatted_price')
-                    ->searchable(),
-                TextColumn::make('address')
-                    ->searchable(),
-                TextColumn::make('city')
-                    ->searchable(),
-                TextColumn::make('postal_code')
-                    ->searchable(),
-                TextColumn::make('region')
-                    ->searchable(),
+                    ->label('Price')
+                    ->money('EUR')
+                    ->sortable()
+                    ->weight('bold'),
                 TextColumn::make('living_area')
+                    ->label('Area')
                     ->numeric()
-                    ->sortable(),
-                TextColumn::make('plot_area')
-                    ->numeric()
+                    ->suffix(' m²')
                     ->sortable(),
                 TextColumn::make('rooms')
+                    ->label('Rooms')
                     ->numeric()
                     ->sortable(),
-                TextColumn::make('bedrooms')
-                    ->numeric()
-                    ->sortable(),
-                TextColumn::make('bathrooms')
-                    ->numeric()
-                    ->sortable(),
-                TextColumn::make('floors')
-                    ->numeric()
-                    ->sortable(),
-                TextColumn::make('year_built')
-                    ->numeric()
-                    ->sortable(),
-                TextColumn::make('condition')
-                    ->searchable(),
-                TextColumn::make('energy_certificate_type')
-                    ->searchable(),
-                TextColumn::make('energy_value')
-                    ->searchable(),
-                TextColumn::make('energy_class')
-                    ->searchable(),
-                TextColumn::make('heating_type')
-                    ->searchable(),
-                IconColumn::make('has_basement')
-                    ->boolean(),
-                IconColumn::make('has_garage')
-                    ->boolean(),
-                IconColumn::make('has_balcony')
-                    ->boolean(),
-                IconColumn::make('has_terrace')
-                    ->boolean(),
-                IconColumn::make('has_elevator')
-                    ->boolean(),
                 TextColumn::make('status')
+                    ->badge()
+                    ->color(fn (string $state): string => match (strtolower($state)) {
+                        'active', 'published' => 'success',
+                        'reserved' => 'warning',
+                        'sold', 'rented' => 'danger',
+                        default => 'gray',
+                    })
                     ->searchable(),
                 IconColumn::make('is_featured')
+                    ->label('Featured')
                     ->boolean(),
+
+                // Secondary columns (hidden by default to prevent horizontal scroll, accessible via Column Toggler)
+                TextColumn::make('slug')
+                    ->searchable()
+                    ->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('formatted_price')
+                    ->searchable()
+                    ->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('address')
+                    ->searchable()
+                    ->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('city')
+                    ->searchable()
+                    ->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('postal_code')
+                    ->searchable()
+                    ->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('region')
+                    ->searchable()
+                    ->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('plot_area')
+                    ->numeric()
+                    ->sortable()
+                    ->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('bedrooms')
+                    ->numeric()
+                    ->sortable()
+                    ->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('bathrooms')
+                    ->numeric()
+                    ->sortable()
+                    ->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('floors')
+                    ->numeric()
+                    ->sortable()
+                    ->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('year_built')
+                    ->numeric()
+                    ->sortable()
+                    ->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('condition')
+                    ->searchable()
+                    ->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('energy_certificate_type')
+                    ->searchable()
+                    ->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('energy_value')
+                    ->searchable()
+                    ->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('energy_class')
+                    ->searchable()
+                    ->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('heating_type')
+                    ->searchable()
+                    ->toggleable(isToggledHiddenByDefault: true),
+                IconColumn::make('has_basement')
+                    ->boolean()
+                    ->toggleable(isToggledHiddenByDefault: true),
+                IconColumn::make('has_garage')
+                    ->boolean()
+                    ->toggleable(isToggledHiddenByDefault: true),
+                IconColumn::make('has_balcony')
+                    ->boolean()
+                    ->toggleable(isToggledHiddenByDefault: true),
+                IconColumn::make('has_terrace')
+                    ->boolean()
+                    ->toggleable(isToggledHiddenByDefault: true),
+                IconColumn::make('has_elevator')
+                    ->boolean()
+                    ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('created_at')
                     ->dateTime()
                     ->sortable()

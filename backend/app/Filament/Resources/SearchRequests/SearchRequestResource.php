@@ -12,6 +12,8 @@ use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Actions\ForceDeleteBulkAction;
 use Filament\Actions\RestoreBulkAction;
+use Filament\Forms\Components\KeyValue;
+use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\Toggle;
@@ -87,9 +89,20 @@ class SearchRequestResource extends Resource
                     ->numeric(),
                 TextInput::make('equity_capital')
                     ->numeric(),
-                TextInput::make('status')
+                Select::make('status')
+                    ->options([
+                        'active' => 'Active Search',
+                        'matched' => 'Matched with Property',
+                        'paused' => 'Paused',
+                        'closed' => 'Closed',
+                    ])
                     ->required()
                     ->default('active'),
+                KeyValue::make('custom_answers')
+                    ->label('Extra Question Answers')
+                    ->keyLabel('Question')
+                    ->valueLabel('Client Answer')
+                    ->columnSpanFull(),
             ]);
     }
 
@@ -98,59 +111,53 @@ class SearchRequestResource extends Resource
         return $table
             ->columns([
                 TextColumn::make('reference_no')
+                    ->label('Reference')
+                    ->searchable()
+                    ->weight('bold'),
+                TextColumn::make('user.name')
+                    ->label('Client')
                     ->searchable(),
-                TextColumn::make('user_id')
-                    ->numeric()
-                    ->sortable(),
                 TextColumn::make('request_type')
+                    ->label('Type')
+                    ->badge()
+                    ->color(fn (string $state): string => strtolower($state) === 'buy' ? 'danger' : 'info')
                     ->searchable(),
-                TextColumn::make('search_radius_km')
-                    ->numeric()
-                    ->sortable(),
                 TextColumn::make('max_budget')
-                    ->numeric()
-                    ->sortable(),
+                    ->label('Max Budget')
+                    ->money('EUR')
+                    ->sortable()
+                    ->weight('bold'),
                 TextColumn::make('min_rooms')
+                    ->label('Min Rooms')
                     ->numeric()
                     ->sortable(),
                 TextColumn::make('min_living_area')
+                    ->label('Min Area')
                     ->numeric()
-                    ->sortable(),
-                TextColumn::make('adults_count')
-                    ->numeric()
-                    ->sortable(),
-                TextColumn::make('children_count')
-                    ->numeric()
-                    ->sortable(),
-                TextColumn::make('desired_move_in_date')
-                    ->searchable(),
-                IconColumn::make('has_pets')
-                    ->boolean(),
-                IconColumn::make('has_parking')
-                    ->boolean(),
-                IconColumn::make('has_balcony')
-                    ->boolean(),
-                IconColumn::make('has_terrace')
-                    ->boolean(),
-                IconColumn::make('has_elevator')
-                    ->boolean(),
-                TextColumn::make('household_net_income')
-                    ->numeric()
-                    ->sortable(),
-                TextColumn::make('equity_capital')
-                    ->numeric()
+                    ->suffix(' m²')
                     ->sortable(),
                 TextColumn::make('status')
+                    ->badge()
+                    ->color(fn (string $state): string => $state === 'active' ? 'success' : 'gray')
                     ->searchable(),
-                TextColumn::make('created_at')
-                    ->dateTime()
-                    ->sortable()
-                    ->toggleable(isToggledHiddenByDefault: true),
-                TextColumn::make('updated_at')
-                    ->dateTime()
-                    ->sortable()
-                    ->toggleable(isToggledHiddenByDefault: true),
+
+                // Secondary technical columns (hidden by default)
+                TextColumn::make('user_id')->numeric()->sortable()->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('search_radius_km')->numeric()->sortable()->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('adults_count')->numeric()->sortable()->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('children_count')->numeric()->sortable()->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('desired_move_in_date')->searchable()->toggleable(isToggledHiddenByDefault: true),
+                IconColumn::make('has_pets')->boolean()->toggleable(isToggledHiddenByDefault: true),
+                IconColumn::make('has_parking')->boolean()->toggleable(isToggledHiddenByDefault: true),
+                IconColumn::make('has_balcony')->boolean()->toggleable(isToggledHiddenByDefault: true),
+                IconColumn::make('has_terrace')->boolean()->toggleable(isToggledHiddenByDefault: true),
+                IconColumn::make('has_elevator')->boolean()->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('household_net_income')->numeric()->sortable()->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('equity_capital')->numeric()->sortable()->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('created_at')->dateTime()->sortable()->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('updated_at')->dateTime()->sortable()->toggleable(isToggledHiddenByDefault: true),
             ])
+            ->defaultSort('id', 'desc')
             ->filters([
                 TrashedFilter::make(),
             ])

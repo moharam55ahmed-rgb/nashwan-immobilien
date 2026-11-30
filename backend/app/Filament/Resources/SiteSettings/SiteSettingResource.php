@@ -57,10 +57,16 @@ class SiteSettingResource extends Resource
                         'json' => 'JSON / Structured Array',
                         'boolean' => 'Boolean Flag',
                     ])
+                    ->live()
                     ->required()
                     ->default('text'),
+                \App\Filament\Forms\Components\MediaPicker::make('value')
+                    ->label('Asset Value (Media Library)')
+                    ->visible(fn ($get) => $get('type') === 'image')
+                    ->columnSpanFull(),
                 Textarea::make('value')
                     ->label('Setting Value')
+                    ->visible(fn ($get) => $get('type') !== 'image')
                     ->rows(5)
                     ->columnSpanFull(),
             ]);

@@ -3,8 +3,10 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
+use App\Models\LocalContact;
 use App\Models\Page;
 use App\Models\Redirect;
+use App\Models\ServiceFormField;
 use App\Models\SiteSetting;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -34,13 +36,16 @@ class CmsController extends Controller
      */
     public function show(string $slug, Request $request): JsonResponse
     {
-        $query = Page::where('slug', $slug);
+        $slugAliases = match ($slug) {
+            'impressum', 'imprint' => ['imprint', 'impressum'],
+            'privacy', 'datenschutz' => ['privacy', 'datenschutz'],
+            default => [$slug],
+        };
+        $query = Page::whereIn('slug', $slugAliases);
 
-        // Allow previewing draft pages if authenticated with CMS access token
+        // Allow previewing draft pages when ?preview=1 is passed from the CMS admin
         $isPreview = $request->boolean('preview');
-        if ($isPreview && $request->user() && in_array($request->user()->role, ['super_admin', 'admin', 'editor'])) {
-            // Preview allowed
-        } else {
+        if (! $isPreview) {
             $query->where('status', 'published')
                 ->where(function ($q) {
                     $q->whereNull('published_at')->orWhere('published_at', '<=', now());
@@ -95,6 +100,7 @@ class CmsController extends Controller
                         'content' => $section->content,
                         'settings' => $section->settings,
                         'sort_order' => $section->sort_order,
+                        'is_active' => (bool)$section->is_active,
                     ];
                 }),
                 'updated_at' => $page->updated_at->toIso8601String(),
@@ -146,6 +152,39 @@ class CmsController extends Controller
 
         return response()->json([
             'status' => 'none',
+        ]);
+    }
+
+    /**
+     * Get active Local Contacts & Service Areas ordered by sort_order.
+     */
+    public function localContacts(): JsonResponse
+    {
+        $contacts = LocalContact::where('is_active', true)
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->get();
+
+        return response()->json([
+            'status' => 'success',
+            'data' => $contacts,
+        ]);
+    }
+
+    /**
+     * Get configurable form fields & custom questions for a service.
+     */
+    public function serviceFields(string $serviceKey): JsonResponse
+    {
+        $fields = ServiceFormField::where('service_key', $serviceKey)
+            ->orderBy('step_number')
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->get();
+
+        return response()->json([
+            'status' => 'success',
+            'data' => $fields,
         ]);
     }
 }

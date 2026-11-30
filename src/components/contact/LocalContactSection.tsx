@@ -1,0 +1,316 @@
+"use client";
+
+import React, { useState, useEffect } from "react";
+import { MapPin, Phone, Mail, ChevronDown } from "lucide-react";
+import { cmsApi, LocalContactItem } from "@/lib/api";
+
+const FALLBACK_CONTACTS: LocalContactItem[] = [
+  {
+    id: 1,
+    area_name: "Hockenheim",
+    agent_name: "Nashwan Darman",
+    agent_role: "Owner, Nashwan & Partner Immobilien",
+    agent_photo_url: null,
+    initials: "ND",
+    phone: "+49 176 63262176",
+    email: "info@nashwan-immobilien.de",
+    address: "Hinter Den Bergen 14A, 68766 Hockenheim",
+    description: "Headquarters & Primary Brokerage",
+    sort_order: 1,
+    is_active: true,
+  },
+  {
+    id: 2,
+    area_name: "Schwetzingen",
+    agent_name: "Nashwan Darman",
+    agent_role: "Owner, Nashwan & Partner Immobilien",
+    agent_photo_url: null,
+    initials: "ND",
+    phone: "+49 176 63262176",
+    email: "info@nashwan-immobilien.de",
+    address: "Schwetzingen & Umgebung",
+    description: "Residential & Historic Properties",
+    sort_order: 2,
+    is_active: true,
+  },
+  {
+    id: 3,
+    area_name: "Walldorf / Wiesloch",
+    agent_name: "Nashwan Darman",
+    agent_role: "Owner, Nashwan & Partner Immobilien",
+    agent_photo_url: null,
+    initials: "ND",
+    phone: "+49 176 63262176",
+    email: "info@nashwan-immobilien.de",
+    address: "Walldorf & Wiesloch",
+    description: "Commercial & Family Homes",
+    sort_order: 3,
+    is_active: true,
+  },
+  {
+    id: 4,
+    area_name: "Ketsch",
+    agent_name: "Nashwan Darman",
+    agent_role: "Owner, Nashwan & Partner Immobilien",
+    agent_photo_url: null,
+    initials: "ND",
+    phone: "+49 176 63262176",
+    email: "info@nashwan-immobilien.de",
+    address: "Ketsch, Rhein-Neckar-Kreis",
+    description: "Plots & Single-Family Homes",
+    sort_order: 4,
+    is_active: true,
+  },
+  {
+    id: 5,
+    area_name: "Mannheim & Heidelberg",
+    agent_name: "Nashwan Darman",
+    agent_role: "Owner, Nashwan & Partner Immobilien",
+    agent_photo_url: null,
+    initials: "ND",
+    phone: "+49 176 63262176",
+    email: "info@nashwan-immobilien.de",
+    address: "Greater Metropolitan Region",
+    description: "Apartments & Urban Investments",
+    sort_order: 5,
+    is_active: true,
+  },
+  {
+    id: 6,
+    area_name: "Other location",
+    agent_name: "Nashwan Darman",
+    agent_role: "Owner, Nashwan & Partner Immobilien",
+    agent_photo_url: null,
+    initials: "ND",
+    phone: "+49 176 63262176",
+    email: "info@nashwan-immobilien.de",
+    address: "Rhein-Neckar-Kreis & Surrounding",
+    description: "General Office Team Coverage",
+    sort_order: 99,
+    is_active: true,
+  },
+];
+
+function computeInitials(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return "NP";
+  return parts
+    .slice(0, 2)
+    .map((p) => p[0].toUpperCase())
+    .join("");
+}
+
+export function LocalContactSection() {
+  const [contacts, setContacts] = useState<LocalContactItem[]>(FALLBACK_CONTACTS);
+  const [selectedArea, setSelectedArea] = useState<string>("");
+  const [imgErrorId, setImgErrorId] = useState<number | null>(null);
+
+  useEffect(() => {
+    cmsApi.getLocalContacts().then((rows) => {
+      if (rows && rows.length > 0) {
+        setContacts(rows);
+      }
+    });
+  }, []);
+
+  const currentContact = selectedArea
+    ? contacts.find((c) => c.area_name === selectedArea) || null
+    : null;
+
+  const photoUrl =
+    currentContact?.agent_photo_url && imgErrorId !== currentContact.id
+      ? currentContact.agent_photo_url
+      : null;
+
+  const initials = currentContact
+    ? currentContact.initials || computeInitials(currentContact.agent_name)
+    : "ND";
+
+  return (
+    <section className="mb-24 space-y-10">
+      {/* Top Heading Row — exact Figma proportions */}
+      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+        <div className="space-y-3">
+          <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#D10101] block">
+            Local Contact
+          </span>
+          <h2
+            className="text-4xl sm:text-5xl lg:text-[52px] font-bold text-[#1C1C1C] tracking-[-0.03em] leading-[1.05]"
+            style={{ fontFamily: "var(--font-manrope)" }}
+          >
+            Find Your Local Contact.
+          </h2>
+        </div>
+
+        <p className="text-sm sm:text-[15px] text-[#6E6B68] max-w-[360px] leading-[1.6] lg:pb-1">
+          Select your area to find the right person to assist with your property enquiry.
+        </p>
+      </div>
+
+      {/* Bottom Two-Card Composition */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        {/* Left Card: Area Dropdown Selector */}
+        <div className="lg:col-span-4 bg-white rounded-[24px] p-6 sm:p-7 border border-[#EFECE8] shadow-[0_2px_14px_rgba(0,0,0,0.03)] space-y-3.5">
+          <label
+            htmlFor="local-contact-area-select"
+            className="text-xs sm:text-[13px] font-bold text-[#1C1C1C] block"
+          >
+            Select Your Area
+          </label>
+
+          <div className="relative">
+            <MapPin
+              size={17}
+              strokeWidth={1.8}
+              className="absolute left-4 top-1/2 -translate-y-1/2 text-[#5A5855] pointer-events-none"
+            />
+            <select
+              id="local-contact-area-select"
+              value={selectedArea}
+              onChange={(e) => setSelectedArea(e.target.value)}
+              className={`w-full h-12 pl-11 pr-10 rounded-xl border border-[#E5E3E0] bg-white text-sm appearance-none focus:outline-none focus:border-[#D10101] cursor-pointer transition-colors ${
+                selectedArea ? "font-medium text-[#1C1C1C]" : "font-normal text-[#8E8B85]"
+              }`}
+            >
+              <option value="">Choose your area</option>
+              {contacts.map((c) => (
+                <option key={c.id + "-" + c.area_name} value={c.area_name} className="text-[#1C1C1C]">
+                  {c.area_name}
+                </option>
+              ))}
+            </select>
+            <ChevronDown
+              size={17}
+              strokeWidth={1.8}
+              className="absolute right-4 top-1/2 -translate-y-1/2 text-[#5A5855] pointer-events-none"
+            />
+          </div>
+
+          <p className="text-xs text-[#6E6B68] leading-[1.55] pt-0.5">
+            If your area is not listed, choose “Other location” and our office team will help.
+          </p>
+        </div>
+
+        {/* Right Card: Empty State (before selection) OR Contact Card (after selection) */}
+        <div className="lg:col-span-8 bg-white rounded-[24px] p-7 sm:p-9 border border-[#EFECE8] shadow-[0_2px_14px_rgba(0,0,0,0.03)] min-h-[340px] flex flex-col justify-center">
+          {!currentContact ? (
+            /* Exact Figma Empty State */
+            <div className="py-10 px-4 flex flex-col items-center justify-center text-center space-y-4">
+              <div className="w-12 h-12 rounded-full bg-[#FFF1F1] text-[#D10101] flex items-center justify-center">
+                <MapPin size={20} strokeWidth={1.9} />
+              </div>
+              <div className="space-y-2">
+                <h3
+                  className="text-2xl sm:text-[26px] font-semibold text-[#1C1C1C] tracking-[-0.02em]"
+                  style={{ fontFamily: "var(--font-manrope)" }}
+                >
+                  Your local contact will appear here
+                </h3>
+                <p className="text-sm text-[#6E6B68] max-w-md mx-auto">
+                  Select your area to see who will assist you with your property enquiry.
+                </p>
+              </div>
+            </div>
+          ) : (
+            /* Exact Figma Selected Contact Card */
+            <div className="flex flex-col sm:flex-row gap-7 sm:gap-9 items-center sm:items-stretch">
+              {/* Representative Portrait Box */}
+              <div className="w-full sm:w-[235px] h-[255px] sm:h-[275px] rounded-[20px] bg-[#FFF1F1] overflow-hidden flex items-center justify-center shrink-0">
+                {photoUrl ? (
+                  <img
+                    src={photoUrl}
+                    alt={currentContact.agent_name}
+                    onError={() => setImgErrorId(currentContact.id)}
+                    className="w-full h-full object-cover object-top"
+                  />
+                ) : (
+                  <span
+                    className="text-[56px] font-semibold text-[#D10101] tracking-tight select-none"
+                    style={{ fontFamily: "var(--font-manrope)" }}
+                  >
+                    {initials}
+                  </span>
+                )}
+              </div>
+
+              {/* Representative Details Column */}
+              <div className="flex-1 min-w-0 w-full flex flex-col justify-between py-1 space-y-5">
+                <div className="space-y-1.5 pb-5 border-b border-[#EFECE8]">
+                  <span className="text-[11px] font-bold uppercase tracking-[0.09em] text-[#D10101] block">
+                    YOUR CONTACT FOR {currentContact.area_name.toUpperCase()}
+                  </span>
+                  <h3
+                    className="text-2xl sm:text-[28px] font-semibold text-[#1C1C1C] tracking-[-0.02em] leading-tight"
+                    style={{ fontFamily: "var(--font-manrope)" }}
+                  >
+                    {currentContact.agent_name}
+                  </h3>
+                  <p className="text-sm text-[#6E6B68] pt-0.5">
+                    {currentContact.agent_role}
+                  </p>
+                </div>
+
+                {/* Phone & Email Rows */}
+                <div className="space-y-4">
+                  <div className="flex items-center gap-3.5">
+                    <div className="w-10 h-10 rounded-full bg-[#FFF1F1] text-[#D10101] flex items-center justify-center shrink-0">
+                      <Phone size={16} strokeWidth={1.9} />
+                    </div>
+                    <div className="min-w-0">
+                      <span className="text-[10px] font-bold uppercase tracking-[0.08em] text-[#8E8B85] block">
+                        Office Phone
+                      </span>
+                      <a
+                        href={`tel:${currentContact.phone.replace(/\s+/g, "")}`}
+                        className="text-sm sm:text-[15px] font-medium text-[#1C1C1C] underline underline-offset-4 hover:text-[#D10101] transition-colors"
+                      >
+                        {currentContact.phone}
+                      </a>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-3.5">
+                    <div className="w-10 h-10 rounded-full bg-[#FFF1F1] text-[#D10101] flex items-center justify-center shrink-0">
+                      <Mail size={16} strokeWidth={1.9} />
+                    </div>
+                    <div className="min-w-0">
+                      <span className="text-[10px] font-bold uppercase tracking-[0.08em] text-[#8E8B85] block">
+                        Office Email
+                      </span>
+                      <a
+                        href={`mailto:${currentContact.email}`}
+                        className="text-sm sm:text-[15px] font-medium text-[#1C1C1C] underline underline-offset-4 hover:text-[#D10101] transition-colors break-all"
+                      >
+                        {currentContact.email}
+                      </a>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Action Pill Buttons */}
+                <div className="pt-1 flex flex-wrap items-center gap-3">
+                  <a
+                    href={`tel:${currentContact.phone.replace(/\s+/g, "")}`}
+                    className="h-11 px-6 rounded-full bg-[#D10101] hover:bg-[#B50000] text-white text-xs sm:text-[13px] font-semibold inline-flex items-center gap-2 transition-all active:scale-95"
+                  >
+                    <span>Call Our Office</span>
+                    <Phone size={14} strokeWidth={2} />
+                  </a>
+                  <a
+                    href={`mailto:${currentContact.email}?subject=${encodeURIComponent(
+                      `Property Inquiry — ${currentContact.area_name}`
+                    )}`}
+                    className="h-11 px-6 rounded-full border border-[#1C1C1C] hover:bg-[#1C1C1C] hover:text-white text-[#1C1C1C] text-xs sm:text-[13px] font-semibold inline-flex items-center gap-2 transition-all active:scale-95"
+                  >
+                    <span>Email Our Office</span>
+                    <Mail size={14} strokeWidth={2} />
+                  </a>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+}

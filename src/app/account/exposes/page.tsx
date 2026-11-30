@@ -1,9 +1,10 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { PortalLayout } from "@/components/portal/PortalLayout";
+import { portalApi } from "@/lib/api";
 import {
   FileText,
   Lock,
@@ -11,16 +12,14 @@ import {
   Unlock,
   Search,
   ChevronDown,
-  ArrowRight,
   Download,
-  CheckCircle2,
 } from "lucide-react";
 
 interface ExposeItem {
   id: string;
   ref: string;
   title: string;
-  propertyType: "House" | "Apartment";
+  propertyType: "House" | "Apartment" | string;
   location: string;
   image: string;
   requestedDate: string;
@@ -91,11 +90,64 @@ const EXPOSES_DATA: ExposeItem[] = [
 ];
 
 export default function MyPropertyExposesPage() {
+  const [exposes, setExposes] = useState<ExposeItem[]>([]);
+  const [metrics, setMetrics] = useState({ total: 0, awaiting_signature: 0, available: 0 });
   const [filter, setFilter] = useState<"all" | "locked" | "signature_pending" | "available">("all");
   const [search, setSearch] = useState("");
   const [sort, setSort] = useState("Newest First");
 
-  const filtered = EXPOSES_DATA.filter((item) => {
+  const loadExposes = () => {
+    portalApi
+      .getMyExposes()
+      .then((res) => {
+        if (Array.isArray(res?.data)) {
+          setExposes(res.data);
+          if (res.metrics) setMetrics(res.metrics);
+        }
+      })
+      .catch(() => {});
+  };
+
+  useEffect(() => {
+    loadExposes();
+  }, []);
+
+  const handleSignAgreement = async (id: string) => {
+    try {
+      await portalApi.signExposeAgreement(id);
+      loadExposes();
+    } catch {
+      setExposes((prev) =>
+        prev.map((item) => (item.id === id ? { ...item, status: "signature_pending" } : item))
+      );
+    }
+  };
+
+  const handleDownloadExpose = async (item: ExposeItem) => {
+    try {
+      const token = typeof window !== "undefined" ? localStorage.getItem("nashwan_token") : null;
+      const res = await fetch(portalApi.downloadExposeUrl(item.id), {
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+      });
+      if (!res.ok) return;
+      const blob = await res.blob();
+      const disp = res.headers.get("Content-Disposition") || "";
+      const match = disp.match(/filename="?([^"]+)"?/i);
+      const filename = match ? match[1] : `Expose-${item.ref}.pdf`;
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    } catch {
+      // ignore
+    }
+  };
+
+  const filtered = exposes.filter((item) => {
     if (filter !== "all" && item.status !== filter) return false;
     if (search && !item.title.toLowerCase().includes(search.toLowerCase()) && !item.ref.toLowerCase().includes(search.toLowerCase())) {
       return false;
@@ -133,7 +185,9 @@ export default function MyPropertyExposesPage() {
             </div>
             <div>
               <span className="text-xs font-semibold text-[#8E8B85] block">Total Exposés</span>
-              <span className="text-3xl font-bold text-[#1C1C1C] tracking-tight">06</span>
+              <span className="text-3xl font-bold text-[#1C1C1C] tracking-tight">
+                {String(metrics.total).padStart(2, "0")}
+              </span>
               <span className="text-xs text-[#8E8B85] mt-0.5 block">Properties requested</span>
             </div>
           </div>
@@ -144,7 +198,9 @@ export default function MyPropertyExposesPage() {
             </div>
             <div>
               <span className="text-xs font-semibold text-[#8E8B85] block">Awaiting Signature</span>
-              <span className="text-3xl font-bold text-[#1C1C1C] tracking-tight">02</span>
+              <span className="text-3xl font-bold text-[#1C1C1C] tracking-tight">
+                {String(metrics.awaiting_signature).padStart(2, "0")}
+              </span>
               <span className="text-xs text-[#8E8B85] mt-0.5 block">Signature pending</span>
             </div>
           </div>
@@ -155,7 +211,9 @@ export default function MyPropertyExposesPage() {
             </div>
             <div>
               <span className="text-xs font-semibold text-[#8E8B85] block">Available Exposés</span>
-              <span className="text-3xl font-bold text-[#1C1C1C] tracking-tight">02</span>
+              <span className="text-3xl font-bold text-[#1C1C1C] tracking-tight">
+                {String(metrics.available).padStart(2, "0")}
+              </span>
               <span className="text-xs text-[#8E8B85] mt-0.5 block">Unlocked exposés</span>
             </div>
           </div>
@@ -307,36 +365,34 @@ export default function MyPropertyExposesPage() {
                   {item.status === "locked" && (
                     <button
                       type="button"
-                      onClick={() => alert(`Agreement for ${item.title} will be sent to your email.`)}
+                      onClick={() => handleSignAgreement(item.id)}
                       className="w-full h-11 rounded-full bg-[#D10101] hover:bg-[#B50000] text-white text-xs font-bold transition-all shadow-sm active:scale-95 cursor-pointer flex items-center justify-center"
                     >
                       Review &amp; Sign Agreements
                     </button>
                   )}
                   {item.status === "signature_pending" && (
-                    <button
-                      type="button"
-                      onClick={() => alert(`Signature status for ${item.title}: Waiting for verification.`)}
-                      className="w-full h-11 rounded-full border border-[#1C1C1C] hover:bg-[#F8F7F5] text-[#1C1C1C] text-xs font-semibold transition-all active:scale-95 cursor-pointer flex items-center justify-center"
-                    >
-                      View Signing Status
-                    </button>
+                    <div className="w-full h-11 rounded-full border border-amber-300 bg-amber-50 text-amber-800 text-xs font-semibold flex items-center justify-center gap-1.5">
+                      <Clock size={14} />
+                      <span>Awaiting Office Approval</span>
+                    </div>
                   )}
                   {item.status === "available" && (
                     <>
                       <Link
-                        href="/account/exposes/ready"
+                        href={`/account/exposes/ready?id=${item.id}`}
                         className="w-full h-11 rounded-full bg-[#D10101] hover:bg-[#B50000] text-white text-xs font-bold transition-all shadow-sm active:scale-95 flex items-center justify-center"
                       >
                         View Full Exposé
                       </Link>
-                      <Link
-                        href="/account/exposes/ready"
-                        className="w-full h-11 rounded-full border border-[#E5E3E0] hover:bg-[#F8F7F5] text-[#1C1C1C] text-xs font-semibold transition-all flex items-center justify-center gap-2"
+                      <button
+                        type="button"
+                        onClick={() => handleDownloadExpose(item)}
+                        className="w-full h-11 rounded-full border border-[#E5E3E0] hover:bg-[#F8F7F5] text-[#1C1C1C] text-xs font-semibold transition-all flex items-center justify-center gap-2 cursor-pointer"
                       >
                         <span>Download Exposé</span>
                         <Download size={14} />
-                      </Link>
+                      </button>
                     </>
                   )}
                 </div>

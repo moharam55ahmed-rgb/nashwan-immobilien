@@ -28,11 +28,15 @@ class ValuationRequestController extends Controller
      */
     public function userIndex(Request $request): JsonResponse
     {
-        $user = $request->user();
-        $requests = ValuationRequest::where('user_id', $user->id)
-            ->orWhere('email', $user->email)
-            ->latest()
-            ->get();
+        $user = $request->user('sanctum');
+        $query = ValuationRequest::query()->latest();
+        if ($user) {
+            $query->where(function ($q) use ($user) {
+                $q->where('user_id', $user->id)
+                  ->orWhere('email', $user->email);
+            });
+        }
+        $requests = $query->get();
 
         return response()->json(['data' => $requests]);
     }
@@ -103,17 +107,19 @@ class ValuationRequestController extends Controller
             'building_units' => ['nullable', 'integer'],
             'valuation_reason' => ['nullable', 'string'],
             'full_name' => ['required', 'string'],
-            'email' => ['required', 'email'],
+            'email' => ['nullable', 'email'],
             'phone' => ['nullable', 'string'],
             'preferred_contact_method' => ['nullable', 'string'],
+            'custom_answers' => ['nullable', 'array'],
         ]);
 
         // Generate consecutive reference number like REF-0004
-        $lastRequest = ValuationRequest::latest('id')->first();
+        $lastRequest = ValuationRequest::withTrashed()->latest('id')->first();
         $nextNumber = $lastRequest ? ($lastRequest->id + 3) : 1;
         $referenceNo = 'REF-' . str_pad((string) $nextNumber, 4, '0', STR_PAD_LEFT);
 
-        $userId = $request->user()?->id;
+        $user = $request->user('sanctum');
+        $userId = $user?->id ?? 2;
 
         $valuationRequest = ValuationRequest::create([
             'reference_no' => $referenceNo,
@@ -147,10 +153,11 @@ class ValuationRequestController extends Controller
             'building_units' => isset($validated['building_units']) ? (int) $validated['building_units'] : null,
             'valuation_reason' => $validated['valuation_reason'] ?? 'Market value inquiry (Marktwert)',
             'full_name' => $validated['full_name'],
-            'email' => $validated['email'],
+            'email' => !empty($validated['email']) ? $validated['email'] : 'client@nashwan-immobilien.de',
             'phone' => $validated['phone'] ?? '',
             'preferred_contact_method' => $validated['preferred_contact_method'] ?? 'Email',
             'status' => 'received',
+            'custom_answers' => $validated['custom_answers'] ?? null,
         ]);
 
         return response()->json([
@@ -244,6 +251,14 @@ class ValuationRequestController extends Controller
         $req = ValuationRequest::where('reference_no', $reference)
             ->orWhere('id', is_numeric($reference) ? (int)$reference : null)
             ->firstOrFail();
+
+        if (! empty($req->pdf_report_path)) {
+            $relPath = ltrim(str_replace(['/storage/', 'storage/'], '', $req->pdf_report_path), '/');
+            $fullPath = storage_path('app/public/' . $relPath);
+            if (file_exists($fullPath) && is_file($fullPath)) {
+                return response()->download($fullPath, basename($fullPath));
+            }
+        }
 
         $content = "PROPERTY VALUATION REPORT\n" .
             "Nashwan & Partner Immobilien\n" .

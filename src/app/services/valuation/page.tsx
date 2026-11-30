@@ -29,6 +29,7 @@ import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { PropertyTypeCard } from "@/components/forms/PropertyTypeCard";
 import { FIGMA_PROPERTY_TYPES } from "@/components/forms/propertyTypeData";
+import { useServiceFormConfig, CustomQuestionsBlock } from "@/components/forms/DynamicServiceFields";
 import { formApi } from "@/lib/api";
 
 // Step 2: Property Conditions from Figma
@@ -68,6 +69,8 @@ export default function ValuationPage() {
    */
   const [currentStep, setCurrentStep] = useState<number>(1);
   const [isSubmitted, setIsSubmitted] = useState<boolean>(false);
+  const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const [submissionReference, setSubmissionReference] = useState<string>("REF-0003");
 
   // Form State
@@ -127,6 +130,29 @@ export default function ValuationPage() {
   // Validation errors
   const [errors, setErrors] = useState<{ [key: string]: string }>({});
 
+  // Dynamic service fields & custom admin questions
+  const serviceConfig = useServiceFormConfig("valuation");
+  const [customAnswers, setCustomAnswers] = useState<Record<string, string>>({});
+  const setCustomAnswer = (key: string, value: string) => {
+    setCustomAnswers((prev) => ({ ...prev, [key]: value }));
+    if (errors[`custom_${key}`]) {
+      setErrors((prev) => ({ ...prev, [`custom_${key}`]: "" }));
+    }
+  };
+
+  const fAddress = serviceConfig.getField("address", { label: "Property address (Adresse)", placeholder: "Street, house number, postcode, city", required: true });
+  const fYearBuilt = serviceConfig.getField("year_built", { label: "Year built (Baujahr)", placeholder: "e.g. 1995", required: true });
+  const fLivingArea = serviceConfig.getField("living_area", { label: "Living area (Wohnfläche)", placeholder: "Area in m²", required: true });
+  const fPlotArea = serviceConfig.getField("plot_area", { label: "Plot area (Grundstücksfläche)", placeholder: "Area in m²", required: false });
+  const fRooms = serviceConfig.getField("rooms", { label: "Rooms (Zimmer)", placeholder: "e.g. 5", required: true });
+  const fBathrooms = serviceConfig.getField("bathrooms", { label: "Bathrooms (Bäder)", placeholder: "e.g. 2", required: true });
+  const fFloors = serviceConfig.getField("floors", { label: "Floors (Etagen)", placeholder: "e.g. 2", required: true });
+  const fCondition = serviceConfig.getField("condition", { label: "Overall condition (Zustand)", placeholder: "Select condition", required: true, options: PROPERTY_CONDITIONS.slice(1) });
+  const fRoof = serviceConfig.getField("roof_status", { label: "Roof (Dach)", placeholder: "Last renovation / status", required: false });
+  const fWindows = serviceConfig.getField("windows_status", { label: "Windows (Fenster)", placeholder: "Last renovation / status", required: false });
+  const fHeating = serviceConfig.getField("heating_status", { label: "Heating (Heizung)", placeholder: "Last renovation / status", required: false });
+  const fEnergy = serviceConfig.getField("energy_certificate_info", { label: "Energy certificate information (Energieausweis)", placeholder: "e.g. certificate type and energy class", helperText: "You can upload the certificate itself in step 4.", required: false });
+
   // File input refs
   const photoInputRef = useRef<HTMLInputElement>(null);
   const floorPlanInputRef = useRef<HTMLInputElement>(null);
@@ -160,21 +186,25 @@ export default function ValuationPage() {
 
   // Validation: Step 2
   const validateStep2 = () => {
-    const errs: { [key: string]: string } = {};
-    if (!address.trim()) errs.address = "Property address is required";
-    if (!yearBuilt.trim()) errs.yearBuilt = "Year built is required";
-    if (!livingArea.trim()) errs.livingArea = "Living area is required";
-    if (!rooms.trim()) errs.rooms = "Rooms count is required";
-    if (!bathrooms.trim()) errs.bathrooms = "Bathrooms count is required";
-    if (!floors.trim()) errs.floors = "Floors count is required";
-    if (!condition || condition === "Select condition") errs.condition = "Please select property condition";
+    const errs: { [key: string]: string } = {
+      ...serviceConfig.validateCustomStep(2, customAnswers),
+    };
+    if (fAddress.visible && fAddress.required && !address.trim()) errs.address = `${fAddress.label} is required`;
+    if (fYearBuilt.visible && fYearBuilt.required && !yearBuilt.trim()) errs.yearBuilt = `${fYearBuilt.label} is required`;
+    if (fLivingArea.visible && fLivingArea.required && !livingArea.trim()) errs.livingArea = `${fLivingArea.label} is required`;
+    if (fRooms.visible && fRooms.required && !rooms.trim()) errs.rooms = `${fRooms.label} is required`;
+    if (fBathrooms.visible && fBathrooms.required && !bathrooms.trim()) errs.bathrooms = `${fBathrooms.label} is required`;
+    if (fFloors.visible && fFloors.required && !floors.trim()) errs.floors = `${fFloors.label} is required`;
+    if (fCondition.visible && fCondition.required && (!condition || condition === "Select condition")) errs.condition = `Please select ${fCondition.label}`;
     setErrors(errs);
     return Object.keys(errs).length === 0;
   };
 
   // Validation: Step 3
   const validateStep3 = () => {
-    const errs: { [key: string]: string } = {};
+    const errs: { [key: string]: string } = {
+      ...serviceConfig.validateCustomStep(3, customAnswers),
+    };
     if (usage === "Rented (Vermietung)") {
       if (!rentalIncome.trim()) errs.rentalIncome = "Rental income is required when rented";
       if (!vacancy.trim()) errs.vacancy = "Vacancy information is required when rented";
@@ -186,7 +216,9 @@ export default function ValuationPage() {
 
   // Validation: Step 4
   const validateStep4 = () => {
-    const errs: { [key: string]: string } = {};
+    const errs: { [key: string]: string } = {
+      ...serviceConfig.validateCustomStep(4, customAnswers),
+    };
     if (!fullName.trim()) errs.fullName = "Full name is required";
     if (preferredContactMethod === "Email") {
       if (!email.trim()) {
@@ -222,48 +254,56 @@ export default function ValuationPage() {
         window.scrollTo({ top: 120, behavior: "smooth" });
       }
     } else if (currentStep === 5) {
-      // Transition to confirmation screen with live API submission
-      formApi.submitValuation({
-        property_type: selectedTypeObj.label,
-        address,
-        year_built: parseInt(yearBuilt) || 2000,
-        living_area: parseFloat(livingArea) || 120,
-        plot_area: plotArea ? parseFloat(plotArea) : null,
-        rooms: parseFloat(rooms) || 3,
-        bathrooms: parseInt(bathrooms) || 1,
-        floors: parseInt(floors) || 1,
-        has_basement: hasBasement === "Yes",
-        has_garage: hasGarage === "Yes",
-        has_balcony: hasBalcony === "Yes",
-        condition,
-        roof_status: roofStatus || null,
-        windows_status: windowsStatus || null,
-        heating_status: heatingStatus || null,
-        energy_certificate_info: energyCertificateInfo || null,
-        usage,
-        rental_income: rentalIncome || null,
-        vacancy: vacancy || null,
-        rental_contracts: rentalContracts || null,
-        considering_selling: consideringSelling === "Yes",
-        selling_timeframe: sellingTimeframe,
-        monthly_hausgeld: monthlyHausgeld ? parseFloat(monthlyHausgeld) : null,
-        maintenance_reserve: maintenanceReserve ? parseFloat(maintenanceReserve) : null,
-        building_units: buildingUnits ? parseInt(buildingUnits) : null,
-        valuation_reason: valuationReason,
-        full_name: fullName,
-        email,
-        phone,
-        preferred_contact_method: preferredContactMethod,
-      }).then((res) => {
-        if (res && res.reference_no) {
-          setSubmissionReference(res.reference_no);
-        }
-      }).catch((err) => {
-        console.warn("Valuation submission fallback:", err);
-      }).finally(() => {
-        setIsSubmitted(true);
-        window.scrollTo({ top: 120, behavior: "smooth" });
-      });
+      // Live API submission (shows real error if backend rejects/unreachable)
+      setSubmitError(null);
+      setIsSubmitting(true);
+      formApi
+        .submitValuation({
+          property_type: selectedTypeObj.label,
+          address,
+          year_built: parseInt(yearBuilt) || 2000,
+          living_area: parseFloat(livingArea) || 120,
+          plot_area: plotArea ? parseFloat(plotArea) : null,
+          rooms: parseFloat(rooms) || 3,
+          bathrooms: parseInt(bathrooms) || 1,
+          floors: parseInt(floors) || 1,
+          has_basement: hasBasement === "Yes",
+          has_garage: hasGarage === "Yes",
+          has_balcony: hasBalcony === "Yes",
+          condition,
+          roof_status: roofStatus || null,
+          windows_status: windowsStatus || null,
+          heating_status: heatingStatus || null,
+          energy_certificate_info: energyCertificateInfo || null,
+          usage,
+          rental_income: rentalIncome || null,
+          vacancy: vacancy || null,
+          rental_contracts: rentalContracts || null,
+          considering_selling: consideringSelling === "Yes",
+          selling_timeframe: sellingTimeframe,
+          monthly_hausgeld: monthlyHausgeld ? parseFloat(monthlyHausgeld) : null,
+          maintenance_reserve: maintenanceReserve ? parseFloat(maintenanceReserve) : null,
+          building_units: buildingUnits ? parseInt(buildingUnits) : null,
+          valuation_reason: valuationReason,
+          full_name: fullName,
+          email: email || "",
+          phone: phone || "",
+          preferred_contact_method: preferredContactMethod,
+          custom_answers: serviceConfig.buildCustomPayload(customAnswers),
+        })
+        .then((res) => {
+          if (res && res.reference_no) {
+            setSubmissionReference(res.reference_no);
+          }
+          setIsSubmitted(true);
+          window.scrollTo({ top: 120, behavior: "smooth" });
+        })
+        .catch((err: any) => {
+          setSubmitError(err?.message || "Could not submit your valuation request. Please try again.");
+        })
+        .finally(() => {
+          setIsSubmitting(false);
+        });
     }
   };
 
@@ -431,18 +471,13 @@ export default function ValuationPage() {
 
               {/* Action Buttons */}
               <div className="pt-2 flex flex-col sm:flex-row items-center gap-3.5">
-                <button
-                  type="button"
-                  onClick={() =>
-                    alert(
-                      "Frontend Prototype: In production with backend integration, this navigates to your client portal at '/account/requests'."
-                    )
-                  }
+                <Link
+                  href="/account/valuation-requests"
                   className="w-full sm:w-auto h-[52px] px-8 rounded-full bg-[#D10101] hover:bg-[#B50000] text-white text-sm font-bold flex items-center justify-center gap-2.5 shadow-sm transition-all cursor-pointer"
                 >
                   <span>View My Request</span>
                   <ArrowRight size={16} />
-                </button>
+                </Link>
                 <Link
                   href="/"
                   className="w-full sm:w-auto h-[52px] px-8 rounded-full bg-white hover:bg-[#F8F7F5] border border-[#1C1C1C] text-[#1C1C1C] text-sm font-semibold flex items-center justify-center transition-colors cursor-pointer"
@@ -516,95 +551,103 @@ export default function ValuationPage() {
                       </h3>
 
                       {/* Property Address */}
-                      <div className="space-y-2">
-                        <label className="text-sm font-medium text-[#1C1C1C] flex items-center gap-1.5">
-                          <span>Property address (Adresse) *</span>
-                        </label>
-                        <div className="relative">
-                          <MapPin
-                            size={16}
-                            className="absolute left-4 top-1/2 -translate-y-1/2 text-[#8E8B85]"
-                          />
-                          <input
-                            type="text"
-                            value={address}
-                            onChange={(e) => {
-                              setAddress(e.target.value);
-                              if (errors.address) setErrors((prev) => ({ ...prev, address: "" }));
-                            }}
-                            placeholder="Street, house number, postcode, city"
-                            className={`w-full h-12 pl-11 pr-4 rounded-xl border bg-white text-sm text-[#1C1C1C] placeholder:text-[#8E8B85] focus:outline-none transition-colors ${
-                              errors.address
-                                ? "border-[#D10101] bg-[#FFF1F1]"
-                                : "border-[#E5E3E0] focus:border-[#D10101]"
-                            }`}
-                          />
+                      {fAddress.visible && (
+                        <div className="space-y-2">
+                          <label className="text-sm font-medium text-[#1C1C1C] flex items-center gap-1.5">
+                            <span>{fAddress.labelWithStar}</span>
+                          </label>
+                          <div className="relative">
+                            <MapPin
+                              size={16}
+                              className="absolute left-4 top-1/2 -translate-y-1/2 text-[#8E8B85]"
+                            />
+                            <input
+                              type="text"
+                              value={address}
+                              onChange={(e) => {
+                                setAddress(e.target.value);
+                                if (errors.address) setErrors((prev) => ({ ...prev, address: "" }));
+                              }}
+                              placeholder={fAddress.placeholder}
+                              className={`w-full h-12 pl-11 pr-4 rounded-xl border bg-white text-sm text-[#1C1C1C] placeholder:text-[#8E8B85] focus:outline-none transition-colors ${
+                                errors.address
+                                  ? "border-[#D10101] bg-[#FFF1F1]"
+                                  : "border-[#E5E3E0] focus:border-[#D10101]"
+                              }`}
+                            />
+                          </div>
+                          {errors.address && (
+                            <p className="text-xs text-[#D10101] font-medium">{errors.address}</p>
+                          )}
                         </div>
-                        {errors.address && (
-                          <p className="text-xs text-[#D10101] font-medium">{errors.address}</p>
-                        )}
-                      </div>
+                      )}
 
                       {/* Year built, Living area, Plot area in 3 columns */}
                       <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
-                        <div className="space-y-2">
-                          <label className="text-sm font-medium text-[#1C1C1C] block">
-                            Year built (Baujahr) *
-                          </label>
-                          <input
-                            type="text"
-                            value={yearBuilt}
-                            onChange={(e) => {
-                              setYearBuilt(e.target.value);
-                              if (errors.yearBuilt) setErrors((prev) => ({ ...prev, yearBuilt: "" }));
-                            }}
-                            placeholder="e.g. 1995"
-                            className={`w-full h-12 px-4 rounded-xl border bg-white text-sm text-[#1C1C1C] placeholder:text-[#8E8B85] focus:outline-none transition-colors ${
-                              errors.yearBuilt
-                                ? "border-[#D10101] bg-[#FFF1F1]"
-                                : "border-[#E5E3E0] focus:border-[#D10101]"
-                            }`}
-                          />
-                          {errors.yearBuilt && (
-                            <p className="text-xs text-[#D10101] font-medium">{errors.yearBuilt}</p>
-                          )}
-                        </div>
+                        {fYearBuilt.visible && (
+                          <div className="space-y-2">
+                            <label className="text-sm font-medium text-[#1C1C1C] block">
+                              {fYearBuilt.labelWithStar}
+                            </label>
+                            <input
+                              type="text"
+                              value={yearBuilt}
+                              onChange={(e) => {
+                                setYearBuilt(e.target.value);
+                                if (errors.yearBuilt) setErrors((prev) => ({ ...prev, yearBuilt: "" }));
+                              }}
+                              placeholder={fYearBuilt.placeholder}
+                              className={`w-full h-12 px-4 rounded-xl border bg-white text-sm text-[#1C1C1C] placeholder:text-[#8E8B85] focus:outline-none transition-colors ${
+                                errors.yearBuilt
+                                  ? "border-[#D10101] bg-[#FFF1F1]"
+                                  : "border-[#E5E3E0] focus:border-[#D10101]"
+                              }`}
+                            />
+                            {errors.yearBuilt && (
+                              <p className="text-xs text-[#D10101] font-medium">{errors.yearBuilt}</p>
+                            )}
+                          </div>
+                        )}
 
-                        <div className="space-y-2">
-                          <label className="text-sm font-medium text-[#1C1C1C] block">
-                            Living area (Wohnfläche) *
-                          </label>
-                          <input
-                            type="text"
-                            value={livingArea}
-                            onChange={(e) => {
-                              setLivingArea(e.target.value);
-                              if (errors.livingArea) setErrors((prev) => ({ ...prev, livingArea: "" }));
-                            }}
-                            placeholder="Area in m²"
-                            className={`w-full h-12 px-4 rounded-xl border bg-white text-sm text-[#1C1C1C] placeholder:text-[#8E8B85] focus:outline-none transition-colors ${
-                              errors.livingArea
-                                ? "border-[#D10101] bg-[#FFF1F1]"
-                                : "border-[#E5E3E0] focus:border-[#D10101]"
-                            }`}
-                          />
-                          {errors.livingArea && (
-                            <p className="text-xs text-[#D10101] font-medium">{errors.livingArea}</p>
-                          )}
-                        </div>
+                        {fLivingArea.visible && (
+                          <div className="space-y-2">
+                            <label className="text-sm font-medium text-[#1C1C1C] block">
+                              {fLivingArea.labelWithStar}
+                            </label>
+                            <input
+                              type="text"
+                              value={livingArea}
+                              onChange={(e) => {
+                                setLivingArea(e.target.value);
+                                if (errors.livingArea) setErrors((prev) => ({ ...prev, livingArea: "" }));
+                              }}
+                              placeholder={fLivingArea.placeholder}
+                              className={`w-full h-12 px-4 rounded-xl border bg-white text-sm text-[#1C1C1C] placeholder:text-[#8E8B85] focus:outline-none transition-colors ${
+                                errors.livingArea
+                                  ? "border-[#D10101] bg-[#FFF1F1]"
+                                  : "border-[#E5E3E0] focus:border-[#D10101]"
+                              }`}
+                            />
+                            {errors.livingArea && (
+                              <p className="text-xs text-[#D10101] font-medium">{errors.livingArea}</p>
+                            )}
+                          </div>
+                        )}
 
-                        <div className="space-y-2">
-                          <label className="text-sm font-medium text-[#1C1C1C] block">
-                            Plot area (Grundstücksfläche) *
-                          </label>
-                          <input
-                            type="text"
-                            value={plotArea}
-                            onChange={(e) => setPlotArea(e.target.value)}
-                            placeholder="Area in m²"
-                            className="w-full h-12 px-4 rounded-xl border border-[#E5E3E0] bg-white text-sm text-[#1C1C1C] placeholder:text-[#8E8B85] focus:outline-none focus:border-[#D10101] transition-colors"
-                          />
-                        </div>
+                        {fPlotArea.visible && (
+                          <div className="space-y-2">
+                            <label className="text-sm font-medium text-[#1C1C1C] block">
+                              {fPlotArea.labelWithStar}
+                            </label>
+                            <input
+                              type="text"
+                              value={plotArea}
+                              onChange={(e) => setPlotArea(e.target.value)}
+                              placeholder={fPlotArea.placeholder}
+                              className="w-full h-12 px-4 rounded-xl border border-[#E5E3E0] bg-white text-sm text-[#1C1C1C] placeholder:text-[#8E8B85] focus:outline-none focus:border-[#D10101] transition-colors"
+                            />
+                          </div>
+                        )}
                       </div>
                     </div>
 
@@ -619,74 +662,80 @@ export default function ValuationPage() {
 
                       {/* Rooms, Bathrooms, Floors in 3 columns */}
                       <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
-                        <div className="space-y-2">
-                          <label className="text-sm font-medium text-[#1C1C1C] block">
-                            Rooms (Zimmer) *
-                          </label>
-                          <input
-                            type="text"
-                            value={rooms}
-                            onChange={(e) => {
-                              setRooms(e.target.value);
-                              if (errors.rooms) setErrors((prev) => ({ ...prev, rooms: "" }));
-                            }}
-                            placeholder="e.g. 5"
-                            className={`w-full h-12 px-4 rounded-xl border bg-white text-sm text-[#1C1C1C] placeholder:text-[#8E8B85] focus:outline-none transition-colors ${
-                              errors.rooms
-                                ? "border-[#D10101] bg-[#FFF1F1]"
-                                : "border-[#E5E3E0] focus:border-[#D10101]"
-                            }`}
-                          />
-                          {errors.rooms && (
-                            <p className="text-xs text-[#D10101] font-medium">{errors.rooms}</p>
-                          )}
-                        </div>
+                        {fRooms.visible && (
+                          <div className="space-y-2">
+                            <label className="text-sm font-medium text-[#1C1C1C] block">
+                              {fRooms.labelWithStar}
+                            </label>
+                            <input
+                              type="text"
+                              value={rooms}
+                              onChange={(e) => {
+                                setRooms(e.target.value);
+                                if (errors.rooms) setErrors((prev) => ({ ...prev, rooms: "" }));
+                              }}
+                              placeholder={fRooms.placeholder}
+                              className={`w-full h-12 px-4 rounded-xl border bg-white text-sm text-[#1C1C1C] placeholder:text-[#8E8B85] focus:outline-none transition-colors ${
+                                errors.rooms
+                                  ? "border-[#D10101] bg-[#FFF1F1]"
+                                  : "border-[#E5E3E0] focus:border-[#D10101]"
+                              }`}
+                            />
+                            {errors.rooms && (
+                              <p className="text-xs text-[#D10101] font-medium">{errors.rooms}</p>
+                            )}
+                          </div>
+                        )}
 
-                        <div className="space-y-2">
-                          <label className="text-sm font-medium text-[#1C1C1C] block">
-                            Bathrooms (Bäder) *
-                          </label>
-                          <input
-                            type="text"
-                            value={bathrooms}
-                            onChange={(e) => {
-                              setBathrooms(e.target.value);
-                              if (errors.bathrooms) setErrors((prev) => ({ ...prev, bathrooms: "" }));
-                            }}
-                            placeholder="e.g. 2"
-                            className={`w-full h-12 px-4 rounded-xl border bg-white text-sm text-[#1C1C1C] placeholder:text-[#8E8B85] focus:outline-none transition-colors ${
-                              errors.bathrooms
-                                ? "border-[#D10101] bg-[#FFF1F1]"
-                                : "border-[#E5E3E0] focus:border-[#D10101]"
-                            }`}
-                          />
-                          {errors.bathrooms && (
-                            <p className="text-xs text-[#D10101] font-medium">{errors.bathrooms}</p>
-                          )}
-                        </div>
+                        {fBathrooms.visible && (
+                          <div className="space-y-2">
+                            <label className="text-sm font-medium text-[#1C1C1C] block">
+                              {fBathrooms.labelWithStar}
+                            </label>
+                            <input
+                              type="text"
+                              value={bathrooms}
+                              onChange={(e) => {
+                                setBathrooms(e.target.value);
+                                if (errors.bathrooms) setErrors((prev) => ({ ...prev, bathrooms: "" }));
+                              }}
+                              placeholder={fBathrooms.placeholder}
+                              className={`w-full h-12 px-4 rounded-xl border bg-white text-sm text-[#1C1C1C] placeholder:text-[#8E8B85] focus:outline-none transition-colors ${
+                                errors.bathrooms
+                                  ? "border-[#D10101] bg-[#FFF1F1]"
+                                  : "border-[#E5E3E0] focus:border-[#D10101]"
+                              }`}
+                            />
+                            {errors.bathrooms && (
+                              <p className="text-xs text-[#D10101] font-medium">{errors.bathrooms}</p>
+                            )}
+                          </div>
+                        )}
 
-                        <div className="space-y-2">
-                          <label className="text-sm font-medium text-[#1C1C1C] block">
-                            Floors (Etagen) *
-                          </label>
-                          <input
-                            type="text"
-                            value={floors}
-                            onChange={(e) => {
-                              setFloors(e.target.value);
-                              if (errors.floors) setErrors((prev) => ({ ...prev, floors: "" }));
-                            }}
-                            placeholder="e.g. 2"
-                            className={`w-full h-12 px-4 rounded-xl border bg-white text-sm text-[#1C1C1C] placeholder:text-[#8E8B85] focus:outline-none transition-colors ${
-                              errors.floors
-                                ? "border-[#D10101] bg-[#FFF1F1]"
-                                : "border-[#E5E3E0] focus:border-[#D10101]"
-                            }`}
-                          />
-                          {errors.floors && (
-                            <p className="text-xs text-[#D10101] font-medium">{errors.floors}</p>
-                          )}
-                        </div>
+                        {fFloors.visible && (
+                          <div className="space-y-2">
+                            <label className="text-sm font-medium text-[#1C1C1C] block">
+                              {fFloors.labelWithStar}
+                            </label>
+                            <input
+                              type="text"
+                              value={floors}
+                              onChange={(e) => {
+                                setFloors(e.target.value);
+                                if (errors.floors) setErrors((prev) => ({ ...prev, floors: "" }));
+                              }}
+                              placeholder={fFloors.placeholder}
+                              className={`w-full h-12 px-4 rounded-xl border bg-white text-sm text-[#1C1C1C] placeholder:text-[#8E8B85] focus:outline-none transition-colors ${
+                                errors.floors
+                                  ? "border-[#D10101] bg-[#FFF1F1]"
+                                  : "border-[#E5E3E0] focus:border-[#D10101]"
+                              }`}
+                            />
+                            {errors.floors && (
+                              <p className="text-xs text-[#D10101] font-medium">{errors.floors}</p>
+                            )}
+                          </div>
+                        )}
                       </div>
 
                       {/* Stacked Yes/No Toggle Rows with Subtle Horizontal Dividers */}
@@ -798,7 +847,7 @@ export default function ValuationPage() {
                       {/* Overall condition */}
                       <div className="space-y-2">
                         <label className="text-sm font-medium text-[#1C1C1C] block">
-                          Overall condition (Zustand) *
+                          {fCondition.labelWithStar}
                         </label>
                         <select
                           value={condition}
@@ -812,8 +861,11 @@ export default function ValuationPage() {
                               : "border-[#E5E3E0] focus:border-[#D10101]"
                           }`}
                         >
-                          {PROPERTY_CONDITIONS.map((cond, idx) => (
-                            <option key={idx} value={cond} disabled={idx === 0}>
+                          <option value="Select condition" disabled>
+                            {fCondition.placeholder || "Select condition"}
+                          </option>
+                          {fCondition.options.map((cond, idx) => (
+                            <option key={idx} value={cond}>
                               {cond}
                             </option>
                           ))}
@@ -830,34 +882,34 @@ export default function ValuationPage() {
                         </label>
                         <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
                           <div className="space-y-1.5">
-                            <label className="text-xs text-[#6E6B68]">Roof (Dach) *</label>
+                            <label className="text-xs text-[#6E6B68]">{fRoof.labelWithStar}</label>
                             <input
                               type="text"
                               value={roofStatus}
                               onChange={(e) => setRoofStatus(e.target.value)}
-                              placeholder="Last renovation / status"
+                              placeholder={fRoof.placeholder}
                               className="w-full h-12 px-4 rounded-xl border border-[#E5E3E0] bg-white text-sm text-[#1C1C1C] placeholder:text-[#8E8B85] focus:outline-none focus:border-[#D10101]"
                             />
                           </div>
 
                           <div className="space-y-1.5">
-                            <label className="text-xs text-[#6E6B68]">Windows (Fenster) *</label>
+                            <label className="text-xs text-[#6E6B68]">{fWindows.labelWithStar}</label>
                             <input
                               type="text"
                               value={windowsStatus}
                               onChange={(e) => setWindowsStatus(e.target.value)}
-                              placeholder="Last renovation / status"
+                              placeholder={fWindows.placeholder}
                               className="w-full h-12 px-4 rounded-xl border border-[#E5E3E0] bg-white text-sm text-[#1C1C1C] placeholder:text-[#8E8B85] focus:outline-none focus:border-[#D10101]"
                             />
                           </div>
 
                           <div className="space-y-1.5">
-                            <label className="text-xs text-[#6E6B68]">Heating (Heizung) *</label>
+                            <label className="text-xs text-[#6E6B68]">{fHeating.labelWithStar}</label>
                             <input
                               type="text"
                               value={heatingStatus}
                               onChange={(e) => setHeatingStatus(e.target.value)}
-                              placeholder="Last renovation / status"
+                              placeholder={fHeating.placeholder}
                               className="w-full h-12 px-4 rounded-xl border border-[#E5E3E0] bg-white text-sm text-[#1C1C1C] placeholder:text-[#8E8B85] focus:outline-none focus:border-[#D10101]"
                             />
                           </div>
@@ -867,20 +919,27 @@ export default function ValuationPage() {
                       {/* Energy certificate info */}
                       <div className="space-y-1.5 pt-2">
                         <label className="text-sm font-medium text-[#1C1C1C] block">
-                          Energy certificate information (Energieausweis) *
+                          {fEnergy.labelWithStar}
                         </label>
                         <input
                           type="text"
                           value={energyCertificateInfo}
                           onChange={(e) => setEnergyCertificateInfo(e.target.value)}
-                          placeholder="e.g. certificate type and energy class"
+                          placeholder={fEnergy.placeholder}
                           className="w-full h-12 px-4 rounded-xl border border-[#E5E3E0] bg-white text-sm text-[#1C1C1C] placeholder:text-[#8E8B85] focus:outline-none focus:border-[#D10101]"
                         />
-                        <p className="text-xs text-[#8E8B85]">
-                          You can upload the certificate itself in step 4.
-                        </p>
+                        {fEnergy.helperText && (
+                          <p className="text-xs text-[#8E8B85]">{fEnergy.helperText}</p>
+                        )}
                       </div>
                     </div>
+
+                    <CustomQuestionsBlock
+                      fields={serviceConfig.getCustomFieldsForStep(2)}
+                      values={customAnswers}
+                      errors={errors}
+                      onChange={setCustomAnswer}
+                    />
                   </div>
                 )}
 
@@ -1161,6 +1220,13 @@ export default function ValuationPage() {
                         </div>
                       )}
                     </div>
+
+                    <CustomQuestionsBlock
+                      fields={serviceConfig.getCustomFieldsForStep(3)}
+                      values={customAnswers}
+                      errors={errors}
+                      onChange={setCustomAnswer}
+                    />
                   </div>
                 )}
 
@@ -1513,6 +1579,13 @@ export default function ValuationPage() {
                         </div>
                       )}
                     </div>
+
+                    <CustomQuestionsBlock
+                      fields={serviceConfig.getCustomFieldsForStep(4)}
+                      values={customAnswers}
+                      errors={errors}
+                      onChange={setCustomAnswer}
+                    />
                   </div>
                 )}
 
@@ -1774,6 +1847,32 @@ export default function ValuationPage() {
                         </div>
                       </div>
                     </div>
+
+                    {serviceConfig.getAllVisibleCustomFields().some((cf) => (customAnswers[cf.field_key] ?? "").trim() !== "") && (
+                      <div className="bg-white rounded-[24px] p-6 sm:p-7 border border-[#E5E3E0] shadow-sm space-y-4">
+                        <div className="flex items-center justify-between pb-3 border-b border-[#E5E3E0]">
+                          <h4 className="font-semibold text-lg text-[#1C1C1C]">Additional Questions</h4>
+                        </div>
+                        <div className="divide-y divide-[#E5E3E0] text-sm">
+                          {serviceConfig.getAllVisibleCustomFields().map((cf) => {
+                            const ans = (customAnswers[cf.field_key] ?? "").trim();
+                            if (!ans) return null;
+                            return (
+                              <div key={cf.field_key} className="py-2.5 flex items-center justify-between gap-4">
+                                <span className="text-[#8E8B85]">{cf.label}</span>
+                                <span className="font-semibold text-[#1C1C1C] text-right">{ans}</span>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {submitError && (
+                  <div className="p-4 rounded-xl bg-[#FFF1F1] border border-[#D10101]/30 text-xs text-[#D10101] font-semibold">
+                    {submitError}
                   </div>
                 )}
 
@@ -1795,10 +1894,11 @@ export default function ValuationPage() {
 
                     <button
                       type="button"
+                      disabled={isSubmitting}
                       onClick={handleContinue}
-                      className="h-12 px-8 rounded-full bg-[#D10101] hover:bg-[#B50000] text-white text-sm font-semibold flex items-center justify-center gap-2 shadow-sm transition-all active:scale-98 cursor-pointer ml-auto"
+                      className="h-12 px-8 rounded-full bg-[#D10101] hover:bg-[#B50000] disabled:opacity-60 text-white text-sm font-semibold flex items-center justify-center gap-2 shadow-sm transition-all active:scale-98 cursor-pointer ml-auto"
                     >
-                      <span>{currentStep === 5 ? "Submit Valuation Request" : "Continue"}</span>
+                      <span>{isSubmitting ? "Submitting..." : currentStep === 5 ? "Submit Valuation Request" : "Continue"}</span>
                       <ArrowRight size={16} />
                     </button>
                   </div>

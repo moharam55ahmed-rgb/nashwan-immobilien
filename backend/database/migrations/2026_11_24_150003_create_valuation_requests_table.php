@@ -52,6 +52,7 @@ return new class extends Migration
             $table->text('admin_notes')->nullable();
             $table->string('pdf_report_path')->nullable();
             $table->timestamps();
+            $table->softDeletes();
         });
     }
 

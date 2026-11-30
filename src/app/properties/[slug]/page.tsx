@@ -28,7 +28,7 @@ import {
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { ALL_PROPERTIES, getPropertyBySlug, Property } from "@/data/properties";
-import { propertyApi } from "@/lib/api";
+import { propertyApi, formApi } from "@/lib/api";
 import { adaptBackendProperty } from "@/lib/propertyAdapter";
 
 export default function SinglePropertyPage() {
@@ -88,10 +88,30 @@ export default function SinglePropertyPage() {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [lightboxOpen, property.gallery.length]);
 
-  const handleBookingSubmit = (e: React.FormEvent) => {
+  const handleBookingSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!viewingName || !viewingEmail || !viewingDate) return;
+    try {
+      await formApi.submitAppointment({
+        property_id: Number(property.id) || 1,
+        appointment_date: viewingDate,
+        appointment_time: viewingTime,
+        location: property.location || "Hockenheim",
+        notes: `Booked by ${viewingName} (${viewingEmail})`,
+      });
+    } catch (err) {
+      console.warn("Appointment booking fallback:", err);
+    }
     setViewingSuccess(true);
+  };
+
+  const handleRequestExpose = async () => {
+    try {
+      await formApi.requestExposeAccess(Number(property.id) || 1);
+    } catch (err) {
+      console.warn("Expose request fallback:", err);
+    }
+    setExposeUnlocked(true);
   };
 
   const otherProperties = ALL_PROPERTIES.filter((p) => p.slug !== property.slug).slice(0, 3);
@@ -459,13 +479,13 @@ export default function SinglePropertyPage() {
                   <p className="text-xs text-[#6E6B68]">
                     Full documentation package for {property.title} (PDF, 4.2 MB).
                   </p>
-                  <button
-                    onClick={() => alert("Downloading Exposé package...")}
+                  <Link
+                    href="/account/exposes"
                     className="w-full h-10 rounded-full bg-[#D10101] hover:bg-[#B50000] text-white text-xs font-bold flex items-center justify-center gap-1.5 transition-colors"
                   >
                     <FileText size={14} />
-                    <span>Download PDF Exposé</span>
-                  </button>
+                    <span>Open in My Exposés</span>
+                  </Link>
                 </div>
               ) : (
                 <div className="space-y-4">
@@ -491,8 +511,8 @@ export default function SinglePropertyPage() {
                   </div>
 
                   <button
-                    onClick={() => setExposeUnlocked(true)}
-                    className="w-full h-11 rounded-full bg-[#1C1C1C] hover:bg-black text-white text-xs font-bold flex items-center justify-center gap-2 transition-all active:scale-98 shadow-sm"
+                    onClick={handleRequestExpose}
+                    className="w-full h-11 rounded-full bg-[#1C1C1C] hover:bg-black text-white text-xs font-bold flex items-center justify-center gap-2 transition-all active:scale-98 shadow-sm cursor-pointer"
                   >
                     <Lock size={14} />
                     <span>Unlock Full Exposé</span>

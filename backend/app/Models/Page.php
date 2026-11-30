@@ -40,6 +40,22 @@ class Page extends Model
         return $this->belongsTo(Page::class, 'parent_id');
     }
 
+    protected static function booted(): void
+    {
+        static::saved(function (Page $page) {
+            if (! $page->wasChanged('title')) {
+                return;
+            }
+            $firstSection = $page->sections()->orderBy('sort_order')->first();
+            if ($firstSection && is_array($firstSection->content)) {
+                $content = $firstSection->content;
+                $content['headline'] = $page->title;
+                $firstSection->content = $content;
+                $firstSection->saveQuietly();
+            }
+        });
+    }
+
     public function children()
     {
         return $this->hasMany(Page::class, 'parent_id')->orderBy('sort_order');

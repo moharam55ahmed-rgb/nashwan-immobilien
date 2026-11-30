@@ -1,10 +1,11 @@
 "use client";
 
-import React from "react";
+import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useParams } from "next/navigation";
 import { PortalLayout } from "@/components/portal/PortalLayout";
+import { fetchApi } from "@/lib/api";
 import {
   ArrowLeft,
   Calendar,
@@ -18,7 +19,33 @@ import {
 
 export default function AppointmentDetailPage() {
   const params = useParams();
-  const id = params?.id || "BK-0000";
+  const id = (params?.id as string) || "BK-0001";
+  const [record, setRecord] = useState<any>(null);
+
+  useEffect(() => {
+    fetchApi<{ data: any }>(`/appointments/${id}`)
+      .then((res) => {
+        if (res?.data) setRecord(res.data);
+      })
+      .catch(() => {});
+  }, [id]);
+
+  const prop = record?.property;
+  const propTitle = prop?.title || "Property Title";
+  const propRef = prop?.id ? `REF-${String(prop.id).padStart(4, "0")}` : "REF-0001";
+  const propSlug = prop?.slug ? `/properties/${prop.slug}` : "/properties";
+  const location = record?.location || (prop ? `${prop.city}, ${prop.region || "Rhein-Neckar-Kreis"}` : "Hockenheim, Rhein-Neckar-Kreis");
+  const dateStr = record?.appointment_date
+    ? new Date(record.appointment_date).toLocaleDateString("de-DE")
+    : "05.12.2026";
+  const timeStr = record?.appointment_time || "14:00";
+  const typeStr = record?.appointment_type || "Property Viewing";
+  const statusStr = record?.status
+    ? record.status.replace(/_/g, " ")
+    : "Upcoming";
+  const notesStr =
+    record?.notes ||
+    "Our agent will meet you directly at the property entrance 5 minutes prior to the scheduled viewing time.";
 
   return (
     <PortalLayout activeTab="appointments">
@@ -45,15 +72,12 @@ export default function AppointmentDetailPage() {
             <div className="flex items-center gap-2 text-xs flex-wrap">
               <span className="font-bold text-[#1C1C1C]">{id}</span>
               <span>·</span>
-              <span className="flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-neutral-100 text-[#1C1C1C] font-semibold">
+              <span className="flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-neutral-100 text-[#1C1C1C] font-semibold capitalize">
                 <span className="w-1.5 h-1.5 rounded-full bg-[#16A34A]" />
-                <span>Upcoming</span>
-              </span>
-              <span className="px-2.5 py-0.5 rounded border border-dashed border-[#8E8B85]/40 text-[#8E8B85] font-mono text-[11px]">
-                Proposed status
+                <span>{statusStr}</span>
               </span>
               <span>·</span>
-              <span className="text-neutral-600 font-medium">Property Viewing</span>
+              <span className="text-neutral-600 font-medium">{typeStr}</span>
             </div>
           </div>
 
@@ -74,9 +98,6 @@ export default function AppointmentDetailPage() {
               Appointment details are read-only. The date, time and location cannot be changed in the Client Portal.
             </p>
           </div>
-          <span className="hidden sm:inline-block text-[11px] text-[#8E8B85] px-2.5 py-0.5 rounded border border-dashed border-[#8E8B85]/40 font-mono shrink-0">
-            Sample data — fictional values for layout only
-          </span>
         </div>
 
         {/* Two-Column Grid: Left Info + Right Cards */}
@@ -93,21 +114,21 @@ export default function AppointmentDetailPage() {
                 <div className="relative w-full sm:w-48 h-32 rounded-xl overflow-hidden bg-neutral-100 shrink-0">
                   <Image
                     src="/images/hero-main.png"
-                    alt="Property Title"
+                    alt={propTitle}
                     fill
                     className="object-cover"
                   />
                 </div>
 
                 <div className="space-y-1.5 flex-1">
-                  <h3 className="text-lg font-bold text-[#1C1C1C]">Property Title</h3>
-                  <span className="text-xs text-[#8E8B85] block">Reference REF-0000</span>
+                  <h3 className="text-lg font-bold text-[#1C1C1C]">{propTitle}</h3>
+                  <span className="text-xs text-[#8E8B85] block">Reference {propRef}</span>
                   <div className="flex items-center gap-1.5 text-xs text-[#8E8B85] pt-1">
                     <MapPin size={13} />
-                    <span>Location placeholder, Rhein-Neckar-Kreis</span>
+                    <span>{location}</span>
                   </div>
                   <Link
-                    href="/properties"
+                    href={propSlug}
                     className="inline-flex items-center gap-1 text-xs font-bold text-[#D10101] hover:text-[#B50000] pt-2"
                   >
                     <span>View Property Details</span>
@@ -133,25 +154,25 @@ export default function AppointmentDetailPage() {
                 </div>
                 <div className="py-3 flex justify-between">
                   <span className="text-[#8E8B85]">Date</span>
-                  <span className="font-medium text-[#1C1C1C]">DD.MM.YYYY</span>
+                  <span className="font-medium text-[#1C1C1C]">{dateStr}</span>
                 </div>
                 <div className="py-3 flex justify-between">
                   <span className="text-[#8E8B85]">Time</span>
-                  <span className="font-medium text-[#1C1C1C]">00:00</span>
+                  <span className="font-medium text-[#1C1C1C]">{timeStr}</span>
                 </div>
                 <div className="py-3 flex justify-between">
                   <span className="text-[#8E8B85]">Appointment type</span>
-                  <span className="font-medium text-[#1C1C1C]">Property Viewing</span>
+                  <span className="font-medium text-[#1C1C1C]">{typeStr}</span>
                 </div>
                 <div className="py-3 flex justify-between gap-4">
                   <span className="text-[#8E8B85] shrink-0">Meeting location</span>
                   <span className="font-medium text-[#1C1C1C] text-right">
-                    [Confirmed meeting location or property address]
+                    {location}
                   </span>
                 </div>
                 <div className="py-3 flex justify-between">
                   <span className="text-[#8E8B85]">Status</span>
-                  <span className="font-medium text-[#1C1C1C]">Upcoming (proposed status)</span>
+                  <span className="font-medium text-[#1C1C1C] capitalize">{statusStr}</span>
                 </div>
               </div>
             </div>
@@ -164,8 +185,8 @@ export default function AppointmentDetailPage() {
                 </div>
                 <h3 className="text-sm font-bold text-[#1C1C1C]">Notes from Nashwan &amp; Partner</h3>
               </div>
-              <p className="text-xs text-neutral-500 leading-relaxed italic">
-                [Additional instructions or notes, if provided by the company.]
+              <p className="text-xs text-neutral-600 leading-relaxed">
+                {notesStr}
               </p>
             </div>
           </div>
@@ -185,7 +206,7 @@ export default function AppointmentDetailPage() {
                   </div>
                   <div>
                     <span className="text-xs text-[#8E8B85] block">Date</span>
-                    <span className="text-sm font-bold text-[#1C1C1C]">DD.MM.YYYY</span>
+                    <span className="text-sm font-bold text-[#1C1C1C]">{dateStr}</span>
                   </div>
                 </div>
 
@@ -195,13 +216,13 @@ export default function AppointmentDetailPage() {
                   </div>
                   <div>
                     <span className="text-xs text-[#8E8B85] block">Time</span>
-                    <span className="text-sm font-bold text-[#1C1C1C]">00:00</span>
+                    <span className="text-sm font-bold text-[#1C1C1C]">{timeStr}</span>
                   </div>
                 </div>
               </div>
 
               <div className="pt-2 border-t border-neutral-100">
-                <span className="text-xs text-neutral-600 font-medium">⊙ Property Viewing</span>
+                <span className="text-xs text-neutral-600 font-medium">⊙ {typeStr}</span>
               </div>
             </div>
 
