@@ -5,12 +5,13 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ChevronDown, Globe, ArrowRight, Menu, X } from "lucide-react";
 import { Logo } from "@/components/ui/Logo";
+import { useLanguage } from "@/context/LanguageContext";
 
 export function Navbar() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isServicesOpen, setIsServicesOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const [language, setLanguage] = useState<"EN" | "DE">("EN");
+  const { lang, toggleLang, t, isRtl } = useLanguage();
   const [isLoggedIn, setIsLoggedIn] = useState(false);
 
   useEffect(() => {
@@ -79,7 +80,7 @@ export function Navbar() {
                 : "text-[#6E6B68] hover:text-[#1C1C1C]"
             }`}
           >
-            Home
+            {t("nav.home")}
           </Link>
 
           {/* Properties Link */}
@@ -91,7 +92,7 @@ export function Navbar() {
                 : "text-[#6E6B68] hover:text-[#1C1C1C]"
             }`}
           >
-            Properties
+            {t("nav.properties")}
           </Link>
 
           {/* Services Menu Trigger */}
@@ -103,7 +104,7 @@ export function Navbar() {
             <button
               className="px-3.5 py-2 flex items-center gap-1.5 text-[15px] font-medium text-[#6E6B68] hover:text-[#1C1C1C] transition-colors cursor-pointer"
             >
-              Services
+              {t("nav.services")}
               <ChevronDown
                 size={14}
                 className={`transition-transform duration-200 ${
@@ -114,37 +115,37 @@ export function Navbar() {
 
             {/* Dropdown Menu */}
             {isServicesOpen && (
-              <div className="absolute top-full left-0 pt-3 w-64 z-50 animate-in fade-in slide-in-from-top-2 duration-150">
+              <div className={`absolute top-full ${isRtl ? "right-0" : "left-0"} pt-3 w-64 z-50 animate-in fade-in slide-in-from-top-2 duration-150`}>
                 <div className="bg-white rounded-2xl p-2.5 border border-[#E5E3E0] shadow-xl flex flex-col gap-1 text-[14px]">
                   <Link
                     href="/properties?type=buy"
                     className="px-3.5 py-2 rounded-xl hover:bg-[#FFF1F1] text-[#1C1C1C] hover:text-[#D10101] font-medium transition-colors"
                   >
-                    Buy a Property
+                    {t("nav.buy")}
                   </Link>
                   <Link
                     href="/properties?type=rent"
                     className="px-3.5 py-2 rounded-xl hover:bg-[#FFF1F1] text-[#1C1C1C] hover:text-[#D10101] font-medium transition-colors"
                   >
-                    Rent a Property
+                    {t("nav.rent")}
                   </Link>
                   <Link
                     href="/services/search-request"
                     className="px-3.5 py-2 rounded-xl hover:bg-[#FFF1F1] text-[#1C1C1C] hover:text-[#D10101] font-medium transition-colors"
                   >
-                    Property Search Request
+                    {t("nav.search_request")}
                   </Link>
                   <Link
                     href="/services/valuation"
                     className="px-3.5 py-2 rounded-xl hover:bg-[#FFF1F1] text-[#1C1C1C] hover:text-[#D10101] font-medium transition-colors"
                   >
-                    Free Property Valuation
+                    {t("nav.valuation")}
                   </Link>
                   <Link
                     href="/services/sell-or-rent"
                     className="px-3.5 py-2 rounded-xl hover:bg-[#FFF1F1] text-[#1C1C1C] hover:text-[#D10101] font-medium transition-colors"
                   >
-                    Sell or Rent Out
+                    {t("nav.sell_or_rent")}
                   </Link>
                 </div>
               </div>
@@ -160,7 +161,7 @@ export function Navbar() {
                 : "text-[#6E6B68] hover:text-[#1C1C1C]"
             }`}
           >
-            About Us
+            {t("nav.about")}
           </Link>
 
           {/* Contact Link */}
@@ -172,50 +173,60 @@ export function Navbar() {
                 : "text-[#6E6B68] hover:text-[#1C1C1C]"
             }`}
           >
-            Contact
+            {t("nav.contact")}
           </Link>
         </div>
 
         {/* Right: Actions (Language, Sign In, Book Consultation CTA) */}
         <div className="hidden lg:flex items-center gap-3">
-          {/* Language Switcher */}
+          {/* Language Switcher (EN / العربية) */}
           <button
-            onClick={() => setLanguage(language === "EN" ? "DE" : "EN")}
-            className="h-10 px-3 rounded-full flex items-center gap-1.5 text-sm font-semibold text-[#1C1C1C] hover:bg-[#F8F7F5] transition-colors cursor-pointer"
+            type="button"
+            onClick={toggleLang}
+            className="h-10 px-3.5 rounded-full border border-[#E5E3E0] flex items-center gap-1.5 text-sm font-semibold text-[#1C1C1C] hover:bg-[#FFF1F1] hover:border-[#D10101]/40 hover:text-[#D10101] transition-colors cursor-pointer"
             aria-label="Switch language"
           >
-            <Globe size={16} className="text-[#6E6B68]" />
-            <span>{language}</span>
-            <ChevronDown size={14} className="text-[#6E6B68]" />
+            <Globe size={15} className="text-[#D10101]" />
+            <span>{lang === "en" ? "العربية" : "English"}</span>
           </button>
 
           {/* My Account / Sign In Button */}
           <Link
             href={isLoggedIn ? "/account/property-requests" : "/auth/signin"}
-            className="h-11 px-6 rounded-full border border-[#1C1C1C] text-[#1C1C1C] hover:bg-[#1C1C1C] hover:text-white text-sm font-semibold flex items-center justify-center transition-colors"
+            className="h-11 px-5 rounded-full border border-[#1C1C1C] text-[#1C1C1C] hover:bg-[#1C1C1C] hover:text-white text-sm font-semibold flex items-center justify-center transition-colors"
           >
-            {isLoggedIn ? "My Account" : "Sign In"}
+            {isLoggedIn ? t("nav.my_account") : t("nav.sign_in")}
           </Link>
 
           {/* Book CTA */}
           <Link
             href="/#consultation"
             onClick={handleConsultationClick}
-            className="h-11 px-6 rounded-full bg-[#D10101] hover:bg-[#B50000] text-white text-sm font-bold flex items-center justify-center gap-2 shadow-sm transition-all active:scale-95 cursor-pointer"
+            className="h-11 px-5 rounded-full bg-[#D10101] hover:bg-[#B50000] text-white text-sm font-bold flex items-center justify-center gap-2 shadow-sm transition-all active:scale-95 cursor-pointer"
           >
-            <span>Book a Consultation</span>
-            <ArrowRight size={15} />
+            <span>{t("nav.book_consultation")}</span>
+            <ArrowRight size={15} className={isRtl ? "rotate-180" : ""} />
           </Link>
         </div>
 
-        {/* Mobile Hamburger Trigger */}
-        <button
-          onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-          className="lg:hidden p-2 text-[#1C1C1C] hover:text-[#D10101] transition-colors"
-          aria-label="Toggle navigation menu"
-        >
-          {isMobileMenuOpen ? <X size={26} /> : <Menu size={26} />}
-        </button>
+        {/* Mobile Actions: Language + Hamburger */}
+        <div className="lg:hidden flex items-center gap-2">
+          <button
+            type="button"
+            onClick={toggleLang}
+            className="h-9 px-3 rounded-full border border-[#E5E3E0] flex items-center gap-1 text-xs font-bold text-[#1C1C1C]"
+          >
+            <Globe size={14} className="text-[#D10101]" />
+            <span>{lang === "en" ? "عربي" : "EN"}</span>
+          </button>
+          <button
+            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+            className="p-2 text-[#1C1C1C] hover:text-[#D10101] transition-colors"
+            aria-label="Toggle navigation menu"
+          >
+            {isMobileMenuOpen ? <X size={26} /> : <Menu size={26} />}
+          </button>
+        </div>
       </nav>
 
       {/* Mobile Menu Dropdown */}
@@ -228,7 +239,7 @@ export function Navbar() {
               isActive("/") ? "bg-[#FFF1F1] text-[#D10101]" : "text-[#1C1C1C]"
             }`}
           >
-            Home
+            {t("nav.home")}
           </Link>
           <Link
             href="/properties"
@@ -237,48 +248,48 @@ export function Navbar() {
               isActive("/properties") ? "text-[#D10101] font-semibold" : "text-[#1C1C1C]"
             }`}
           >
-            Properties
+            {t("nav.properties")}
           </Link>
 
           {/* Services Group */}
-          <div className="flex flex-col gap-1 pl-4 border-l-2 border-[#D10101]/20 my-1">
+          <div className={`flex flex-col gap-1 ${isRtl ? "pr-4 border-r-2" : "pl-4 border-l-2"} border-[#D10101]/20 my-1`}>
             <span className="text-xs font-bold uppercase tracking-wider text-[#D10101] pb-1">
-              Services
+              {t("nav.services")}
             </span>
             <Link
               href="/properties?type=buy"
               onClick={() => setIsMobileMenuOpen(false)}
               className="py-1 text-sm text-[#1C1C1C] hover:text-[#D10101]"
             >
-              Buy a Property
+              {t("nav.buy")}
             </Link>
             <Link
               href="/properties?type=rent"
               onClick={() => setIsMobileMenuOpen(false)}
               className="py-1 text-sm text-[#1C1C1C] hover:text-[#D10101]"
             >
-              Rent a Property
+              {t("nav.rent")}
             </Link>
             <Link
               href="/services/search-request"
               onClick={() => setIsMobileMenuOpen(false)}
               className="py-1 text-sm text-[#1C1C1C] hover:text-[#D10101]"
             >
-              Property Search Request
+              {t("nav.search_request")}
             </Link>
             <Link
               href="/services/valuation"
               onClick={() => setIsMobileMenuOpen(false)}
               className="py-1 text-sm text-[#1C1C1C] hover:text-[#D10101]"
             >
-              Free Property Valuation
+              {t("nav.valuation")}
             </Link>
             <Link
               href="/services/sell-or-rent"
               onClick={() => setIsMobileMenuOpen(false)}
               className="py-1 text-sm text-[#1C1C1C] hover:text-[#D10101]"
             >
-              Sell or Rent Out
+              {t("nav.sell_or_rent")}
             </Link>
           </div>
 
@@ -289,7 +300,7 @@ export function Navbar() {
               isActive("/about") ? "text-[#D10101] font-semibold" : "text-[#1C1C1C]"
             }`}
           >
-            About Us
+            {t("nav.about")}
           </Link>
           <Link
             href="/contact"
@@ -298,7 +309,7 @@ export function Navbar() {
               isActive("/contact") ? "text-[#D10101] font-semibold" : "text-[#1C1C1C]"
             }`}
           >
-            Contact
+            {t("nav.contact")}
           </Link>
 
           <hr className="border-[#E5E3E0]" />
@@ -309,15 +320,15 @@ export function Navbar() {
               onClick={() => setIsMobileMenuOpen(false)}
               className="w-full py-3 rounded-full border border-[#1C1C1C] text-[#1C1C1C] text-center font-semibold text-sm"
             >
-              {isLoggedIn ? "My Account" : "Sign In"}
+              {isLoggedIn ? t("nav.my_account") : t("nav.sign_in")}
             </Link>
             <Link
               href="/#consultation"
               onClick={handleConsultationClick}
               className="w-full py-3 rounded-full bg-[#D10101] text-white text-center font-bold text-sm flex items-center justify-center gap-2 cursor-pointer"
             >
-              <span>Book a Consultation</span>
-              <ArrowRight size={15} />
+              <span>{t("nav.book_consultation")}</span>
+              <ArrowRight size={15} className={isRtl ? "rotate-180" : ""} />
             </Link>
           </div>
         </div>

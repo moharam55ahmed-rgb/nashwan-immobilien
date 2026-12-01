@@ -5,20 +5,14 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Search, ChevronDown, ArrowRight } from "lucide-react";
+import { useLanguage } from "@/context/LanguageContext";
 
 interface HeroProps {
-  content?: {
-    headline?: string;
-    subheadline?: string;
-    primary_cta_text?: string;
-    primary_cta_link?: string;
-    secondary_cta_text?: string;
-    secondary_cta_link?: string;
-    background_image?: string;
-  };
+  content?: Record<string, any>;
 }
 
 export function Hero({ content }: HeroProps = {}) {
+  const { lang, t, isRtl } = useLanguage();
   const router = useRouter();
   const [activeTab, setActiveTab] = useState<"buy" | "rent">("buy");
   const [location, setLocation] = useState("City or postcode");
@@ -58,10 +52,34 @@ export function Hero({ content }: HeroProps = {}) {
     }
   };
 
+  const isAr = lang === "ar";
+  const locationLabels: Record<string, string> = {
+    "City or postcode": isAr ? "المدينة أو الرمز البريدي" : "City or postcode",
+    "Hockenheim": isAr ? "هوكنهايم" : "Hockenheim",
+    "Heidelberg": isAr ? "هايدلبرغ" : "Heidelberg",
+    "Mannheim": isAr ? "مانهايم" : "Mannheim",
+    "Schwetzingen": isAr ? "شفيتسينغن" : "Schwetzingen",
+    "All Locations": isAr ? "جميع المناطق" : "All Locations",
+  };
+  const typeLabels: Record<string, string> = {
+    "All types": isAr ? "جميع الأنواع" : "All types",
+    "House": isAr ? "منزل" : "House",
+    "Apartment": isAr ? "شقة" : "Apartment",
+    "Land & Plots": isAr ? "أراضي وقطع بناء" : "Land & Plots",
+    "Commercial": isAr ? "تجاري" : "Commercial",
+  };
+  const priceLabels: Record<string, string> = {
+    "Any price": isAr ? "أي سعر" : "Any price",
+    "Up to € 300,000": isAr ? "حتى 300,000 €" : "Up to € 300,000",
+    "€ 300k - € 600k": isAr ? "300 ألف - 600 ألف €" : "€ 300k - € 600k",
+    "€ 600k - € 1M": isAr ? "600 ألف - 1 مليون €" : "€ 600k - € 1M",
+    "Above € 1M": isAr ? "أكثر من 1 مليون €" : "Above € 1M",
+  };
+
   return (
-    <section className="relative pt-3 sm:pt-4 pb-8 px-4 sm:px-6 lg:px-8 flex justify-center w-full">
+    <section className="relative pt-2 sm:pt-4 pb-6 sm:pb-8 px-3 sm:px-6 lg:px-8 flex justify-center w-full">
       {/* 02 — Hero Media (Figma Dimensions: 1392px x 912px, border-radius: 32px) */}
-      <div className="relative w-full max-w-[1392px] min-h-[740px] sm:min-h-[820px] lg:h-[912px] rounded-[32px] overflow-hidden flex flex-col justify-between shadow-2xl">
+      <div className="relative w-full max-w-[1392px] min-h-[680px] sm:min-h-[820px] lg:h-[912px] rounded-[24px] sm:rounded-[32px] overflow-hidden flex flex-col justify-between shadow-2xl">
         {/* Background Image: Authentic Figma Hero Image */}
         <div className="absolute inset-0 z-0">
           <Image
@@ -76,25 +94,38 @@ export function Hero({ content }: HeroProps = {}) {
             className="absolute inset-0 pointer-events-none"
             style={{
               background: `
-                linear-gradient(90deg, rgba(28, 28, 28, 0.42) 0%, rgba(28, 28, 28, 0.12) 55%, transparent 100%),
-                linear-gradient(180deg, rgba(28, 28, 28, 0.22) 0%, rgba(28, 28, 28, 0.12) 20%, rgba(28, 28, 28, 0.35) 60%, rgba(28, 28, 28, 0.75) 100%)
+                linear-gradient(${isRtl ? "270deg" : "90deg"}, rgba(28, 28, 28, 0.55) 0%, rgba(28, 28, 28, 0.16) 55%, transparent 100%),
+                linear-gradient(180deg, rgba(28, 28, 28, 0.22) 0%, rgba(28, 28, 28, 0.12) 20%, rgba(28, 28, 28, 0.35) 60%, rgba(28, 28, 28, 0.78) 100%)
               `,
             }}
           />
         </div>
 
         {/* Top spacer for floating navbar clearance */}
-        <div className="relative z-10 h-20 sm:h-24" />
+        <div className="relative z-10 h-24 sm:h-24" />
 
-        {/* Hero Bottom Area containing Copy on left and Search on right */}
+        {/* Hero Bottom Area containing Copy on start and Search on end */}
         <div className="relative z-20 flex flex-col lg:flex-row lg:items-end justify-between mt-auto">
-          {/* Left: Hero Copy (Figma #49:202) */}
-          <div className="flex flex-col gap-6 text-white max-w-[650px] lg:max-w-[500px] xl:max-w-[650px] p-6 sm:p-10 lg:p-16 pb-8 sm:pb-12 lg:pb-16">
+          {/* Start side: Hero Copy (Right in RTL, Left in LTR) */}
+          <div className="flex flex-col gap-4 sm:gap-5 text-white max-w-[650px] lg:max-w-[520px] xl:max-w-[620px] px-5 pt-4 pb-7 sm:p-10 lg:p-14">
             <h1
-              className="text-4xl sm:text-6xl md:text-7xl lg:text-[76px] xl:text-[84px] font-bold tracking-tight leading-[1.02]"
-              style={{ fontFamily: "var(--font-manrope)", letterSpacing: "-0.035em" }}
+              className={
+                isRtl
+                  ? "text-[30px] sm:text-5xl md:text-6xl lg:text-[52px] xl:text-[60px] font-bold leading-[1.32]"
+                  : "text-4xl sm:text-6xl md:text-7xl lg:text-[76px] xl:text-[84px] font-bold tracking-tight leading-[1.05]"
+              }
+              style={{ fontFamily: isRtl ? "var(--font-cairo), sans-serif" : "var(--font-manrope)", letterSpacing: isRtl ? "0" : "-0.035em" }}
             >
-              {content?.headline ? (
+              {lang === "ar" ? (
+                content?.__hasArHeadline ? (
+                  content.headline
+                ) : (
+                  <>
+                    {t("hero.headline_1")} <br />
+                    {t("hero.headline_2")}
+                  </>
+                )
+              ) : content?.headline ? (
                 content.headline
               ) : (
                 <>
@@ -104,54 +135,76 @@ export function Hero({ content }: HeroProps = {}) {
               )}
             </h1>
 
-            <p className="text-base sm:text-lg text-white/95 max-w-[460px] leading-[1.6] font-normal pt-1">
-              {content?.subheadline || (
-                <>
-                  Discover exceptional properties for sale and rent <br className="hidden sm:inline" />
-                  across the Rhein-Neckar-Kreis region.
-                </>
-              )}
+            <p className="text-sm sm:text-lg text-white/95 max-w-[480px] leading-[1.7] font-normal">
+              {lang === "ar"
+                ? content?.__hasArSubheadline
+                  ? content.subheadline
+                  : t("hero.subheadline")
+                : content?.subheadline || (
+                    <>
+                      Discover exceptional properties for sale and rent <br className="hidden sm:inline" />
+                      across the Rhein-Neckar-Kreis region.
+                    </>
+                  )}
             </p>
 
-            {/* CTAs (#49:208) */}
-            <div className="flex flex-wrap items-center gap-3.5 pt-2 sm:pt-4">
+            {/* CTAs */}
+            <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-3 sm:gap-3.5 pt-2 sm:pt-3">
               <Link
                 href={content?.primary_cta_link || "/properties"}
-                className="flex items-center gap-2.5 bg-[#D10101] hover:bg-[#B50000] text-white h-[52px] px-8 rounded-full font-semibold text-base shadow-xl shadow-red-950/30 transition-all active:scale-95"
-                style={{ fontFamily: "var(--font-manrope)" }}
+                className="flex items-center justify-center gap-2.5 bg-[#D10101] hover:bg-[#B50000] text-white h-[48px] sm:h-[52px] px-7 sm:px-8 rounded-full font-semibold text-sm sm:text-base shadow-xl shadow-red-950/30 transition-all active:scale-95 w-full sm:w-auto"
+                style={{ fontFamily: isRtl ? "var(--font-cairo), sans-serif" : "var(--font-manrope)" }}
               >
-                <span>{content?.primary_cta_text || "Explore Properties"}</span>
-                <ArrowRight size={18} />
+                <span>
+                  {lang === "ar"
+                    ? content?.__hasArPrimaryCta
+                      ? content.primary_cta_text
+                      : t("hero.cta_explore")
+                    : content?.primary_cta_text || "Explore Properties"}
+                </span>
+                <ArrowRight size={18} className={isRtl ? "rotate-180" : ""} />
               </Link>
               <button
                 type="button"
                 onClick={scrollToConsultation}
-                className="flex items-center justify-center bg-white hover:bg-neutral-100 text-[#1C1C1C] h-[52px] px-8 rounded-full font-semibold text-base transition-all shadow-md active:scale-95 cursor-pointer"
-                style={{ fontFamily: "var(--font-manrope)" }}
+                className="flex items-center justify-center bg-white hover:bg-neutral-100 text-[#1C1C1C] h-[48px] sm:h-[52px] px-7 sm:px-8 rounded-full font-semibold text-sm sm:text-base transition-all shadow-md active:scale-95 cursor-pointer w-full sm:w-auto"
+                style={{ fontFamily: isRtl ? "var(--font-cairo), sans-serif" : "var(--font-manrope)" }}
               >
-                {content?.secondary_cta_text || "Book a Consultation"}
+                {lang === "ar"
+                  ? content?.__hasArSecondaryCta
+                    ? content.secondary_cta_text
+                    : t("nav.book_consultation")
+                  : content?.secondary_cta_text || "Book a Consultation"}
               </button>
             </div>
           </div>
 
-          {/* Right: Exact Figma Carve — Search Notch (#62:847, bg-[#F8F7F5], rounded-tl-[32px]) */}
-          <div className="w-full lg:w-auto relative z-30 lg:absolute lg:bottom-0 lg:right-0">
+          {/* End side: Exact Figma Carve — Search Notch (Left in RTL, Right in LTR) */}
+          <div className={`w-full lg:w-auto relative z-30 lg:absolute lg:bottom-0 ${isRtl ? "lg:left-0" : "lg:right-0"}`}>
             {/* The #F8F7F5 Carve Notch wrapper */}
             <div
-              className="relative bg-[#F8F7F5] rounded-t-[28px] sm:rounded-t-[32px] lg:rounded-none lg:rounded-tl-[32px] p-3 sm:p-4 lg:pt-5 lg:pl-5 lg:pb-4 lg:pr-4"
+              className={`relative bg-[#F8F7F5] rounded-t-[28px] sm:rounded-t-[32px] lg:rounded-none p-3 sm:p-4 lg:pt-5 lg:pb-4 ${
+                isRtl
+                  ? "lg:rounded-tr-[32px] lg:pr-5 lg:pl-4"
+                  : "lg:rounded-tl-[32px] lg:pl-5 lg:pr-4"
+              }`}
               style={{ backgroundColor: "#F8F7F5" }}
             >
-              {/* Concave Corner Top: right: 0, top: -24px */}
+              {/* Concave Corner Top */}
               <svg
-                className="hidden lg:block absolute -top-[24px] right-0 w-[24px] h-[24px] text-[#F8F7F5] fill-current pointer-events-none"
+                className={`hidden lg:block absolute -top-[24px] w-[24px] h-[24px] text-[#F8F7F5] fill-current pointer-events-none ${
+                  isRtl ? "left-0 scale-x-[-1]" : "right-0"
+                }`}
                 viewBox="0 0 24 24"
                 style={{ fill: "#F8F7F5", color: "#F8F7F5" }}
               >
                 <path d="M24,0 C24,13.255 13.255,24 0,24 L24,24 Z" fill="#F8F7F5" />
               </svg>
-              {/* Concave Corner Left: bottom: 0, left: -24px */}
+              {/* Concave Corner Side */}
               <svg
-                className="hidden lg:block absolute bottom-0 -left-[24px] w-[24px] h-[24px] text-[#F8F7F5] fill-current pointer-events-none"
+                className={`hidden lg:block absolute bottom-0 w-[24px] h-[24px] text-[#F8F7F5] fill-current pointer-events-none ${
+                  isRtl ? "-right-[24px] scale-x-[-1]" : "-left-[24px]"
+                }`}
                 viewBox="0 0 24 24"
                 style={{ fill: "#F8F7F5", color: "#F8F7F5" }}
               >
@@ -171,7 +224,7 @@ export function Hero({ content }: HeroProps = {}) {
                       : "text-white/65 hover:text-white"
                   }`}
                 >
-                  Buy
+                  {t("hero.search_tab_buy")}
                 </button>
                 <button
                   type="button"
@@ -182,7 +235,7 @@ export function Hero({ content }: HeroProps = {}) {
                       : "text-white/65 hover:text-white"
                   }`}
                 >
-                  Rent
+                  {t("hero.search_tab_rent")}
                 </button>
               </div>
 
@@ -190,7 +243,7 @@ export function Hero({ content }: HeroProps = {}) {
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
                 {/* Field 1: Location */}
                 <div
-                  className="flex-1 flex flex-col gap-1 cursor-pointer pr-3 relative"
+                  className="flex-1 flex flex-col gap-1 cursor-pointer pe-3 relative"
                   onClick={() => {
                     setIsLocationOpen(!isLocationOpen);
                     setIsTypeOpen(false);
@@ -198,13 +251,17 @@ export function Hero({ content }: HeroProps = {}) {
                   }}
                 >
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-semibold text-white/80">Location</span>
+                    <span className="text-xs font-semibold text-white/80">
+                      {isAr ? "الموقع" : "Location"}
+                    </span>
                     <ChevronDown size={14} className="text-white/60" />
                   </div>
-                  <span className="text-sm font-normal text-white truncate">{location}</span>
+                  <span className="text-sm font-normal text-white truncate">
+                    {locationLabels[location] || location}
+                  </span>
 
                   {isLocationOpen && (
-                    <div className="absolute bottom-full left-0 mb-2 w-48 bg-[#252525] border border-white/10 rounded-xl p-2 shadow-xl z-50 flex flex-col text-xs text-neutral-200">
+                    <div className="absolute bottom-full start-0 mb-2 w-48 bg-[#252525] border border-white/10 rounded-xl p-2 shadow-xl z-50 flex flex-col text-xs text-neutral-200">
                       {["Hockenheim", "Heidelberg", "Mannheim", "Schwetzingen", "All Locations"].map((loc) => (
                         <button
                           key={loc}
@@ -213,9 +270,9 @@ export function Hero({ content }: HeroProps = {}) {
                             setLocation(loc);
                             setIsLocationOpen(false);
                           }}
-                          className="text-left px-3 py-2 rounded-lg hover:bg-white/10 transition-colors"
+                          className="text-start px-3 py-2 rounded-lg hover:bg-white/10 transition-colors"
                         >
-                          {loc}
+                          {locationLabels[loc] || loc}
                         </button>
                       ))}
                     </div>
@@ -234,24 +291,28 @@ export function Hero({ content }: HeroProps = {}) {
                   }}
                 >
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-semibold text-white/80">Property Type</span>
+                    <span className="text-xs font-semibold text-white/80">
+                      {isAr ? "نوع العقار" : "Property Type"}
+                    </span>
                     <ChevronDown size={14} className="text-white/60" />
                   </div>
-                  <span className="text-sm font-normal text-white truncate">{propertyType}</span>
+                  <span className="text-sm font-normal text-white truncate">
+                    {typeLabels[propertyType] || propertyType}
+                  </span>
 
                   {isTypeOpen && (
-                    <div className="absolute bottom-full left-0 mb-2 w-48 bg-[#252525] border border-white/10 rounded-xl p-2 shadow-xl z-50 flex flex-col text-xs text-neutral-200">
-                      {["All types", "House", "Apartment", "Land & Plots", "Commercial"].map((t) => (
+                    <div className="absolute bottom-full start-0 mb-2 w-48 bg-[#252525] border border-white/10 rounded-xl p-2 shadow-xl z-50 flex flex-col text-xs text-neutral-200">
+                      {["All types", "House", "Apartment", "Land & Plots", "Commercial"].map((typeVal) => (
                         <button
-                          key={t}
+                          key={typeVal}
                           onClick={(e) => {
                             e.stopPropagation();
-                            setPropertyType(t);
+                            setPropertyType(typeVal);
                             setIsTypeOpen(false);
                           }}
-                          className="text-left px-3 py-2 rounded-lg hover:bg-white/10 transition-colors"
+                          className="text-start px-3 py-2 rounded-lg hover:bg-white/10 transition-colors"
                         >
-                          {t}
+                          {typeLabels[typeVal] || typeVal}
                         </button>
                       ))}
                     </div>
@@ -262,7 +323,7 @@ export function Hero({ content }: HeroProps = {}) {
 
                 {/* Field 3: Price Range */}
                 <div
-                  className="flex-1 flex flex-col gap-1 cursor-pointer sm:pl-3 relative"
+                  className="flex-1 flex flex-col gap-1 cursor-pointer sm:ps-3 relative"
                   onClick={() => {
                     setIsPriceOpen(!isPriceOpen);
                     setIsLocationOpen(false);
@@ -270,13 +331,17 @@ export function Hero({ content }: HeroProps = {}) {
                   }}
                 >
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-semibold text-white/80">Price Range</span>
+                    <span className="text-xs font-semibold text-white/80">
+                      {isAr ? "نطاق السعر" : "Price Range"}
+                    </span>
                     <ChevronDown size={14} className="text-white/60" />
                   </div>
-                  <span className="text-sm font-normal text-white truncate">{priceRange}</span>
+                  <span className="text-sm font-normal text-white truncate">
+                    {priceLabels[priceRange] || priceRange}
+                  </span>
 
                   {isPriceOpen && (
-                    <div className="absolute bottom-full right-0 mb-2 w-48 bg-[#252525] border border-white/10 rounded-xl p-2 shadow-xl z-50 flex flex-col text-xs text-neutral-200">
+                    <div className="absolute bottom-full end-0 mb-2 w-48 bg-[#252525] border border-white/10 rounded-xl p-2 shadow-xl z-50 flex flex-col text-xs text-neutral-200">
                       {["Any price", "Up to € 300,000", "€ 300k - € 600k", "€ 600k - € 1M", "Above € 1M"].map((p) => (
                         <button
                           key={p}
@@ -285,23 +350,24 @@ export function Hero({ content }: HeroProps = {}) {
                             setPriceRange(p);
                             setIsPriceOpen(false);
                           }}
-                          className="text-left px-3 py-2 rounded-lg hover:bg-white/10 transition-colors"
+                          className="text-start px-3 py-2 rounded-lg hover:bg-white/10 transition-colors"
                         >
-                          {p}
+                          {priceLabels[p] || p}
                         </button>
                       ))}
                     </div>
                   )}
                 </div>
 
-                {/* Red Circular Search Button (Figma #62:832: 64px x 64px) */}
+                {/* Red Search Button: Full-width pill on mobile, 64px circle on sm+ */}
                 <button
                   type="button"
                   onClick={handleSearch}
-                  className="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-[#D10101] hover:bg-[#B50000] text-white flex items-center justify-center shrink-0 shadow-lg shadow-red-900/40 active:scale-95 transition-all cursor-pointer ml-auto sm:ml-2 mt-2 sm:mt-0"
+                  className="w-full sm:w-16 h-12 sm:h-16 rounded-full bg-[#D10101] hover:bg-[#B50000] text-white flex items-center justify-center gap-2 shrink-0 shadow-lg shadow-red-900/40 active:scale-95 transition-all cursor-pointer sm:ms-2 mt-2 sm:mt-0 font-semibold text-sm"
                   aria-label="Search properties"
                 >
-                  <Search size={24} className="text-white" />
+                  <Search size={20} className="text-white" />
+                  <span className="sm:hidden">{t("hero.search_btn")}</span>
                 </button>
               </div>
             </div>

@@ -19,7 +19,10 @@ use Filament\Notifications\Notification;
 use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Tabs;
+use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Schemas\Schema;
+use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Columns\ToggleColumn;
 use Filament\Tables\Table;
@@ -86,25 +89,63 @@ class SectionsRelationManager extends RelationManager
                             ]),
                     ]),
 
-                Section::make('Text & Headings')
-                    ->description('Main editorial headings and descriptive copy')
-                    ->components([
-                        TextInput::make('content.badge')
-                            ->label('Eyebrow / Small Red Badge')
-                            ->helperText('Small uppercase tag displayed above the headline (e.g. "WHO WE ARE", "OUR SERVICES").'),
-                        TextInput::make('content.headline')
-                            ->label('Main Headline / Section Title')
-                            ->helperText('Primary heading displayed to visitors.')
-                            ->columnSpanFull(),
-                        TextInput::make('content.subheadline')
-                            ->label('Subheadline / Lead Text')
-                            ->helperText('Secondary subtitle or lead paragraph emphasis line.')
-                            ->columnSpanFull(),
-                        Textarea::make('content.body')
-                            ->label('Body Narrative / Full Description')
-                            ->helperText('Primary explanatory paragraph or markdown narrative.')
-                            ->rows(5)
-                            ->columnSpanFull(),
+                Tabs::make('Section Content Languages')
+                    ->columnSpanFull()
+                    ->tabs([
+                        Tab::make('English')
+                            ->icon(Heroicon::OutlinedLanguage)
+                            ->schema([
+                                TextInput::make('content.badge')
+                                    ->label('Eyebrow / Small Red Badge (EN)')
+                                    ->helperText('Small uppercase tag displayed above the headline (e.g. "WHO WE ARE", "OUR SERVICES").'),
+                                TextInput::make('content.headline')
+                                    ->label('Main Headline / Section Title (EN)')
+                                    ->helperText('Primary heading displayed to visitors.')
+                                    ->columnSpanFull(),
+                                TextInput::make('content.subheadline')
+                                    ->label('Subheadline / Lead Text (EN)')
+                                    ->helperText('Secondary subtitle or lead paragraph emphasis line.')
+                                    ->columnSpanFull(),
+                                Textarea::make('content.body')
+                                    ->label('Body Narrative / Full Description (EN)')
+                                    ->helperText('Primary explanatory paragraph or markdown narrative.')
+                                    ->rows(5)
+                                    ->columnSpanFull(),
+                            ]),
+                        Tab::make('العربية (Arabic)')
+                            ->icon(Heroicon::OutlinedGlobeAlt)
+                            ->badge(fn (?PageSection $record) => filled($record?->title_ar) || filled($record?->content_ar['headline'] ?? null) ? '✓' : '!')
+                            ->badgeColor(fn (?PageSection $record) => filled($record?->title_ar) || filled($record?->content_ar['headline'] ?? null) ? 'success' : 'warning')
+                            ->schema([
+                                Grid::make(2)
+                                    ->schema([
+                                        TextInput::make('title_ar')
+                                            ->label('العنوان الداخلي بالعربية (Section Title AR)')
+                                            ->extraInputAttributes(['dir' => 'rtl']),
+                                        TextInput::make('content_ar.badge')
+                                            ->label('الوسم الصغير بالعربية (Badge AR)')
+                                            ->extraInputAttributes(['dir' => 'rtl']),
+                                        TextInput::make('content_ar.headline')
+                                            ->label('العنوان الرئيسي بالعربية (Headline AR)')
+                                            ->extraInputAttributes(['dir' => 'rtl'])
+                                            ->columnSpanFull(),
+                                        TextInput::make('content_ar.subheadline')
+                                            ->label('العنوان الفرعي بالعربية (Subheadline AR)')
+                                            ->extraInputAttributes(['dir' => 'rtl'])
+                                            ->columnSpanFull(),
+                                        Textarea::make('content_ar.body')
+                                            ->label('النص الرئيسي بالعربية (Body AR)')
+                                            ->rows(4)
+                                            ->extraInputAttributes(['dir' => 'rtl'])
+                                            ->columnSpanFull(),
+                                        TextInput::make('content_ar.primary_cta_text')
+                                            ->label('نص الزر الرئيسي بالعربية (Primary CTA AR)')
+                                            ->extraInputAttributes(['dir' => 'rtl']),
+                                        TextInput::make('content_ar.secondary_cta_text')
+                                            ->label('نص الزر الثانوي بالعربية (Secondary CTA AR)')
+                                            ->extraInputAttributes(['dir' => 'rtl']),
+                                    ]),
+                            ]),
                     ]),
 
                 Section::make('Visual Media & Theme')

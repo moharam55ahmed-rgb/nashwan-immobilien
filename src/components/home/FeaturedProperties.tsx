@@ -7,15 +7,17 @@ import { ArrowRight, ArrowUpRight, Heart } from "lucide-react";
 import { ALL_PROPERTIES, Property } from "@/data/properties";
 import { propertyApi } from "@/lib/api";
 import { adaptBackendProperty } from "@/lib/propertyAdapter";
+import { useLanguage } from "@/context/LanguageContext";
 
 export function FeaturedProperties({ content }: { content?: Record<string, any> } = {}) {
+  const { lang, t, isRtl } = useLanguage();
   const [properties, setProperties] = useState<Property[]>(ALL_PROPERTIES.slice(0, 3));
   const [favorites, setFavorites] = useState<Record<string, boolean>>({});
   const [currentIndex, setCurrentIndex] = useState(0);
-  const badgeText = content?.badge || "Featured Properties";
-  const headlineText = content?.headline || "Discover Exceptional Spaces.";
-  const subheadlineText = content?.subheadline || "A curated selection of homes for sale and rent across the Rhein-Neckar-Kreis region.";
-  const ctaText = content?.primary_cta_text || content?.cta_text || "View All Properties";
+  const badgeText = lang === "ar" ? (content?.__hasArBadge ? content.badge : t("home.featured_badge")) : (content?.badge || "Featured Properties");
+  const headlineText = lang === "ar" ? (content?.__hasArHeadline ? content.headline : t("home.featured_title")) : (content?.headline || "Discover Exceptional Spaces.");
+  const subheadlineText = lang === "ar" ? (content?.__hasArSubheadline ? content.subheadline : t("home.featured_sub")) : (content?.subheadline || "A curated selection of homes for sale and rent across the Rhein-Neckar-Kreis region.");
+  const ctaText = lang === "ar" ? (content?.__hasArPrimaryCta ? content.primary_cta_text : t("common.view_all")) : (content?.primary_cta_text || content?.cta_text || "View All Properties");
   const ctaLink = content?.primary_cta_link || content?.cta_link || "/properties";
 
   useEffect(() => {
@@ -94,15 +96,15 @@ export function FeaturedProperties({ content }: { content?: Record<string, any> 
                   className="object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
                 />
 
-                {/* Badge Top Left: Image 1 exact styling */}
+                {/* Badge Top Left */}
                 <div className="absolute top-4 left-4 z-10">
                   {property.type === "Rent" ? (
                     <span className="px-3.5 py-1.5 rounded-full text-xs font-semibold tracking-wide bg-white text-[#1C1C1C] border border-[#E5E3E0] shadow-sm">
-                      For Rent
+                      {t("common.for_rent")}
                     </span>
                   ) : (
                     <span className="px-3.5 py-1.5 rounded-full text-xs font-semibold tracking-wide bg-[#1C1C1C] text-white">
-                      For Sale
+                      {t("common.for_sale")}
                     </span>
                   )}
                 </div>
@@ -161,23 +163,23 @@ export function FeaturedProperties({ content }: { content?: Record<string, any> 
               {/* Property Details Under Card */}
               <div className="pt-6 flex flex-col gap-2">
                 <span className="text-xs font-semibold tracking-wide uppercase text-[#8E8B85]">
-                  {property.facts}
+                  {lang === "ar" && property.ar?.facts ? property.ar.facts : property.facts}
                 </span>
 
                 <h3
                   className="text-2xl font-semibold text-[#1C1C1C] tracking-tight group-hover:text-[#D10101] transition-colors"
                   style={{ fontFamily: "var(--font-manrope)" }}
                 >
-                  {property.title}
+                  {lang === "ar" && property.ar?.title ? property.ar.title : property.title}
                 </h3>
 
                 <p className="text-sm text-[#6E6B68] font-normal">
-                  {property.location}
+                  {lang === "ar" && property.ar?.location ? property.ar.location : property.location}
                 </p>
 
                 <div className="pt-2 flex items-baseline justify-between border-t border-[#E5E3E0] mt-2">
                   <span className="text-xs text-[#8E8B85] font-medium">
-                    {property.priceLabel}
+                    {lang === "ar" && property.ar?.priceLabel ? property.ar.priceLabel : property.priceLabel}
                   </span>
                   <span
                     className="text-2xl font-bold text-[#1C1C1C]"

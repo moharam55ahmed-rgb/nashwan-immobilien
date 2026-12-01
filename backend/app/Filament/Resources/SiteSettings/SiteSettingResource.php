@@ -65,9 +65,15 @@ class SiteSettingResource extends Resource
                     ->visible(fn ($get) => $get('type') === 'image')
                     ->columnSpanFull(),
                 Textarea::make('value')
-                    ->label('Setting Value')
+                    ->label('Setting Value (English)')
                     ->visible(fn ($get) => $get('type') !== 'image')
-                    ->rows(5)
+                    ->rows(4)
+                    ->columnSpanFull(),
+                Textarea::make('value_ar')
+                    ->label('Arabic Value (القيمة بالعربية)')
+                    ->visible(fn ($get) => $get('type') !== 'image')
+                    ->rows(4)
+                    ->extraInputAttributes(['dir' => 'rtl'])
                     ->columnSpanFull(),
             ]);
     }

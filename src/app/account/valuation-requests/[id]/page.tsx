@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { PortalLayout } from "@/components/portal/PortalLayout";
 import { portalApi, fetchApi } from "@/lib/api";
+import { useLanguage } from "@/context/LanguageContext";
 import {
   ArrowLeft,
   Download,
@@ -17,6 +18,8 @@ import {
 } from "lucide-react";
 
 export default function ValuationDetailPage() {
+  const { lang } = useLanguage();
+  const isAr = lang === "ar";
   const params = useParams();
   const id = (params?.id as string) || "REF-0003";
   const [isPdfModalOpen, setIsPdfModalOpen] = useState(false);
@@ -30,12 +33,26 @@ export default function ValuationDetailPage() {
       .catch(() => {});
   }, [id]);
 
-  const propertyType = record?.property_type || "Single-family house (Einfamilienhaus)";
+  const propertyType =
+    record?.property_type ||
+    (isAr ? "منزل لعائلة واحدة (Einfamilienhaus)" : "Single-family house (Einfamilienhaus)");
   const livingArea = record?.living_area ? `${record.living_area} m²` : "145 m²";
   const plotArea = record?.plot_area ? `${record.plot_area} m²` : "480 m²";
-  const reason = record?.valuation_reason || "Market value inquiry (Marktwert)";
-  const consideringSelling = record ? (record.considering_selling ? "Yes" : "No") : "Yes";
-  const timeframe = record?.selling_timeframe || "In 6 months";
+  const reason =
+    record?.valuation_reason ||
+    (isAr ? "استفسار عن القيمة السوقية (Marktwert)" : "Market value inquiry (Marktwert)");
+  const consideringSelling = record
+    ? record.considering_selling
+      ? isAr
+        ? "نعم"
+        : "Yes"
+      : isAr
+      ? "لا"
+      : "No"
+    : isAr
+    ? "نعم"
+    : "Yes";
+  const timeframe = record?.selling_timeframe || (isAr ? "خلال 6 أشهر" : "In 6 months");
   const address = record?.address || "Lindenstraße 8, 68766 Hockenheim";
   const submittedDate = record?.created_at
     ? new Date(record.created_at).toLocaleDateString("de-DE")
@@ -51,14 +68,20 @@ export default function ValuationDetailPage() {
     : "560,000";
   const estRange =
     record && !record.estimated_min_value && !record.estimated_max_value
-      ? "Pending valuation by our team"
+      ? isAr
+        ? "بانتظار التقييم من فريقنا"
+        : "Pending valuation by our team"
       : `€ ${minVal} – € ${maxVal}`;
   const summaryNotes =
     record?.summary_notes ||
-    "Based on the location, size and condition of your property and recent comparable sales in Hockenheim, we estimate its market value within the range shown above.";
+    (isAr
+      ? "بناءً على موقع ومساحة وحالة عقارك والمبيعات المماثلة الحديثة في هوكنهايم، نقدّر قيمته السوقية ضمن النطاق الموضح أعلاه."
+      : "Based on the location, size and condition of your property and recent comparable sales in Hockenheim, we estimate its market value within the range shown above.");
   const adminNotes =
     record?.admin_notes ||
-    "The renovated kitchen and bathroom have a positive effect on the value. We would be happy to discuss the result with you in person.";
+    (isAr
+      ? "يؤثر المطبخ والحمام المجددان إيجاباً على القيمة. يسعدنا مناقشة النتيجة معك شخصياً."
+      : "The renovated kitchen and bathroom have a positive effect on the value. We would be happy to discuss the result with you in person.");
 
   const handleDownloadPdf = () => {
     window.open(portalApi.downloadValuationPdfUrl(id), "_blank");
@@ -71,30 +94,34 @@ export default function ValuationDetailPage() {
         {/* Breadcrumbs */}
         <div className="text-xs font-medium text-[#8E8B85] flex items-center gap-2">
           <Link href="/account/property-requests" className="hover:text-[#1C1C1C]">
-            Client Portal
+            {isAr ? "بوابة العملاء" : "Client Portal"}
           </Link>
           <span>&gt;</span>
           <Link href="/account/valuation-requests" className="hover:text-[#1C1C1C]">
-            My Valuation Requests
+            {isAr ? "طلبات التقييم الخاصة بي" : "My Valuation Requests"}
           </Link>
           <span>&gt;</span>
-          <span className="text-[#1C1C1C] font-semibold">Valuation Details</span>
+          <span className="text-[#1C1C1C] font-semibold">
+            {isAr ? "تفاصيل التقييم" : "Valuation Details"}
+          </span>
         </div>
 
         {/* Header & Back Action (Image 2) */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-1.5">
             <h1 className="text-2xl sm:text-3xl font-bold text-[#1C1C1C] tracking-tight">
-              Valuation Request Details
+              {isAr ? "تفاصيل طلب التقييم" : "Valuation Request Details"}
             </h1>
             <div className="flex items-center gap-2.5 text-xs">
               <span className="font-bold text-[#1C1C1C]">{id}</span>
               <span>·</span>
               <span className="flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#DCFCE7] text-[#16A34A] font-semibold">
                 <span className="w-1.5 h-1.5 rounded-full bg-[#16A34A]" />
-                <span>Result available</span>
+                <span>{isAr ? "النتيجة متاحة" : "Result available"}</span>
               </span>
-              <span className="text-[#8E8B85]">Submitted {submittedDate}</span>
+              <span className="text-[#8E8B85]">
+                {isAr ? `تم التقديم ${submittedDate}` : `Submitted ${submittedDate}`}
+              </span>
             </div>
           </div>
 
@@ -102,7 +129,7 @@ export default function ValuationDetailPage() {
             href="/account/valuation-requests"
             className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-[#1C1C1C] hover:bg-[#F8F7F5] text-xs font-semibold text-[#1C1C1C] transition-colors self-start sm:self-auto shrink-0"
           >
-            <span>Back to My Valuation Requests</span>
+            <span>{isAr ? "العودة إلى طلبات التقييم" : "Back to My Valuation Requests"}</span>
             <ArrowLeft size={14} className="rotate-180" />
           </Link>
         </div>
@@ -111,7 +138,9 @@ export default function ValuationDetailPage() {
         <div className="p-4 rounded-xl bg-white border border-[#E5E3E0] flex items-center gap-3">
           <Info size={18} className="text-[#3B82F6] shrink-0" />
           <p className="text-xs text-neutral-600">
-            This is the property information you submitted. &ldquo;Not applicable&rdquo; means the field does not apply to this property.
+            {isAr
+              ? "هذه هي معلومات العقار التي قمت بتقديمها. يعني \"غير منطبق\" أن الحقل لا ينطبق على هذا العقار."
+              : "This is the property information you submitted. \u201cNot applicable\u201d means the field does not apply to this property."}
           </p>
         </div>
 
@@ -126,36 +155,46 @@ export default function ValuationDetailPage() {
                   <div className="w-8 h-8 rounded-lg bg-[#FFF1F1] text-[#D10101] flex items-center justify-center">
                     <Home size={16} />
                   </div>
-                  <h3 className="text-base font-bold text-[#1C1C1C]">Property Overview</h3>
+                  <h3 className="text-base font-bold text-[#1C1C1C]">
+                    {isAr ? "نظرة عامة على العقار" : "Property Overview"}
+                  </h3>
                 </div>
                 <span className="text-[11px] text-[#8E8B85] font-mono">
-                  Submitted on {submittedDate} · read-only
+                  {isAr
+                    ? `تم التقديم في ${submittedDate} · للعرض فقط`
+                    : `Submitted on ${submittedDate} · read-only`}
                 </span>
               </div>
 
               <div className="divide-y divide-[#E5E3E0]/60 text-xs">
                 <div className="py-3 flex justify-between">
-                  <span className="text-[#8E8B85]">Property type</span>
+                  <span className="text-[#8E8B85]">{isAr ? "نوع العقار" : "Property type"}</span>
                   <span className="font-semibold text-[#1C1C1C]">{propertyType}</span>
                 </div>
                 <div className="py-3 flex justify-between">
-                  <span className="text-[#8E8B85]">Living area</span>
+                  <span className="text-[#8E8B85]">{isAr ? "مساحة المعيشة" : "Living area"}</span>
                   <span className="font-medium text-[#1C1C1C]">{livingArea}</span>
                 </div>
                 <div className="py-3 flex justify-between">
-                  <span className="text-[#8E8B85]">Plot area</span>
+                  <span className="text-[#8E8B85]">{isAr ? "مساحة الأرض" : "Plot area"}</span>
                   <span className="font-medium text-[#1C1C1C]">{plotArea}</span>
                 </div>
                 <div className="py-3 flex justify-between">
-                  <span className="text-[#8E8B85]">Reason for the valuation</span>
+                  <span className="text-[#8E8B85]">
+                    {isAr ? "سبب التقييم" : "Reason for the valuation"}
+                  </span>
                   <span className="font-medium text-[#1C1C1C]">{reason}</span>
                 </div>
                 <div className="py-3 flex justify-between">
-                  <span className="text-[#8E8B85]">Considering selling</span>
+                  <span className="text-[#8E8B85]">
+                    {isAr ? "هل تفكر في البيع" : "Considering selling"}
+                  </span>
                   <span className="font-medium text-[#1C1C1C]">{consideringSelling}</span>
                 </div>
                 <div className="py-3 flex justify-between">
-                  <span className="text-[#8E8B85]">Expected selling timeframe</span>
+                  <span className="text-[#8E8B85]">
+                    {isAr ? "الإطار الزمني المتوقع للبيع" : "Expected selling timeframe"}
+                  </span>
                   <span className="font-medium text-[#1C1C1C]">{timeframe}</span>
                 </div>
               </div>
@@ -167,12 +206,14 @@ export default function ValuationDetailPage() {
                 <div className="w-8 h-8 rounded-lg bg-[#FFF1F1] text-[#D10101] flex items-center justify-center">
                   <MapPin size={16} />
                 </div>
-                <h3 className="text-base font-bold text-[#1C1C1C]">Property Location</h3>
+                <h3 className="text-base font-bold text-[#1C1C1C]">
+                  {isAr ? "موقع العقار" : "Property Location"}
+                </h3>
               </div>
 
               <div className="divide-y divide-[#E5E3E0]/60 text-xs">
                 <div className="py-3 flex justify-between">
-                  <span className="text-[#8E8B85]">Property address</span>
+                  <span className="text-[#8E8B85]">{isAr ? "عنوان العقار" : "Property address"}</span>
                   <span className="font-semibold text-[#1C1C1C]">{address}</span>
                 </div>
               </div>
@@ -182,11 +223,13 @@ export default function ValuationDetailPage() {
           {/* Right Column: VALUATION RESULT Card (Image 2) */}
           <div className="rounded-2xl bg-white border-2 border-[#D10101]/30 p-6 space-y-5 shadow-sm">
             <span className="text-[11px] font-bold uppercase tracking-wider text-[#D10101] block">
-              VALUATION RESULT
+              {isAr ? "نتيجة التقييم" : "VALUATION RESULT"}
             </span>
 
             <div className="space-y-1">
-              <span className="text-xs text-[#8E8B85] block">Estimated market value</span>
+              <span className="text-xs text-[#8E8B85] block">
+                {isAr ? "القيمة السوقية التقديرية" : "Estimated market value"}
+              </span>
               <span className="text-2xl sm:text-3xl font-extrabold text-[#1C1C1C] tracking-tight">
                 {estRange}
               </span>
@@ -194,11 +237,11 @@ export default function ValuationDetailPage() {
 
             <div className="divide-y divide-neutral-100 text-xs pt-1">
               <div className="py-2 flex justify-between">
-                <span className="text-[#8E8B85]">Completed on</span>
+                <span className="text-[#8E8B85]">{isAr ? "تاريخ الإنجاز" : "Completed on"}</span>
                 <span className="font-medium text-[#1C1C1C]">{completedDate}</span>
               </div>
               <div className="py-2 flex justify-between">
-                <span className="text-[#8E8B85]">Valuation reference</span>
+                <span className="text-[#8E8B85]">{isAr ? "مرجع التقييم" : "Valuation reference"}</span>
                 <span className="font-medium text-[#1C1C1C]">{id}</span>
               </div>
             </div>
@@ -208,7 +251,9 @@ export default function ValuationDetailPage() {
             </p>
 
             <div className="p-3.5 rounded-xl bg-[#F8F7F5] border border-[#E5E3E0]/60 space-y-1.5 text-xs">
-              <span className="font-bold text-[#1C1C1C] block">Notes from our team</span>
+              <span className="font-bold text-[#1C1C1C] block">
+                {isAr ? "ملاحظات من فريقنا" : "Notes from our team"}
+              </span>
               <p className="text-neutral-600 leading-relaxed">
                 {adminNotes}
               </p>
@@ -220,7 +265,7 @@ export default function ValuationDetailPage() {
                 href={`/account/valuation-requests/${id}/result`}
                 className="w-full h-11 rounded-full bg-[#D10101] hover:bg-[#B50000] text-white text-xs font-bold transition-all shadow-sm active:scale-95 flex items-center justify-center gap-1.5"
               >
-                <span>View Valuation Result</span>
+                <span>{isAr ? "عرض نتيجة التقييم" : "View Valuation Result"}</span>
                 <ArrowRight size={14} />
               </Link>
 
@@ -229,7 +274,7 @@ export default function ValuationDetailPage() {
                 onClick={() => setIsPdfModalOpen(true)}
                 className="w-full h-11 rounded-full border border-[#1C1C1C] hover:bg-[#F8F7F5] text-[#1C1C1C] text-xs font-semibold transition-all flex items-center justify-center gap-2 cursor-pointer"
               >
-                <span>Download PDF Report</span>
+                <span>{isAr ? "تحميل تقرير PDF" : "Download PDF Report"}</span>
                 <Download size={14} />
               </button>
             </div>
@@ -244,7 +289,7 @@ export default function ValuationDetailPage() {
                 type="button"
                 onClick={() => setIsPdfModalOpen(false)}
                 className="absolute top-5 right-5 p-2 rounded-full text-neutral-400 hover:text-[#1C1C1C] hover:bg-neutral-100 transition-colors"
-                aria-label="Close"
+                aria-label={isAr ? "إغلاق" : "Close"}
               >
                 <X size={18} />
               </button>
@@ -253,9 +298,13 @@ export default function ValuationDetailPage() {
                 <div className="w-14 h-14 rounded-2xl bg-[#FFF1F1] text-[#D10101] flex items-center justify-center shadow-inner">
                   <FileText size={28} />
                 </div>
-                <h3 className="text-xl font-bold text-[#1C1C1C]">Your PDF report is ready</h3>
+                <h3 className="text-xl font-bold text-[#1C1C1C]">
+                  {isAr ? "تقرير PDF الخاص بك جاهز" : "Your PDF report is ready"}
+                </h3>
                 <p className="text-xs text-[#6E6B68] max-w-xs leading-relaxed">
-                  The PDF contains the same valuation result shown in your Client Portal.
+                  {isAr
+                    ? "يحتوي ملف PDF على نفس نتيجة التقييم المعروضة في بوابة العملاء الخاصة بك."
+                    : "The PDF contains the same valuation result shown in your Client Portal."}
                 </p>
               </div>
 
@@ -279,7 +328,7 @@ export default function ValuationDetailPage() {
                   onClick={handleDownloadPdf}
                   className="w-full h-12 rounded-full bg-[#D10101] hover:bg-[#B50000] text-white text-xs font-bold transition-all shadow-md active:scale-95 cursor-pointer flex items-center justify-center gap-2"
                 >
-                  <span>Download PDF</span>
+                  <span>{isAr ? "تحميل ملف PDF" : "Download PDF"}</span>
                   <Download size={15} />
                 </button>
 
@@ -288,7 +337,7 @@ export default function ValuationDetailPage() {
                   onClick={() => setIsPdfModalOpen(false)}
                   className="w-full h-11 rounded-full border border-[#E5E3E0] hover:bg-[#F8F7F5] text-[#1C1C1C] text-xs font-semibold transition-colors cursor-pointer"
                 >
-                  Close
+                  {isAr ? "إغلاق" : "Close"}
                 </button>
               </div>
             </div>

@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useMemo } from "react";
 import { cmsApi, ServiceFormFieldItem } from "@/lib/api";
+import { useLanguage } from "@/context/LanguageContext";
 
 export interface ResolvedFieldConfig {
   label: string;
@@ -16,6 +17,7 @@ export interface ResolvedFieldConfig {
 export function useServiceFormConfig(
   serviceKey: "valuation" | "sell_or_rent" | "search_request"
 ) {
+  const { lang } = useLanguage();
   const [fields, setFields] = useState<ServiceFormFieldItem[]>([]);
 
   useEffect(() => {
@@ -45,13 +47,18 @@ export function useServiceFormConfig(
     }
   ): ResolvedFieldConfig => {
     const cfg = fieldMap[key];
-    const label = cfg?.label || fallback.label;
+    const isAr = lang === "ar";
+    const label = (isAr && cfg?.label_ar) ? cfg.label_ar : (cfg?.label || fallback.label);
     const required = cfg !== undefined ? Boolean(cfg.is_required) : Boolean(fallback.required);
     const visible = cfg !== undefined ? Boolean(cfg.is_visible) : true;
-    const placeholder = cfg?.placeholder ?? fallback.placeholder ?? "";
-    const helperText = cfg?.helper_text ?? fallback.helperText;
+    const placeholder = (isAr && cfg?.placeholder_ar) ? cfg.placeholder_ar : (cfg?.placeholder ?? fallback.placeholder ?? "");
+    const helperText = (isAr && cfg?.helper_text_ar) ? cfg.helper_text_ar : (cfg?.helper_text ?? fallback.helperText);
     const options =
-      cfg?.options && cfg.options.length > 0 ? cfg.options : fallback.options || [];
+      isAr && cfg?.options_ar && cfg.options_ar.length > 0
+        ? cfg.options_ar
+        : cfg?.options && cfg.options.length > 0
+        ? cfg.options
+        : fallback.options || [];
 
     return {
       label,
@@ -126,12 +133,15 @@ export function CustomQuestionsBlock({
   errors,
   onChange,
 }: CustomQuestionsBlockProps) {
+  const { lang, pick, t } = useLanguage();
   if (!fields || fields.length === 0) return null;
 
   // Group custom fields by section_title while preserving order
   const groups: Array<{ title: string; items: ServiceFormFieldItem[] }> = [];
   for (const field of fields) {
-    const title = field.section_title?.trim() || "Additional Questions";
+    const title =
+      pick(field.section_title?.trim() || "Additional Questions", field.section_title_ar?.trim()) ||
+      t("svc.additional_questions");
     const existing = groups.find((g) => g.title === title);
     if (existing) {
       existing.items.push(field);
@@ -159,6 +169,13 @@ export function CustomQuestionsBlock({
               const errKey = `custom_${field.field_key}`;
               const errMsg = errors[errKey];
               const val = values[field.field_key] ?? "";
+              const fLabel = pick(field.label, field.label_ar);
+              const fPlaceholder = pick(field.placeholder || "", field.placeholder_ar);
+              const fHelper = pick(field.helper_text || "", field.helper_text_ar);
+              const fOptions =
+                lang === "ar" && field.options_ar && field.options_ar.length > 0
+                  ? field.options_ar
+                  : field.options || [];
 
               if (field.field_type === "yes_no") {
                 return (
@@ -169,11 +186,11 @@ export function CustomQuestionsBlock({
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                       <div>
                         <span className="text-sm font-medium text-[#1C1C1C] block">
-                          {field.label}
+                          {fLabel}
                           {field.is_required ? " *" : ""}
                         </span>
-                        {field.helper_text && (
-                          <span className="text-xs text-[#8E8B85]">{field.helper_text}</span>
+                        {fHelper && (
+                          <span className="text-xs text-[#8E8B85]">{fHelper}</span>
                         )}
                       </div>
                       <div className="inline-flex rounded-full p-1 bg-[#EDEDEB] w-48 sm:w-52 h-11 shrink-0">
@@ -188,7 +205,7 @@ export function CustomQuestionsBlock({
                                 : "text-[#5A5855] hover:text-[#1C1C1C]"
                             }`}
                           >
-                            {opt}
+                            {opt === "Yes" ? t("common.yes") : t("common.no")}
                           </button>
                         ))}
                       </div>
@@ -201,7 +218,7 @@ export function CustomQuestionsBlock({
               return (
                 <div key={field.field_key} className="space-y-2">
                   <label className="text-sm font-medium text-[#1C1C1C] block">
-                    {field.label}
+                    {fLabel}
                     {field.is_required ? " *" : ""}
                   </label>
 
@@ -210,7 +227,7 @@ export function CustomQuestionsBlock({
                       rows={4}
                       value={val}
                       onChange={(e) => onChange(field.field_key, e.target.value)}
-                      placeholder={field.placeholder || "Enter your answer..."}
+                      placeholder={fPlaceholder || (lang === "ar" ? "أدخل إجابتك..." : "Enter your answer...")}
                       className={`w-full p-4 rounded-xl border bg-white text-sm text-[#1C1C1C] placeholder:text-[#8E8B85] focus:outline-none transition-colors resize-none ${
                         errMsg
                           ? "border-[#D10101] bg-[#FFF1F1]"
@@ -227,8 +244,8 @@ export function CustomQuestionsBlock({
                           : "border-[#E5E3E0] focus:border-[#D10101]"
                       }`}
                     >
-                      <option value="">{field.placeholder || "Select an option"}</option>
-                      {(field.options || []).map((opt) => (
+                      <option value="">{fPlaceholder || (lang === "ar" ? "اختر خياراً" : "Select an option")}</option>
+                      {fOptions.map((opt) => (
                         <option key={opt} value={opt}>
                           {opt}
                         </option>
@@ -245,7 +262,7 @@ export function CustomQuestionsBlock({
                       }
                       value={val}
                       onChange={(e) => onChange(field.field_key, e.target.value)}
-                      placeholder={field.placeholder || "Enter details..."}
+                      placeholder={fPlaceholder || (lang === "ar" ? "أدخل التفاصيل..." : "Enter details...")}
                       className={`w-full h-12 px-4 rounded-xl border bg-white text-sm text-[#1C1C1C] placeholder:text-[#8E8B85] focus:outline-none transition-colors ${
                         errMsg
                           ? "border-[#D10101] bg-[#FFF1F1]"
@@ -254,8 +271,8 @@ export function CustomQuestionsBlock({
                     />
                   )}
 
-                  {field.helper_text && (
-                    <p className="text-xs text-[#8E8B85]">{field.helper_text}</p>
+                  {fHelper && (
+                    <p className="text-xs text-[#8E8B85]">{fHelper}</p>
                   )}
                   {errMsg && <p className="text-xs text-[#D10101] font-medium">{errMsg}</p>}
                 </div>

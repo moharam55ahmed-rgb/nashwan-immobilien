@@ -18,8 +18,10 @@ import { Footer } from "@/components/layout/Footer";
 import { SectionRegistry } from "@/components/cms/SectionRegistry";
 import { LocalContactSection } from "@/components/contact/LocalContactSection";
 import { cmsApi, formApi, CmsPageData } from "@/lib/api";
+import { useLanguage } from "@/context/LanguageContext";
 
 export default function ContactPage() {
+  const { lang, t } = useLanguage();
   const [formData, setFormData] = useState({
     fullName: "",
     email: "",
@@ -43,16 +45,18 @@ export default function ContactPage() {
     (s) => s.id !== heroSec?.id && s.id !== locSec?.id
   );
 
-  const heroBadge = heroSec?.content?.badge || "Get in Touch";
-  const heroHeadline = heroSec?.content?.headline || heroSec?.title || cmsPage?.title || "Let’s Start a \nConversation.";
+  const heroBadge = lang === "ar" ? (heroSec?.content_ar?.badge || t("contact.badge")) : (heroSec?.content?.badge || "Get in Touch");
+  const heroHeadline = lang === "ar" ? (heroSec?.content_ar?.headline || cmsPage?.title_ar || t("contact.title")) : (heroSec?.content?.headline || heroSec?.title || cmsPage?.title || "Let’s Start a \nConversation.");
   const heroSubheadline =
-    heroSec?.content?.subheadline ||
-    cmsPage?.seo?.meta_description ||
-    "Contact Nashwan & Partner Immobilien for property inquiries, available listings, and consultation requests.";
-  const officeAddress = locSec?.content?.address || "Hinter Den Bergen 14A, 68766 Hockenheim, Germany";
+    lang === "ar"
+      ? heroSec?.content_ar?.subheadline || cmsPage?.seo?.meta_description_ar || t("contact.subtitle")
+      : heroSec?.content?.subheadline ||
+        cmsPage?.seo?.meta_description ||
+        "Contact Nashwan & Partner Immobilien for property inquiries, available listings, and consultation requests.";
+  const officeAddress = lang === "ar" ? "هينتر دين بيرغن 14A، 68766 هوكنهايم، ألمانيا" : (locSec?.content?.address || "Hinter Den Bergen 14A, 68766 Hockenheim, Germany");
   const officePhone = locSec?.content?.phone || "+49 176 63262176";
   const officeEmail = locSec?.content?.email || "info@nashwan-immobilien.de";
-  const officeHours = locSec?.content?.hours || "Mon – Fri: 09:00 – 18:00";
+  const officeHours = lang === "ar" ? "الإثنين – الجمعة: 09:00 – 18:00" : (locSec?.content?.hours || "Mon – Fri: 09:00 – 18:00");
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -93,7 +97,7 @@ export default function ContactPage() {
               Home
             </Link>
             <span>/</span>
-            <span className="text-[#1C1C1C] font-medium">Contact</span>
+            <span className="text-[#1C1C1C] font-medium">{t("nav.contact")}</span>
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end pb-10 border-b border-[#E5E3E0]">
@@ -126,10 +130,14 @@ export default function ContactPage() {
                 className="text-2xl font-bold text-[#1C1C1C]"
                 style={{ fontFamily: "var(--font-manrope)" }}
               >
-                {locSec?.content?.headline || locSec?.title || "Direct Contact"}
+                {lang === "ar"
+                  ? locSec?.content_ar?.headline || "التواصل المباشر وزيارة المكتب"
+                  : locSec?.content?.headline || locSec?.title || "Direct Contact"}
               </h3>
               <p className="text-sm text-[#6E6B68] leading-relaxed">
-                {locSec?.content?.body || "We are available by phone, email, or for scheduled in-person consultations at our Hockenheim office."}
+                {lang === "ar"
+                  ? locSec?.content_ar?.body || "نحن متاحون عبر الهاتف أو البريد الإلكتروني أو للاستشارات الشخصية المجدولة في مكتبنا في هوكنهايم."
+                  : locSec?.content?.body || "We are available by phone, email, or for scheduled in-person consultations at our Hockenheim office."}
               </p>
             </div>
 
@@ -142,7 +150,7 @@ export default function ContactPage() {
                 </div>
                 <div>
                   <span className="text-xs font-bold uppercase tracking-wider text-[#8E8B85] block mb-1">
-                    Office
+                    {t("contact.our_office")}
                   </span>
                   <p className="text-sm font-semibold text-[#1C1C1C] leading-snug whitespace-pre-line">
                     {officeAddress}
@@ -157,11 +165,12 @@ export default function ContactPage() {
                 </div>
                 <div>
                   <span className="text-xs font-bold uppercase tracking-wider text-[#8E8B85] block mb-1">
-                    Phone
+                    {t("home.phone_label")}
                   </span>
                   <a
                     href={`tel:${officePhone.replace(/\s+/g, "")}`}
-                    className="text-base font-bold text-[#1C1C1C] hover:text-[#D10101] transition-colors"
+                    dir="ltr"
+                    className="text-base font-bold text-[#1C1C1C] hover:text-[#D10101] transition-colors inline-block"
                   >
                     {officePhone}
                   </a>
@@ -176,15 +185,18 @@ export default function ContactPage() {
                 </div>
                 <div>
                   <span className="text-xs font-bold uppercase tracking-wider text-[#8E8B85] block mb-1">
-                    Email
+                    {t("home.email_label")}
                   </span>
                   <a
                     href={`mailto:${officeEmail}`}
-                    className="text-base font-bold text-[#1C1C1C] hover:text-[#D10101] transition-colors"
+                    dir="ltr"
+                    className="text-base font-bold text-[#1C1C1C] hover:text-[#D10101] transition-colors inline-block"
                   >
                     {officeEmail}
                   </a>
-                  <p className="text-xs text-[#8E8B85] mt-0.5">We respond within 24 hours</p>
+                  <p className="text-xs text-[#8E8B85] mt-0.5">
+                    {lang === "ar" ? "نرد خلال 24 ساعة" : "We respond within 24 hours"}
+                  </p>
                 </div>
               </div>
             </div>
@@ -198,20 +210,21 @@ export default function ContactPage() {
                   className="text-2xl sm:text-3xl font-bold text-[#1C1C1C]"
                   style={{ fontFamily: "var(--font-manrope)" }}
                 >
-                  Send Us a Message
+                  {t("contact.send_message")}
                 </h3>
                 <p className="text-sm text-[#6E6B68] mt-1.5">
-                  Fill in your details below and we will get back to you promptly.
+                  {lang === "ar"
+                    ? "أدخل بياناتك أدناه وسنتواصل معك في أسرع وقت ممكن."
+                    : "Fill in your details below and we will get back to you promptly."}
                 </p>
               </div>
 
               {isSubmitted ? (
                 <div className="bg-[#FFF1F1] border border-[#D10101]/20 rounded-2xl p-8 text-center space-y-4 animate-in fade-in zoom-in-95 duration-200">
                   <CheckCircle2 size={48} className="text-[#D10101] mx-auto" />
-                  <h4 className="text-xl font-bold text-[#1C1C1C]">Message Sent Successfully</h4>
+                  <h4 className="text-xl font-bold text-[#1C1C1C]">{t("contact.sent_title")}</h4>
                   <p className="text-sm text-[#6E6B68] max-w-md mx-auto">
-                    Thank you for reaching out, {formData.fullName}. Our team at Nashwan & Partner
-                    Immobilien will review your inquiry and contact you shortly.
+                    {t("contact.sent_desc")}
                   </p>
                   <button
                     onClick={() => {
@@ -220,7 +233,7 @@ export default function ContactPage() {
                     }}
                     className="mt-4 px-6 py-2.5 rounded-full bg-[#1C1C1C] text-white text-xs font-bold hover:bg-[#D10101] transition-colors"
                   >
-                    Send Another Message
+                    {lang === "ar" ? "إرسال رسالة أخرى" : "Send Another Message"}
                   </button>
                 </div>
               ) : (
@@ -229,7 +242,7 @@ export default function ContactPage() {
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                     <div className="space-y-2">
                       <label className="text-xs font-bold uppercase tracking-wider text-[#6E6B68]">
-                        Full Name *
+                        {t("contact.full_name")}
                       </label>
                       <input
                         type="text"
@@ -238,14 +251,14 @@ export default function ContactPage() {
                         onChange={(e) =>
                           setFormData({ ...formData, fullName: e.target.value })
                         }
-                        placeholder="Your name"
+                        placeholder={lang === "ar" ? "اسمك الكامل" : "Your name"}
                         className="w-full h-12 px-4 rounded-xl border border-[#E5E3E0] bg-[#F8F7F5] text-sm text-[#1C1C1C] placeholder-[#8E8B85] focus:outline-none focus:border-[#D10101] transition-colors"
                       />
                     </div>
 
                     <div className="space-y-2">
                       <label className="text-xs font-bold uppercase tracking-wider text-[#6E6B68]">
-                        Email *
+                        {t("contact.email")}
                       </label>
                       <input
                         type="email"
@@ -263,7 +276,7 @@ export default function ContactPage() {
                   {/* Phone Input */}
                   <div className="space-y-2">
                     <label className="text-xs font-bold uppercase tracking-wider text-[#6E6B68]">
-                      Phone (optional)
+                      {lang === "ar" ? "رقم الهاتف (اختياري)" : "Phone (optional)"}
                     </label>
                     <input
                       type="tel"
@@ -279,7 +292,7 @@ export default function ContactPage() {
                   {/* Message Textarea */}
                   <div className="space-y-2">
                     <label className="text-xs font-bold uppercase tracking-wider text-[#6E6B68]">
-                      Message *
+                      {t("contact.message")}
                     </label>
                     <textarea
                       required
@@ -288,7 +301,7 @@ export default function ContactPage() {
                       onChange={(e) =>
                         setFormData({ ...formData, message: e.target.value })
                       }
-                      placeholder="How can we help you?"
+                      placeholder={t("contact.message_placeholder")}
                       className="w-full p-4 rounded-xl border border-[#E5E3E0] bg-[#F8F7F5] text-sm text-[#1C1C1C] placeholder-[#8E8B85] focus:outline-none focus:border-[#D10101] transition-colors resize-none"
                     />
                   </div>
@@ -297,23 +310,37 @@ export default function ContactPage() {
                   <div className="p-4 rounded-xl border border-[#E5E3E0] bg-[#F8F7F5] flex items-start gap-3 text-xs text-[#6E6B68]">
                     <Info size={16} className="text-[#D10101] shrink-0 mt-0.5" />
                     <span>
-                      Please see our{" "}
-                      <Link href="/privacy" className="text-[#1C1C1C] font-semibold underline">
-                        Privacy Policy
-                      </Link>{" "}
-                      for information on how we handle your personal data.
+                      {lang === "ar" ? (
+                        <>
+                          يرجى الاطلاع على{" "}
+                          <Link href="/privacy" className="text-[#1C1C1C] font-semibold underline">
+                            سياسة الخصوصية
+                          </Link>{" "}
+                          لمعرفة كيفية تعاملنا مع بياناتك الشخصية.
+                        </>
+                      ) : (
+                        <>
+                          Please see our{" "}
+                          <Link href="/privacy" className="text-[#1C1C1C] font-semibold underline">
+                            Privacy Policy
+                          </Link>{" "}
+                          for information on how we handle your personal data.
+                        </>
+                      )}
                     </span>
                   </div>
 
                   {/* Form Actions */}
                   <div className="pt-2 flex flex-col sm:flex-row items-center justify-between gap-4">
-                    <span className="text-xs text-[#8E8B85]">* Required field</span>
+                    <span className="text-xs text-[#8E8B85]">
+                      {lang === "ar" ? "* حقل مطلوب" : "* Required field"}
+                    </span>
                     <button
                       type="submit"
                       className="w-full sm:w-auto h-12 px-8 rounded-full bg-[#D10101] hover:bg-[#B50000] text-white font-bold text-sm flex items-center justify-center gap-2 shadow-sm transition-all active:scale-95"
                     >
-                      <span>Send Message</span>
-                      <ArrowRight size={16} />
+                      <span>{t("contact.send_btn")}</span>
+                      <ArrowRight size={16} className={lang === "ar" ? "rotate-180" : ""} />
                     </button>
                   </div>
                 </form>
@@ -329,16 +356,16 @@ export default function ContactPage() {
         <section className="mb-24">
           <div className="mb-8">
             <span className="text-xs font-bold uppercase tracking-wider text-[#D10101] block mb-2">
-              Our Office
+              {t("contact.our_office")}
             </span>
             <h2
               className="text-3xl sm:text-4xl font-bold text-[#1C1C1C]"
               style={{ fontFamily: "var(--font-manrope)" }}
             >
-              Visit Us in Hockenheim.
+              {t("home.contact_title")}
             </h2>
             <p className="text-sm text-[#6E6B68] mt-1">
-              Hinter Den Bergen 14A, 68766 Hockenheim, Germany
+              {officeAddress}
             </p>
           </div>
 
@@ -378,10 +405,12 @@ export default function ContactPage() {
               className="text-2xl sm:text-3xl lg:text-4xl font-bold text-white tracking-tight"
               style={{ fontFamily: "var(--font-manrope)" }}
             >
-              Prefer to Talk in Person?
+              {lang === "ar" ? "تفضّل التحدث معنا شخصياً؟" : "Prefer to Talk in Person?"}
             </h3>
             <p className="text-neutral-400 text-sm sm:text-base">
-              Book a free initial consultation with our office.
+              {lang === "ar"
+                ? "احجز استشارة أولية مجانية مع فريق مكتبنا."
+                : "Book a free initial consultation with our office."}
             </p>
           </div>
 
@@ -389,8 +418,8 @@ export default function ContactPage() {
             href="tel:+4917663262176"
             className="h-12 px-8 rounded-full bg-white hover:bg-neutral-100 text-[#1C1C1C] text-sm font-bold flex items-center justify-center gap-2 shadow-lg transition-transform active:scale-95 shrink-0"
           >
-            <span>Book a Consultation</span>
-            <ArrowRight size={16} className="text-[#D10101]" />
+            <span>{t("nav.book_consultation")}</span>
+            <ArrowRight size={16} className={`text-[#D10101] ${lang === "ar" ? "rotate-180" : ""}`} />
           </a>
         </section>
       </main>

@@ -57,10 +57,15 @@ class PageResource extends Resource
                                 Grid::make(2)
                                     ->components([
                                         TextInput::make('title')
-                                            ->label('Page Title')
+                                            ->label('Page Title (English)')
                                             ->required()
                                             ->maxLength(255)
                                             ->helperText('Main display title of the webpage.'),
+                                        TextInput::make('title_ar')
+                                            ->label('Page Title (العنوان بالعربية)')
+                                            ->maxLength(255)
+                                            ->extraInputAttributes(['dir' => 'rtl'])
+                                            ->helperText('Arabic display title shown when visitors switch to Arabic.'),
                                         TextInput::make('slug')
                                             ->label('URL Slug')
                                             ->required()
@@ -109,16 +114,27 @@ class PageResource extends Resource
                                 Grid::make(2)
                                     ->components([
                                         TextInput::make('meta_title')
-                                            ->label('SEO Meta Title')
+                                            ->label('SEO Meta Title (English)')
                                             ->maxLength(70)
                                             ->columnSpanFull()
                                             ->helperText('Target: 50-60 characters for optimal Google SERP display.'),
+                                        TextInput::make('meta_title_ar')
+                                            ->label('SEO Meta Title (العنوان لمحركات البحث بالعربية)')
+                                            ->maxLength(70)
+                                            ->extraInputAttributes(['dir' => 'rtl'])
+                                            ->columnSpanFull(),
                                         Textarea::make('meta_description')
-                                            ->label('SEO Meta Description')
+                                            ->label('SEO Meta Description (English)')
                                             ->maxLength(160)
                                             ->rows(3)
                                             ->columnSpanFull()
                                             ->helperText('Target: 150-160 characters summary shown on search engines.'),
+                                        Textarea::make('meta_description_ar')
+                                            ->label('SEO Meta Description (الوصف لمحركات البحث بالعربية)')
+                                            ->maxLength(160)
+                                            ->rows(3)
+                                            ->extraInputAttributes(['dir' => 'rtl'])
+                                            ->columnSpanFull(),
                                         TextInput::make('canonical_url')
                                             ->label('Canonical URL')
                                             ->url()

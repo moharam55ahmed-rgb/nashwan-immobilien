@@ -5,10 +5,13 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Logo } from "@/components/ui/Logo";
 import { authApi } from "@/lib/api";
-import { Mail, Lock, ArrowRight, User, Phone, AlertCircle, CheckCircle2 } from "lucide-react";
+import { useLanguage } from "@/context/LanguageContext";
+import { Mail, Lock, ArrowRight, User, Phone, AlertCircle, CheckCircle2, Globe } from "lucide-react";
 
 export default function SignInPage() {
   const router = useRouter();
+  const { lang, toggleLang, t } = useLanguage();
+  const isAr = lang === "ar";
   const [mode, setMode] = useState<"signin" | "register">("signin");
 
   // Sign In state
@@ -91,7 +94,17 @@ export default function SignInPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F8F7F5] flex flex-col justify-center items-center px-4 sm:px-6 py-12 selection:bg-[#D10101] selection:text-white">
+    <div className="min-h-screen bg-[#F8F7F5] flex flex-col justify-center items-center px-4 sm:px-6 py-12 selection:bg-[#D10101] selection:text-white relative">
+      {/* Language Switcher Top Corner */}
+      <button
+        type="button"
+        onClick={toggleLang}
+        className="absolute top-6 end-6 flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white border border-[#E5E3E0] hover:border-[#D10101] hover:text-[#D10101] text-xs font-bold text-[#1C1C1C] shadow-xs transition-colors cursor-pointer"
+      >
+        <Globe size={14} />
+        <span>{isAr ? "English" : "العربية"}</span>
+      </button>
+
       {/* Brand Logo */}
       <div className="mb-8">
         <Link href="/">
@@ -103,15 +116,21 @@ export default function SignInPage() {
       <div className="w-full max-w-md bg-white rounded-3xl border border-[#E5E3E0] shadow-xl p-8 sm:p-10 space-y-6">
         <div className="text-center space-y-2">
           <span className="text-[11px] font-bold uppercase tracking-wider text-[#D10101]">
-            CLIENT PORTAL
+            {isAr ? "بوابة العملاء" : "CLIENT PORTAL"}
           </span>
           <h1 className="text-2xl sm:text-3xl font-bold text-[#1C1C1C]">
-            {mode === "signin" ? "Sign in to your account" : "Create your account"}
+            {mode === "signin"
+              ? isAr ? "تسجيل الدخول إلى حسابك" : "Sign in to your account"
+              : isAr ? "إنشاء حساب جديد" : "Create your account"}
           </h1>
           <p className="text-xs text-[#6E6B68]">
             {mode === "signin"
-              ? "Access your exposés, valuation reports, and viewing appointments."
-              : "Register to track your property requests, valuations, and viewings."}
+              ? isAr
+                ? "استعرض ملفات العقارات (Exposés) وتقارير التقييم ومواعيد المعاينة."
+                : "Access your exposés, valuation reports, and viewing appointments."
+              : isAr
+                ? "سجّل الآن لمتابعة طلبات العقارات والتقييمات ومواعيد المعاينة."
+                : "Register to track your property requests, valuations, and viewings."}
           </p>
         </div>
 
@@ -129,7 +148,7 @@ export default function SignInPage() {
                 : "text-[#6E6B68] hover:text-[#1C1C1C]"
             }`}
           >
-            Sign In
+            {t("auth.signin_tab")}
           </button>
           <button
             type="button"
@@ -143,7 +162,7 @@ export default function SignInPage() {
                 : "text-[#6E6B68] hover:text-[#1C1C1C]"
             }`}
           >
-            Create Account
+            {t("auth.register_tab")}
           </button>
         </div>
 
@@ -160,28 +179,30 @@ export default function SignInPage() {
             <div className="p-3 rounded-xl bg-[#DCFCE7]/50 border border-[#16A34A]/30 text-xs text-[#16A34A] flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <CheckCircle2 size={15} />
-                <span className="font-semibold">Demo client account available</span>
+                <span className="font-semibold">
+                  {isAr ? "حساب عميل تجريبي متاح" : "Demo client account available"}
+                </span>
               </div>
               <button
                 type="button"
                 onClick={fillDemoCredentials}
                 className="text-[11px] font-bold underline cursor-pointer shrink-0"
               >
-                Fill Demo
+                {isAr ? "تعبئة تلقائية" : "Fill Demo"}
               </button>
             </div>
 
             <form onSubmit={handleSignIn} className="space-y-4">
               <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-[#1C1C1C]">Email address</label>
+                <label className="text-xs font-semibold text-[#1C1C1C]">{t("auth.email")}</label>
                 <div className="relative">
-                  <Mail size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#8E8B85]" />
+                  <Mail size={16} className="absolute start-3.5 top-1/2 -translate-y-1/2 text-[#8E8B85]" />
                   <input
                     type="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="name@example.com"
-                    className="w-full pl-9 pr-4 py-3 bg-[#F8F7F5] border border-[#E5E3E0] rounded-xl text-xs text-[#1C1C1C] focus:outline-none focus:border-[#D10101] transition-colors"
+                    className="w-full ps-9 pe-4 py-3 bg-[#F8F7F5] border border-[#E5E3E0] rounded-xl text-xs text-[#1C1C1C] focus:outline-none focus:border-[#D10101] transition-colors"
                     required
                   />
                 </div>
@@ -189,16 +210,16 @@ export default function SignInPage() {
 
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between">
-                  <label className="text-xs font-semibold text-[#1C1C1C]">Password</label>
+                  <label className="text-xs font-semibold text-[#1C1C1C]">{t("auth.password")}</label>
                 </div>
                 <div className="relative">
-                  <Lock size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#8E8B85]" />
+                  <Lock size={16} className="absolute start-3.5 top-1/2 -translate-y-1/2 text-[#8E8B85]" />
                   <input
                     type="password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    placeholder="Enter your password"
-                    className="w-full pl-9 pr-4 py-3 bg-[#F8F7F5] border border-[#E5E3E0] rounded-xl text-xs text-[#1C1C1C] focus:outline-none focus:border-[#D10101] transition-colors"
+                    placeholder={isAr ? "أدخل كلمة المرور" : "Enter your password"}
+                    className="w-full ps-9 pe-4 py-3 bg-[#F8F7F5] border border-[#E5E3E0] rounded-xl text-xs text-[#1C1C1C] focus:outline-none focus:border-[#D10101] transition-colors"
                     required
                   />
                 </div>
@@ -209,67 +230,79 @@ export default function SignInPage() {
                 disabled={loading}
                 className="w-full h-12 rounded-full bg-[#D10101] hover:bg-[#B50000] disabled:opacity-60 text-white text-sm font-bold shadow-md transition-all active:scale-95 cursor-pointer flex items-center justify-center gap-2 mt-4"
               >
-                <span>{loading ? "Signing in..." : "Sign in to Client Portal"}</span>
-                <ArrowRight size={16} />
+                <span>
+                  {loading
+                    ? isAr ? "جاري تسجيل الدخول..." : "Signing in..."
+                    : isAr ? "تسجيل الدخول إلى بوابة العملاء" : "Sign in to Client Portal"}
+                </span>
+                <ArrowRight size={16} className={isAr ? "rotate-180" : ""} />
               </button>
             </form>
           </>
         ) : (
           <form onSubmit={handleRegister} className="space-y-4">
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-[#1C1C1C]">Full Name *</label>
+              <label className="text-xs font-semibold text-[#1C1C1C]">
+                {isAr ? "الاسم الكامل *" : "Full Name *"}
+              </label>
               <div className="relative">
-                <User size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#8E8B85]" />
+                <User size={16} className="absolute start-3.5 top-1/2 -translate-y-1/2 text-[#8E8B85]" />
                 <input
                   type="text"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  placeholder="Your full name"
-                  className="w-full pl-9 pr-4 py-3 bg-[#F8F7F5] border border-[#E5E3E0] rounded-xl text-xs text-[#1C1C1C] focus:outline-none focus:border-[#D10101] transition-colors"
+                  placeholder={isAr ? "الاسم الكامل" : "Your full name"}
+                  className="w-full ps-9 pe-4 py-3 bg-[#F8F7F5] border border-[#E5E3E0] rounded-xl text-xs text-[#1C1C1C] focus:outline-none focus:border-[#D10101] transition-colors"
                   required
                 />
               </div>
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-[#1C1C1C]">Email address *</label>
+              <label className="text-xs font-semibold text-[#1C1C1C]">
+                {isAr ? "البريد الإلكتروني *" : "Email address *"}
+              </label>
               <div className="relative">
-                <Mail size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#8E8B85]" />
+                <Mail size={16} className="absolute start-3.5 top-1/2 -translate-y-1/2 text-[#8E8B85]" />
                 <input
                   type="email"
                   value={regEmail}
                   onChange={(e) => setRegEmail(e.target.value)}
                   placeholder="your@email.com"
-                  className="w-full pl-9 pr-4 py-3 bg-[#F8F7F5] border border-[#E5E3E0] rounded-xl text-xs text-[#1C1C1C] focus:outline-none focus:border-[#D10101] transition-colors"
+                  className="w-full ps-9 pe-4 py-3 bg-[#F8F7F5] border border-[#E5E3E0] rounded-xl text-xs text-[#1C1C1C] focus:outline-none focus:border-[#D10101] transition-colors"
                   required
                 />
               </div>
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-[#1C1C1C]">Phone (optional)</label>
+              <label className="text-xs font-semibold text-[#1C1C1C]">
+                {isAr ? "رقم الهاتف (اختياري)" : "Phone (optional)"}
+              </label>
               <div className="relative">
-                <Phone size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#8E8B85]" />
+                <Phone size={16} className="absolute start-3.5 top-1/2 -translate-y-1/2 text-[#8E8B85]" />
                 <input
                   type="tel"
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
                   placeholder="+49 176 ..."
-                  className="w-full pl-9 pr-4 py-3 bg-[#F8F7F5] border border-[#E5E3E0] rounded-xl text-xs text-[#1C1C1C] focus:outline-none focus:border-[#D10101] transition-colors"
+                  className="w-full ps-9 pe-4 py-3 bg-[#F8F7F5] border border-[#E5E3E0] rounded-xl text-xs text-[#1C1C1C] focus:outline-none focus:border-[#D10101] transition-colors"
                 />
               </div>
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-[#1C1C1C]">Password (min 8 chars) *</label>
+              <label className="text-xs font-semibold text-[#1C1C1C]">
+                {isAr ? "كلمة المرور (8 أحرف على الأقل) *" : "Password (min 8 chars) *"}
+              </label>
               <div className="relative">
-                <Lock size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#8E8B85]" />
+                <Lock size={16} className="absolute start-3.5 top-1/2 -translate-y-1/2 text-[#8E8B85]" />
                 <input
                   type="password"
                   value={regPassword}
                   onChange={(e) => setRegPassword(e.target.value)}
-                  placeholder="At least 8 characters"
-                  className="w-full pl-9 pr-4 py-3 bg-[#F8F7F5] border border-[#E5E3E0] rounded-xl text-xs text-[#1C1C1C] focus:outline-none focus:border-[#D10101] transition-colors"
+                  placeholder={isAr ? "8 أحرف على الأقل" : "At least 8 characters"}
+                  className="w-full ps-9 pe-4 py-3 bg-[#F8F7F5] border border-[#E5E3E0] rounded-xl text-xs text-[#1C1C1C] focus:outline-none focus:border-[#D10101] transition-colors"
                   required
                   minLength={8}
                 />
@@ -277,15 +310,17 @@ export default function SignInPage() {
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-[#1C1C1C]">Confirm Password *</label>
+              <label className="text-xs font-semibold text-[#1C1C1C]">
+                {isAr ? "تأكيد كلمة المرور *" : "Confirm Password *"}
+              </label>
               <div className="relative">
-                <Lock size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#8E8B85]" />
+                <Lock size={16} className="absolute start-3.5 top-1/2 -translate-y-1/2 text-[#8E8B85]" />
                 <input
                   type="password"
                   value={regPasswordConfirm}
                   onChange={(e) => setRegPasswordConfirm(e.target.value)}
-                  placeholder="Repeat your password"
-                  className="w-full pl-9 pr-4 py-3 bg-[#F8F7F5] border border-[#E5E3E0] rounded-xl text-xs text-[#1C1C1C] focus:outline-none focus:border-[#D10101] transition-colors"
+                  placeholder={isAr ? "أعد كتابة كلمة المرور" : "Repeat your password"}
+                  className="w-full ps-9 pe-4 py-3 bg-[#F8F7F5] border border-[#E5E3E0] rounded-xl text-xs text-[#1C1C1C] focus:outline-none focus:border-[#D10101] transition-colors"
                   required
                   minLength={8}
                 />
@@ -297,17 +332,21 @@ export default function SignInPage() {
               disabled={loading}
               className="w-full h-12 rounded-full bg-[#D10101] hover:bg-[#B50000] disabled:opacity-60 text-white text-sm font-bold shadow-md transition-all active:scale-95 cursor-pointer flex items-center justify-center gap-2 mt-4"
             >
-              <span>{loading ? "Creating account..." : "Create Account"}</span>
-              <ArrowRight size={16} />
+              <span>
+                {loading
+                  ? isAr ? "جاري إنشاء الحساب..." : "Creating account..."
+                  : t("auth.register_tab")}
+              </span>
+              <ArrowRight size={16} className={isAr ? "rotate-180" : ""} />
             </button>
           </form>
         )}
 
         <div className="text-center pt-2 border-t border-[#E5E3E0]">
           <p className="text-xs text-[#8E8B85]">
-            Need help?{" "}
+            {isAr ? "تحتاج مساعدة؟ " : "Need help? "}
             <Link href="/contact" className="text-[#D10101] font-semibold hover:underline">
-              Contact our office
+              {isAr ? "تواصل مع مكتبنا" : "Contact our office"}
             </Link>
           </p>
         </div>

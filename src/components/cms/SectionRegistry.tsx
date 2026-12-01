@@ -14,13 +14,34 @@ import { WhyChooseUs } from "@/components/home/WhyChooseUs";
 import { ConsultationCTA } from "@/components/home/ConsultationCTA";
 import { ContactSection } from "@/components/home/ContactSection";
 import { CmsSection } from "@/lib/api";
+import { useLanguage } from "@/context/LanguageContext";
 
 interface SectionProps {
   section: CmsSection;
 }
 
 export function SectionRegistry({ section }: SectionProps) {
-  const { section_type, content = {}, title } = section;
+  const { lang } = useLanguage();
+  const { section_type } = section;
+  const baseContent = section.content || {};
+  const arOverrides = section.content_ar || {};
+  const content: Record<string, any> =
+    lang === "ar"
+      ? {
+          ...baseContent,
+          ...Object.fromEntries(
+            Object.entries(arOverrides).filter(([, v]) => v !== null && v !== undefined && v !== "")
+          ),
+          __isAr: true,
+          __hasArHeadline: Boolean(arOverrides?.headline),
+          __hasArSubheadline: Boolean(arOverrides?.subheadline),
+          __hasArBadge: Boolean(arOverrides?.badge),
+          __hasArBody: Boolean(arOverrides?.body),
+          __hasArPrimaryCta: Boolean(arOverrides?.primary_cta_text),
+          __hasArSecondaryCta: Boolean(arOverrides?.secondary_cta_text),
+        }
+      : baseContent;
+  const title = lang === "ar" && section.title_ar ? section.title_ar : section.title;
 
   switch (section_type) {
     // 01: Homepage Sections
@@ -101,10 +122,10 @@ export function SectionRegistry({ section }: SectionProps) {
                   className="text-lg sm:text-xl font-bold text-[#1C1C1C]"
                   style={{ fontFamily: "var(--font-manrope)" }}
                 >
-                  {content.location_title || "Based in Hockenheim"}
+                  {content.location_title || (lang === "ar" ? "مقرنا في هوكنهايم" : "Based in Hockenheim")}
                 </h4>
                 <p className="text-xs sm:text-sm text-[#8E8B85]">
-                  {content.location_subtitle || "Rhein-Neckar-Kreis region, Germany"}
+                  {content.location_subtitle || (lang === "ar" ? "منطقة راين-نيكار-كرايس، ألمانيا" : "Rhein-Neckar-Kreis region, Germany")}
                 </p>
               </div>
             </div>
@@ -112,7 +133,7 @@ export function SectionRegistry({ section }: SectionProps) {
             {/* Bottom-Right Illustrative Badge */}
             <div className="absolute bottom-6 right-6 z-10">
               <span className="px-3 py-1.5 rounded-full text-xs font-medium bg-black/60 backdrop-blur-md text-white/90">
-                Illustrative image
+                {lang === "ar" ? "صورة توضيحية" : "Illustrative image"}
               </span>
             </div>
           </div>

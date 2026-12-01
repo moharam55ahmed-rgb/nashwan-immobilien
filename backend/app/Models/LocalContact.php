@@ -11,13 +11,18 @@ class LocalContact extends Model
 
     protected $fillable = [
         'area_name',
+        'area_name_ar',
         'agent_name',
+        'agent_name_ar',
         'agent_role',
+        'agent_role_ar',
         'agent_photo',
         'phone',
         'email',
         'address',
+        'address_ar',
         'description',
+        'description_ar',
         'sort_order',
         'is_active',
     ];

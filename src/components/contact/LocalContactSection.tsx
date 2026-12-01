@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from "react";
 import { MapPin, Phone, Mail, ChevronDown } from "lucide-react";
 import { cmsApi, LocalContactItem } from "@/lib/api";
+import { useLanguage } from "@/context/LanguageContext";
 
 const FALLBACK_CONTACTS: LocalContactItem[] = [
   {
@@ -101,6 +102,7 @@ function computeInitials(name: string): string {
 }
 
 export function LocalContactSection() {
+  const { t, pick, isRtl } = useLanguage();
   const [contacts, setContacts] = useState<LocalContactItem[]>(FALLBACK_CONTACTS);
   const [selectedArea, setSelectedArea] = useState<string>("");
   const [imgErrorId, setImgErrorId] = useState<number | null>(null);
@@ -122,6 +124,9 @@ export function LocalContactSection() {
       ? currentContact.agent_photo_url
       : null;
 
+  const displayAreaName = currentContact ? pick(currentContact.area_name, currentContact.area_name_ar) : "";
+  const displayAgentName = currentContact ? pick(currentContact.agent_name, currentContact.agent_name_ar) : "";
+  const displayAgentRole = currentContact ? pick(currentContact.agent_role, currentContact.agent_role_ar) : "";
   const initials = currentContact
     ? currentContact.initials || computeInitials(currentContact.agent_name)
     : "ND";
@@ -132,18 +137,18 @@ export function LocalContactSection() {
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
         <div className="space-y-3">
           <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#D10101] block">
-            Local Contact
+            {t("local_contact.badge")}
           </span>
           <h2
             className="text-4xl sm:text-5xl lg:text-[52px] font-bold text-[#1C1C1C] tracking-[-0.03em] leading-[1.05]"
             style={{ fontFamily: "var(--font-manrope)" }}
           >
-            Find Your Local Contact.
+            {t("local_contact.title")}
           </h2>
         </div>
 
         <p className="text-sm sm:text-[15px] text-[#6E6B68] max-w-[360px] leading-[1.6] lg:pb-1">
-          Select your area to find the right person to assist with your property enquiry.
+          {t("local_contact.subtitle")}
         </p>
       </div>
 
@@ -155,39 +160,39 @@ export function LocalContactSection() {
             htmlFor="local-contact-area-select"
             className="text-xs sm:text-[13px] font-bold text-[#1C1C1C] block"
           >
-            Select Your Area
+            {t("local_contact.select_label")}
           </label>
 
           <div className="relative">
             <MapPin
               size={17}
               strokeWidth={1.8}
-              className="absolute left-4 top-1/2 -translate-y-1/2 text-[#5A5855] pointer-events-none"
+              className={`absolute ${isRtl ? "right-4" : "left-4"} top-1/2 -translate-y-1/2 text-[#5A5855] pointer-events-none`}
             />
             <select
               id="local-contact-area-select"
               value={selectedArea}
               onChange={(e) => setSelectedArea(e.target.value)}
-              className={`w-full h-12 pl-11 pr-10 rounded-xl border border-[#E5E3E0] bg-white text-sm appearance-none focus:outline-none focus:border-[#D10101] cursor-pointer transition-colors ${
+              className={`w-full h-12 ${isRtl ? "pr-11 pl-10" : "pl-11 pr-10"} rounded-xl border border-[#E5E3E0] bg-white text-sm appearance-none focus:outline-none focus:border-[#D10101] cursor-pointer transition-colors ${
                 selectedArea ? "font-medium text-[#1C1C1C]" : "font-normal text-[#8E8B85]"
               }`}
             >
-              <option value="">Choose your area</option>
+              <option value="">{t("local_contact.choose_placeholder")}</option>
               {contacts.map((c) => (
                 <option key={c.id + "-" + c.area_name} value={c.area_name} className="text-[#1C1C1C]">
-                  {c.area_name}
+                  {pick(c.area_name, c.area_name_ar)}
                 </option>
               ))}
             </select>
             <ChevronDown
               size={17}
               strokeWidth={1.8}
-              className="absolute right-4 top-1/2 -translate-y-1/2 text-[#5A5855] pointer-events-none"
+              className={`absolute ${isRtl ? "left-4" : "right-4"} top-1/2 -translate-y-1/2 text-[#5A5855] pointer-events-none`}
             />
           </div>
 
           <p className="text-xs text-[#6E6B68] leading-[1.55] pt-0.5">
-            If your area is not listed, choose “Other location” and our office team will help.
+            {t("local_contact.helper")}
           </p>
         </div>
 
@@ -204,10 +209,10 @@ export function LocalContactSection() {
                   className="text-2xl sm:text-[26px] font-semibold text-[#1C1C1C] tracking-[-0.02em]"
                   style={{ fontFamily: "var(--font-manrope)" }}
                 >
-                  Your local contact will appear here
+                  {t("local_contact.empty_title")}
                 </h3>
                 <p className="text-sm text-[#6E6B68] max-w-md mx-auto">
-                  Select your area to see who will assist you with your property enquiry.
+                  {t("local_contact.empty_sub")}
                 </p>
               </div>
             </div>
@@ -219,7 +224,7 @@ export function LocalContactSection() {
                 {photoUrl ? (
                   <img
                     src={photoUrl}
-                    alt={currentContact.agent_name}
+                    alt={displayAgentName}
                     onError={() => setImgErrorId(currentContact.id)}
                     className="w-full h-full object-cover object-top"
                   />
@@ -237,16 +242,16 @@ export function LocalContactSection() {
               <div className="flex-1 min-w-0 w-full flex flex-col justify-between py-1 space-y-5">
                 <div className="space-y-1.5 pb-5 border-b border-[#EFECE8]">
                   <span className="text-[11px] font-bold uppercase tracking-[0.09em] text-[#D10101] block">
-                    YOUR CONTACT FOR {currentContact.area_name.toUpperCase()}
+                    {t("local_contact.your_contact_for")} {displayAreaName.toUpperCase()}
                   </span>
                   <h3
                     className="text-2xl sm:text-[28px] font-semibold text-[#1C1C1C] tracking-[-0.02em] leading-tight"
                     style={{ fontFamily: "var(--font-manrope)" }}
                   >
-                    {currentContact.agent_name}
+                    {displayAgentName}
                   </h3>
                   <p className="text-sm text-[#6E6B68] pt-0.5">
-                    {currentContact.agent_role}
+                    {displayAgentRole}
                   </p>
                 </div>
 
@@ -258,11 +263,12 @@ export function LocalContactSection() {
                     </div>
                     <div className="min-w-0">
                       <span className="text-[10px] font-bold uppercase tracking-[0.08em] text-[#8E8B85] block">
-                        Office Phone
+                        {t("local_contact.office_phone")}
                       </span>
                       <a
                         href={`tel:${currentContact.phone.replace(/\s+/g, "")}`}
-                        className="text-sm sm:text-[15px] font-medium text-[#1C1C1C] underline underline-offset-4 hover:text-[#D10101] transition-colors"
+                        dir="ltr"
+                        className="text-sm sm:text-[15px] font-medium text-[#1C1C1C] underline underline-offset-4 hover:text-[#D10101] transition-colors inline-block"
                       >
                         {currentContact.phone}
                       </a>
@@ -275,11 +281,12 @@ export function LocalContactSection() {
                     </div>
                     <div className="min-w-0">
                       <span className="text-[10px] font-bold uppercase tracking-[0.08em] text-[#8E8B85] block">
-                        Office Email
+                        {t("local_contact.office_email")}
                       </span>
                       <a
                         href={`mailto:${currentContact.email}`}
-                        className="text-sm sm:text-[15px] font-medium text-[#1C1C1C] underline underline-offset-4 hover:text-[#D10101] transition-colors break-all"
+                        dir="ltr"
+                        className="text-sm sm:text-[15px] font-medium text-[#1C1C1C] underline underline-offset-4 hover:text-[#D10101] transition-colors break-all inline-block"
                       >
                         {currentContact.email}
                       </a>
@@ -293,7 +300,7 @@ export function LocalContactSection() {
                     href={`tel:${currentContact.phone.replace(/\s+/g, "")}`}
                     className="h-11 px-6 rounded-full bg-[#D10101] hover:bg-[#B50000] text-white text-xs sm:text-[13px] font-semibold inline-flex items-center gap-2 transition-all active:scale-95"
                   >
-                    <span>Call Our Office</span>
+                    <span>{t("local_contact.call_btn")}</span>
                     <Phone size={14} strokeWidth={2} />
                   </a>
                   <a
@@ -302,7 +309,7 @@ export function LocalContactSection() {
                     )}`}
                     className="h-11 px-6 rounded-full border border-[#1C1C1C] hover:bg-[#1C1C1C] hover:text-white text-[#1C1C1C] text-xs sm:text-[13px] font-semibold inline-flex items-center gap-2 transition-all active:scale-95"
                   >
-                    <span>Email Our Office</span>
+                    <span>{t("local_contact.email_btn")}</span>
                     <Mail size={14} strokeWidth={2} />
                   </a>
                 </div>

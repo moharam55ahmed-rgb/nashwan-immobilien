@@ -15,6 +15,7 @@ class SiteSetting extends Model
         'label',
         'type',
         'value',
+        'value_ar',
     ];
 
     public static function getValue(string $key, mixed $default = null): mixed

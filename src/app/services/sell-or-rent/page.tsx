@@ -23,6 +23,7 @@ import {
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { useServiceFormConfig, CustomQuestionsBlock } from "@/components/forms/DynamicServiceFields";
+import { useLanguage } from "@/context/LanguageContext";
 import { formApi } from "@/lib/api";
 
 // Property Types for Step 2 Dropdown
@@ -40,6 +41,20 @@ const PROPERTY_TYPE_OPTIONS = [
   "Other",
 ];
 
+const PROPERTY_TYPE_AR: Record<string, string> = {
+  "Select property type": "اختر نوع العقار",
+  "Single-family house": "منزل عائلي منفرد",
+  "Two-family house": "منزل لعائلتين",
+  "Multi-family building": "مبنى متعدد العائلات",
+  Condominium: "شقة تمليك",
+  "Terraced house": "منزل متلاصق (تاون هاوس)",
+  "Semi-detached house": "منزل شبه منفصل",
+  Bungalow: "بنغالو (طابق واحد)",
+  "Commercial property": "عقار تجاري",
+  "Land / plot": "أرض / قطعة أرض",
+  Other: "أخرى",
+};
+
 // Property Conditions for Step 2 Dropdown
 const PROPERTY_CONDITIONS = [
   "Select condition",
@@ -51,6 +66,16 @@ const PROPERTY_CONDITIONS = [
   "Needs renovation (Renovierungsbedürftig)",
 ];
 
+const CONDITION_AR: Record<string, string> = {
+  "Select condition": "اختر الحالة",
+  "First occupancy (Erstbezug)": "سكن أول (Erstbezug)",
+  "New (Neuwertig)": "جديد (Neuwertig)",
+  "Like new (Sehr gepflegt)": "شبه جديد / ممتاز (Sehr gepflegt)",
+  "Well maintained (Gepflegt)": "بحالة جيدة (Gepflegt)",
+  "Partially renovated (Teilrenoviert)": "مجدد جزئياً (Teilrenoviert)",
+  "Needs renovation (Renovierungsbedürftig)": "يحتاج إلى تجديد (Renovierungsbedürftig)",
+};
+
 // File item interface
 interface UploadedFileItem {
   id: string;
@@ -59,6 +84,9 @@ interface UploadedFileItem {
 }
 
 export default function SellOrRentPage() {
+  const { lang } = useLanguage();
+  const isAr = lang === "ar";
+
   /**
    * Exact 4-Step Sequence from Official Figma & Reference Screenshots:
    * Step 1: Request type (Sell my property / Rent out my property + How it works)
@@ -108,14 +136,37 @@ export default function SellOrRentPage() {
     }
   };
 
-  const fPropType = serviceConfig.getField("property_type", { label: "Property Type", placeholder: "Select property type", required: true, options: PROPERTY_TYPE_OPTIONS.slice(1) });
-  const fAddress = serviceConfig.getField("address", { label: "Property Address", placeholder: "Street, house number, postcode, city", required: true });
-  const fLivingArea = serviceConfig.getField("living_area", { label: "Living Area", placeholder: "Area in m²", required: true });
-  const fPlotArea = serviceConfig.getField("plot_area", { label: "Plot Area", placeholder: "Area in m²", required: false });
-  const fRooms = serviceConfig.getField("rooms", { label: "Number of Rooms", placeholder: "e.g. 4", required: true });
-  const fYearBuilt = serviceConfig.getField("year_built", { label: "Year Built", placeholder: "e.g. 1998", required: true });
-  const fCondition = serviceConfig.getField("condition", { label: "Property Condition", placeholder: "Select condition", required: true, options: PROPERTY_CONDITIONS.slice(1) });
-  const fAdditional = serviceConfig.getField("additional_info", { label: "Additional Information", placeholder: "Tell us anything else we should know, such as recent renovations, special features or your preferred timeline.", helperText: "Optional", required: false });
+  const fPropType = serviceConfig.getField("property_type", { label: isAr ? "نوع العقار" : "Property Type", placeholder: isAr ? "اختر نوع العقار" : "Select property type", required: true, options: PROPERTY_TYPE_OPTIONS.slice(1) });
+  const fAddress = serviceConfig.getField("address", { label: isAr ? "عنوان العقار" : "Property Address", placeholder: isAr ? "الشارع، رقم المنزل، الرمز البريدي، المدينة" : "Street, house number, postcode, city", required: true });
+  const fLivingArea = serviceConfig.getField("living_area", { label: isAr ? "المساحة السكنية" : "Living Area", placeholder: isAr ? "المساحة بالمتر المربع" : "Area in m²", required: true });
+  const fPlotArea = serviceConfig.getField("plot_area", { label: isAr ? "مساحة الأرض" : "Plot Area", placeholder: isAr ? "المساحة بالمتر المربع" : "Area in m²", required: false });
+  const fRooms = serviceConfig.getField("rooms", { label: isAr ? "عدد الغرف" : "Number of Rooms", placeholder: isAr ? "مثال: 4" : "e.g. 4", required: true });
+  const fYearBuilt = serviceConfig.getField("year_built", { label: isAr ? "سنة البناء" : "Year Built", placeholder: isAr ? "مثال: 1998" : "e.g. 1998", required: true });
+  const fCondition = serviceConfig.getField("condition", { label: isAr ? "حالة العقار" : "Property Condition", placeholder: isAr ? "اختر الحالة" : "Select condition", required: true, options: PROPERTY_CONDITIONS.slice(1) });
+  const fAdditional = serviceConfig.getField("additional_info", {
+    label: isAr ? "معلومات إضافية" : "Additional Information",
+    placeholder: isAr
+      ? "أخبرنا بأي تفاصيل أخرى تود مشاركتها، مثل التجديدات الأخيرة أو المزايا الخاصة أو الإطار الزمني المفضل لديك."
+      : "Tell us anything else we should know, such as recent renovations, special features or your preferred timeline.",
+    helperText: isAr ? "اختياري" : "Optional",
+    required: false,
+  });
+
+  // Display helpers (preserve English state & API payload values)
+  const displayRequestType = (val: string) => {
+    if (!isAr) return val;
+    if (val === "Sell my property") return "بيع عقاري";
+    if (val === "Rent out my property") return "تأجير عقاري";
+    return val;
+  };
+  const displayPropertyType = (val: string) => (isAr ? (PROPERTY_TYPE_AR[val] ?? val) : val);
+  const displayCondition = (val: string) => (isAr ? (CONDITION_AR[val] ?? val) : val);
+  const displayContactMethod = (val: "Phone" | "WhatsApp" | "Email") => {
+    if (!isAr) return val;
+    if (val === "Phone") return "الهاتف";
+    if (val === "WhatsApp") return "واتساب";
+    return "البريد الإلكتروني";
+  };
 
   // File input refs
   const photoInputRef = useRef<HTMLInputElement>(null);
@@ -158,14 +209,14 @@ export default function SellOrRentPage() {
       ...serviceConfig.validateCustomStep(2, customAnswers),
     };
     if (fPropType.visible && fPropType.required && (!propertyType || propertyType === "Select property type")) {
-      errs.propertyType = `Please select ${fPropType.label}`;
+      errs.propertyType = isAr ? `يرجى اختيار ${fPropType.label}` : `Please select ${fPropType.label}`;
     }
-    if (fAddress.visible && fAddress.required && !address.trim()) errs.address = `${fAddress.label} is required`;
-    if (fLivingArea.visible && fLivingArea.required && !livingArea.trim()) errs.livingArea = `${fLivingArea.label} is required`;
-    if (fRooms.visible && fRooms.required && !rooms.trim()) errs.rooms = `${fRooms.label} is required`;
-    if (fYearBuilt.visible && fYearBuilt.required && !yearBuilt.trim()) errs.yearBuilt = `${fYearBuilt.label} is required`;
+    if (fAddress.visible && fAddress.required && !address.trim()) errs.address = isAr ? `${fAddress.label} مطلوب` : `${fAddress.label} is required`;
+    if (fLivingArea.visible && fLivingArea.required && !livingArea.trim()) errs.livingArea = isAr ? `${fLivingArea.label} مطلوب` : `${fLivingArea.label} is required`;
+    if (fRooms.visible && fRooms.required && !rooms.trim()) errs.rooms = isAr ? `${fRooms.label} مطلوب` : `${fRooms.label} is required`;
+    if (fYearBuilt.visible && fYearBuilt.required && !yearBuilt.trim()) errs.yearBuilt = isAr ? `${fYearBuilt.label} مطلوب` : `${fYearBuilt.label} is required`;
     if (fCondition.visible && fCondition.required && (!condition || condition === "Select condition")) {
-      errs.condition = `Please select ${fCondition.label}`;
+      errs.condition = isAr ? `يرجى اختيار ${fCondition.label}` : `Please select ${fCondition.label}`;
     }
     setErrors(errs);
     return Object.keys(errs).length === 0;
@@ -176,15 +227,15 @@ export default function SellOrRentPage() {
     const errs: { [key: string]: string } = {
       ...serviceConfig.validateCustomStep(3, customAnswers),
     };
-    if (!fullName.trim()) errs.fullName = "Full name is required";
+    if (!fullName.trim()) errs.fullName = isAr ? "الاسم الكامل مطلوب" : "Full name is required";
     if (preferredContactMethod === "Email") {
       if (!email.trim()) {
-        errs.email = "Email address is required";
+        errs.email = isAr ? "عنوان البريد الإلكتروني مطلوب" : "Email address is required";
       } else if (!/\S+@\S+\.\S+/.test(email)) {
-        errs.email = "Please enter a valid email address";
+        errs.email = isAr ? "يرجى إدخال عنوان بريد إلكتروني صحيح" : "Please enter a valid email address";
       }
     } else if (!phone.trim()) {
-      errs.phone = "Phone number is required";
+      errs.phone = isAr ? "رقم الهاتف مطلوب" : "Phone number is required";
     }
     setErrors(errs);
     return Object.keys(errs).length === 0;
@@ -233,7 +284,12 @@ export default function SellOrRentPage() {
           window.scrollTo({ top: 120, behavior: "smooth" });
         })
         .catch((err: any) => {
-          setSubmitError(err?.message || "Could not submit your property request. Please try again.");
+          setSubmitError(
+            err?.message ||
+              (isAr
+                ? "تعذر إرسال طلب العقار الخاص بك. يرجى المحاولة مرة أخرى."
+                : "Could not submit your property request. Please try again.")
+          );
         })
         .finally(() => {
           setIsSubmitting(false);
@@ -260,28 +316,35 @@ export default function SellOrRentPage() {
     switch (step) {
       case 1:
         return {
-          title: "Sell or Rent Out Your Property",
-          subtitle:
-            "Planning to sell or rent out your property? Share your property details with our team, and we’ll guide you through the next steps.",
+          title: isAr ? "بيع أو تأجير عقارك" : "Sell or Rent Out Your Property",
+          subtitle: isAr
+            ? "هل تخطط لبيع عقارك أو تأجيره؟ شارك تفاصيل عقارك مع فريقنا، وسنرشدك خلال الخطوات التالية."
+            : "Planning to sell or rent out your property? Share your property details with our team, and we’ll guide you through the next steps.",
         };
       case 2:
         return {
-          title: "Property Details",
-          subtitle: "Step 2 of 4 · Tell us about the property you would like to sell or rent out.",
+          title: isAr ? "تفاصيل العقار" : "Property Details",
+          subtitle: isAr
+            ? "الخطوة 2 من 4 · أخبرنا عن العقار الذي ترغب في بيعه أو تأجيره."
+            : "Step 2 of 4 · Tell us about the property you would like to sell or rent out.",
         };
       case 3:
         return {
-          title: "Photos, Documents & Contact",
-          subtitle: "Step 3 of 4 · Add photos or documents if available and tell us how to reach you.",
+          title: isAr ? "الصور والمستندات والتواصل" : "Photos, Documents & Contact",
+          subtitle: isAr
+            ? "الخطوة 3 من 4 · أضف الصور أو المستندات إن توفرت وأخبرنا بكيفية التواصل معك."
+            : "Step 3 of 4 · Add photos or documents if available and tell us how to reach you.",
         };
       case 4:
         return {
-          title: "Review Your Request",
-          subtitle: "Step 4 of 4 · Please check your details before sending your request.",
+          title: isAr ? "مراجعة طلبك" : "Review Your Request",
+          subtitle: isAr
+            ? "الخطوة 4 من 4 · يرجى مراجعة بياناتك قبل إرسال الطلب."
+            : "Step 4 of 4 · Please check your details before sending your request.",
         };
       default:
         return {
-          title: "Sell or Rent Out Your Property",
+          title: isAr ? "بيع أو تأجير عقارك" : "Sell or Rent Out Your Property",
           subtitle: "",
         };
     }
@@ -297,12 +360,14 @@ export default function SellOrRentPage() {
         {/* Breadcrumb */}
         <div className="flex items-center gap-2 text-sm text-[#8E8B85] mb-6">
           <Link href="/" className="hover:text-[#1C1C1C] transition-colors">
-            Home
+            {isAr ? "الرئيسية" : "Home"}
           </Link>
           <span>/</span>
-          <span className="text-[#8E8B85]">Services</span>
+          <span className="text-[#8E8B85]">{isAr ? "الخدمات" : "Services"}</span>
           <span>/</span>
-          <span className="text-[#1C1C1C] font-medium">Sell or Rent Out Your Property</span>
+          <span className="text-[#1C1C1C] font-medium">
+            {isAr ? "بيع أو تأجير عقارك" : "Sell or Rent Out Your Property"}
+          </span>
         </div>
 
         {/* ================= CONFIRMATION SCREEN (Image 11 & 12) ================= */}
@@ -315,44 +380,46 @@ export default function SellOrRentPage() {
                   <Check size={20} strokeWidth={2.5} />
                 </div>
                 <div className="px-3.5 py-1 rounded-full border border-[#16A34A] text-[#16A34A] text-xs font-semibold bg-[#DCFCE7]/20">
-                  Request sent · {submissionReference}
+                  {isAr ? `تم إرسال الطلب · ${submissionReference}` : `Request sent · ${submissionReference}`}
                 </div>
               </div>
 
               {/* Heading Group */}
               <div className="space-y-3">
                 <span className="text-xs font-bold uppercase tracking-wider text-[#D10101] block">
-                  SELL OR RENT OUT YOUR PROPERTY
+                  {isAr ? "بيع أو تأجير عقارك" : "SELL OR RENT OUT YOUR PROPERTY"}
                 </span>
                 <h1
                   className="text-3xl sm:text-4xl md:text-[38px] font-bold text-[#1C1C1C] tracking-tight leading-[1.2]"
                   style={{ fontFamily: "var(--font-manrope)" }}
                 >
-                  Thank You — Your Property Request Has Been Sent
+                  {isAr ? "شكراً لك — تم إرسال طلب العقار الخاص بك" : "Thank You — Your Property Request Has Been Sent"}
                 </h1>
                 <p className="text-base text-[#6E6B68] leading-relaxed max-w-2xl">
-                  Our team will review your details and contact you via your preferred contact method. You can follow your request in your client portal under My Property Requests.
+                  {isAr
+                    ? "سيقوم فريقنا بمراجعة تفاصيل عقارك والتواصل معك عبر وسيلة التواصل المفضلة لديك. يمكنك متابعة طلبك في بوابة العملاء ضمن «طلبات عقاراتي»."
+                    : "Our team will review your details and contact you via your preferred contact method. You can follow your request in your client portal under My Property Requests."}
                 </p>
               </div>
 
               {/* Summary Table */}
               <div className="border-t border-b border-[#E5E3E0] divide-y divide-[#E5E3E0] py-1 text-sm">
                 <div className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-1">
-                  <span className="text-[#8E8B85]">Request type</span>
-                  <span className="font-semibold text-[#1C1C1C]">{requestType}</span>
+                  <span className="text-[#8E8B85]">{isAr ? "نوع الطلب" : "Request type"}</span>
+                  <span className="font-semibold text-[#1C1C1C]">{displayRequestType(requestType)}</span>
                 </div>
                 <div className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-1">
-                  <span className="text-[#8E8B85]">Property type</span>
-                  <span className="font-semibold text-[#1C1C1C]">{propertyType}</span>
+                  <span className="text-[#8E8B85]">{isAr ? "نوع العقار" : "Property type"}</span>
+                  <span className="font-semibold text-[#1C1C1C]">{displayPropertyType(propertyType)}</span>
                 </div>
                 <div className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-1">
-                  <span className="text-[#8E8B85]">Property address</span>
+                  <span className="text-[#8E8B85]">{isAr ? "عنوان العقار" : "Property address"}</span>
                   <span className="font-semibold text-[#1C1C1C]">{address || "—"}</span>
                 </div>
                 <div className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-1">
-                  <span className="text-[#8E8B85]">Preferred contact method</span>
+                  <span className="text-[#8E8B85]">{isAr ? "وسيلة التواصل المفضلة" : "Preferred contact method"}</span>
                   <span className="font-semibold text-[#1C1C1C]">
-                    {preferredContactMethod} {email ? `· ${email}` : ""}
+                    {displayContactMethod(preferredContactMethod)} {email ? `· ${email}` : ""}
                   </span>
                 </div>
               </div>
@@ -361,7 +428,9 @@ export default function SellOrRentPage() {
               <div className="p-4 rounded-xl border border-[#E5E3E0] bg-[#F8F7F5] flex items-start gap-3 text-xs text-[#6E6B68] leading-relaxed">
                 <Info size={16} className="text-[#3B82F6] shrink-0 mt-0.5" />
                 <span>
-                  Your property is not published automatically. Our office arranges the listing only after all agreements are in place.
+                  {isAr
+                    ? "لا يتم نشر عقارك تلقائياً. يقوم مكتبنا بترتيب الإعلان فقط بعد إتمام جميع الاتفاقات اللازمة."
+                    : "Your property is not published automatically. Our office arranges the listing only after all agreements are in place."}
                 </span>
               </div>
 
@@ -371,14 +440,14 @@ export default function SellOrRentPage() {
                   href="/account/property-requests"
                   className="w-full sm:w-auto h-[52px] px-8 rounded-full bg-[#D10101] hover:bg-[#B50000] text-white text-sm font-bold flex items-center justify-center gap-2.5 shadow-sm transition-all cursor-pointer"
                 >
-                  <span>View My Property Requests</span>
-                  <ArrowRight size={16} />
+                  <span>{isAr ? "عرض طلبات عقاراتي" : "View My Property Requests"}</span>
+                  <ArrowRight size={16} className={isAr ? "rotate-180" : ""} />
                 </Link>
                 <Link
                   href="/"
                   className="w-full sm:w-auto h-[52px] px-8 rounded-full bg-white hover:bg-[#F8F7F5] border border-[#1C1C1C] text-[#1C1C1C] text-sm font-semibold flex items-center justify-center transition-colors cursor-pointer"
                 >
-                  Back to Homepage
+                  {isAr ? "العودة إلى الرئيسية" : "Back to Homepage"}
                 </Link>
               </div>
             </div>
@@ -389,7 +458,7 @@ export default function SellOrRentPage() {
             {/* Step Header */}
             <div className="pb-8 border-b border-[#E5E3E0] mb-10">
               <span className="text-xs font-bold uppercase tracking-wider text-[#D10101] block mb-2">
-                SELL OR RENT OUT YOUR PROPERTY
+                {isAr ? "بيع أو تأجير عقارك" : "SELL OR RENT OUT YOUR PROPERTY"}
               </span>
               <h1
                 className="text-3xl sm:text-5xl font-bold tracking-tight text-[#1C1C1C]"
@@ -415,10 +484,10 @@ export default function SellOrRentPage() {
                           className="text-2xl font-semibold text-[#1C1C1C] tracking-tight"
                           style={{ fontFamily: "var(--font-manrope)" }}
                         >
-                          What would you like to do?
+                          {isAr ? "ماذا تود أن تفعل؟" : "What would you like to do?"}
                         </h3>
                         <label className="text-sm font-medium text-[#6E6B68] block">
-                          Choose one option *
+                          {isAr ? "اختر خياراً واحداً *" : "Choose one option *"}
                         </label>
                       </div>
 
@@ -428,7 +497,7 @@ export default function SellOrRentPage() {
                         <button
                           type="button"
                           onClick={() => setRequestType("Sell my property")}
-                          className={`p-6 rounded-2xl border text-left flex flex-col justify-between gap-4 transition-all cursor-pointer bg-white ${
+                          className={`p-6 rounded-2xl border text-start flex flex-col justify-between gap-4 transition-all cursor-pointer bg-white ${
                             requestType === "Sell my property"
                               ? "border-2 border-[#D10101] shadow-xs"
                               : "border-[#E5E3E0] hover:border-[#1C1C1C]"
@@ -452,10 +521,12 @@ export default function SellOrRentPage() {
                           </div>
                           <div className="space-y-1.5">
                             <span className="font-semibold text-base text-[#1C1C1C] block">
-                              Sell my property
+                              {isAr ? "بيع عقاري" : "Sell my property"}
                             </span>
                             <p className="text-xs text-[#6E6B68] leading-relaxed">
-                              Find the right buyer for your house, apartment or plot with the support of our team.
+                              {isAr
+                                ? "اعثر على المشتري المناسب لمنزلك أو شقتك أو أرضك بدعم من فريقنا."
+                                : "Find the right buyer for your house, apartment or plot with the support of our team."}
                             </p>
                           </div>
                         </button>
@@ -464,7 +535,7 @@ export default function SellOrRentPage() {
                         <button
                           type="button"
                           onClick={() => setRequestType("Rent out my property")}
-                          className={`p-6 rounded-2xl border text-left flex flex-col justify-between gap-4 transition-all cursor-pointer bg-white ${
+                          className={`p-6 rounded-2xl border text-start flex flex-col justify-between gap-4 transition-all cursor-pointer bg-white ${
                             requestType === "Rent out my property"
                               ? "border-2 border-[#D10101] shadow-xs"
                               : "border-[#E5E3E0] hover:border-[#1C1C1C]"
@@ -488,10 +559,12 @@ export default function SellOrRentPage() {
                           </div>
                           <div className="space-y-1.5">
                             <span className="font-semibold text-base text-[#1C1C1C] block">
-                              Rent out my property
+                              {isAr ? "تأجير عقاري" : "Rent out my property"}
                             </span>
                             <p className="text-xs text-[#6E6B68] leading-relaxed">
-                              Find suitable tenants for your property with the support of our team.
+                              {isAr
+                                ? "اعثر على مستأجرين مناسبين لعقارك بدعم من فريقنا."
+                                : "Find suitable tenants for your property with the support of our team."}
                             </p>
                           </div>
                         </button>
@@ -504,7 +577,7 @@ export default function SellOrRentPage() {
                         className="text-2xl font-semibold text-[#1C1C1C] tracking-tight"
                         style={{ fontFamily: "var(--font-manrope)" }}
                       >
-                        How it works
+                        {isAr ? "كيف تعمل الخدمة" : "How it works"}
                       </h3>
                       <div className="space-y-6">
                         <div className="flex items-start gap-4">
@@ -513,10 +586,12 @@ export default function SellOrRentPage() {
                           </div>
                           <div>
                             <h4 className="font-semibold text-base text-[#1C1C1C]">
-                              Share your property details
+                              {isAr ? "شارك تفاصيل عقارك" : "Share your property details"}
                             </h4>
                             <p className="text-sm text-[#6E6B68] leading-relaxed mt-0.5">
-                              Tell us about your property and whether you would like to sell it or rent it out.
+                              {isAr
+                                ? "أخبرنا عن عقارك وما إذا كنت ترغب في بيعه أو تأجيره."
+                                : "Tell us about your property and whether you would like to sell it or rent it out."}
                             </p>
                           </div>
                         </div>
@@ -527,10 +602,12 @@ export default function SellOrRentPage() {
                           </div>
                           <div>
                             <h4 className="font-semibold text-base text-[#1C1C1C]">
-                              We review your request
+                              {isAr ? "نراجع طلبك" : "We review your request"}
                             </h4>
                             <p className="text-sm text-[#6E6B68] leading-relaxed mt-0.5">
-                              Our team reviews your details and contacts you to discuss the next steps.
+                              {isAr
+                                ? "يقوم فريقنا بمراجعة بياناتك والتواصل معك لمناقشة الخطوات التالية."
+                                : "Our team reviews your details and contacts you to discuss the next steps."}
                             </p>
                           </div>
                         </div>
@@ -541,10 +618,12 @@ export default function SellOrRentPage() {
                           </div>
                           <div>
                             <h4 className="font-semibold text-base text-[#1C1C1C]">
-                              Agreements and documents
+                              {isAr ? "الاتفاقيات والمستندات" : "Agreements and documents"}
                             </h4>
                             <p className="text-sm text-[#6E6B68] leading-relaxed mt-0.5">
-                              Agreements and the review of your documents are handled directly with our office.
+                              {isAr
+                                ? "تتم الاتفاقيات ومراجعة مستنداتك مباشرة مع مكتبنا."
+                                : "Agreements and the review of your documents are handled directly with our office."}
                             </p>
                           </div>
                         </div>
@@ -555,10 +634,12 @@ export default function SellOrRentPage() {
                           </div>
                           <div>
                             <h4 className="font-semibold text-base text-[#1C1C1C]">
-                              Your property goes to market
+                              {isAr ? "طرح عقارك في السوق" : "Your property goes to market"}
                             </h4>
                             <p className="text-sm text-[#6E6B68] leading-relaxed mt-0.5">
-                              Once everything has been agreed, our office prepares and publishes your property listing.
+                              {isAr
+                                ? "بمجرد الاتفاق على كافة التفاصيل، يقوم مكتبنا بإعداد ونشر إعلان عقارك."
+                                : "Once everything has been agreed, our office prepares and publishes your property listing."}
                             </p>
                           </div>
                         </div>
@@ -567,14 +648,16 @@ export default function SellOrRentPage() {
 
                     {/* Navigation: Image 4 (Text on left, Red Continue button on right) */}
                     <div className="flex items-center justify-between pt-2">
-                      <p className="text-xs text-[#8E8B85]">All fields marked * are required.</p>
+                      <p className="text-xs text-[#8E8B85]">
+                        {isAr ? "جميع الحقول المميزة بـ * مطلوبة." : "All fields marked * are required."}
+                      </p>
                       <button
                         type="button"
                         onClick={handleContinue}
                         className="h-12 px-8 rounded-full bg-[#D10101] hover:bg-[#B50000] text-white text-sm font-semibold flex items-center gap-2 shadow-sm transition-all cursor-pointer"
                       >
-                        <span>Continue</span>
-                        <ArrowRight size={16} />
+                        <span>{isAr ? "متابعة" : "Continue"}</span>
+                        <ArrowRight size={16} className={isAr ? "rotate-180" : ""} />
                       </button>
                     </div>
                   </div>
@@ -589,7 +672,7 @@ export default function SellOrRentPage() {
                         className="text-2xl font-semibold text-[#1C1C1C] tracking-tight"
                         style={{ fontFamily: "var(--font-manrope)" }}
                       >
-                        Property details
+                        {isAr ? "تفاصيل العقار" : "Property details"}
                       </h3>
 
                       {/* Property Type Dropdown */}
@@ -613,11 +696,11 @@ export default function SellOrRentPage() {
                             }`}
                           >
                             <option value="Select property type" disabled>
-                              {fPropType.placeholder || "Select property type"}
+                              {fPropType.placeholder || (isAr ? "اختر نوع العقار" : "Select property type")}
                             </option>
                             {fPropType.options.map((opt, i) => (
                               <option key={i} value={opt}>
-                                {opt}
+                                {displayPropertyType(opt)}
                               </option>
                             ))}
                           </select>
@@ -636,7 +719,7 @@ export default function SellOrRentPage() {
                           <div className="relative">
                             <MapPin
                               size={16}
-                              className="absolute left-4 top-1/2 -translate-y-1/2 text-[#8E8B85]"
+                              className="absolute start-4 top-1/2 -translate-y-1/2 text-[#8E8B85]"
                             />
                             <input
                               type="text"
@@ -646,7 +729,7 @@ export default function SellOrRentPage() {
                                 if (errors.address) setErrors((prev) => ({ ...prev, address: "" }));
                               }}
                               placeholder={fAddress.placeholder}
-                              className={`w-full h-12 pl-11 pr-4 rounded-xl border bg-white text-sm text-[#1C1C1C] placeholder:text-[#8E8B85] focus:outline-none transition-colors ${
+                              className={`w-full h-12 ps-11 pe-4 rounded-xl border bg-white text-sm text-[#1C1C1C] placeholder:text-[#8E8B85] focus:outline-none transition-colors ${
                                 errors.address
                                   ? "border-[#D10101] bg-[#FFF1F1]"
                                   : "border-[#E5E3E0] focus:border-[#D10101]"
@@ -772,11 +855,11 @@ export default function SellOrRentPage() {
                               }`}
                             >
                               <option value="Select condition" disabled>
-                                {fCondition.placeholder || "Select condition"}
+                                {fCondition.placeholder || (isAr ? "اختر الحالة" : "Select condition")}
                               </option>
                               {fCondition.options.map((cond, idx) => (
                                 <option key={idx} value={cond}>
-                                  {cond}
+                                  {displayCondition(cond)}
                                 </option>
                               ))}
                             </select>
@@ -795,7 +878,7 @@ export default function SellOrRentPage() {
                           className="text-2xl font-semibold text-[#1C1C1C] tracking-tight"
                           style={{ fontFamily: "var(--font-manrope)" }}
                         >
-                          Additional information
+                          {isAr ? "معلومات إضافية" : "Additional information"}
                         </h3>
 
                         <div className="space-y-1.5">
@@ -809,7 +892,9 @@ export default function SellOrRentPage() {
                             placeholder={fAdditional.placeholder}
                             className="w-full p-4 rounded-xl border border-[#E5E3E0] bg-white text-sm text-[#1C1C1C] placeholder:text-[#8E8B85] focus:outline-none focus:border-[#D10101] resize-y"
                           />
-                          <p className="text-xs text-[#8E8B85]">{fAdditional.helperText || "Optional"}</p>
+                          <p className="text-xs text-[#8E8B85]">
+                            {fAdditional.helperText || (isAr ? "اختياري" : "Optional")}
+                          </p>
                         </div>
                       </div>
                     )}
@@ -829,19 +914,21 @@ export default function SellOrRentPage() {
                           onClick={handleBack}
                           className="h-12 px-8 rounded-full border border-[#1C1C1C] bg-white hover:bg-[#F8F7F5] text-[#1C1C1C] text-sm font-semibold flex items-center gap-2 transition-colors cursor-pointer"
                         >
-                          <ArrowLeft size={16} />
-                          <span>Previous Step</span>
+                          <ArrowLeft size={16} className={isAr ? "rotate-180" : ""} />
+                          <span>{isAr ? "الخطوة السابقة" : "Previous Step"}</span>
                         </button>
                         <button
                           type="button"
                           onClick={handleContinue}
                           className="h-12 px-8 rounded-full bg-[#D10101] hover:bg-[#B50000] text-white text-sm font-semibold flex items-center gap-2 shadow-sm transition-all cursor-pointer"
                         >
-                          <span>Continue</span>
-                          <ArrowRight size={16} />
+                          <span>{isAr ? "متابعة" : "Continue"}</span>
+                          <ArrowRight size={16} className={isAr ? "rotate-180" : ""} />
                         </button>
                       </div>
-                      <p className="text-xs text-[#8E8B85]">All fields marked * are required.</p>
+                      <p className="text-xs text-[#8E8B85]">
+                        {isAr ? "جميع الحقول المميزة بـ * مطلوبة." : "All fields marked * are required."}
+                      </p>
                     </div>
                   </div>
                 )}
@@ -855,17 +942,19 @@ export default function SellOrRentPage() {
                         className="text-2xl font-semibold text-[#1C1C1C] tracking-tight"
                         style={{ fontFamily: "var(--font-manrope)" }}
                       >
-                        Photos & documents
+                        {isAr ? "الصور والمستندات" : "Photos & documents"}
                       </h3>
 
                       {/* Upload 1: Property Photos */}
                       <div className="space-y-2">
                         <div className="space-y-0.5">
                           <label className="text-sm font-medium text-[#1C1C1C] block">
-                            Property Photos
+                            {isAr ? "صور العقار" : "Property Photos"}
                           </label>
                           <p className="text-xs text-[#8E8B85]">
-                            Optional · Photos help our team get a first impression of your property.
+                            {isAr
+                              ? "اختياري · تساعد الصور فريقنا على تكوين انطباع أولي عن عقارك."
+                              : "Optional · Photos help our team get a first impression of your property."}
                           </p>
                         </div>
                         <div className="border-2 border-dashed border-[#E5E3E0] hover:border-[#1C1C1C] rounded-2xl p-6 bg-white flex flex-col sm:flex-row items-center justify-between gap-4 transition-colors">
@@ -881,13 +970,17 @@ export default function SellOrRentPage() {
                             <div className="w-10 h-10 rounded-full border border-[#E5E3E0] flex items-center justify-center text-[#6E6B68] bg-[#F8F7F5] shrink-0">
                               <Upload size={18} />
                             </div>
-                            <div className="space-y-0.5 text-left">
+                            <div className="space-y-0.5 text-start">
                               <p className="text-sm font-medium text-[#1C1C1C]">
-                                Drag a file here or choose a file to upload.
+                                {isAr ? "اسحب ملفاً هنا أو اختر ملفاً للرفع." : "Drag a file here or choose a file to upload."}
                               </p>
                               <p className="text-xs text-[#8E8B85]">
                                 {photos.length === 0
-                                  ? "No file selected."
+                                  ? isAr
+                                    ? "لم يتم اختيار أي ملف."
+                                    : "No file selected."
+                                  : isAr
+                                  ? `تم اختيار ${photos.length} ملف`
                                   : `${photos.length} file(s) selected`}
                               </p>
                             </div>
@@ -897,7 +990,7 @@ export default function SellOrRentPage() {
                             onClick={() => photoInputRef.current?.click()}
                             className="h-10 px-5 rounded-full border border-[#1C1C1C] bg-white hover:bg-[#F8F7F5] text-xs font-semibold text-[#1C1C1C] transition-colors cursor-pointer shrink-0"
                           >
-                            Choose File
+                            {isAr ? "اختيار ملف" : "Choose File"}
                           </button>
                         </div>
                         {photos.length > 0 && (
@@ -929,10 +1022,12 @@ export default function SellOrRentPage() {
                       <div className="space-y-2 pt-2">
                         <div className="space-y-0.5">
                           <label className="text-sm font-medium text-[#1C1C1C] block">
-                            Floor Plans & Other Documents
+                            {isAr ? "المخططات الطابقية والمستندات الأخرى" : "Floor Plans & Other Documents"}
                           </label>
                           <p className="text-xs text-[#8E8B85]">
-                            Optional · For example floor plans or an energy certificate.
+                            {isAr
+                              ? "اختياري · على سبيل المثال المخططات الطابقية أو شهادة الطاقة."
+                              : "Optional · For example floor plans or an energy certificate."}
                           </p>
                         </div>
                         <div className="border-2 border-dashed border-[#E5E3E0] hover:border-[#1C1C1C] rounded-2xl p-6 bg-white flex flex-col sm:flex-row items-center justify-between gap-4 transition-colors">
@@ -948,13 +1043,17 @@ export default function SellOrRentPage() {
                             <div className="w-10 h-10 rounded-full border border-[#E5E3E0] flex items-center justify-center text-[#6E6B68] bg-[#F8F7F5] shrink-0">
                               <Upload size={18} />
                             </div>
-                            <div className="space-y-0.5 text-left">
+                            <div className="space-y-0.5 text-start">
                               <p className="text-sm font-medium text-[#1C1C1C]">
-                                Drag a file here or choose a file to upload.
+                                {isAr ? "اسحب ملفاً هنا أو اختر ملفاً للرفع." : "Drag a file here or choose a file to upload."}
                               </p>
                               <p className="text-xs text-[#8E8B85]">
                                 {documents.length === 0
-                                  ? "No file selected."
+                                  ? isAr
+                                    ? "لم يتم اختيار أي ملف."
+                                    : "No file selected."
+                                  : isAr
+                                  ? `تم اختيار ${documents.length} ملف`
                                   : `${documents.length} file(s) selected`}
                               </p>
                             </div>
@@ -964,7 +1063,7 @@ export default function SellOrRentPage() {
                             onClick={() => docInputRef.current?.click()}
                             className="h-10 px-5 rounded-full border border-[#1C1C1C] bg-white hover:bg-[#F8F7F5] text-xs font-semibold text-[#1C1C1C] transition-colors cursor-pointer shrink-0"
                           >
-                            Choose File
+                            {isAr ? "اختيار ملف" : "Choose File"}
                           </button>
                         </div>
                         {documents.length > 0 && (
@@ -999,16 +1098,16 @@ export default function SellOrRentPage() {
                         className="text-2xl font-semibold text-[#1C1C1C] tracking-tight"
                         style={{ fontFamily: "var(--font-manrope)" }}
                       >
-                        Your contact details
+                        {isAr ? "بيانات التواصل الخاصة بك" : "Your contact details"}
                       </h3>
 
                       {/* Full Name */}
                       <div className="space-y-2">
                         <label className="text-sm font-medium text-[#1C1C1C] block">
-                          Full Name *
+                          {isAr ? "الاسم الكامل *" : "Full Name *"}
                         </label>
                         <div className="relative">
-                          <span className="absolute left-4 top-1/2 -translate-y-1/2 text-[#8E8B85]">
+                          <span className="absolute start-4 top-1/2 -translate-y-1/2 text-[#8E8B85]">
                             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
                             </svg>
@@ -1020,8 +1119,8 @@ export default function SellOrRentPage() {
                               setFullName(e.target.value);
                               if (errors.fullName) setErrors((prev) => ({ ...prev, fullName: "" }));
                             }}
-                            placeholder="First and last name"
-                            className={`w-full h-12 pl-11 pr-4 rounded-xl border bg-white text-sm text-[#1C1C1C] placeholder:text-[#8E8B85] focus:outline-none transition-colors ${
+                            placeholder={isAr ? "الاسم الأول واسم العائلة" : "First and last name"}
+                            className={`w-full h-12 ps-11 pe-4 rounded-xl border bg-white text-sm text-[#1C1C1C] placeholder:text-[#8E8B85] focus:outline-none transition-colors ${
                               errors.fullName
                                 ? "border-[#D10101] bg-[#FFF1F1]"
                                 : "border-[#E5E3E0] focus:border-[#D10101]"
@@ -1037,12 +1136,12 @@ export default function SellOrRentPage() {
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                         <div className="space-y-2">
                           <label className="text-sm font-medium text-[#1C1C1C] block">
-                            Email Address *
+                            {isAr ? "عنوان البريد الإلكتروني *" : "Email Address *"}
                           </label>
                           <div className="relative">
                             <Mail
                               size={16}
-                              className="absolute left-4 top-1/2 -translate-y-1/2 text-[#8E8B85]"
+                              className="absolute start-4 top-1/2 -translate-y-1/2 text-[#8E8B85]"
                             />
                             <input
                               type="email"
@@ -1052,7 +1151,7 @@ export default function SellOrRentPage() {
                                 if (errors.email) setErrors((prev) => ({ ...prev, email: "" }));
                               }}
                               placeholder="name@example.com"
-                              className={`w-full h-12 pl-11 pr-4 rounded-xl border bg-white text-sm text-[#1C1C1C] placeholder:text-[#8E8B85] focus:outline-none transition-colors ${
+                              className={`w-full h-12 ps-11 pe-4 rounded-xl border bg-white text-sm text-[#1C1C1C] placeholder:text-[#8E8B85] focus:outline-none transition-colors ${
                                 errors.email
                                   ? "border-[#D10101] bg-[#FFF1F1]"
                                   : "border-[#E5E3E0] focus:border-[#D10101]"
@@ -1066,12 +1165,12 @@ export default function SellOrRentPage() {
 
                         <div className="space-y-2">
                           <label className="text-sm font-medium text-[#1C1C1C] block">
-                            Phone Number *
+                            {isAr ? "رقم الهاتف *" : "Phone Number *"}
                           </label>
                           <div className="relative">
                             <Phone
                               size={16}
-                              className="absolute left-4 top-1/2 -translate-y-1/2 text-[#8E8B85]"
+                              className="absolute start-4 top-1/2 -translate-y-1/2 text-[#8E8B85]"
                             />
                             <input
                               type="tel"
@@ -1081,7 +1180,7 @@ export default function SellOrRentPage() {
                                 if (errors.phone) setErrors((prev) => ({ ...prev, phone: "" }));
                               }}
                               placeholder="+49"
-                              className={`w-full h-12 pl-11 pr-4 rounded-xl border bg-white text-sm text-[#1C1C1C] placeholder:text-[#8E8B85] focus:outline-none transition-colors ${
+                              className={`w-full h-12 ps-11 pe-4 rounded-xl border bg-white text-sm text-[#1C1C1C] placeholder:text-[#8E8B85] focus:outline-none transition-colors ${
                                 errors.phone
                                   ? "border-[#D10101] bg-[#FFF1F1]"
                                   : "border-[#E5E3E0] focus:border-[#D10101]"
@@ -1097,14 +1196,14 @@ export default function SellOrRentPage() {
                       {/* Preferred Contact Method */}
                       <div className="space-y-2 pt-2">
                         <label className="text-sm font-medium text-[#1C1C1C] block">
-                          Preferred Contact Method *
+                          {isAr ? "وسيلة التواصل المفضلة *" : "Preferred Contact Method *"}
                         </label>
                         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
                           {/* Phone */}
                           <button
                             type="button"
                             onClick={() => setPreferredContactMethod("Phone")}
-                            className={`p-4 rounded-2xl border text-left flex items-center justify-between transition-all cursor-pointer bg-white ${
+                            className={`p-4 rounded-2xl border text-start flex items-center justify-between transition-all cursor-pointer bg-white ${
                               preferredContactMethod === "Phone"
                                 ? "border-2 border-[#D10101] shadow-xs"
                                 : "border-[#E5E3E0] hover:border-[#1C1C1C]"
@@ -1114,7 +1213,9 @@ export default function SellOrRentPage() {
                               <div className="w-10 h-10 rounded-full flex items-center justify-center bg-[#F8F7F5] text-[#1C1C1C]">
                                 <Phone size={18} />
                               </div>
-                              <span className="font-semibold text-sm text-[#1C1C1C]">Phone</span>
+                              <span className="font-semibold text-sm text-[#1C1C1C]">
+                                {displayContactMethod("Phone")}
+                              </span>
                             </div>
                             <div
                               className={`w-5 h-5 rounded-full flex items-center justify-center border-2 ${
@@ -1133,7 +1234,7 @@ export default function SellOrRentPage() {
                           <button
                             type="button"
                             onClick={() => setPreferredContactMethod("WhatsApp")}
-                            className={`p-4 rounded-2xl border text-left flex items-center justify-between transition-all cursor-pointer bg-white ${
+                            className={`p-4 rounded-2xl border text-start flex items-center justify-between transition-all cursor-pointer bg-white ${
                               preferredContactMethod === "WhatsApp"
                                 ? "border-2 border-[#D10101] shadow-xs"
                                 : "border-[#E5E3E0] hover:border-[#1C1C1C]"
@@ -1143,7 +1244,9 @@ export default function SellOrRentPage() {
                               <div className="w-10 h-10 rounded-full flex items-center justify-center bg-[#F8F7F5] text-[#1C1C1C]">
                                 <MessageSquare size={18} />
                               </div>
-                              <span className="font-semibold text-sm text-[#1C1C1C]">WhatsApp</span>
+                              <span className="font-semibold text-sm text-[#1C1C1C]">
+                                {displayContactMethod("WhatsApp")}
+                              </span>
                             </div>
                             <div
                               className={`w-5 h-5 rounded-full flex items-center justify-center border-2 ${
@@ -1162,7 +1265,7 @@ export default function SellOrRentPage() {
                           <button
                             type="button"
                             onClick={() => setPreferredContactMethod("Email")}
-                            className={`p-4 rounded-2xl border text-left flex items-center justify-between transition-all cursor-pointer bg-white ${
+                            className={`p-4 rounded-2xl border text-start flex items-center justify-between transition-all cursor-pointer bg-white ${
                               preferredContactMethod === "Email"
                                 ? "border-2 border-[#D10101] shadow-xs"
                                 : "border-[#E5E3E0] hover:border-[#1C1C1C]"
@@ -1172,7 +1275,9 @@ export default function SellOrRentPage() {
                               <div className="w-10 h-10 rounded-full flex items-center justify-center bg-[#FFF1F1] text-[#D10101]">
                                 <Mail size={18} />
                               </div>
-                              <span className="font-semibold text-sm text-[#1C1C1C]">Email</span>
+                              <span className="font-semibold text-sm text-[#1C1C1C]">
+                                {displayContactMethod("Email")}
+                              </span>
                             </div>
                             <div
                               className={`w-5 h-5 rounded-full flex items-center justify-center border-2 ${
@@ -1188,7 +1293,9 @@ export default function SellOrRentPage() {
                           </button>
                         </div>
                         <p className="text-xs text-[#8E8B85]">
-                          Choose how you would like our team to contact you.
+                          {isAr
+                            ? "اختر الطريقة التي تفضل أن يتواصل بها فريقنا معك."
+                            : "Choose how you would like our team to contact you."}
                         </p>
                       </div>
                     </div>
@@ -1208,19 +1315,21 @@ export default function SellOrRentPage() {
                           onClick={handleBack}
                           className="h-12 px-8 rounded-full border border-[#1C1C1C] bg-white hover:bg-[#F8F7F5] text-[#1C1C1C] text-sm font-semibold flex items-center gap-2 transition-colors cursor-pointer"
                         >
-                          <ArrowLeft size={16} />
-                          <span>Previous Step</span>
+                          <ArrowLeft size={16} className={isAr ? "rotate-180" : ""} />
+                          <span>{isAr ? "الخطوة السابقة" : "Previous Step"}</span>
                         </button>
                         <button
                           type="button"
                           onClick={handleContinue}
                           className="h-12 px-8 rounded-full bg-[#D10101] hover:bg-[#B50000] text-white text-sm font-semibold flex items-center gap-2 shadow-sm transition-all cursor-pointer"
                         >
-                          <span>Continue to Review</span>
-                          <ArrowRight size={16} />
+                          <span>{isAr ? "المتابعة للمراجعة" : "Continue to Review"}</span>
+                          <ArrowRight size={16} className={isAr ? "rotate-180" : ""} />
                         </button>
                       </div>
-                      <p className="text-xs text-[#8E8B85]">All fields marked * are required.</p>
+                      <p className="text-xs text-[#8E8B85]">
+                        {isAr ? "جميع الحقول المميزة بـ * مطلوبة." : "All fields marked * are required."}
+                      </p>
                     </div>
                   </div>
                 )}
@@ -1234,74 +1343,80 @@ export default function SellOrRentPage() {
                         i
                       </div>
                       <span>
-                        After you send your request, our team will review your details and contact you to discuss the next steps.
+                        {isAr
+                          ? "بعد إرسال طلبك، سيقوم فريقنا بمراجعة بياناتك والتواصل معك لمناقشة الخطوات التالية."
+                          : "After you send your request, our team will review your details and contact you to discuss the next steps."}
                       </span>
                     </div>
 
                     {/* 1. Request type */}
                     <div className="bg-white rounded-2xl p-6 border border-[#E5E3E0] shadow-xs space-y-3">
                       <div className="flex items-center justify-between">
-                        <h4 className="font-semibold text-lg text-[#1C1C1C]">Request type</h4>
+                        <h4 className="font-semibold text-lg text-[#1C1C1C]">
+                          {isAr ? "نوع الطلب" : "Request type"}
+                        </h4>
                         <button
                           type="button"
                           onClick={() => handleEditTargetStep(1)}
                           className="text-[#D10101] hover:text-[#B50000] text-sm font-semibold flex items-center gap-1 cursor-pointer"
                         >
                           <Edit3 size={15} />
-                          <span>Edit</span>
+                          <span>{isAr ? "تعديل" : "Edit"}</span>
                         </button>
                       </div>
                       <div className="border-t border-[#F0EEEB] pt-3 flex items-center justify-between text-sm">
-                        <span className="text-[#8E8B85]">Request type</span>
-                        <span className="font-semibold text-[#1C1C1C]">{requestType}</span>
+                        <span className="text-[#8E8B85]">{isAr ? "نوع الطلب" : "Request type"}</span>
+                        <span className="font-semibold text-[#1C1C1C]">{displayRequestType(requestType)}</span>
                       </div>
                     </div>
 
                     {/* 2. Property details */}
                     <div className="bg-white rounded-2xl p-6 border border-[#E5E3E0] shadow-xs space-y-3">
                       <div className="flex items-center justify-between">
-                        <h4 className="font-semibold text-lg text-[#1C1C1C]">Property details</h4>
+                        <h4 className="font-semibold text-lg text-[#1C1C1C]">
+                          {isAr ? "تفاصيل العقار" : "Property details"}
+                        </h4>
                         <button
                           type="button"
                           onClick={() => handleEditTargetStep(2)}
                           className="text-[#D10101] hover:text-[#B50000] text-sm font-semibold flex items-center gap-1 cursor-pointer"
                         >
                           <Edit3 size={15} />
-                          <span>Edit</span>
+                          <span>{isAr ? "تعديل" : "Edit"}</span>
                         </button>
                       </div>
                       <div className="border-t border-[#F0EEEB] divide-y divide-[#F0EEEB] text-sm">
                         <div className="py-2.5 flex items-center justify-between">
-                          <span className="text-[#8E8B85]">Property Type</span>
-                          <span className="font-semibold text-[#1C1C1C]">{propertyType}</span>
+                          <span className="text-[#8E8B85]">{isAr ? "نوع العقار" : "Property Type"}</span>
+                          <span className="font-semibold text-[#1C1C1C]">{displayPropertyType(propertyType)}</span>
                         </div>
                         <div className="py-2.5 flex items-center justify-between">
-                          <span className="text-[#8E8B85]">Property Address</span>
+                          <span className="text-[#8E8B85]">{isAr ? "عنوان العقار" : "Property Address"}</span>
                           <span className="font-semibold text-[#1C1C1C]">{address || "—"}</span>
                         </div>
                         <div className="py-2.5 flex items-center justify-between">
-                          <span className="text-[#8E8B85]">Living Area</span>
+                          <span className="text-[#8E8B85]">{isAr ? "المساحة السكنية" : "Living Area"}</span>
                           <span className="font-semibold text-[#1C1C1C]">
-                            {livingArea ? `${livingArea} m²` : "—"}
+                            {livingArea ? `${livingArea} ${isAr ? "م²" : "m²"}` : "—"}
                           </span>
                         </div>
                         <div className="py-2.5 flex items-center justify-between">
-                          <span className="text-[#8E8B85]">Plot Area</span>
+                          <span className="text-[#8E8B85]">{isAr ? "مساحة الأرض" : "Plot Area"}</span>
                           <span className="font-semibold text-[#1C1C1C]">
-                            {plotArea ? `${plotArea} m²` : "—"}
+                            {plotArea ? `${plotArea} ${isAr ? "م²" : "m²"}` : "—"}
                           </span>
                         </div>
                         <div className="py-2.5 flex items-center justify-between">
-                          <span className="text-[#8E8B85]">Number of Rooms</span>
+                          <span className="text-[#8E8B85]">{isAr ? "عدد الغرف" : "Number of Rooms"}</span>
                           <span className="font-semibold text-[#1C1C1C]">{rooms || "—"}</span>
                         </div>
                         <div className="py-2.5 flex items-center justify-between">
-                          <span className="text-[#8E8B85]">Year Built</span>
+                          <span className="text-[#8E8B85]">{isAr ? "سنة البناء" : "Year Built"}</span>
                           <span className="font-semibold text-[#1C1C1C]">{yearBuilt || "—"}</span>
                         </div>
                         <div className="py-2.5 flex items-center justify-between">
-                          <span className="text-[#8E8B85]">Property Condition</span>
-                          <span className="font-semibold text-[#1C1C1C]">{condition}</span>
+                          <span className="text-[#8E8B85]">{isAr ? "حالة العقار" : "Property Condition"}</span>
+                          <span className="font-semibold text-[#1C1C1C]">{displayCondition(condition)}</span>
                         </div>
                       </div>
                     </div>
@@ -1310,7 +1425,7 @@ export default function SellOrRentPage() {
                     <div className="bg-white rounded-2xl p-6 border border-[#E5E3E0] shadow-xs space-y-3">
                       <div className="flex items-center justify-between">
                         <h4 className="font-semibold text-lg text-[#1C1C1C]">
-                          Additional information
+                          {isAr ? "معلومات إضافية" : "Additional information"}
                         </h4>
                         <button
                           type="button"
@@ -1318,13 +1433,13 @@ export default function SellOrRentPage() {
                           className="text-[#D10101] hover:text-[#B50000] text-sm font-semibold flex items-center gap-1 cursor-pointer"
                         >
                           <Edit3 size={15} />
-                          <span>Edit</span>
+                          <span>{isAr ? "تعديل" : "Edit"}</span>
                         </button>
                       </div>
                       <div className="border-t border-[#F0EEEB] pt-3 flex flex-col sm:flex-row sm:items-center justify-between text-sm gap-1">
-                        <span className="text-[#8E8B85]">Additional Information</span>
-                        <span className="font-semibold text-[#1C1C1C] text-right max-w-md">
-                          {additionalInfo || "None"}
+                        <span className="text-[#8E8B85]">{isAr ? "معلومات إضافية" : "Additional Information"}</span>
+                        <span className="font-semibold text-[#1C1C1C] text-end max-w-md">
+                          {additionalInfo || (isAr ? "لا يوجد" : "None")}
                         </span>
                       </div>
                     </div>
@@ -1332,27 +1447,31 @@ export default function SellOrRentPage() {
                     {/* 4. Photos & documents */}
                     <div className="bg-white rounded-2xl p-6 border border-[#E5E3E0] shadow-xs space-y-3">
                       <div className="flex items-center justify-between">
-                        <h4 className="font-semibold text-lg text-[#1C1C1C]">Photos & documents</h4>
+                        <h4 className="font-semibold text-lg text-[#1C1C1C]">
+                          {isAr ? "الصور والمستندات" : "Photos & documents"}
+                        </h4>
                         <button
                           type="button"
                           onClick={() => handleEditTargetStep(3)}
                           className="text-[#D10101] hover:text-[#B50000] text-sm font-semibold flex items-center gap-1 cursor-pointer"
                         >
                           <Edit3 size={15} />
-                          <span>Edit</span>
+                          <span>{isAr ? "تعديل" : "Edit"}</span>
                         </button>
                       </div>
                       <div className="border-t border-[#F0EEEB] divide-y divide-[#F0EEEB] text-sm">
                         <div className="py-2.5 flex items-center justify-between">
-                          <span className="text-[#8E8B85]">Property Photos</span>
+                          <span className="text-[#8E8B85]">{isAr ? "صور العقار" : "Property Photos"}</span>
                           <span className="font-semibold text-[#1C1C1C] truncate max-w-xs">
-                            {photos.length > 0 ? photos.map((p) => p.name).join(", ") : "None uploaded"}
+                            {photos.length > 0 ? photos.map((p) => p.name).join(", ") : isAr ? "لم يتم رفع ملفات" : "None uploaded"}
                           </span>
                         </div>
                         <div className="py-2.5 flex items-center justify-between">
-                          <span className="text-[#8E8B85]">Floor Plans & Other Documents</span>
+                          <span className="text-[#8E8B85]">
+                            {isAr ? "المخططات الطابقية والمستندات الأخرى" : "Floor Plans & Other Documents"}
+                          </span>
                           <span className="font-semibold text-[#1C1C1C] truncate max-w-xs">
-                            {documents.length > 0 ? documents.map((d) => d.name).join(", ") : "None uploaded"}
+                            {documents.length > 0 ? documents.map((d) => d.name).join(", ") : isAr ? "لم يتم رفع ملفات" : "None uploaded"}
                           </span>
                         </div>
                       </div>
@@ -1361,47 +1480,51 @@ export default function SellOrRentPage() {
                     {/* 5. Contact details */}
                     <div className="bg-white rounded-2xl p-6 border border-[#E5E3E0] shadow-xs space-y-3">
                       <div className="flex items-center justify-between">
-                        <h4 className="font-semibold text-lg text-[#1C1C1C]">Contact details</h4>
+                        <h4 className="font-semibold text-lg text-[#1C1C1C]">
+                          {isAr ? "بيانات التواصل" : "Contact details"}
+                        </h4>
                         <button
                           type="button"
                           onClick={() => handleEditTargetStep(3)}
                           className="text-[#D10101] hover:text-[#B50000] text-sm font-semibold flex items-center gap-1 cursor-pointer"
                         >
                           <Edit3 size={15} />
-                          <span>Edit</span>
+                          <span>{isAr ? "تعديل" : "Edit"}</span>
                         </button>
                       </div>
                       <div className="border-t border-[#F0EEEB] divide-y divide-[#F0EEEB] text-sm">
                         <div className="py-2.5 flex items-center justify-between">
-                          <span className="text-[#8E8B85]">Full Name</span>
+                          <span className="text-[#8E8B85]">{isAr ? "الاسم الكامل" : "Full Name"}</span>
                           <span className="font-semibold text-[#1C1C1C]">{fullName || "—"}</span>
                         </div>
                         <div className="py-2.5 flex items-center justify-between">
-                          <span className="text-[#8E8B85]">Email Address</span>
+                          <span className="text-[#8E8B85]">{isAr ? "عنوان البريد الإلكتروني" : "Email Address"}</span>
                           <span className="font-semibold text-[#1C1C1C]">{email || "—"}</span>
                         </div>
                         <div className="py-2.5 flex items-center justify-between">
-                          <span className="text-[#8E8B85]">Phone Number</span>
+                          <span className="text-[#8E8B85]">{isAr ? "رقم الهاتف" : "Phone Number"}</span>
                           <span className="font-semibold text-[#1C1C1C]">{phone || "—"}</span>
                         </div>
                         <div className="py-2.5 flex items-center justify-between">
-                          <span className="text-[#8E8B85]">Preferred Contact Method</span>
-                          <span className="font-semibold text-[#1C1C1C]">{preferredContactMethod}</span>
+                          <span className="text-[#8E8B85]">{isAr ? "وسيلة التواصل المفضلة" : "Preferred Contact Method"}</span>
+                          <span className="font-semibold text-[#1C1C1C]">{displayContactMethod(preferredContactMethod)}</span>
                         </div>
                       </div>
                     </div>
 
                     {serviceConfig.getAllVisibleCustomFields().some((cf) => (customAnswers[cf.field_key] ?? "").trim() !== "") && (
                       <div className="bg-white rounded-2xl p-6 border border-[#E5E3E0] shadow-xs space-y-3">
-                        <h4 className="font-semibold text-lg text-[#1C1C1C]">Additional Questions</h4>
+                        <h4 className="font-semibold text-lg text-[#1C1C1C]">
+                          {isAr ? "أسئلة إضافية" : "Additional Questions"}
+                        </h4>
                         <div className="border-t border-[#F0EEEB] divide-y divide-[#F0EEEB] text-sm">
                           {serviceConfig.getAllVisibleCustomFields().map((cf) => {
                             const ans = (customAnswers[cf.field_key] ?? "").trim();
                             if (!ans) return null;
                             return (
                               <div key={cf.field_key} className="py-2.5 flex items-center justify-between gap-4">
-                                <span className="text-[#8E8B85]">{cf.label}</span>
-                                <span className="font-semibold text-[#1C1C1C] text-right">{ans}</span>
+                                <span className="text-[#8E8B85]">{isAr && cf.label_ar ? cf.label_ar : cf.label}</span>
+                                <span className="font-semibold text-[#1C1C1C] text-end">{ans}</span>
                               </div>
                             );
                           })}
@@ -1417,20 +1540,22 @@ export default function SellOrRentPage() {
                           onClick={handleBack}
                           className="h-12 px-8 rounded-full border border-[#1C1C1C] bg-white hover:bg-[#F8F7F5] text-[#1C1C1C] text-sm font-semibold flex items-center gap-2 transition-colors cursor-pointer"
                         >
-                          <ArrowLeft size={16} />
-                          <span>Previous Step</span>
+                          <ArrowLeft size={16} className={isAr ? "rotate-180" : ""} />
+                          <span>{isAr ? "الخطوة السابقة" : "Previous Step"}</span>
                         </button>
                         <button
                           type="button"
                           onClick={handleContinue}
                           className="h-12 px-8 rounded-full bg-[#D10101] hover:bg-[#B50000] text-white text-sm font-semibold flex items-center gap-2 shadow-sm transition-all cursor-pointer"
                         >
-                          <span>Submit Property Request</span>
-                          <ArrowRight size={16} />
+                          <span>{isAr ? "إرسال طلب العقار" : "Submit Property Request"}</span>
+                          <ArrowRight size={16} className={isAr ? "rotate-180" : ""} />
                         </button>
                       </div>
                       <p className="text-xs text-[#8E8B85]">
-                        Your property is not published automatically. Our office arranges the listing only after all agreements are in place.
+                        {isAr
+                          ? "لا يتم نشر عقارك تلقائياً. يقوم مكتبنا بترتيب الإعلان فقط بعد إتمام جميع الاتفاقات اللازمة."
+                          : "Your property is not published automatically. Our office arranges the listing only after all agreements are in place."}
                       </p>
                     </div>
                   </div>
@@ -1445,20 +1570,20 @@ export default function SellOrRentPage() {
                       className="text-lg font-bold text-[#1C1C1C]"
                       style={{ fontFamily: "var(--font-manrope)" }}
                     >
-                      Your Request
+                      {isAr ? "طلبك" : "Your Request"}
                     </h3>
                     <span className="px-3 py-1 rounded-full text-xs font-semibold bg-[#1C1C1C] text-white">
-                      Sell or Rent Out
+                      {isAr ? "بيع أو تأجير" : "Sell or Rent Out"}
                     </span>
                   </div>
 
                   {/* 4 Steps Indicator */}
                   <div className="space-y-4">
                     {[
-                      { num: 1, label: "Request type" },
-                      { num: 2, label: "Property details" },
-                      { num: 3, label: "Documents & contact" },
-                      { num: 4, label: "Review & submit" },
+                      { num: 1, label: isAr ? "نوع الطلب" : "Request type" },
+                      { num: 2, label: isAr ? "تفاصيل العقار" : "Property details" },
+                      { num: 3, label: isAr ? "المستندات والتواصل" : "Documents & contact" },
+                      { num: 4, label: isAr ? "المراجعة والإرسال" : "Review & submit" },
                     ].map((s) => {
                       const isCurrent = step === s.num;
                       const isPassed = step > s.num;
@@ -1495,8 +1620,8 @@ export default function SellOrRentPage() {
                   {step >= 2 && (
                     <div className="pt-4 border-t border-[#E5E3E0] space-y-2">
                       <div className="p-4 rounded-2xl bg-[#F8F7F5] space-y-1">
-                        <span className="text-xs text-[#8E8B85]">Request type</span>
-                        <p className="text-sm font-semibold text-[#1C1C1C]">{requestType}</p>
+                        <span className="text-xs text-[#8E8B85]">{isAr ? "نوع الطلب" : "Request type"}</span>
+                        <p className="text-sm font-semibold text-[#1C1C1C]">{displayRequestType(requestType)}</p>
                       </div>
                     </div>
                   )}
@@ -1506,19 +1631,25 @@ export default function SellOrRentPage() {
                     <div className="flex items-start gap-2.5">
                       <Info size={15} className="text-[#8E8B85] shrink-0 mt-0.5" />
                       <span>
-                        Your property is not published automatically — our office reviews every request personally.
+                        {isAr
+                          ? "لا يتم نشر عقارك تلقائياً — يقوم مكتبنا بمراجعة كل طلب شخصياً."
+                          : "Your property is not published automatically — our office reviews every request personally."}
                       </span>
                     </div>
                     <div className="flex items-start gap-2.5">
                       <Info size={15} className="text-[#8E8B85] shrink-0 mt-0.5" />
                       <span>
-                        Agreements and the review of your documents are handled directly with our office.
+                        {isAr
+                          ? "تتم الاتفاقيات ومراجعة مستنداتك مباشرة مع مكتبنا."
+                          : "Agreements and the review of your documents are handled directly with our office."}
                       </span>
                     </div>
                     <div className="flex items-start gap-2.5">
                       <Info size={15} className="text-[#8E8B85] shrink-0 mt-0.5" />
                       <span>
-                        The sale or rental itself is arranged with our office and completed outside this website.
+                        {isAr
+                          ? "يتم ترتيب عملية البيع أو التأجير مع مكتبنا وإتمامها خارج هذا الموقع."
+                          : "The sale or rental itself is arranged with our office and completed outside this website."}
                       </span>
                     </div>
                   </div>

@@ -21,9 +21,10 @@ import {
   Mail,
   Menu,
   X,
-  ExternalLink,
+  Globe,
 } from "lucide-react";
 import { Logo } from "@/components/ui/Logo";
+import { useLanguage } from "@/context/LanguageContext";
 
 interface PortalLayoutProps {
   children: React.ReactNode;
@@ -44,6 +45,8 @@ let hasVerifiedSession = false;
 export function PortalLayout({ children, activeTab }: PortalLayoutProps) {
   const pathname = usePathname();
   const router = useRouter();
+  const { lang, toggleLang, t } = useLanguage();
+  const isAr = lang === "ar";
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -150,43 +153,43 @@ export function PortalLayout({ children, activeTab }: PortalLayoutProps) {
   const navItems = [
     {
       id: "overview",
-      label: "Overview",
+      label: t("portal.overview"),
       href: "/account/property-requests",
       icon: LayoutGrid,
     },
     {
       id: "search-requests",
-      label: "My Search Requests",
+      label: t("portal.search_requests"),
       href: "/account/search-requests",
       icon: Search,
     },
     {
       id: "property-requests",
-      label: "My Property Requests",
+      label: t("portal.property_requests"),
       href: "/account/property-requests",
       icon: Home,
     },
     {
       id: "valuation-requests",
-      label: "My Valuation Requests",
+      label: t("portal.valuations"),
       href: "/account/valuation-requests",
       icon: SlidersHorizontal,
     },
     {
       id: "exposes",
-      label: "My Property Exposés",
+      label: t("portal.exposes"),
       href: "/account/exposes",
       icon: FileText,
     },
     {
       id: "appointments",
-      label: "My Appointments",
+      label: t("portal.appointments"),
       href: "/account/appointments",
       icon: Calendar,
     },
     {
       id: "documents",
-      label: "My Documents",
+      label: t("portal.documents"),
       href: "/account/documents",
       icon: Folder,
     },
@@ -201,22 +204,33 @@ export function PortalLayout({ children, activeTab }: PortalLayoutProps) {
           <Link href="/" className="shrink-0">
             <Logo variant="light" width={170} height={42} />
           </Link>
-          <div className="hidden md:block pl-6 border-l border-[#E5E3E0]">
+          <div className="hidden md:block ps-6 border-s border-[#E5E3E0]">
             <span className="text-[11px] font-bold uppercase tracking-wider text-[#8E8B85] block">
-              CLIENT PORTAL
+              {isAr ? "بوابة العملاء" : "CLIENT PORTAL"}
             </span>
             <h2 className="text-base lg:text-lg font-bold text-[#1C1C1C]">
-              Welcome back, {displayName}
+              {isAr ? `أهلاً بك، ${displayName}` : `Welcome back, ${displayName}`}
             </h2>
           </div>
         </div>
 
-        {/* Right: Verified Badge, Notifications, User Profile */}
+        {/* Right: Language Toggle, Verified Badge, Notifications, User Profile */}
         <div className="flex items-center gap-3 sm:gap-4">
+          {/* Language Switcher */}
+          <button
+            type="button"
+            onClick={toggleLang}
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-[#E5E3E0] hover:border-[#D10101] hover:text-[#D10101] bg-[#F8F7F5] text-[#1C1C1C] text-xs font-bold transition-colors cursor-pointer"
+            title={isAr ? "Switch to English" : "التحويل للعربية"}
+          >
+            <Globe size={14} />
+            <span>{isAr ? "EN" : "العربية"}</span>
+          </button>
+
           {/* Email Verified Badge */}
           <div className="hidden sm:flex items-center gap-1.5 px-3 py-1 rounded-full border border-[#16A34A]/30 bg-[#DCFCE7]/40 text-[#16A34A] text-xs font-semibold">
             <CheckCircle2 size={14} />
-            <span>Email verified</span>
+            <span>{isAr ? "البريد موثّق" : "Email verified"}</span>
           </div>
 
           {/* Notifications Button */}
@@ -279,7 +293,7 @@ export function PortalLayout({ children, activeTab }: PortalLayoutProps) {
 
             {/* Profile Dropdown */}
             {isProfileOpen && (
-              <div className="absolute right-0 mt-2 w-56 bg-white border border-[#E5E3E0] rounded-2xl shadow-xl p-2 z-50 text-xs flex flex-col gap-1">
+              <div className="absolute end-0 mt-2 w-56 bg-white border border-[#E5E3E0] rounded-2xl shadow-xl p-2 z-50 text-xs flex flex-col gap-1">
                 <div className="px-3 py-2 border-b border-[#E5E3E0]/60">
                   <span className="font-bold text-[#1C1C1C] block">{displayName}</span>
                   <span className="text-neutral-400 text-[11px]">{displayEmail}</span>
@@ -289,15 +303,15 @@ export function PortalLayout({ children, activeTab }: PortalLayoutProps) {
                   className="px-3 py-2 rounded-xl hover:bg-[#F8F7F5] flex items-center gap-2.5 text-[#1C1C1C] font-medium"
                 >
                   <Settings size={15} className="text-[#6E6B68]" />
-                  <span>Account Settings</span>
+                  <span>{t("portal.settings")}</span>
                 </Link>
                 <button
                   type="button"
                   onClick={handleSignOut}
-                  className="w-full text-left px-3 py-2 rounded-xl hover:bg-[#FFF1F1] text-[#D10101] flex items-center gap-2.5 font-medium cursor-pointer"
+                  className="w-full text-start px-3 py-2 rounded-xl hover:bg-[#FFF1F1] text-[#D10101] flex items-center gap-2.5 font-medium cursor-pointer"
                 >
                   <LogOut size={15} />
-                  <span>Sign Out</span>
+                  <span>{t("portal.sign_out")}</span>
                 </button>
               </div>
             )}
@@ -319,14 +333,14 @@ export function PortalLayout({ children, activeTab }: PortalLayoutProps) {
       <div className="flex-1 flex flex-col md:flex-row max-w-[1536px] w-full mx-auto">
         {/* Left Sidebar */}
         <aside
-          className={`w-full md:w-64 bg-white border-r border-[#E5E3E0] p-6 space-y-8 shrink-0 ${
+          className={`w-full md:w-64 bg-white border-e border-[#E5E3E0] p-6 space-y-8 shrink-0 ${
             isMobileMenuOpen ? "block" : "hidden md:block"
           }`}
         >
           {/* Main Menu */}
           <div className="space-y-2">
             <span className="text-[11px] font-bold uppercase tracking-wider text-[#8E8B85] px-3 block">
-              MAIN MENU
+              {isAr ? "القائمة الرئيسية" : "MAIN MENU"}
             </span>
             <nav className="space-y-1 text-sm font-medium">
               {navItems.map((item) => {
@@ -354,7 +368,7 @@ export function PortalLayout({ children, activeTab }: PortalLayoutProps) {
           {/* Account Menu */}
           <div className="space-y-2 pt-4 border-t border-[#E5E3E0]">
             <span className="text-[11px] font-bold uppercase tracking-wider text-[#8E8B85] px-3 block">
-              ACCOUNT
+              {isAr ? "الحساب" : "ACCOUNT"}
             </span>
             <nav className="space-y-1 text-sm font-medium">
               <Link
@@ -367,24 +381,25 @@ export function PortalLayout({ children, activeTab }: PortalLayoutProps) {
                 }`}
               >
                 <Settings size={18} className={currentTab === "settings" ? "text-[#D10101]" : "text-[#8E8B85]"} />
-                <span>Account Settings</span>
+                <span>{t("portal.settings")}</span>
               </Link>
               <button
                 type="button"
                 onClick={handleSignOut}
-                className="w-full text-left flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[#6E6B68] hover:text-[#D10101] hover:bg-[#FFF1F1] transition-colors cursor-pointer"
+                className="w-full text-start flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[#6E6B68] hover:text-[#D10101] hover:bg-[#FFF1F1] transition-colors cursor-pointer"
               >
                 <LogOut size={18} className="text-[#8E8B85]" />
-                <span>Sign Out</span>
+                <span>{t("portal.sign_out")}</span>
               </button>
             </nav>
           </div>
 
           {/* Need Assistance Card (Figma Authenticated) */}
           <div className="p-4 rounded-2xl bg-[#F8F7F5] border border-[#E5E3E0] flex flex-col gap-2.5 text-xs">
-            <span className="font-bold text-[#1C1C1C]">Need assistance?</span>
+            <span className="font-bold text-[#1C1C1C]">{isAr ? "تحتاج مساعدة؟" : "Need assistance?"}</span>
             <a
               href="tel:+4917663262176"
+              dir="ltr"
               className="flex items-center gap-2 text-neutral-600 hover:text-[#D10101] transition-colors font-medium"
             >
               <Phone size={14} className="text-[#8E8B85]" />
@@ -392,6 +407,7 @@ export function PortalLayout({ children, activeTab }: PortalLayoutProps) {
             </a>
             <a
               href="mailto:info@nashwan-immobilien.de"
+              dir="ltr"
               className="flex items-center gap-2 text-neutral-600 hover:text-[#D10101] transition-colors break-all"
             >
               <Mail size={14} className="text-[#8E8B85]" />

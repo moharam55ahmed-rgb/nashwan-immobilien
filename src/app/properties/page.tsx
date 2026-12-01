@@ -20,8 +20,10 @@ import { Footer } from "@/components/layout/Footer";
 import { ALL_PROPERTIES, Property } from "@/data/properties";
 import { propertyApi } from "@/lib/api";
 import { adaptBackendProperty } from "@/lib/propertyAdapter";
+import { useLanguage } from "@/context/LanguageContext";
 
 export default function PropertiesPage() {
+  const { lang, t } = useLanguage();
   const [properties, setProperties] = useState<Property[]>(ALL_PROPERTIES);
   const [isLoading, setIsLoading] = useState(true);
   const [activeTab, setActiveTab] = useState<"All" | "Buy" | "Rent">("All");
@@ -63,12 +65,10 @@ export default function PropertiesPage() {
   const filteredProperties = properties.filter((p) => {
     if (activeTab !== "All" && p.type !== activeTab) return false;
     if (selectedType !== "All" && p.category !== selectedType) return false;
-    if (
-      locationSearch.trim() !== "" &&
-      !p.location.toLowerCase().includes(locationSearch.toLowerCase()) &&
-      !p.title.toLowerCase().includes(locationSearch.toLowerCase())
-    ) {
-      return false;
+    if (locationSearch.trim() !== "") {
+      const q = locationSearch.toLowerCase();
+      const hay = `${p.location} ${p.title} ${p.ar?.location || ""} ${p.ar?.title || ""}`.toLowerCase();
+      if (!hay.includes(q)) return false;
     }
     return true;
   });
@@ -89,25 +89,25 @@ export default function PropertiesPage() {
         <div className="mb-10">
           <div className="flex items-center gap-2 text-sm text-[#8E8B85] mb-4">
             <Link href="/" className="hover:text-[#1C1C1C] transition-colors">
-              Home
+              {t("nav.home")}
             </Link>
             <span>/</span>
-            <span className="text-[#1C1C1C] font-medium">Properties</span>
+            <span className="text-[#1C1C1C] font-medium">{t("nav.properties")}</span>
           </div>
 
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-8 border-b border-[#E5E3E0]">
             <div>
               <span className="text-xs font-bold uppercase tracking-wider text-[#D10101] block mb-2">
-                Available Listings
+                {lang === "ar" ? "الوحدات والعقارات المتاحة" : "Available Listings"}
               </span>
               <h1
                 className="text-4xl sm:text-5xl font-bold tracking-tight text-[#1C1C1C]"
                 style={{ fontFamily: "var(--font-manrope)" }}
               >
-                Properties for Sale & Rent
+                {t("props.title")}
               </h1>
               <p className="text-base text-[#6E6B68] mt-2 max-w-2xl">
-                Explore high-quality properties in Hockenheim and across the Rhein-Neckar-Kreis region.
+                {t("props.subtitle")}
               </p>
             </div>
 
@@ -123,7 +123,7 @@ export default function PropertiesPage() {
                       : "text-[#6E6B68] hover:text-[#1C1C1C]"
                   }`}
                 >
-                  {tab === "All" ? "All" : tab === "Buy" ? "Buy" : "Rent"}
+                  {tab === "All" ? t("props.filter_all") : tab === "Buy" ? t("props.filter_buy") : t("props.filter_rent")}
                 </button>
               ))}
             </div>
@@ -138,33 +138,35 @@ export default function PropertiesPage() {
               <div className="flex items-center justify-between pb-5 border-b border-[#E5E3E0] mb-6">
                 <div className="flex items-center gap-2">
                   <SlidersHorizontal size={18} className="text-[#D10101]" />
-                  <h3 className="font-bold text-lg text-[#1C1C1C]">Filters</h3>
+                  <h3 className="font-bold text-lg text-[#1C1C1C]">
+                    {lang === "ar" ? "تصفية النتائج" : "Filters"}
+                  </h3>
                 </div>
                 <button
                   onClick={resetFilters}
                   className="flex items-center gap-1 text-xs font-semibold text-[#8E8B85] hover:text-[#D10101] transition-colors"
                 >
                   <RotateCcw size={13} />
-                  <span>Reset all</span>
+                  <span>{lang === "ar" ? "إعادة تعيين" : "Reset all"}</span>
                 </button>
               </div>
 
               {/* Location Input */}
               <div className="space-y-2 mb-5">
                 <label className="text-xs font-bold uppercase tracking-wider text-[#6E6B68]">
-                  Location
+                  {lang === "ar" ? "الموقع" : "Location"}
                 </label>
                 <div className="relative">
                   <MapPin
                     size={18}
-                    className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#8E8B85]"
+                    className="absolute start-3.5 top-1/2 -translate-y-1/2 text-[#8E8B85]"
                   />
                   <input
                     type="text"
                     value={locationSearch}
                     onChange={(e) => setLocationSearch(e.target.value)}
-                    placeholder="e.g. Hockenheim, Schwetzingen"
-                    className="w-full h-11 pl-10 pr-3.5 rounded-xl border border-[#E5E3E0] bg-[#F8F7F5] text-sm text-[#1C1C1C] placeholder-[#8E8B85] focus:outline-none focus:border-[#D10101] transition-colors"
+                    placeholder={lang === "ar" ? "مثال: هوكنهايم، شفيتسينغن" : "e.g. Hockenheim, Schwetzingen"}
+                    className="w-full h-11 ps-10 pe-3.5 rounded-xl border border-[#E5E3E0] bg-[#F8F7F5] text-sm text-[#1C1C1C] placeholder-[#8E8B85] focus:outline-none focus:border-[#D10101] transition-colors"
                   />
                 </div>
               </div>
@@ -172,7 +174,7 @@ export default function PropertiesPage() {
               {/* Property Type Dropdown */}
               <div className="space-y-2 mb-5">
                 <label className="text-xs font-bold uppercase tracking-wider text-[#6E6B68]">
-                  Property Type
+                  {lang === "ar" ? "نوع العقار" : "Property Type"}
                 </label>
                 <div className="relative">
                   <select
@@ -180,15 +182,15 @@ export default function PropertiesPage() {
                     onChange={(e) => setSelectedType(e.target.value)}
                     className="w-full h-11 px-3.5 rounded-xl border border-[#E5E3E0] bg-[#F8F7F5] text-sm text-[#1C1C1C] focus:outline-none focus:border-[#D10101] transition-colors appearance-none cursor-pointer"
                   >
-                    <option value="All">All Types</option>
-                    <option value="House">Houses</option>
-                    <option value="Apartment">Apartments</option>
-                    <option value="Land & Plots">Land & Plots</option>
-                    <option value="Commercial">Commercial</option>
+                    <option value="All">{lang === "ar" ? "جميع الأنواع" : "All Types"}</option>
+                    <option value="House">{lang === "ar" ? "منازل وفلل" : "Houses"}</option>
+                    <option value="Apartment">{lang === "ar" ? "شقق" : "Apartments"}</option>
+                    <option value="Land & Plots">{lang === "ar" ? "أراضي وقطع بناء" : "Land & Plots"}</option>
+                    <option value="Commercial">{lang === "ar" ? "عقارات تجارية" : "Commercial"}</option>
                   </select>
                   <ChevronDown
                     size={16}
-                    className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#8E8B85] pointer-events-none"
+                    className="absolute end-3.5 top-1/2 -translate-y-1/2 text-[#8E8B85] pointer-events-none"
                   />
                 </div>
               </div>
@@ -196,17 +198,17 @@ export default function PropertiesPage() {
               {/* Price Range */}
               <div className="space-y-2 mb-5">
                 <label className="text-xs font-bold uppercase tracking-wider text-[#6E6B68]">
-                  Price Range (€)
+                  {lang === "ar" ? "نطاق السعر (€)" : "Price Range (€)"}
                 </label>
                 <div className="grid grid-cols-2 gap-2">
                   <input
                     type="text"
-                    placeholder="Min"
+                    placeholder={lang === "ar" ? "الحد الأدنى" : "Min"}
                     className="w-full h-11 px-3.5 rounded-xl border border-[#E5E3E0] bg-[#F8F7F5] text-sm text-[#1C1C1C] placeholder-[#8E8B85] focus:outline-none focus:border-[#D10101] transition-colors"
                   />
                   <input
                     type="text"
-                    placeholder="Max"
+                    placeholder={lang === "ar" ? "الحد الأقصى" : "Max"}
                     className="w-full h-11 px-3.5 rounded-xl border border-[#E5E3E0] bg-[#F8F7F5] text-sm text-[#1C1C1C] placeholder-[#8E8B85] focus:outline-none focus:border-[#D10101] transition-colors"
                   />
                 </div>
@@ -215,7 +217,7 @@ export default function PropertiesPage() {
               {/* Rooms Selector */}
               <div className="space-y-2 mb-5">
                 <label className="text-xs font-bold uppercase tracking-wider text-[#6E6B68]">
-                  Rooms
+                  {lang === "ar" ? "عدد الغرف" : "Rooms"}
                 </label>
                 <div className="grid grid-cols-6 gap-1">
                   {["Any", "1+", "2+", "3+", "4+", "5+"].map((r) => (
@@ -228,7 +230,7 @@ export default function PropertiesPage() {
                           : "bg-[#F8F7F5] text-[#6E6B68] hover:text-[#1C1C1C] hover:bg-[#EAE8E4]"
                       }`}
                     >
-                      {r}
+                      {r === "Any" && lang === "ar" ? "الكل" : r}
                     </button>
                   ))}
                 </div>
@@ -237,17 +239,17 @@ export default function PropertiesPage() {
               {/* Area Range */}
               <div className="space-y-2 mb-6">
                 <label className="text-xs font-bold uppercase tracking-wider text-[#6E6B68]">
-                  Living Area (m²)
+                  {lang === "ar" ? "مساحة المعيشة (م²)" : "Living Area (m²)"}
                 </label>
                 <div className="grid grid-cols-2 gap-2">
                   <input
                     type="text"
-                    placeholder="Min m²"
+                    placeholder={lang === "ar" ? "أدنى م²" : "Min m²"}
                     className="w-full h-11 px-3.5 rounded-xl border border-[#E5E3E0] bg-[#F8F7F5] text-sm text-[#1C1C1C] placeholder-[#8E8B85] focus:outline-none focus:border-[#D10101] transition-colors"
                   />
                   <input
                     type="text"
-                    placeholder="Max m²"
+                    placeholder={lang === "ar" ? "أقصى م²" : "Max m²"}
                     className="w-full h-11 px-3.5 rounded-xl border border-[#E5E3E0] bg-[#F8F7F5] text-sm text-[#1C1C1C] placeholder-[#8E8B85] focus:outline-none focus:border-[#D10101] transition-colors"
                   />
                 </div>
@@ -255,8 +257,12 @@ export default function PropertiesPage() {
 
               {/* Apply / Show Properties */}
               <button className="w-full h-12 rounded-full bg-[#D10101] hover:bg-[#B50000] text-white font-bold text-sm flex items-center justify-center gap-2 shadow-sm transition-all active:scale-98">
-                <span>Show {filteredProperties.length} Properties</span>
-                <ArrowRight size={16} />
+                <span>
+                  {lang === "ar"
+                    ? `عرض ${filteredProperties.length} عقار`
+                    : `Show ${filteredProperties.length} Properties`}
+                </span>
+                <ArrowRight size={16} className={lang === "ar" ? "rotate-180" : ""} />
               </button>
             </div>
 
@@ -266,10 +272,14 @@ export default function PropertiesPage() {
                 <div className="w-8 h-8 rounded-full bg-[#D10101] flex items-center justify-center shrink-0">
                   <Bell size={15} className="text-white" />
                 </div>
-                <h4 className="font-bold text-base">Save this search</h4>
+                <h4 className="font-bold text-base">
+                  {lang === "ar" ? "احفظ هذا البحث" : "Save this search"}
+                </h4>
               </div>
               <p className="text-xs text-neutral-400 leading-relaxed mb-4">
-                Get notified as soon as new properties matching these criteria are published.
+                {lang === "ar"
+                  ? "احصل على إشعار فوري بمجرد نشر عقارات جديدة تطابق هذه المعايير."
+                  : "Get notified as soon as new properties matching these criteria are published."}
               </p>
               <button
                 onClick={() => setIsSavedSearch(!isSavedSearch)}
@@ -279,7 +289,9 @@ export default function PropertiesPage() {
                     : "bg-white text-[#1C1C1C] hover:bg-neutral-200"
                 }`}
               >
-                {isSavedSearch ? "Search Alert Saved ✓" : "Create Search Alert"}
+                {isSavedSearch
+                  ? lang === "ar" ? "تم حفظ تنبيه البحث ✓" : "Search Alert Saved ✓"
+                  : lang === "ar" ? "إنشاء تنبيه بحث" : "Create Search Alert"}
               </button>
             </div>
           </aside>
@@ -290,25 +302,27 @@ export default function PropertiesPage() {
             <div className="bg-white rounded-2xl px-6 py-4 border border-[#E5E3E0] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
                 <span className="text-sm font-semibold text-[#1C1C1C]">
-                  {filteredProperties.length} properties available
+                  {lang === "ar"
+                    ? `${filteredProperties.length} عقار متاح`
+                    : `${filteredProperties.length} properties available`}
                 </span>
-                <span className="text-xs text-[#8E8B85] block sm:inline sm:ml-2">
-                  in Rhein-Neckar-Kreis
+                <span className="text-xs text-[#8E8B85] block sm:inline sm:ms-2">
+                  {lang === "ar" ? "في منطقة راين-نيكار-كرايس" : "in Rhein-Neckar-Kreis"}
                 </span>
               </div>
 
               <div className="flex items-center gap-3">
                 {/* Sort Dropdown */}
                 <div className="relative">
-                  <select className="h-9 pl-3.5 pr-8 rounded-full border border-[#E5E3E0] bg-[#F8F7F5] text-xs font-medium text-[#1C1C1C] appearance-none focus:outline-none cursor-pointer">
-                    <option>Newest first</option>
-                    <option>Price: Low to High</option>
-                    <option>Price: High to Low</option>
-                    <option>Area: Largest first</option>
+                  <select className="h-9 ps-3.5 pe-8 rounded-full border border-[#E5E3E0] bg-[#F8F7F5] text-xs font-medium text-[#1C1C1C] appearance-none focus:outline-none cursor-pointer">
+                    <option>{lang === "ar" ? "الأحدث أولاً" : "Newest first"}</option>
+                    <option>{lang === "ar" ? "السعر: من الأقل للأعلى" : "Price: Low to High"}</option>
+                    <option>{lang === "ar" ? "السعر: من الأعلى للأقل" : "Price: High to Low"}</option>
+                    <option>{lang === "ar" ? "المساحة: الأكبر أولاً" : "Area: Largest first"}</option>
                   </select>
                   <ChevronDown
                     size={14}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-[#8E8B85] pointer-events-none"
+                    className="absolute end-3 top-1/2 -translate-y-1/2 text-[#8E8B85] pointer-events-none"
                   />
                 </div>
 
@@ -361,17 +375,12 @@ export default function PropertiesPage() {
 
                       {/* Top Badges */}
                       <div className="absolute top-4 left-4 flex items-center gap-2 z-10">
-                        {property.badges.map((badge, idx) => (
-                          <span
-                            key={idx}
-                            className="px-3 py-1 rounded-full text-xs font-bold tracking-wide uppercase bg-[#1C1C1C] text-white shadow-sm"
-                          >
-                            {badge}
-                          </span>
-                        ))}
+                        <span className="px-3 py-1 rounded-full text-xs font-bold tracking-wide uppercase bg-[#1C1C1C] text-white shadow-sm">
+                          {property.type === "Rent" ? t("common.for_rent") : t("common.for_sale")}
+                        </span>
                         {property.isVerified && (
                           <span className="px-3 py-1 rounded-full text-xs font-semibold bg-white/95 text-[#1C1C1C] shadow-sm">
-                            Verified
+                            {lang === "ar" ? "موثّق" : "Verified"}
                           </span>
                         )}
                       </div>
@@ -416,35 +425,35 @@ export default function PropertiesPage() {
                     <div className="p-6 flex flex-col flex-1 justify-between gap-4">
                       <div className="space-y-1.5">
                         <span className="text-xs font-semibold text-[#8E8B85]">
-                          {property.facts}
+                          {lang === "ar" ? (property.ar?.facts || property.facts) : property.facts}
                         </span>
                         <h3
                           className="text-xl font-bold text-[#1C1C1C] group-hover:text-[#D10101] transition-colors"
                           style={{ fontFamily: "var(--font-manrope)" }}
                         >
-                          {property.title}
+                          {lang === "ar" ? (property.ar?.title || property.title) : property.title}
                         </h3>
                         <div className="flex items-center gap-1.5 text-xs text-[#6E6B68]">
                           <MapPin size={13} className="text-[#D10101]" />
-                          <span>{property.location}</span>
+                          <span>{lang === "ar" ? (property.ar?.location || property.location) : property.location}</span>
                         </div>
                       </div>
 
                       <div className="pt-3 border-t border-[#E5E3E0] flex items-center justify-between">
                         <div>
                           <span className="text-[11px] font-medium text-[#8E8B85] uppercase tracking-wider block">
-                            {property.priceLabel}
+                            {lang === "ar" ? (property.ar?.priceLabel || property.priceLabel) : property.priceLabel}
                           </span>
                           <span
                             className="text-2xl font-bold text-[#1C1C1C]"
                             style={{ fontFamily: "var(--font-manrope)" }}
                           >
-                            {property.price}
+                            {lang === "ar" ? (property.ar?.price || property.price) : property.price}
                           </span>
                         </div>
 
                         <span className="text-xs font-bold text-[#D10101] group-hover:translate-x-0.5 transition-transform flex items-center gap-1">
-                          View details →
+                          {lang === "ar" ? "عرض التفاصيل ←" : "View details →"}
                         </span>
                       </div>
                     </div>
@@ -464,15 +473,19 @@ export default function PropertiesPage() {
                   <div className="absolute inset-0 bg-black/20 flex items-center justify-center">
                     <div className="bg-white/95 backdrop-blur-md rounded-2xl p-6 shadow-xl max-w-sm text-center">
                       <MapPin size={32} className="text-[#D10101] mx-auto mb-2" />
-                      <h4 className="font-bold text-lg text-[#1C1C1C]">Interactive Map</h4>
+                      <h4 className="font-bold text-lg text-[#1C1C1C]">
+                        {lang === "ar" ? "الخريطة التفاعلية" : "Interactive Map"}
+                      </h4>
                       <p className="text-xs text-[#6E6B68] mt-1">
-                        Viewing {filteredProperties.length} properties across Hockenheim and the Rhein-Neckar-Kreis region.
+                        {lang === "ar"
+                          ? `عرض ${filteredProperties.length} عقار في هوكنهايم ومنطقة راين-نيكار-كرايس.`
+                          : `Viewing ${filteredProperties.length} properties across Hockenheim and the Rhein-Neckar-Kreis region.`}
                       </p>
                       <button
                         onClick={() => setViewMode("grid")}
                         className="mt-4 px-5 py-2 rounded-full bg-[#1C1C1C] text-white text-xs font-semibold hover:bg-[#D10101] transition-colors"
                       >
-                        Back to Grid View
+                        {lang === "ar" ? "العودة لعرض الشبكة" : "Back to Grid View"}
                       </button>
                     </div>
                   </div>

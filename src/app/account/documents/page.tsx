@@ -3,6 +3,7 @@
 import React from "react";
 import Link from "next/link";
 import { PortalLayout } from "@/components/portal/PortalLayout";
+import { useLanguage } from "@/context/LanguageContext";
 import {
   Folder,
   FileText,
@@ -36,25 +37,42 @@ const DOCUMENTS = [
 ];
 
 export default function MyDocumentsPage() {
+  const { lang } = useLanguage();
+  const isAr = lang === "ar";
+
+  const translateCategory = (cat: string) => {
+    if (!isAr) return cat;
+    const map: Record<string, string> = {
+      "Valuation Report": "تقرير التقييم",
+      "Agreements & Contracts": "الاتفاقيات والعقود",
+      "Exposé": "ملف تعريفي",
+    };
+    return map[cat] || cat;
+  };
+
   return (
     <PortalLayout activeTab="documents">
       <div className="space-y-8 max-w-5xl">
         {/* Breadcrumbs */}
         <div className="text-xs font-medium text-[#8E8B85] flex items-center gap-2">
           <Link href="/account/property-requests" className="hover:text-[#1C1C1C]">
-            Client Portal
+            {isAr ? "بوابة العملاء" : "Client Portal"}
           </Link>
           <span>&gt;</span>
-          <span className="text-[#1C1C1C] font-semibold">My Documents</span>
+          <span className="text-[#1C1C1C] font-semibold">
+            {isAr ? "مستنداتي" : "My Documents"}
+          </span>
         </div>
 
         {/* Header */}
         <div>
           <h1 className="text-2xl sm:text-3xl font-bold text-[#1C1C1C] tracking-tight">
-            My Documents
+            {isAr ? "مستنداتي" : "My Documents"}
           </h1>
           <p className="text-sm text-[#6E6B68] mt-1">
-            Access, download, and manage your property reports, contracts, and exposés.
+            {isAr
+              ? "اطّلع على تقارير العقارات والعقود والملفات التعريفية الخاصة بك وقم بتحميلها وإدارتها."
+              : "Access, download, and manage your property reports, contracts, and exposés."}
           </p>
         </div>
 
@@ -73,11 +91,13 @@ export default function MyDocumentsPage() {
                   <div>
                     <h3 className="text-sm font-bold text-[#1C1C1C]">{doc.name}</h3>
                     <div className="flex items-center gap-2 text-xs text-[#8E8B85] pt-0.5">
-                      <span>{doc.category}</span>
+                      <span>{translateCategory(doc.category)}</span>
                       <span>·</span>
                       <span>{doc.size}</span>
                       <span>·</span>
-                      <span>Uploaded {doc.date}</span>
+                      <span>
+                        {isAr ? `تم الرفع ${doc.date}` : `Uploaded ${doc.date}`}
+                      </span>
                     </div>
                   </div>
                 </div>
@@ -87,7 +107,7 @@ export default function MyDocumentsPage() {
                   download={doc.name}
                   className="px-5 h-10 rounded-full border border-[#E5E3E0] hover:bg-white text-xs font-semibold text-[#1C1C1C] transition-colors flex items-center justify-center gap-2 self-start sm:self-auto shrink-0 shadow-sm"
                 >
-                  <span>Download</span>
+                  <span>{isAr ? "تحميل" : "Download"}</span>
                   <Download size={14} />
                 </a>
               </div>

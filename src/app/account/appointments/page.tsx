@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { PortalLayout } from "@/components/portal/PortalLayout";
+import { useLanguage } from "@/context/LanguageContext";
 import {
   Calendar,
   Clock,
@@ -87,6 +88,8 @@ const ALL_APPOINTMENTS: AppointmentItem[] = [
 ];
 
 export default function MyAppointmentsPage() {
+  const { lang } = useLanguage();
+  const isAr = lang === "ar";
   const [appointments, setAppointments] = useState<AppointmentItem[]>([]);
   const [metrics, setMetrics] = useState({ total: 0, upcoming: 0, completed: 0 });
   const [filter, setFilter] = useState<"all" | "upcoming" | "past">("upcoming");
@@ -129,19 +132,23 @@ export default function MyAppointmentsPage() {
         {/* Breadcrumbs */}
         <div className="text-xs font-medium text-[#8E8B85] flex items-center gap-2">
           <Link href="/account/property-requests" className="hover:text-[#1C1C1C]">
-            Client Portal
+            {isAr ? "بوابة العملاء" : "Client Portal"}
           </Link>
           <span>&gt;</span>
-          <span className="text-[#1C1C1C] font-semibold">My Appointments</span>
+          <span className="text-[#1C1C1C] font-semibold">
+            {isAr ? "مواعيدي" : "My Appointments"}
+          </span>
         </div>
 
         {/* Header */}
         <div>
           <h1 className="text-2xl sm:text-3xl font-bold text-[#1C1C1C] tracking-tight">
-            My Appointments
+            {isAr ? "مواعيدي" : "My Appointments"}
           </h1>
           <p className="text-sm text-[#6E6B68] mt-1">
-            View your scheduled and past property viewings. Appointments are view only.
+            {isAr
+              ? "استعرض معاينات العقارات المجدولة والسابقة. المواعيد للعرض فقط."
+              : "View your scheduled and past property viewings. Appointments are view only."}
           </p>
         </div>
 
@@ -152,11 +159,15 @@ export default function MyAppointmentsPage() {
               <Calendar size={20} />
             </div>
             <div>
-              <span className="text-xs font-semibold text-[#8E8B85] block">Total Appointments</span>
+              <span className="text-xs font-semibold text-[#8E8B85] block">
+                {isAr ? "إجمالي المواعيد" : "Total Appointments"}
+              </span>
               <span className="text-3xl font-bold text-[#1C1C1C] tracking-tight">
                 {String(metrics.total).padStart(2, "0")}
               </span>
-              <span className="text-xs text-[#8E8B85] mt-0.5 block">All appointments</span>
+              <span className="text-xs text-[#8E8B85] mt-0.5 block">
+                {isAr ? "جميع المواعيد" : "All appointments"}
+              </span>
             </div>
           </div>
 
@@ -165,11 +176,15 @@ export default function MyAppointmentsPage() {
               <Clock size={20} />
             </div>
             <div>
-              <span className="text-xs font-semibold text-[#8E8B85] block">Upcoming Appointments</span>
+              <span className="text-xs font-semibold text-[#8E8B85] block">
+                {isAr ? "المواعيد القادمة" : "Upcoming Appointments"}
+              </span>
               <span className="text-3xl font-bold text-[#1C1C1C] tracking-tight">
                 {String(metrics.upcoming).padStart(2, "0")}
               </span>
-              <span className="text-xs text-[#8E8B85] mt-0.5 block">Scheduled viewings</span>
+              <span className="text-xs text-[#8E8B85] mt-0.5 block">
+                {isAr ? "المعاينات المجدولة" : "Scheduled viewings"}
+              </span>
             </div>
           </div>
 
@@ -178,11 +193,15 @@ export default function MyAppointmentsPage() {
               <CheckCircle2 size={20} />
             </div>
             <div>
-              <span className="text-xs font-semibold text-[#8E8B85] block">Completed Appointments</span>
+              <span className="text-xs font-semibold text-[#8E8B85] block">
+                {isAr ? "المواعيد المكتملة" : "Completed Appointments"}
+              </span>
               <span className="text-3xl font-bold text-[#1C1C1C] tracking-tight">
                 {String(metrics.completed).padStart(2, "0")}
               </span>
-              <span className="text-xs text-[#8E8B85] mt-0.5 block">Past viewings</span>
+              <span className="text-xs text-[#8E8B85] mt-0.5 block">
+                {isAr ? "المعاينات السابقة" : "Past viewings"}
+              </span>
             </div>
           </div>
         </div>
@@ -191,12 +210,14 @@ export default function MyAppointmentsPage() {
         <div className="p-4 rounded-2xl bg-white border border-[#E5E3E0] flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4">
           {/* Show Filter Pills */}
           <div className="flex flex-col sm:flex-row sm:items-center gap-2">
-            <span className="text-xs font-semibold text-[#8E8B85] px-1">Show</span>
+            <span className="text-xs font-semibold text-[#8E8B85] px-1">
+              {isAr ? "عرض" : "Show"}
+            </span>
             <div className="flex items-center gap-1.5 flex-wrap">
               {[
-                { id: "all", label: "All Appointments" },
-                { id: "upcoming", label: "Upcoming" },
-                { id: "past", label: "Past Appointments" },
+                { id: "all", label: isAr ? "جميع المواعيد" : "All Appointments" },
+                { id: "upcoming", label: isAr ? "القادمة" : "Upcoming" },
+                { id: "past", label: isAr ? "المواعيد السابقة" : "Past Appointments" },
               ].map((f) => (
                 <button
                   key={f.id}
@@ -220,7 +241,11 @@ export default function MyAppointmentsPage() {
               <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#8E8B85]" />
               <input
                 type="text"
-                placeholder="Search by property name or reference"
+                placeholder={
+                  isAr
+                    ? "ابحث باسم العقار أو الرقم المرجعي"
+                    : "Search by property name or reference"
+                }
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 className="w-full pl-9 pr-4 py-2 bg-[#F8F7F5] border border-transparent focus:border-[#E5E3E0] rounded-full text-xs text-[#1C1C1C] focus:outline-none transition-colors"
@@ -232,8 +257,8 @@ export default function MyAppointmentsPage() {
                 onChange={(e) => setSort(e.target.value)}
                 className="appearance-none pl-4 pr-9 py-2 bg-[#F8F7F5] border border-transparent rounded-full text-xs font-semibold text-[#1C1C1C] cursor-pointer focus:outline-none"
               >
-                <option>Newest First</option>
-                <option>Oldest First</option>
+                <option value="Newest First">{isAr ? "الأحدث أولاً" : "Newest First"}</option>
+                <option value="Oldest First">{isAr ? "الأقدم أولاً" : "Oldest First"}</option>
               </select>
               <ChevronDown size={14} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#8E8B85] pointer-events-none" />
             </div>
@@ -246,7 +271,7 @@ export default function MyAppointmentsPage() {
           {(filter === "all" || filter === "upcoming") && (
             <div className="space-y-4">
               <h3 className="text-sm font-bold text-[#1C1C1C] flex items-center gap-2">
-                <span>Upcoming</span>
+                <span>{isAr ? "القادمة" : "Upcoming"}</span>
                 <span className="text-xs text-[#8E8B85] font-normal">
                   {getFilteredList(upcomingList).length}
                 </span>
@@ -270,7 +295,9 @@ export default function MyAppointmentsPage() {
                       <div className="space-y-1">
                         <h4 className="text-base font-bold text-[#1C1C1C]">{item.title}</h4>
                         <div className="text-xs text-[#8E8B85]">
-                          <span>Reference {item.ref}</span>
+                          <span>
+                            {isAr ? `المرجع ${item.ref}` : `Reference ${item.ref}`}
+                          </span>
                         </div>
                         <div className="flex items-center gap-3 text-xs text-[#8E8B85] pt-0.5">
                           <span className="flex items-center gap-1">
@@ -287,7 +314,10 @@ export default function MyAppointmentsPage() {
                           <span>{item.location}</span>
                         </div>
                         <span className="text-xs text-neutral-600 font-medium block">
-                          ⊙ {item.type}
+                          ⊙{" "}
+                          {isAr && item.type === "Property Viewing"
+                            ? "معاينة عقار"
+                            : item.type}
                         </span>
                       </div>
                     </div>
@@ -296,12 +326,12 @@ export default function MyAppointmentsPage() {
                       {item.status === "upcoming" ? (
                         <span className="px-3 py-1 rounded-full text-xs font-semibold bg-neutral-100 text-[#1C1C1C] flex items-center gap-1.5">
                           <span className="w-1.5 h-1.5 rounded-full bg-[#16A34A]" />
-                          <span>Upcoming</span>
+                          <span>{isAr ? "قادم" : "Upcoming"}</span>
                         </span>
                       ) : (
                         <span className="px-3 py-1 rounded-full text-xs font-semibold bg-neutral-100 text-neutral-600 flex items-center gap-1.5">
                           <span className="w-1.5 h-1.5 rounded-full bg-[#F59E0B]" />
-                          <span>Pending Confirmation</span>
+                          <span>{isAr ? "بانتظار التأكيد" : "Pending Confirmation"}</span>
                         </span>
                       )}
 
@@ -309,7 +339,7 @@ export default function MyAppointmentsPage() {
                         href={`/account/appointments/${item.id}`}
                         className="text-xs font-bold text-[#D10101] hover:text-[#B50000] flex items-center gap-1.5 transition-colors group"
                       >
-                        <span>View Details</span>
+                        <span>{isAr ? "عرض التفاصيل" : "View Details"}</span>
                         <ArrowRight size={14} className="group-hover:translate-x-1 transition-transform" />
                       </Link>
                     </div>
@@ -323,7 +353,7 @@ export default function MyAppointmentsPage() {
           {(filter === "all" || filter === "past") && (
             <div className="space-y-4">
               <h3 className="text-sm font-bold text-[#1C1C1C] flex items-center gap-2">
-                <span>Past Appointments</span>
+                <span>{isAr ? "المواعيد السابقة" : "Past Appointments"}</span>
                 <span className="text-xs text-[#8E8B85] font-normal">
                   {getFilteredList(pastList).length}
                 </span>
@@ -347,7 +377,9 @@ export default function MyAppointmentsPage() {
                       <div className="space-y-1">
                         <h4 className="text-base font-bold text-[#1C1C1C]">{item.title}</h4>
                         <div className="text-xs text-[#8E8B85]">
-                          <span>Reference {item.ref}</span>
+                          <span>
+                            {isAr ? `المرجع ${item.ref}` : `Reference ${item.ref}`}
+                          </span>
                         </div>
                         <div className="flex items-center gap-3 text-xs text-[#8E8B85] pt-0.5">
                           <span className="flex items-center gap-1">
@@ -364,7 +396,10 @@ export default function MyAppointmentsPage() {
                           <span>{item.location}</span>
                         </div>
                         <span className="text-xs text-neutral-600 font-medium block">
-                          ⊙ {item.type}
+                          ⊙{" "}
+                          {isAr && item.type === "Property Viewing"
+                            ? "معاينة عقار"
+                            : item.type}
                         </span>
                       </div>
                     </div>
@@ -373,12 +408,12 @@ export default function MyAppointmentsPage() {
                       {item.status === "completed" ? (
                         <span className="px-3 py-1 rounded-full text-xs font-semibold bg-neutral-100 text-neutral-600 flex items-center gap-1.5">
                           <span className="w-1.5 h-1.5 rounded-full bg-neutral-400" />
-                          <span>Completed</span>
+                          <span>{isAr ? "مكتمل" : "Completed"}</span>
                         </span>
                       ) : (
                         <span className="px-3 py-1 rounded-full text-xs font-semibold bg-[#FEE2E2] text-[#B91C1C] flex items-center gap-1.5">
                           <span className="w-1.5 h-1.5 rounded-full bg-[#D10101]" />
-                          <span>Cancelled</span>
+                          <span>{isAr ? "ملغى" : "Cancelled"}</span>
                         </span>
                       )}
 
@@ -386,7 +421,7 @@ export default function MyAppointmentsPage() {
                         href={`/account/appointments/${item.id}`}
                         className="text-xs font-bold text-[#D10101] hover:text-[#B50000] flex items-center gap-1.5 transition-colors group"
                       >
-                        <span>View Details</span>
+                        <span>{isAr ? "عرض التفاصيل" : "View Details"}</span>
                         <ArrowRight size={14} className="group-hover:translate-x-1 transition-transform" />
                       </Link>
                     </div>

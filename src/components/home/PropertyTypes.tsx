@@ -1,12 +1,16 @@
+"use client";
+
 import React from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
+import { useLanguage } from "@/context/LanguageContext";
 
 export function PropertyTypes({ content }: { content?: Record<string, any> } = {}) {
-  const badgeText = content?.badge || "Property Types";
-  const headlineText = content?.headline || "Explore by Property Type";
-  const subheadlineText = content?.subheadline || "Apartments, houses, land and commercial property for sale and rent.";
+  const { lang, t } = useLanguage();
+  const badgeText = lang === "ar" ? (content?.__hasArBadge ? content.badge : t("home.types_badge")) : (content?.badge || "Property Types");
+  const headlineText = lang === "ar" ? (content?.__hasArHeadline ? content.headline : t("home.types_title")) : (content?.headline || "Explore by Property Type");
+  const subheadlineText = lang === "ar" ? (content?.__hasArSubheadline ? content.subheadline : t("home.types_sub")) : (content?.subheadline || "Apartments, houses, land and commercial property for sale and rent.");
   return (
     <section className="pt-24 pb-16 px-4 md:px-8 max-w-[1392px] mx-auto w-full">
       {/* 04 — Explore by Property Type Header */}
@@ -48,10 +52,10 @@ export function PropertyTypes({ content }: { content?: Record<string, any> } = {
                 className="text-2xl sm:text-3xl font-bold tracking-tight text-white"
                 style={{ fontFamily: "var(--font-manrope)" }}
               >
-                Apartments
+                {lang === "ar" ? "شقق سكنية" : "Apartments"}
               </h3>
               <span className="text-sm text-white/85 font-medium">
-                Browse apartments
+                {lang === "ar" ? "تصفح الشقق" : "Browse apartments"}
               </span>
             </div>
 
@@ -83,10 +87,10 @@ export function PropertyTypes({ content }: { content?: Record<string, any> } = {
                   className="text-2xl font-bold tracking-tight text-white"
                   style={{ fontFamily: "var(--font-manrope)" }}
                 >
-                  Houses
+                  {lang === "ar" ? "منازل وفلل" : "Houses"}
                 </h3>
                 <span className="text-sm text-white/85 font-medium">
-                  Browse houses
+                  {lang === "ar" ? "تصفح المنازل" : "Browse houses"}
                 </span>
               </div>
               <div className="w-11 h-11 rounded-full bg-white text-[#1C1C1C] group-hover:bg-[#D10101] group-hover:text-white flex items-center justify-center transition-all duration-300 shadow-md">
@@ -116,10 +120,10 @@ export function PropertyTypes({ content }: { content?: Record<string, any> } = {
                     className="text-xl font-bold tracking-tight text-white"
                     style={{ fontFamily: "var(--font-manrope)" }}
                   >
-                    Land & Plots
+                    {lang === "ar" ? "أراضٍ وقسائم بناء" : "Land & Plots"}
                   </h3>
                   <span className="text-xs text-white/85 font-medium">
-                    Browse land
+                    {lang === "ar" ? "تصفح الأراضي" : "Browse land"}
                   </span>
                 </div>
                 <div className="w-10 h-10 rounded-full bg-white text-[#1C1C1C] group-hover:bg-[#D10101] group-hover:text-white flex items-center justify-center transition-all duration-300 shadow-md">

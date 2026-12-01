@@ -86,5 +86,34 @@ export function adaptBackendProperty(p: any): Property {
       p.energy_class ? `Energy Class ${p.energy_class}` : null,
       p.condition ? p.condition : null,
     ].filter(Boolean) as string[],
+    ar: {
+      title: p.title_ar || p.title || "عقار مميز",
+      category:
+        p.property_category_ar ||
+        (category === "Apartment"
+          ? "شقة"
+          : category === "Land & Plots"
+          ? "أرض"
+          : category === "Commercial"
+          ? "تجاري"
+          : "منزل"),
+      price: p.formatted_price_ar || formattedPrice,
+      priceLabel: isRent ? "الإيجار الشهري" : "سعر البيع",
+      facts: `${p.living_area ? `${p.living_area} م²` : "—"}   |   ${p.rooms ? `${p.rooms} غرف` : "—"}   |   ${
+        p.property_category_ar ||
+        (category === "Apartment" ? "شقة" : category === "Commercial" ? "تجاري" : "منزل")
+      }`,
+      location: `${p.city_ar || city}، ${p.region_ar || "راين-نيكار-كرايس"}`,
+      description: p.description_ar || undefined,
+      features: [
+        p.has_balcony ? "شرفة / بلكونة" : null,
+        p.has_terrace ? "تراس" : null,
+        p.has_garage ? "جراج / موقف سيارات" : null,
+        p.has_basement ? "قبو / بدروم" : null,
+        p.has_elevator ? "مصعد" : null,
+        p.energy_class ? `فئة الطاقة ${p.energy_class}` : null,
+        p.condition_ar || p.condition || null,
+      ].filter(Boolean) as string[],
+    },
   };
 }

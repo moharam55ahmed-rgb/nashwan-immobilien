@@ -1,30 +1,35 @@
+"use client";
+
 import React from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { MapPin, Phone, Mail, Globe, ArrowRight } from "lucide-react";
+import { useLanguage } from "@/context/LanguageContext";
 
-interface ContactSectionProps {
-  content?: {
-    badge?: string;
-    headline?: string;
-    subheadline?: string;
-    address?: string;
-    phone?: string;
-    email?: string;
-    hours?: string;
-  };
-}
-
-export function ContactSection({ content }: ContactSectionProps = {}) {
-  const badge = content?.badge || "Contact & Location";
-  const headline = content?.headline || (
-    <>
-      Visit Us in <br className="hidden sm:inline" />
-      Hockenheim.
-    </>
-  );
-  const subheadline = content?.subheadline || "Get in touch about buying, renting or a free property valuation in the Rhein-Neckar-Kreis region.";
-  const address = content?.address || "Hinter Den Bergen 14A, 68766 Hockenheim, Germany";
+export function ContactSection({ content }: { content?: Record<string, any> } = {}) {
+  const { lang, t, isRtl } = useLanguage();
+  const badge = lang === "ar" ? (content?.__hasArBadge ? content.badge : t("home.contact_badge")) : (content?.badge || "Contact & Location");
+  const headline =
+    lang === "ar"
+      ? content?.__hasArHeadline
+        ? content.headline
+        : t("home.contact_title")
+      : content?.headline || (
+          <>
+            Visit Us in <br className="hidden sm:inline" />
+            Hockenheim.
+          </>
+        );
+  const subheadline =
+    lang === "ar"
+      ? content?.__hasArSubheadline
+        ? content.subheadline
+        : t("home.contact_sub")
+      : content?.subheadline || "Get in touch about buying, renting or a free property valuation in the Rhein-Neckar-Kreis region.";
+  const address =
+    lang === "ar"
+      ? "هينتر دين بيرغن 14A، 68766 هوكنهايم، ألمانيا"
+      : content?.address || "Hinter Den Bergen 14A, 68766 Hockenheim, Germany";
   const phone = content?.phone || "+49 176 63262176";
   const email = content?.email || "info@nashwan-immobilien.de";
 
@@ -58,7 +63,7 @@ export function ContactSection({ content }: ContactSectionProps = {}) {
               </div>
               <div className="flex flex-col">
                 <span className="text-xs font-semibold uppercase tracking-wider text-[#8E8B85]">
-                  Address
+                  {t("home.address_label")}
                 </span>
                 <span className="text-sm sm:text-base font-semibold text-[#1C1C1C] pt-0.5">
                   {address}
@@ -73,11 +78,12 @@ export function ContactSection({ content }: ContactSectionProps = {}) {
               </div>
               <div className="flex flex-col">
                 <span className="text-xs font-semibold uppercase tracking-wider text-[#8E8B85]">
-                  Phone
+                  {t("home.phone_label")}
                 </span>
                 <a
                   href={`tel:${phone.replace(/\s+/g, "")}`}
-                  className="text-sm sm:text-base font-semibold text-[#1C1C1C] hover:text-[#D10101] transition-colors pt-0.5"
+                  dir="ltr"
+                  className="text-sm sm:text-base font-semibold text-[#1C1C1C] hover:text-[#D10101] transition-colors pt-0.5 w-fit"
                 >
                   {phone}
                 </a>
@@ -91,11 +97,12 @@ export function ContactSection({ content }: ContactSectionProps = {}) {
               </div>
               <div className="flex flex-col">
                 <span className="text-xs font-semibold uppercase tracking-wider text-[#8E8B85]">
-                  Email
+                  {t("home.email_label")}
                 </span>
                 <a
                   href={`mailto:${email}`}
-                  className="text-sm sm:text-base font-semibold text-[#1C1C1C] hover:text-[#D10101] transition-colors pt-0.5"
+                  dir="ltr"
+                  className="text-sm sm:text-base font-semibold text-[#1C1C1C] hover:text-[#D10101] transition-colors pt-0.5 w-fit"
                 >
                   {email}
                 </a>
@@ -109,29 +116,29 @@ export function ContactSection({ content }: ContactSectionProps = {}) {
               </div>
               <div className="flex flex-col">
                 <span className="text-xs font-semibold uppercase tracking-wider text-[#8E8B85]">
-                  Service Area
+                  {t("home.service_area_label")}
                 </span>
                 <span className="text-sm sm:text-base font-semibold text-[#1C1C1C] pt-0.5">
-                  Rhein-Neckar-Kreis region
+                  {t("home.service_area_value")}
                 </span>
               </div>
             </div>
           </div>
 
           {/* Action Buttons */}
-          <div className="flex flex-wrap items-center gap-4 pt-2">
-            <a
-              href="mailto:info@nashwan-immobilien.de"
-              className="bg-[#D10101] hover:bg-[#B50000] text-white px-8 py-3.5 rounded-full font-bold text-sm shadow-md transition-all active:scale-95 flex items-center gap-2"
-            >
-              <span>Contact Us</span>
-              <ArrowRight size={16} />
-            </a>
+          <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-3 sm:gap-4 pt-2">
             <Link
-              href="#contact"
-              className="border border-[#1C1C1C] text-[#1C1C1C] hover:bg-[#1C1C1C] hover:text-white px-8 py-3.5 rounded-full font-bold text-sm transition-all active:scale-95"
+              href="/contact"
+              className="bg-[#D10101] hover:bg-[#B50000] text-white px-8 py-3.5 rounded-full font-bold text-sm shadow-md transition-all active:scale-95 flex items-center justify-center gap-2"
             >
-              Book a Consultation
+              <span>{t("common.contact_us")}</span>
+              <ArrowRight size={16} className={isRtl ? "rotate-180" : ""} />
+            </Link>
+            <Link
+              href="/contact"
+              className="border border-[#1C1C1C] text-[#1C1C1C] hover:bg-[#1C1C1C] hover:text-white px-8 py-3.5 rounded-full font-bold text-sm transition-all active:scale-95 text-center"
+            >
+              {t("nav.book_consultation")}
             </Link>
           </div>
         </div>

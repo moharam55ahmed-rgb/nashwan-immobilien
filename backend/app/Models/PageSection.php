@@ -13,7 +13,9 @@ class PageSection extends Model
         'page_id',
         'section_type',
         'title',
+        'title_ar',
         'content',
+        'content_ar',
         'settings',
         'sort_order',
         'is_active',
@@ -23,6 +25,7 @@ class PageSection extends Model
     {
         return [
             'content' => 'array',
+            'content_ar' => 'array',
             'settings' => 'array',
             'is_active' => 'boolean',
             'sort_order' => 'integer',

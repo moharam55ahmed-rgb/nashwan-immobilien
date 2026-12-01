@@ -1,32 +1,38 @@
+"use client";
+
 import React from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
+import { useLanguage } from "@/context/LanguageContext";
 
-interface ConsultationCTAProps {
-  content?: {
-    badge?: string;
-    headline?: string;
-    subheadline?: string;
-    primary_cta_text?: string;
-    primary_cta_link?: string;
-    phone?: string;
-    background_image?: string;
-    image?: string;
-  };
-}
-
-export function ConsultationCTA({ content }: ConsultationCTAProps = {}) {
+export function ConsultationCTA({ content }: { content?: Record<string, any> } = {}) {
+  const { lang, t, isRtl } = useLanguage();
   const imgSrc = content?.background_image || content?.image || "/images/cta-consultation.png";
-  const badgeText = content?.badge || "Free Consultation";
-  const headline = content?.headline || (
-    <>
-      Your Next Move <br />
-      Starts Here.
-    </>
-  );
-  const subheadline = content?.subheadline || "Book a free initial consultation and talk to us about your property plans in the Rhein-Neckar-Kreis region.";
-  const ctaText = content?.primary_cta_text || "Book a Free Consultation";
+  const badgeText = lang === "ar" ? (content?.__hasArBadge ? content.badge : t("home.cta_badge")) : (content?.badge || "Free Consultation");
+  const headline =
+    lang === "ar"
+      ? content?.__hasArHeadline
+        ? content.headline
+        : t("home.cta_title")
+      : content?.headline || (
+          <>
+            Your Next Move <br />
+            Starts Here.
+          </>
+        );
+  const subheadline =
+    lang === "ar"
+      ? content?.__hasArSubheadline
+        ? content.subheadline
+        : t("home.cta_sub")
+      : content?.subheadline || "Book a free initial consultation and talk to us about your property plans in the Rhein-Neckar-Kreis region.";
+  const ctaText =
+    lang === "ar"
+      ? content?.__hasArPrimaryCta
+        ? content.primary_cta_text
+        : t("nav.book_consultation")
+      : content?.primary_cta_text || "Book a Free Consultation";
   const ctaLink = content?.primary_cta_link || "/contact";
   const phone = content?.phone || "+49 176 63262176";
 

@@ -35,6 +35,7 @@ class AdminPanelProvider extends PanelProvider
             ->brandName('Nashwan & Partner Immobilien')
             ->brandLogo(fn () => view('filament.brand-logo'))
             ->brandLogoHeight('2.5rem')
+            ->favicon(asset('favicon.svg'))
             ->font('Inter')
             ->colors([
                 'primary' => Color::hex('#D10101'),

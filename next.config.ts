@@ -1,13 +1,22 @@
 import type { NextConfig } from "next";
 
-const BACKEND_ORIGIN = process.env.BACKEND_URL || "http://127.0.0.1:8000";
+const BACKEND_ORIGIN = (
+  process.env.BACKEND_URL ||
+  process.env.NEXT_PUBLIC_BACKEND_URL ||
+  "http://127.0.0.1:8000"
+).replace(/\/+$/, "");
 
 const nextConfig: NextConfig = {
   images: {
+    unoptimized: true,
     remotePatterns: [
       {
         protocol: "https",
-        hostname: "images.unsplash.com",
+        hostname: "**",
+      },
+      {
+        protocol: "http",
+        hostname: "**",
       },
     ],
   },

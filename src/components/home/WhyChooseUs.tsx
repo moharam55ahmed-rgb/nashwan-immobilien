@@ -1,5 +1,35 @@
+"use client";
+
 import React from "react";
 import { ShieldCheck, MapPin, Calendar, FileText } from "lucide-react";
+import { useLanguage } from "@/context/LanguageContext";
+
+const benefitsAr = [
+  {
+    num: "01",
+    title: "خبرة محلية متخصصة",
+    desc: "مقرنا في هوكنهايم ونركز على العقارات في جميع مدن منطقة راين-نيكار-كرايس.",
+    icon: <MapPin size={20} className="text-white" />,
+  },
+  {
+    num: "02",
+    title: "حجز مواعيد بسهولة",
+    desc: "احجز الاستشارات والمعاينات المجانية أونلاين، وعدّل الموعد بسهولة عند تغير خططك.",
+    icon: <Calendar size={20} className="text-white" />,
+  },
+  {
+    num: "03",
+    title: "إجراءات رقمية واضحة",
+    desc: "راجع مستندات الوساطة وتابع جميع طلباتك ومواعيدك من مكان واحد عبر بوابة العميل.",
+    icon: <FileText size={20} className="text-white" />,
+  },
+  {
+    num: "04",
+    title: "حماية كاملة للمستندات",
+    desc: "لا تُفتح ملفات العقارات السرية إلا بعد موافقة المكتب والتحقق من الصلاحية.",
+    icon: <ShieldCheck size={20} className="text-white" />,
+  },
+];
 
 const benefits = [
   {
@@ -37,18 +67,31 @@ interface WhyChooseUsProps {
   };
 }
 
-export function WhyChooseUs({ content }: WhyChooseUsProps = {}) {
-  const badge = content?.badge || "Why Choose Us";
-  const headline = content?.headline || (
-    <>
-      Local Expertise. <br />
-      Clear Digital <br />
-      Processes<span className="text-[#D10101]">.</span>
-    </>
-  );
-  const subheadline = content?.subheadline || "A brokerage experience designed around clarity and security — from your first search to the viewing.";
+export function WhyChooseUs({ content }: { content?: Record<string, any> } = {}) {
+  const { lang, t } = useLanguage();
+  const badge = lang === "ar" ? (content?.__hasArBadge ? content.badge : t("home.why_badge")) : (content?.badge || "Why Choose Us");
+  const headline =
+    lang === "ar"
+      ? content?.__hasArHeadline
+        ? content.headline
+        : t("home.why_title")
+      : content?.headline || (
+          <>
+            Local Expertise. <br />
+            Clear Digital <br />
+            Processes<span className="text-[#D10101]">.</span>
+          </>
+        );
+  const subheadline =
+    lang === "ar"
+      ? content?.__hasArSubheadline
+        ? content.subheadline
+        : "تجربة وساطة عقارية مصممة حول الوضوح والأمان — من أول بحث وحتى استلام المفتاح."
+      : content?.subheadline || "A brokerage experience designed around clarity and security — from your first search to the viewing.";
   const items =
-    Array.isArray(content?.pillars) && content.pillars.length > 0
+    lang === "ar"
+      ? benefitsAr
+      : Array.isArray(content?.pillars) && content.pillars.length > 0
       ? content.pillars.map((p: any, idx: number) => ({
           num: `0${idx + 1}`,
           title: p.title,
@@ -85,7 +128,9 @@ export function WhyChooseUs({ content }: WhyChooseUsProps = {}) {
                 <ShieldCheck size={18} className="text-white" />
               </div>
               <span className="text-xs sm:text-sm text-white/90 font-medium">
-                Licensed under §34c Abs. 1 GewO · IHK Rhein-Neckar-Kreis
+                {lang === "ar"
+                  ? "مرخّص بموجب المادة §34c الفقرة 1 من قانون التجارة الألماني · غرفة التجارة IHK راين-نيكار"
+                  : "Licensed under §34c Abs. 1 GewO · IHK Rhein-Neckar-Kreis"}
               </span>
             </div>
           </div>

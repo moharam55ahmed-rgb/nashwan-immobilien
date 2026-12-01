@@ -5,6 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { PortalLayout } from "@/components/portal/PortalLayout";
 import { portalApi } from "@/lib/api";
+import { useLanguage } from "@/context/LanguageContext";
 import {
   FileText,
   Lock,
@@ -90,6 +91,8 @@ const EXPOSES_DATA: ExposeItem[] = [
 ];
 
 export default function MyPropertyExposesPage() {
+  const { lang } = useLanguage();
+  const isAr = lang === "ar";
   const [exposes, setExposes] = useState<ExposeItem[]>([]);
   const [metrics, setMetrics] = useState({ total: 0, awaiting_signature: 0, available: 0 });
   const [filter, setFilter] = useState<"all" | "locked" | "signature_pending" | "available">("all");
@@ -161,19 +164,23 @@ export default function MyPropertyExposesPage() {
         {/* Breadcrumbs */}
         <div className="text-xs font-medium text-[#8E8B85] flex items-center gap-2">
           <Link href="/account/property-requests" className="hover:text-[#1C1C1C]">
-            Client Portal
+            {isAr ? "بوابة العملاء" : "Client Portal"}
           </Link>
           <span>&gt;</span>
-          <span className="text-[#1C1C1C] font-semibold">My Property Exposés</span>
+          <span className="text-[#1C1C1C] font-semibold">
+            {isAr ? "ملفات العقارات الخاصة بي" : "My Property Exposés"}
+          </span>
         </div>
 
         {/* Header */}
         <div>
           <h1 className="text-2xl sm:text-3xl font-bold text-[#1C1C1C] tracking-tight">
-            My Property Exposés
+            {isAr ? "ملفات العقارات الخاصة بي" : "My Property Exposés"}
           </h1>
           <p className="text-sm text-[#6E6B68] mt-1">
-            Access property information and documents for the properties you&apos;re interested in.
+            {isAr
+              ? "اطّلع على معلومات ومستندات العقارات التي تهتم بها."
+              : "Access property information and documents for the properties you\u2019re interested in."}
           </p>
         </div>
 
@@ -184,11 +191,15 @@ export default function MyPropertyExposesPage() {
               <FileText size={20} />
             </div>
             <div>
-              <span className="text-xs font-semibold text-[#8E8B85] block">Total Exposés</span>
+              <span className="text-xs font-semibold text-[#8E8B85] block">
+                {isAr ? "إجمالي الملفات التعريفية" : "Total Exposés"}
+              </span>
               <span className="text-3xl font-bold text-[#1C1C1C] tracking-tight">
                 {String(metrics.total).padStart(2, "0")}
               </span>
-              <span className="text-xs text-[#8E8B85] mt-0.5 block">Properties requested</span>
+              <span className="text-xs text-[#8E8B85] mt-0.5 block">
+                {isAr ? "العقارات المطلوبة" : "Properties requested"}
+              </span>
             </div>
           </div>
 
@@ -197,11 +208,15 @@ export default function MyPropertyExposesPage() {
               <Clock size={20} />
             </div>
             <div>
-              <span className="text-xs font-semibold text-[#8E8B85] block">Awaiting Signature</span>
+              <span className="text-xs font-semibold text-[#8E8B85] block">
+                {isAr ? "بانتظار التوقيع" : "Awaiting Signature"}
+              </span>
               <span className="text-3xl font-bold text-[#1C1C1C] tracking-tight">
                 {String(metrics.awaiting_signature).padStart(2, "0")}
               </span>
-              <span className="text-xs text-[#8E8B85] mt-0.5 block">Signature pending</span>
+              <span className="text-xs text-[#8E8B85] mt-0.5 block">
+                {isAr ? "التوقيع قيد الانتظار" : "Signature pending"}
+              </span>
             </div>
           </div>
 
@@ -210,11 +225,15 @@ export default function MyPropertyExposesPage() {
               <Unlock size={20} />
             </div>
             <div>
-              <span className="text-xs font-semibold text-[#8E8B85] block">Available Exposés</span>
+              <span className="text-xs font-semibold text-[#8E8B85] block">
+                {isAr ? "الملفات المتاحة" : "Available Exposés"}
+              </span>
               <span className="text-3xl font-bold text-[#1C1C1C] tracking-tight">
                 {String(metrics.available).padStart(2, "0")}
               </span>
-              <span className="text-xs text-[#8E8B85] mt-0.5 block">Unlocked exposés</span>
+              <span className="text-xs text-[#8E8B85] mt-0.5 block">
+                {isAr ? "الملفات المفتوحة" : "Unlocked exposés"}
+              </span>
             </div>
           </div>
         </div>
@@ -223,13 +242,15 @@ export default function MyPropertyExposesPage() {
         <div className="p-4 rounded-2xl bg-white border border-[#E5E3E0] flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4">
           {/* Access Status Filter */}
           <div className="flex flex-col sm:flex-row sm:items-center gap-2">
-            <span className="text-xs font-semibold text-[#8E8B85] px-1">Access status</span>
+            <span className="text-xs font-semibold text-[#8E8B85] px-1">
+              {isAr ? "حالة الوصول" : "Access status"}
+            </span>
             <div className="flex items-center gap-1.5 flex-wrap">
               {[
-                { id: "all", label: "All Exposés" },
-                { id: "locked", label: "Locked" },
-                { id: "signature_pending", label: "Signature Pending" },
-                { id: "available", label: "Available" },
+                { id: "all", label: isAr ? "جميع الملفات" : "All Exposés" },
+                { id: "locked", label: isAr ? "مغلق" : "Locked" },
+                { id: "signature_pending", label: isAr ? "بانتظار التوقيع" : "Signature Pending" },
+                { id: "available", label: isAr ? "متاح" : "Available" },
               ].map((f) => (
                 <button
                   key={f.id}
@@ -253,7 +274,7 @@ export default function MyPropertyExposesPage() {
               <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#8E8B85]" />
               <input
                 type="text"
-                placeholder="Property name or reference"
+                placeholder={isAr ? "اسم العقار أو الرقم المرجعي" : "Property name or reference"}
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 className="w-full pl-9 pr-4 py-2 bg-[#F8F7F5] border border-transparent focus:border-[#E5E3E0] rounded-full text-xs text-[#1C1C1C] focus:outline-none transition-colors"
@@ -265,8 +286,8 @@ export default function MyPropertyExposesPage() {
                 onChange={(e) => setSort(e.target.value)}
                 className="appearance-none pl-4 pr-9 py-2 bg-[#F8F7F5] border border-transparent rounded-full text-xs font-semibold text-[#1C1C1C] cursor-pointer focus:outline-none"
               >
-                <option>Newest First</option>
-                <option>Oldest First</option>
+                <option value="Newest First">{isAr ? "الأحدث أولاً" : "Newest First"}</option>
+                <option value="Oldest First">{isAr ? "الأقدم أولاً" : "Oldest First"}</option>
               </select>
               <ChevronDown size={14} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#8E8B85] pointer-events-none" />
             </div>
@@ -275,7 +296,9 @@ export default function MyPropertyExposesPage() {
 
         {/* Showing Count */}
         <div className="text-xs font-medium text-[#8E8B85]">
-          Showing {filtered.length} of {EXPOSES_DATA.length} exposés
+          {isAr
+            ? `عرض ${filtered.length} من أصل ${EXPOSES_DATA.length} ملف تعريفي`
+            : `Showing ${filtered.length} of ${EXPOSES_DATA.length} exposés`}
         </div>
 
         {/* 3-Column Exposé Cards Grid (Image 6 & 9) */}
@@ -297,19 +320,19 @@ export default function MyPropertyExposesPage() {
                   {item.status === "locked" && (
                     <span className="flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-white/90 backdrop-blur-sm text-[#1C1C1C] shadow-sm">
                       <Lock size={13} className="text-[#8E8B85]" />
-                      <span>Locked</span>
+                      <span>{isAr ? "مغلق" : "Locked"}</span>
                     </span>
                   )}
                   {item.status === "signature_pending" && (
                     <span className="flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-white/90 backdrop-blur-sm text-[#B45309] shadow-sm">
                       <Clock size={13} className="text-[#F59E0B]" />
-                      <span>Signature pending</span>
+                      <span>{isAr ? "بانتظار التوقيع" : "Signature pending"}</span>
                     </span>
                   )}
                   {item.status === "available" && (
                     <span className="flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-white/90 backdrop-blur-sm text-[#16A34A] shadow-sm">
                       <Unlock size={13} className="text-[#16A34A]" />
-                      <span>Available</span>
+                      <span>{isAr ? "متاح" : "Available"}</span>
                     </span>
                   )}
                 </div>
@@ -328,7 +351,7 @@ export default function MyPropertyExposesPage() {
                     <span>{item.propertyType}</span>
                   </div>
                   <span className="text-xs text-[#8E8B85] block pt-1">
-                    Requested {item.requestedDate}
+                    {isAr ? `تاريخ الطلب ${item.requestedDate}` : `Requested ${item.requestedDate}`}
                   </span>
                 </div>
 
@@ -338,7 +361,9 @@ export default function MyPropertyExposesPage() {
                     <>
                       <Lock size={15} className="text-[#8E8B85] shrink-0 mt-0.5" />
                       <p className="text-neutral-600 leading-relaxed">
-                        Sign the brokerage agreement and withdrawal acknowledgment for this property to unlock its exposé.
+                        {isAr
+                          ? "وقّع اتفاقية الوساطة وإقرار حق العدول لهذا العقار لفتح الملف التعريفي الخاص به."
+                          : "Sign the brokerage agreement and withdrawal acknowledgment for this property to unlock its exposé."}
                       </p>
                     </>
                   )}
@@ -346,7 +371,9 @@ export default function MyPropertyExposesPage() {
                     <>
                       <Clock size={15} className="text-[#F59E0B] shrink-0 mt-0.5" />
                       <p className="text-neutral-600 leading-relaxed">
-                        Your electronic signature is awaiting confirmation. The exposé stays locked until signing is confirmed.
+                        {isAr
+                          ? "توقيعك الإلكتروني بانتظار التأكيد. سيبقى الملف التعريفي مغلقاً حتى يتم تأكيد التوقيع."
+                          : "Your electronic signature is awaiting confirmation. The exposé stays locked until signing is confirmed."}
                       </p>
                     </>
                   )}
@@ -354,7 +381,9 @@ export default function MyPropertyExposesPage() {
                     <>
                       <Unlock size={15} className="text-[#16A34A] shrink-0 mt-0.5" />
                       <p className="text-neutral-600 leading-relaxed">
-                        The full exposé is unlocked for this property.
+                        {isAr
+                          ? "تم فتح الملف التعريفي الكامل لهذا العقار."
+                          : "The full exposé is unlocked for this property."}
                       </p>
                     </>
                   )}
@@ -368,13 +397,13 @@ export default function MyPropertyExposesPage() {
                       onClick={() => handleSignAgreement(item.id)}
                       className="w-full h-11 rounded-full bg-[#D10101] hover:bg-[#B50000] text-white text-xs font-bold transition-all shadow-sm active:scale-95 cursor-pointer flex items-center justify-center"
                     >
-                      Review &amp; Sign Agreements
+                      {isAr ? "مراجعة وتوقيع الاتفاقيات" : "Review & Sign Agreements"}
                     </button>
                   )}
                   {item.status === "signature_pending" && (
                     <div className="w-full h-11 rounded-full border border-amber-300 bg-amber-50 text-amber-800 text-xs font-semibold flex items-center justify-center gap-1.5">
                       <Clock size={14} />
-                      <span>Awaiting Office Approval</span>
+                      <span>{isAr ? "بانتظار موافقة المكتب" : "Awaiting Office Approval"}</span>
                     </div>
                   )}
                   {item.status === "available" && (
@@ -383,14 +412,14 @@ export default function MyPropertyExposesPage() {
                         href={`/account/exposes/ready?id=${item.id}`}
                         className="w-full h-11 rounded-full bg-[#D10101] hover:bg-[#B50000] text-white text-xs font-bold transition-all shadow-sm active:scale-95 flex items-center justify-center"
                       >
-                        View Full Exposé
+                        {isAr ? "عرض الملف التعريفي الكامل" : "View Full Exposé"}
                       </Link>
                       <button
                         type="button"
                         onClick={() => handleDownloadExpose(item)}
                         className="w-full h-11 rounded-full border border-[#E5E3E0] hover:bg-[#F8F7F5] text-[#1C1C1C] text-xs font-semibold transition-all flex items-center justify-center gap-2 cursor-pointer"
                       >
-                        <span>Download Exposé</span>
+                        <span>{isAr ? "تحميل الملف التعريفي" : "Download Exposé"}</span>
                         <Download size={14} />
                       </button>
                     </>

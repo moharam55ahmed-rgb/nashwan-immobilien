@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
+import { useLanguage } from "@/context/LanguageContext";
 
 interface ServiceItem {
   number: string;
@@ -57,28 +58,83 @@ const servicesData: ServiceItem[] = [
   },
 ];
 
+const servicesDataAr: ServiceItem[] = [
+  {
+    number: "01",
+    title: "شراء عقار",
+    description: "تصفح الشقق والمنازل والأراضي والعقارات التجارية المتاحة للشراء.",
+    actionText: "تصفح العقارات",
+    image: "/images/category-houses.png",
+    link: "/properties?type=buy",
+  },
+  {
+    number: "02",
+    title: "استئجار عقار",
+    description: "تصفح العقارات المتاحة للإيجار في جميع أنحاء منطقة راين-نيكار-كرايس.",
+    actionText: "تصفح الإيجارات",
+    image: "/images/category-apartments.png",
+    link: "/properties?type=rent",
+  },
+  {
+    number: "03",
+    title: "طلب بحث عن عقار",
+    description: "أرسل مواصفات العقار الذي تبحث عنه للشراء أو الإيجار وسنتابع لك أفضل الفرص.",
+    actionText: "إرسال طلب بحث",
+    image: "/images/featured-apartment.png",
+    link: "/services/search-request",
+  },
+  {
+    number: "04",
+    title: "تقييم عقاري مجاني",
+    description: "أرسل تفاصيل عقارك ومستنداته للحصول على تقييم سوقي مجاني يُعد يدوياً بواسطة مكتبنا.",
+    actionText: "طلب تقييم مجاني",
+    image: "/images/featured-townhouse.png",
+    link: "/services/valuation",
+  },
+  {
+    number: "05",
+    title: "بيع أو تأجير عقارك",
+    description: "تخطط لبيع أو تأجير عقارك؟ شارك تفاصيله مع فريقنا وسنرشدك في كل خطوة.",
+    actionText: "إرسال طلب عرض عقار",
+    image: "/images/category-commercial.png",
+    link: "/services/sell-or-rent",
+  },
+];
+
 export function ServicesSection({ content }: { content?: any } = {}) {
+  const { lang, t } = useLanguage();
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
 
-  const badge = content?.badge || "Our Services";
-  const headline = content?.headline || (
-    <>
-      Our Real Estate <br className="hidden sm:inline" />
-      Services.
-    </>
-  );
-  const subheadline = content?.subheadline || "Personal brokerage for buying and renting property in the Rhein-Neckar-Kreis region — clear advice at every step.";
+  const badge = lang === "ar" ? (content?.__hasArBadge ? content.badge : t("home.services_badge")) : (content?.badge || "Our Services");
+  const headline =
+    lang === "ar"
+      ? content?.__hasArHeadline
+        ? content.headline
+        : t("home.services_title")
+      : content?.headline || (
+          <>
+            Our Real Estate <br className="hidden sm:inline" />
+            Services.
+          </>
+        );
+  const subheadline =
+    lang === "ar"
+      ? content?.__hasArSubheadline
+        ? content.subheadline
+        : t("home.services_sub")
+      : content?.subheadline || "Personal brokerage for buying and renting property in the Rhein-Neckar-Kreis region — clear advice at every step.";
+  const baseList = lang === "ar" ? servicesDataAr : servicesData;
   const items: ServiceItem[] =
-    Array.isArray(content?.services) && content.services.length > 0
+    lang !== "ar" && Array.isArray(content?.services) && content.services.length > 0
       ? content.services.map((s: any, idx: number) => ({
           number: s.num || `0${idx + 1}`,
-          title: s.title || servicesData[idx]?.title || "Service",
-          description: s.description || s.desc || servicesData[idx]?.description || "",
-          actionText: s.action || servicesData[idx]?.actionText || "Explore",
-          image: s.image || servicesData[idx % servicesData.length]?.image || "/images/category-houses.png",
-          link: s.href || servicesData[idx]?.link || "/services",
+          title: s.title || baseList[idx]?.title || "Service",
+          description: s.description || s.desc || baseList[idx]?.description || "",
+          actionText: s.action || baseList[idx]?.actionText || "Explore",
+          image: s.image || baseList[idx % baseList.length]?.image || "/images/category-houses.png",
+          link: s.href || baseList[idx]?.link || "/services",
         }))
-      : servicesData;
+      : baseList;
 
   return (
     <section id="services" className="pt-28 pb-20 px-6 sm:px-8 md:px-12 max-w-[1392px] mx-auto w-full">

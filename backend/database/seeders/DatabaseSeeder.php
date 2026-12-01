@@ -778,10 +778,14 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
-        // 6. Media Library Assets & CMS Sections
+        // 6. Media Library Assets, CMS Sections, Local Contacts, Service Fields & Arabic Content
         $this->call([
             MediaItemSeeder::class,
             CmsSectionsSeeder::class,
+            LocalContactSeeder::class,
+            ServiceFormFieldSeeder::class,
+            ArabicContentSeeder::class,
+            ArabicCmsSectionsSeeder::class,
         ]);
     }
 }

@@ -4,6 +4,7 @@ import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { PortalLayout } from "@/components/portal/PortalLayout";
 import { portalApi } from "@/lib/api";
+import { useLanguage } from "@/context/LanguageContext";
 import { Search, ArrowRight } from "lucide-react";
 
 interface PropertyRequest {
@@ -46,11 +47,34 @@ const SAMPLE_REQUESTS: PropertyRequest[] = [
 ];
 
 export default function MyPropertyRequestsPage() {
+  const { lang } = useLanguage();
+  const isAr = lang === "ar";
   const [requests, setRequests] = useState<PropertyRequest[]>([]);
   const [metrics, setMetrics] = useState({ total: 0, sell_requests: 0, rent_out_requests: 0 });
   const [filterType, setFilterType] = useState<"All" | "Sell" | "Rent Out">("All");
   const [searchQuery, setSearchQuery] = useState("");
   const [sortBy, setSortBy] = useState("Newest First");
+
+  const translateRequestType = (type: string) => {
+    if (!isAr) return type;
+    if (type === "All") return "الكل";
+    if (type === "Sell") return "بيع";
+    if (type === "Rent Out") return "تأجير";
+    return type;
+  };
+
+  const translateUpdate = (text: string) => {
+    if (!isAr) return text;
+    const map: Record<string, string> = {
+      "Request received": "تم استلام الطلب",
+      "Property visit arranged": "تم ترتيب معاينة العقار",
+      "Document shared": "تمت مشاركة المستند",
+      "In review": "قيد المراجعة",
+      "Completed": "مكتمل",
+      "Pending": "قيد الانتظار",
+    };
+    return map[text] || text;
+  };
 
   useEffect(() => {
     portalApi
@@ -99,17 +123,19 @@ export default function MyPropertyRequestsPage() {
               className="text-3xl font-bold tracking-tight text-[#1C1C1C]"
               style={{ fontFamily: "var(--font-manrope)" }}
             >
-              My Property Requests
+              {isAr ? "طلبات العقارات الخاصة بي" : "My Property Requests"}
             </h1>
             <p className="text-sm text-[#6E6B68]">
-              Follow the requests you have submitted to our office to sell or rent out your property.
+              {isAr
+                ? "تابع الطلبات التي قدمتها لمكتبنا لبيع أو تأجير عقارك."
+                : "Follow the requests you have submitted to our office to sell or rent out your property."}
             </p>
             <div className="pt-2">
               <Link
                 href="/services/sell-or-rent"
                 className="inline-flex items-center gap-2 h-11 px-6 rounded-full bg-[#D10101] hover:bg-[#B50000] text-white text-sm font-bold shadow-sm transition-all"
               >
-                <span>Submit New Property Request</span>
+                <span>{isAr ? "تقديم طلب عقار جديد" : "Submit New Property Request"}</span>
                 <ArrowRight size={15} />
               </Link>
             </div>
@@ -118,19 +144,25 @@ export default function MyPropertyRequestsPage() {
           {/* 3 Stats Counters */}
           <div className="bg-white rounded-2xl border border-[#E5E3E0] p-4 flex items-center divide-x divide-[#E5E3E0] shadow-xs">
             <div className="px-5 text-left space-y-0.5">
-              <span className="text-xs text-[#8E8B85]">Total Requests</span>
+              <span className="text-xs text-[#8E8B85]">
+                {isAr ? "إجمالي الطلبات" : "Total Requests"}
+              </span>
               <span className="text-2xl font-bold text-[#1C1C1C] block">
                 {String(metrics.total).padStart(2, "0")}
               </span>
             </div>
             <div className="px-5 text-left space-y-0.5">
-              <span className="text-xs text-[#8E8B85]">Sell Requests</span>
+              <span className="text-xs text-[#8E8B85]">
+                {isAr ? "طلبات البيع" : "Sell Requests"}
+              </span>
               <span className="text-2xl font-bold text-[#1C1C1C] block">
                 {String(metrics.sell_requests).padStart(2, "0")}
               </span>
             </div>
             <div className="px-5 text-left space-y-0.5">
-              <span className="text-xs text-[#8E8B85]">Rent Out Requests</span>
+              <span className="text-xs text-[#8E8B85]">
+                {isAr ? "طلبات التأجير" : "Rent Out Requests"}
+              </span>
               <span className="text-2xl font-bold text-[#1C1C1C] block">
                 {String(metrics.rent_out_requests).padStart(2, "0")}
               </span>
@@ -142,7 +174,9 @@ export default function MyPropertyRequestsPage() {
         <div className="bg-white rounded-2xl border border-[#E5E3E0] p-4 flex flex-col md:flex-row items-center justify-between gap-4 shadow-xs">
           {/* Search */}
           <div className="w-full md:w-80 space-y-1">
-            <span className="text-xs font-semibold text-[#1C1C1C]">Search</span>
+            <span className="text-xs font-semibold text-[#1C1C1C]">
+              {isAr ? "بحث" : "Search"}
+            </span>
             <div className="relative">
               <Search
                 size={16}
@@ -152,7 +186,7 @@ export default function MyPropertyRequestsPage() {
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search by address or location"
+                placeholder={isAr ? "ابحث بالعنوان أو الموقع" : "Search by address or location"}
                 className="w-full h-10 pl-9 pr-4 rounded-xl border border-[#E5E3E0] text-xs text-[#1C1C1C] placeholder:text-[#8E8B85] focus:outline-none focus:border-[#D10101]"
               />
             </div>
@@ -160,7 +194,9 @@ export default function MyPropertyRequestsPage() {
 
           {/* Request Filter Tabs */}
           <div className="space-y-1 self-start md:self-auto">
-            <span className="text-xs font-semibold text-[#1C1C1C]">Request</span>
+            <span className="text-xs font-semibold text-[#1C1C1C]">
+              {isAr ? "الطلب" : "Request"}
+            </span>
             <div className="flex items-center gap-2">
               {(["All", "Sell", "Rent Out"] as const).map((t) => (
                 <button
@@ -173,7 +209,7 @@ export default function MyPropertyRequestsPage() {
                       : "bg-[#F8F7F5] hover:bg-[#EAE8E4] text-[#6E6B68]"
                   }`}
                 >
-                  {t}
+                  {translateRequestType(t)}
                 </button>
               ))}
             </div>
@@ -181,14 +217,16 @@ export default function MyPropertyRequestsPage() {
 
           {/* Sort by */}
           <div className="space-y-1 self-start md:self-auto">
-            <span className="text-xs font-semibold text-[#1C1C1C]">Sort by</span>
+            <span className="text-xs font-semibold text-[#1C1C1C]">
+              {isAr ? "ترتيب حسب" : "Sort by"}
+            </span>
             <select
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value)}
               className="h-10 px-4 rounded-xl border border-[#E5E3E0] bg-white text-xs text-[#1C1C1C] focus:outline-none focus:border-[#D10101]"
             >
-              <option>Newest First</option>
-              <option>Oldest First</option>
+              <option value="Newest First">{isAr ? "الأحدث أولاً" : "Newest First"}</option>
+              <option value="Oldest First">{isAr ? "الأقدم أولاً" : "Oldest First"}</option>
             </select>
           </div>
         </div>
@@ -199,27 +237,27 @@ export default function MyPropertyRequestsPage() {
             <table className="w-full text-left text-xs">
               <thead className="bg-[#FAF9F7] border-b border-[#E5E3E0] text-[#8E8B85] font-bold uppercase tracking-wider">
                 <tr>
-                  <th className="py-4 px-6">PROPERTY</th>
-                  <th className="py-4 px-6">REQUEST</th>
-                  <th className="py-4 px-6">PROPERTY TYPE</th>
-                  <th className="py-4 px-6">SUBMITTED</th>
-                  <th className="py-4 px-6">LATEST UPDATE</th>
-                  <th className="py-4 px-6 text-right">ACTION</th>
+                  <th className="py-4 px-6">{isAr ? "العقار" : "PROPERTY"}</th>
+                  <th className="py-4 px-6">{isAr ? "الطلب" : "REQUEST"}</th>
+                  <th className="py-4 px-6">{isAr ? "نوع العقار" : "PROPERTY TYPE"}</th>
+                  <th className="py-4 px-6">{isAr ? "تاريخ التقديم" : "SUBMITTED"}</th>
+                  <th className="py-4 px-6">{isAr ? "آخر تحديث" : "LATEST UPDATE"}</th>
+                  <th className="py-4 px-6 text-right">{isAr ? "الإجراء" : "ACTION"}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#E5E3E0] text-[#1C1C1C]">
                 {filteredRequests.map((req) => (
                   <tr key={req.id} className="hover:bg-[#FAF9F7] transition-colors">
                     <td className="py-4 px-6 font-semibold">{req.property}</td>
-                    <td className="py-4 px-6">{req.request}</td>
+                    <td className="py-4 px-6">{translateRequestType(req.request)}</td>
                     <td className="py-4 px-6 text-[#6E6B68]">{req.propertyType}</td>
                     <td className="py-4 px-6 text-[#6E6B68]">{req.submitted}</td>
                     <td className="py-4 px-6">
                       <div className="flex items-center gap-2">
-                        <span>{req.latestUpdate}</span>
+                        <span>{translateUpdate(req.latestUpdate)}</span>
                         {req.isNew && (
                           <span className="px-2 py-0.5 rounded-full bg-[#EAE8E4] text-[#1C1C1C] text-[10px] font-bold">
-                            • New
+                            {isAr ? "• جديد" : "• New"}
                           </span>
                         )}
                       </div>
@@ -227,10 +265,12 @@ export default function MyPropertyRequestsPage() {
                     <td className="py-4 px-6 text-right">
                       <button
                         type="button"
-                        onClick={() => alert(`Details for ${req.property}`)}
+                        onClick={() =>
+                          alert(isAr ? `تفاصيل ${req.property}` : `Details for ${req.property}`)
+                        }
                         className="text-[#D10101] hover:text-[#B50000] font-semibold inline-flex items-center gap-1 cursor-pointer"
                       >
-                        <span>View Details</span>
+                        <span>{isAr ? "عرض التفاصيل" : "View Details"}</span>
                         <ArrowRight size={13} />
                       </button>
                     </td>

@@ -15,6 +15,9 @@ use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Resources\Resource;
+use Filament\Schemas\Components\Grid;
+use Filament\Schemas\Components\Tabs;
+use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\IconColumn;
@@ -42,38 +45,77 @@ class LocalContactResource extends Resource
     {
         return $schema
             ->components([
-                TextInput::make('area_name')
-                    ->label('Area / Municipality Name')
-                    ->placeholder('e.g. Hockenheim, Schwetzingen, Heidelberg...')
-                    ->required(),
-                TextInput::make('agent_name')
-                    ->label('Representative Name')
-                    ->placeholder('e.g. Nashwan Darman')
-                    ->required(),
-                TextInput::make('agent_role')
-                    ->label('Representative Title / Role')
-                    ->default('Real Estate Advisor, Nashwan & Partner Immobilien')
-                    ->required(),
-                TextInput::make('phone')
-                    ->label('Office / Direct Phone')
-                    ->tel()
-                    ->default('+49 176 63262176')
-                    ->required(),
-                TextInput::make('email')
-                    ->label('Office / Direct Email')
-                    ->email()
-                    ->default('info@nashwan-immobilien.de')
-                    ->required(),
-                TextInput::make('sort_order')
-                    ->label('Display Order')
-                    ->numeric()
-                    ->default(0),
-                TextInput::make('address')
-                    ->label('Office / Territory Address (optional)')
-                    ->placeholder('e.g. Hinter Den Bergen 14A, 68766 Hockenheim'),
-                TextInput::make('description')
-                    ->label('Territory Coverage Note (optional)')
-                    ->placeholder('e.g. Residential & Investment Properties'),
+                Tabs::make('Local Contact Languages')
+                    ->columnSpanFull()
+                    ->tabs([
+                        Tab::make('English & Contact Info')
+                            ->icon(Heroicon::OutlinedLanguage)
+                            ->schema([
+                                Grid::make(2)
+                                    ->schema([
+                                        TextInput::make('area_name')
+                                            ->label('Area / Municipality Name (EN)')
+                                            ->placeholder('e.g. Hockenheim, Schwetzingen, Heidelberg...')
+                                            ->required(),
+                                        TextInput::make('agent_name')
+                                            ->label('Representative Name (EN)')
+                                            ->placeholder('e.g. Nashwan Darman')
+                                            ->required(),
+                                        TextInput::make('agent_role')
+                                            ->label('Representative Title / Role (EN)')
+                                            ->default('Real Estate Advisor, Nashwan & Partner Immobilien')
+                                            ->required(),
+                                        TextInput::make('phone')
+                                            ->label('Office / Direct Phone')
+                                            ->tel()
+                                            ->default('+49 176 63262176')
+                                            ->required(),
+                                        TextInput::make('email')
+                                            ->label('Office / Direct Email')
+                                            ->email()
+                                            ->default('info@nashwan-immobilien.de')
+                                            ->required(),
+                                        TextInput::make('sort_order')
+                                            ->label('Display Order')
+                                            ->numeric()
+                                            ->default(0),
+                                        TextInput::make('address')
+                                            ->label('Office / Territory Address (EN)')
+                                            ->placeholder('e.g. Hinter Den Bergen 14A, 68766 Hockenheim'),
+                                        TextInput::make('description')
+                                            ->label('Territory Coverage Note (EN)')
+                                            ->placeholder('e.g. Residential & Investment Properties'),
+                                    ]),
+                            ]),
+                        Tab::make('العربية (Arabic)')
+                            ->icon(Heroicon::OutlinedGlobeAlt)
+                            ->badge(fn (?LocalContact $record) => filled($record?->area_name_ar) ? '✓' : '!')
+                            ->badgeColor(fn (?LocalContact $record) => filled($record?->area_name_ar) ? 'success' : 'warning')
+                            ->schema([
+                                Grid::make(2)
+                                    ->schema([
+                                        TextInput::make('area_name_ar')
+                                            ->label('اسم المنطقة بالعربية (Area Name AR)')
+                                            ->placeholder('مثال: هوكنهايم')
+                                            ->extraInputAttributes(['dir' => 'rtl']),
+                                        TextInput::make('agent_name_ar')
+                                            ->label('اسم المندوب بالعربية (Representative AR)')
+                                            ->placeholder('مثال: نشوان درمان')
+                                            ->extraInputAttributes(['dir' => 'rtl']),
+                                        TextInput::make('agent_role_ar')
+                                            ->label('المسمى الوظيفي بالعربية (Role AR)')
+                                            ->placeholder('مثال: المالك، نشوان وشركاه للعقارات')
+                                            ->extraInputAttributes(['dir' => 'rtl']),
+                                        TextInput::make('address_ar')
+                                            ->label('العنوان بالعربية (Address AR)')
+                                            ->extraInputAttributes(['dir' => 'rtl']),
+                                        TextInput::make('description_ar')
+                                            ->label('وصف التغطية بالعربية (Coverage Note AR)')
+                                            ->extraInputAttributes(['dir' => 'rtl'])
+                                            ->columnSpanFull(),
+                                    ]),
+                            ]),
+                    ]),
                 \App\Filament\Forms\Components\MediaPicker::make('agent_photo')
                     ->label('Representative Photo (Media Library or Upload)')
                     ->imagesOnly()
@@ -98,7 +140,8 @@ class LocalContactResource extends Resource
                     ->label('Area')
                     ->searchable()
                     ->sortable()
-                    ->weight('bold'),
+                    ->weight('bold')
+                    ->description(fn (LocalContact $record): ?string => $record->area_name_ar),
                 TextColumn::make('agent_name')
                     ->label('Representative')
                     ->searchable()

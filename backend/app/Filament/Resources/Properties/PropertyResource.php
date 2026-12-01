@@ -18,6 +18,10 @@ use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\Toggle;
 use Filament\Resources\Resource;
+use Filament\Schemas\Components\Grid;
+use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Tabs;
+use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\IconColumn;
@@ -42,83 +46,147 @@ class PropertyResource extends Resource
     {
         return $schema
             ->components([
-                TextInput::make('slug')
-                    ->required()
-                    ->unique(ignoreRecord: true),
-                TextInput::make('title')
-                    ->label('Property Title')
-                    ->required(),
-                Select::make('type')
-                    ->label('Listing Type')
-                    ->options([
-                        'buy' => 'For Sale (Kauf)',
-                        'rent' => 'For Rent (Miete)',
-                    ])
-                    ->required(),
-                Select::make('property_category')
-                    ->label('Property Category')
-                    ->options([
-                        'House' => 'House (Einfamilienhaus)',
-                        'Apartment' => 'Apartment (Wohnung)',
-                        'Villa' => 'Villa',
-                        'Commercial' => 'Commercial (Gewerbe)',
-                        'Land' => 'Plot (Grundstück)',
-                    ])
-                    ->required()
-                    ->default('House'),
-                TextInput::make('price')
-                    ->label('Price (€)')
-                    ->required()
-                    ->numeric()
-                    ->prefix('€'),
-                TextInput::make('formatted_price')
-                    ->label('Display Price (e.g. € 890.000)'),
-                TextInput::make('address')
-                    ->required(),
-                TextInput::make('city')
-                    ->required()
-                    ->default('Hockenheim'),
-                TextInput::make('postal_code')
-                    ->default('68766'),
-                TextInput::make('region')
-                    ->required()
-                    ->default('Rhein-Neckar-Kreis'),
-                TextInput::make('living_area')
-                    ->label('Living Area (m²)')
-                    ->numeric()
-                    ->suffix('m²'),
-                TextInput::make('plot_area')
-                    ->label('Plot Area (m²)')
-                    ->numeric()
-                    ->suffix('m²'),
-                TextInput::make('rooms')
-                    ->numeric(),
-                TextInput::make('bedrooms')
-                    ->numeric(),
-                TextInput::make('bathrooms')
-                    ->numeric(),
-                TextInput::make('year_built')
-                    ->numeric(),
-                Select::make('status')
-                    ->options([
-                        'active' => 'Active',
-                        'reserved' => 'Reserved',
-                        'sold' => 'Sold',
-                        'rented' => 'Rented',
-                    ])
-                    ->default('active')
-                    ->required(),
-                Toggle::make('is_featured')
-                    ->label('Featured on Homepage')
-                    ->default(false),
-                Toggle::make('has_balcony'),
-                Toggle::make('has_terrace'),
-                Toggle::make('has_elevator'),
-                Toggle::make('has_garage'),
-                Toggle::make('has_basement'),
-                Textarea::make('description')
+                Tabs::make('Property Language & Details')
                     ->columnSpanFull()
-                    ->rows(4),
+                    ->tabs([
+                        Tab::make('English')
+                            ->icon(Heroicon::OutlinedLanguage)
+                            ->schema([
+                                Grid::make(2)
+                                    ->schema([
+                                        TextInput::make('title')
+                                            ->label('Property Title (EN)')
+                                            ->required(),
+                                        TextInput::make('slug')
+                                            ->required()
+                                            ->unique(ignoreRecord: true),
+                                        Select::make('type')
+                                            ->label('Listing Type')
+                                            ->options([
+                                                'buy' => 'For Sale (Kauf)',
+                                                'rent' => 'For Rent (Miete)',
+                                            ])
+                                            ->required(),
+                                        Select::make('property_category')
+                                            ->label('Property Category')
+                                            ->options([
+                                                'House' => 'House (Einfamilienhaus)',
+                                                'Apartment' => 'Apartment (Wohnung)',
+                                                'Villa' => 'Villa',
+                                                'Commercial' => 'Commercial (Gewerbe)',
+                                                'Land' => 'Plot (Grundstück)',
+                                            ])
+                                            ->required()
+                                            ->default('House'),
+                                        TextInput::make('price')
+                                            ->label('Price (€)')
+                                            ->required()
+                                            ->numeric()
+                                            ->prefix('€'),
+                                        TextInput::make('formatted_price')
+                                            ->label('Display Price (e.g. € 890.000)'),
+                                        TextInput::make('address')
+                                            ->required(),
+                                        TextInput::make('city')
+                                            ->required()
+                                            ->default('Hockenheim'),
+                                        TextInput::make('postal_code')
+                                            ->default('68766'),
+                                        TextInput::make('region')
+                                            ->required()
+                                            ->default('Rhein-Neckar-Kreis'),
+                                        Textarea::make('description')
+                                            ->label('Description (English)')
+                                            ->columnSpanFull()
+                                            ->rows(4),
+                                    ]),
+                            ]),
+
+                        Tab::make('العربية (Arabic)')
+                            ->icon(Heroicon::OutlinedGlobeAlt)
+                            ->badge(fn (?Property $record) => filled($record?->title_ar) ? '✓' : '!')
+                            ->badgeColor(fn (?Property $record) => filled($record?->title_ar) ? 'success' : 'warning')
+                            ->schema([
+                                Grid::make(2)
+                                    ->schema([
+                                        TextInput::make('title_ar')
+                                            ->label('العنوان بالعربية (Property Title AR)')
+                                            ->placeholder('مثال: فيلا حديثة في هوكنهايم')
+                                            ->extraInputAttributes(['dir' => 'rtl']),
+                                        TextInput::make('property_category_ar')
+                                            ->label('نوع العقار بالعربية (Category AR)')
+                                            ->placeholder('مثال: منزل، شقة، فيلا، تجاري')
+                                            ->extraInputAttributes(['dir' => 'rtl']),
+                                        TextInput::make('formatted_price_ar')
+                                            ->label('السعر المعروض بالعربية (Display Price AR)')
+                                            ->placeholder('مثال: € 890,000')
+                                            ->extraInputAttributes(['dir' => 'rtl']),
+                                        TextInput::make('city_ar')
+                                            ->label('المدينة بالعربية (City AR)')
+                                            ->placeholder('مثال: هوكنهايم')
+                                            ->extraInputAttributes(['dir' => 'rtl']),
+                                        TextInput::make('address_ar')
+                                            ->label('العنوان التفصيلي بالعربية (Address AR)')
+                                            ->extraInputAttributes(['dir' => 'rtl']),
+                                        TextInput::make('region_ar')
+                                            ->label('المنطقة بالعربية (Region AR)')
+                                            ->default('راين-نيكار-كرايس')
+                                            ->extraInputAttributes(['dir' => 'rtl']),
+                                        TextInput::make('condition_ar')
+                                            ->label('حالة العقار بالعربية (Condition AR)')
+                                            ->extraInputAttributes(['dir' => 'rtl']),
+                                        TextInput::make('heating_type_ar')
+                                            ->label('نوع التدفئة بالعربية (Heating AR)')
+                                            ->extraInputAttributes(['dir' => 'rtl']),
+                                        Textarea::make('description_ar')
+                                            ->label('الوصف الكامل بالعربية (Description AR)')
+                                            ->rows(5)
+                                            ->extraInputAttributes(['dir' => 'rtl'])
+                                            ->columnSpanFull(),
+                                    ]),
+                            ]),
+
+                        Tab::make('Specs & Features')
+                            ->icon(Heroicon::OutlinedAdjustmentsHorizontal)
+                            ->schema([
+                                Grid::make(3)
+                                    ->schema([
+                                        TextInput::make('living_area')
+                                            ->label('Living Area (m²)')
+                                            ->numeric()
+                                            ->suffix('m²'),
+                                        TextInput::make('plot_area')
+                                            ->label('Plot Area (m²)')
+                                            ->numeric()
+                                            ->suffix('m²'),
+                                        TextInput::make('rooms')
+                                            ->numeric(),
+                                        TextInput::make('bedrooms')
+                                            ->numeric(),
+                                        TextInput::make('bathrooms')
+                                            ->numeric(),
+                                        TextInput::make('year_built')
+                                            ->numeric(),
+                                        Select::make('status')
+                                            ->options([
+                                                'active' => 'Active',
+                                                'reserved' => 'Reserved',
+                                                'sold' => 'Sold',
+                                                'rented' => 'Rented',
+                                            ])
+                                            ->default('active')
+                                            ->required(),
+                                        Toggle::make('is_featured')
+                                            ->label('Featured on Homepage')
+                                            ->default(false),
+                                        Toggle::make('has_balcony'),
+                                        Toggle::make('has_terrace'),
+                                        Toggle::make('has_elevator'),
+                                        Toggle::make('has_garage'),
+                                        Toggle::make('has_basement'),
+                                    ]),
+                            ]),
+                    ]),
             ]);
     }
 
@@ -168,6 +236,12 @@ class PropertyResource extends Resource
                 IconColumn::make('is_featured')
                     ->label('Featured')
                     ->boolean(),
+                TextColumn::make('title_ar')
+                    ->label('العربية (AR)')
+                    ->badge()
+                    ->formatStateUsing(fn (?string $state) => filled($state) ? '✓ مترجم' : 'ناقص')
+                    ->color(fn (?string $state) => filled($state) ? 'success' : 'warning')
+                    ->tooltip(fn (Property $record) => $record->title_ar ?: 'Click Edit → العربية (Arabic) tab to translate'),
 
                 // Secondary columns (hidden by default to prevent horizontal scroll, accessible via Column Toggler)
                 TextColumn::make('slug')

@@ -3,10 +3,15 @@
  * Connects Next.js Frontend to Laravel /api/v1 Endpoints
  */
 
-const SERVER_API_BASE_URL = (process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000/api/v1").replace(
-  "://localhost:8000",
-  "://127.0.0.1:8000"
-);
+const BACKEND_ORIGIN = (
+  process.env.BACKEND_URL ||
+  process.env.NEXT_PUBLIC_BACKEND_URL ||
+  "http://127.0.0.1:8000"
+).replace(/\/+$/, "");
+
+const SERVER_API_BASE_URL = (
+  process.env.NEXT_PUBLIC_API_URL || `${BACKEND_ORIGIN}/api/v1`
+).replace("://localhost:8000", "://127.0.0.1:8000");
 
 function getApiBaseUrl(): string {
   // In the browser, use same-origin /api/v1 (proxied to Laravel by next.config.ts)
@@ -128,13 +133,19 @@ export interface PropertyItem {
   id: number;
   slug: string;
   title: string;
+  title_ar?: string | null;
   type: "Buy" | "Rent";
   property_category: string;
+  property_category_ar?: string | null;
   price: number;
   formatted_price: string;
+  formatted_price_ar?: string | null;
   address: string;
+  address_ar?: string | null;
   city: string;
+  city_ar?: string | null;
   region: string;
+  region_ar?: string | null;
   living_area: number;
   plot_area?: number;
   rooms: number;
@@ -142,6 +153,11 @@ export interface PropertyItem {
   bathrooms?: number;
   year_built?: number;
   condition?: string;
+  condition_ar?: string | null;
+  heating_type?: string;
+  heating_type_ar?: string | null;
+  description?: string;
+  description_ar?: string | null;
   has_basement?: boolean;
   has_garage?: boolean;
   has_balcony?: boolean;
@@ -300,7 +316,9 @@ export interface CmsSection {
   id: number;
   section_type: string;
   title?: string;
+  title_ar?: string | null;
   content: Record<string, any>;
+  content_ar?: Record<string, any> | null;
   settings?: Record<string, any>;
   sort_order: number;
   is_active?: boolean;
@@ -309,12 +327,15 @@ export interface CmsSection {
 export interface CmsPageData {
   id: number;
   title: string;
+  title_ar?: string | null;
   slug: string;
   template: string;
   status: string;
   seo: {
     meta_title: string;
+    meta_title_ar?: string | null;
     meta_description?: string;
+    meta_description_ar?: string | null;
     canonical_url?: string;
     og_image?: string;
     no_index: boolean;
@@ -386,15 +407,20 @@ export const cmsApi = {
 export interface LocalContactItem {
   id: number;
   area_name: string;
+  area_name_ar?: string | null;
   agent_name: string;
+  agent_name_ar?: string | null;
   agent_role: string;
+  agent_role_ar?: string | null;
   agent_photo?: string | null;
   agent_photo_url?: string | null;
   initials?: string;
   phone: string;
   email: string;
   address?: string | null;
+  address_ar?: string | null;
   description?: string | null;
+  description_ar?: string | null;
   sort_order: number;
   is_active: boolean;
 }
@@ -404,12 +430,17 @@ export interface ServiceFormFieldItem {
   service_key: string;
   step_number: number;
   section_title?: string | null;
+  section_title_ar?: string | null;
   field_key: string;
   label: string;
+  label_ar?: string | null;
   placeholder?: string | null;
+  placeholder_ar?: string | null;
   helper_text?: string | null;
+  helper_text_ar?: string | null;
   field_type: "text" | "number" | "textarea" | "select" | "yes_no" | "date";
   options?: string[] | null;
+  options_ar?: string[] | null;
   is_required: boolean;
   is_visible: boolean;
   is_custom: boolean;

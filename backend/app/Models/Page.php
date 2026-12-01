@@ -12,6 +12,7 @@ class Page extends Model
 
     protected $fillable = [
         'title',
+        'title_ar',
         'slug',
         'parent_id',
         'template',
@@ -19,7 +20,9 @@ class Page extends Model
         'published_at',
         'sort_order',
         'meta_title',
+        'meta_title_ar',
         'meta_description',
+        'meta_description_ar',
         'canonical_url',
         'og_image',
         'no_index',
