@@ -182,10 +182,11 @@ export function FeaturedProperties({ content }: { content?: Record<string, any> 
                     {lang === "ar" && property.ar?.priceLabel ? property.ar.priceLabel : property.priceLabel}
                   </span>
                   <span
+                    dir="ltr"
                     className="text-2xl font-bold text-[#1C1C1C]"
                     style={{ fontFamily: "var(--font-manrope)" }}
                   >
-                    {property.price}
+                    {lang === "ar" && property.ar?.price ? property.ar.price : property.price}
                   </span>
                 </div>
               </div>
