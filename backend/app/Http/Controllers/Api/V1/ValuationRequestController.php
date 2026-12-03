@@ -282,4 +282,43 @@ class ValuationRequestController extends Controller
             'Content-Disposition' => 'attachment; filename="valuation-report-' . $req->reference_no . '.pdf"',
         ]);
     }
+
+    /**
+     * Cancel a pending/in-review valuation request by the client.
+     */
+    public function cancel(Request $request, string $reference): JsonResponse
+    {
+        $req = ValuationRequest::where('reference_no', $reference)
+            ->orWhere('id', is_numeric($reference) ? (int) $reference : null)
+            ->firstOrFail();
+
+        $user = $request->user('sanctum');
+        if ($user) {
+            $ownsRequest = ($req->user_id !== null && (int) $req->user_id === (int) $user->id)
+                || ($req->email && strcasecmp((string) $req->email, (string) $user->email) === 0);
+            if (! $ownsRequest) {
+                return response()->json(['message' => 'You are not authorized to cancel this valuation request.'], 403);
+            }
+        }
+
+        if ($req->status === 'cancelled') {
+            return response()->json([
+                'message' => 'Valuation request is already cancelled.',
+                'data' => $req,
+            ]);
+        }
+
+        if (in_array($req->status, ['result_ready', 'result_available', 'completed'], true)) {
+            return response()->json([
+                'message' => 'Completed valuation requests cannot be cancelled.',
+            ], 422);
+        }
+
+        $req->update(['status' => 'cancelled']);
+
+        return response()->json([
+            'message' => 'Valuation request cancelled successfully.',
+            'data' => $req->fresh(),
+        ]);
+    }
 }

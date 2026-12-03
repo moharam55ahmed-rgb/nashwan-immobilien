@@ -59,7 +59,9 @@ Route::get('documents/{id}/download', [DocumentController::class, 'download']);
 
 // Client Portal Data (accessible in demo/guest mode as well as authenticated Sanctum session)
 Route::get('user/valuation-requests', [ValuationRequestController::class, 'userIndex']);
+Route::post('user/valuation-requests/{reference}/cancel', [ValuationRequestController::class, 'cancel']);
 Route::get('user/property-requests', [PropertyRequestController::class, 'userIndex']);
+Route::post('user/property-requests/{id}/cancel', [PropertyRequestController::class, 'cancel']);
 Route::get('user/search-requests', [SearchRequestController::class, 'userIndex']);
 Route::get('user/exposes', [PropertyExposeController::class, 'userIndex']);
 Route::get('user/exposes/{id}', [PropertyExposeController::class, 'show']);

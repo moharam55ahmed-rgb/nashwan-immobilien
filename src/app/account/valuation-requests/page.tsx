@@ -5,7 +5,7 @@ import Link from "next/link";
 import { PortalLayout } from "@/components/portal/PortalLayout";
 import { portalApi } from "@/lib/api";
 import { useLanguage } from "@/context/LanguageContext";
-import { ArrowRight, CheckCircle2, Calendar, Clock } from "lucide-react";
+import { ArrowRight, CheckCircle2, Calendar, Clock, XCircle } from "lucide-react";
 
 interface ValuationCardItem {
   id: string;
@@ -21,6 +21,9 @@ export default function MyValuationRequestsPage() {
   const isAr = lang === "ar";
   const [requests, setRequests] = useState<ValuationCardItem[]>([]);
   const [loading, setLoading] = useState(true);
+  const [confirmCancelId, setConfirmCancelId] = useState<string | null>(null);
+  const [cancellingId, setCancellingId] = useState<string | null>(null);
+  const [cancelError, setCancelError] = useState<string | null>(null);
 
   useEffect(() => {
     portalApi
@@ -38,11 +41,13 @@ export default function MyValuationRequestsPage() {
                 : "";
               const estRange =
                 minVal && maxVal ? `${minVal} – ${maxVal}` : maxVal || minVal || null;
+              const isCancelled = r.status === "cancelled";
               const isReady =
-                r.status === "result_ready" ||
-                r.status === "result_available" ||
-                r.status === "completed" ||
-                Boolean(hasEstimate);
+                !isCancelled &&
+                (r.status === "result_ready" ||
+                  r.status === "result_available" ||
+                  r.status === "completed" ||
+                  Boolean(hasEstimate));
               const dateStr = r.created_at
                 ? new Date(r.created_at).toLocaleDateString("de-DE")
                 : "—";
@@ -51,7 +56,7 @@ export default function MyValuationRequestsPage() {
                 property: r.address || r.city || "—",
                 type: r.property_type || "Property",
                 submitted: dateStr,
-                rawStatus: isReady ? "result_available" : r.status || "received",
+                rawStatus: isCancelled ? "cancelled" : isReady ? "result_available" : r.status || "received",
                 estimatedRangeValue: estRange,
               };
             })
@@ -62,7 +67,31 @@ export default function MyValuationRequestsPage() {
       .finally(() => setLoading(false));
   }, []);
 
+  const handleCancelValuation = async (id: string) => {
+    setCancellingId(id);
+    setCancelError(null);
+    try {
+      await portalApi.cancelValuationRequest(id);
+      setRequests((prev) =>
+        prev.map((item) => (item.id === id ? { ...item, rawStatus: "cancelled" } : item))
+      );
+      setConfirmCancelId(null);
+    } catch (err: any) {
+      setCancelError(
+        err?.message ||
+          (isAr
+            ? "تعذّر إلغاء طلب التقييم. يرجى المحاولة مرة أخرى."
+            : "Could not cancel valuation request. Please try again.")
+      );
+    } finally {
+      setCancellingId(null);
+    }
+  };
+
   const getStatusLabel = (rawStatus: string) => {
+    if (rawStatus === "cancelled") {
+      return isAr ? "ملغى" : "Cancelled";
+    }
     if (rawStatus === "result_available") {
       return isAr ? "النتيجة متاحة" : "Result available";
     }
@@ -108,6 +137,13 @@ export default function MyValuationRequestsPage() {
           </Link>
         </div>
 
+        {/* Cancel Error Banner */}
+        {cancelError && (
+          <div className="p-3.5 rounded-2xl bg-red-50 border border-red-200 text-xs text-red-700 font-medium">
+            {cancelError}
+          </div>
+        )}
+
         {/* Requests List */}
         {loading ? (
           <div className="p-8 rounded-2xl bg-white border border-[#E5E3E0] text-center text-sm text-[#8E8B85]">
@@ -135,22 +171,34 @@ export default function MyValuationRequestsPage() {
           <div className="space-y-4">
             {requests.map((req) => {
               const isReady = req.rawStatus === "result_available";
+              const isCancelled = req.rawStatus === "cancelled";
+              const canCancel = !isReady && !isCancelled && req.rawStatus !== "completed";
               return (
                 <div
                   key={req.id}
-                  className="p-6 rounded-2xl bg-white border border-[#E5E3E0] flex flex-col md:flex-row md:items-center justify-between gap-6 hover:shadow-sm transition-shadow"
+                  className={`p-6 rounded-2xl bg-white border border-[#E5E3E0] flex flex-col md:flex-row md:items-center justify-between gap-6 hover:shadow-sm transition-shadow ${
+                    isCancelled ? "opacity-75" : ""
+                  }`}
                 >
                   <div className="space-y-2">
                     <div className="flex items-center gap-3">
                       <span className="font-bold text-sm text-[#1C1C1C]">{req.id}</span>
                       <span
                         className={`flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold ${
-                          isReady
+                          isCancelled
+                            ? "bg-neutral-100 text-neutral-600 border border-neutral-200"
+                            : isReady
                             ? "bg-[#DCFCE7] text-[#16A34A]"
                             : "bg-amber-50 text-amber-700 border border-amber-200"
                         }`}
                       >
-                        {isReady ? <CheckCircle2 size={13} /> : <Clock size={13} />}
+                        {isCancelled ? (
+                          <XCircle size={13} />
+                        ) : isReady ? (
+                          <CheckCircle2 size={13} />
+                        ) : (
+                          <Clock size={13} />
+                        )}
                         <span>{getStatusLabel(req.rawStatus)}</span>
                       </span>
                     </div>
@@ -172,27 +220,72 @@ export default function MyValuationRequestsPage() {
                         {isAr ? "القيمة السوقية التقديرية:" : "Estimated market value:"}
                       </span>
                       <span className="text-base font-bold text-[#D10101]">
-                        {req.estimatedRangeValue ||
-                          (isAr ? "بانتظار التقييم من فريقنا" : "Pending valuation by our team")}
+                        {isCancelled
+                          ? isAr
+                            ? "تم إلغاء الطلب"
+                            : "Request cancelled"
+                          : req.estimatedRangeValue ||
+                            (isAr ? "بانتظار التقييم من فريقنا" : "Pending valuation by our team")}
                       </span>
                     </div>
                   </div>
 
-                  <div className="flex sm:flex-col items-center sm:items-end justify-between gap-3 shrink-0 pt-4 md:pt-0 border-t md:border-t-0 border-neutral-100">
+                  <div className="flex flex-wrap sm:flex-col items-center sm:items-end justify-between gap-2.5 shrink-0 pt-4 md:pt-0 border-t md:border-t-0 border-neutral-100">
                     <Link
                       href={`/account/valuation-requests/${req.id}`}
                       className="px-6 h-11 rounded-full bg-[#D10101] hover:bg-[#B50000] text-white text-xs font-bold transition-all flex items-center justify-center gap-1.5 shadow-sm active:scale-95"
                     >
                       <span>{isAr ? "عرض تفاصيل التقييم" : "View Valuation Details"}</span>
-                      <ArrowRight size={14} />
+                      <ArrowRight size={14} className={isAr ? "rotate-180" : ""} />
                     </Link>
 
-                    <Link
-                      href={`/account/valuation-requests/${req.id}/result`}
-                      className="px-5 h-9 rounded-full border border-[#E5E3E0] hover:bg-[#F8F7F5] text-xs font-semibold text-[#1C1C1C] transition-colors flex items-center gap-1.5"
-                    >
-                      <span>{isAr ? "عرض نتيجة التقييم" : "View Valuation Result"}</span>
-                    </Link>
+                    {!isCancelled && (
+                      <Link
+                        href={`/account/valuation-requests/${req.id}/result`}
+                        className="px-5 h-9 rounded-full border border-[#E5E3E0] hover:bg-[#F8F7F5] text-xs font-semibold text-[#1C1C1C] transition-colors flex items-center gap-1.5"
+                      >
+                        <span>{isAr ? "عرض نتيجة التقييم" : "View Valuation Result"}</span>
+                      </Link>
+                    )}
+
+                    {canCancel &&
+                      (confirmCancelId === req.id ? (
+                        <div className="flex items-center gap-2 pt-1">
+                          <button
+                            type="button"
+                            disabled={cancellingId === req.id}
+                            onClick={() => handleCancelValuation(req.id)}
+                            className="px-3.5 h-8 rounded-full bg-[#D10101] hover:bg-[#B50000] disabled:opacity-50 text-white text-[11px] font-bold cursor-pointer"
+                          >
+                            {cancellingId === req.id
+                              ? isAr
+                                ? "جارٍ الإلغاء..."
+                                : "Cancelling..."
+                              : isAr
+                              ? "تأكيد الإلغاء"
+                              : "Confirm Cancel"}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setConfirmCancelId(null)}
+                            className="px-3.5 h-8 rounded-full border border-[#E5E3E0] bg-white hover:bg-[#F8F7F5] text-[11px] font-semibold text-[#1C1C1C] cursor-pointer"
+                          >
+                            {isAr ? "تراجع" : "Keep"}
+                          </button>
+                        </div>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setCancelError(null);
+                            setConfirmCancelId(req.id);
+                          }}
+                          className="inline-flex items-center gap-1.5 px-4 h-8 rounded-full border border-red-200 hover:bg-red-50 text-red-700 text-[11px] font-semibold transition-colors cursor-pointer"
+                        >
+                          <XCircle size={13} />
+                          <span>{isAr ? "إلغاء الطلب" : "Cancel Request"}</span>
+                        </button>
+                      ))}
                   </div>
                 </div>
               );

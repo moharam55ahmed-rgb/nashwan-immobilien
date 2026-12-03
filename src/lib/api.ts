@@ -259,8 +259,20 @@ export const portalApi = {
     return fetchApi<{ metrics: { total: number; sell_requests: number; rent_out_requests: number }; data: any[] }>("/user/property-requests");
   },
 
+  cancelPropertyRequest: async (id: string | number) => {
+    return fetchApi<{ message: string; data: any }>(`/user/property-requests/${id}/cancel`, {
+      method: "POST",
+    });
+  },
+
   getMyValuationRequests: async () => {
     return fetchApi<{ data: any[] }>("/user/valuation-requests");
+  },
+
+  cancelValuationRequest: async (reference: string | number) => {
+    return fetchApi<{ message: string; data: any }>(`/user/valuation-requests/${reference}/cancel`, {
+      method: "POST",
+    });
   },
 
   getValuationResult: async (reference: string) => {

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { PortalLayout } from "@/components/portal/PortalLayout";
 import { portalApi } from "@/lib/api";
 import { useLanguage } from "@/context/LanguageContext";
-import { Search, ArrowRight } from "lucide-react";
+import { Search, ArrowRight, X, Home, MapPin, Calendar, User, Mail, Phone, Info, XCircle } from "lucide-react";
 
 interface PropertyRequest {
   id: string;
@@ -14,37 +14,21 @@ interface PropertyRequest {
   request: "Sell" | "Rent Out";
   propertyType: string;
   submitted: string;
+  createdAtTs: number;
   latestUpdate: string;
+  status: string;
   isNew?: boolean;
+  livingArea?: number | null;
+  plotArea?: number | null;
+  rooms?: number | null;
+  yearBuilt?: number | null;
+  condition?: string | null;
+  additionalInfo?: string | null;
+  fullName?: string | null;
+  email?: string | null;
+  phone?: string | null;
+  preferredContactMethod?: string | null;
 }
-
-const SAMPLE_REQUESTS: PropertyRequest[] = [
-  {
-    id: "1",
-    property: "Wiesenweg 12, 68799 Reilingen",
-    request: "Sell",
-    propertyType: "Land / plot",
-    submitted: "10.11.2026",
-    latestUpdate: "Request received",
-  },
-  {
-    id: "2",
-    property: "Lindenstraße 8, 68766 Hockenheim",
-    request: "Sell",
-    propertyType: "Single-family house",
-    submitted: "03.11.2026",
-    latestUpdate: "Property visit arranged",
-    isNew: true,
-  },
-  {
-    id: "3",
-    property: "Karlsruher Straße 21, 68766 Hockenheim",
-    request: "Rent Out",
-    propertyType: "Condominium",
-    submitted: "21.10.2026",
-    latestUpdate: "Document shared",
-  },
-];
 
 export default function MyPropertyRequestsPage() {
   const { lang } = useLanguage();
@@ -54,6 +38,10 @@ export default function MyPropertyRequestsPage() {
   const [filterType, setFilterType] = useState<"All" | "Sell" | "Rent Out">("All");
   const [searchQuery, setSearchQuery] = useState("");
   const [sortBy, setSortBy] = useState("Newest First");
+  const [selectedRequest, setSelectedRequest] = useState<PropertyRequest | null>(null);
+  const [confirmCancelId, setConfirmCancelId] = useState<string | null>(null);
+  const [cancellingId, setCancellingId] = useState<string | null>(null);
+  const [cancelError, setCancelError] = useState<string | null>(null);
 
   const translateRequestType = (type: string) => {
     if (!isAr) return type;
@@ -72,6 +60,9 @@ export default function MyPropertyRequestsPage() {
       "In review": "قيد المراجعة",
       "Completed": "مكتمل",
       "Pending": "قيد الانتظار",
+      "Cancelled by client": "تم الإلغاء من قبل العميل",
+      "Cancelled": "ملغى",
+      "cancelled": "ملغى",
     };
     return map[text] || text;
   };
@@ -91,8 +82,20 @@ export default function MyPropertyRequestsPage() {
               submitted: r.created_at
                 ? new Date(r.created_at).toLocaleDateString("de-DE")
                 : "—",
+              createdAtTs: r.created_at ? new Date(r.created_at).getTime() : 0,
               latestUpdate: r.latest_update_text || r.status || "Request received",
+              status: r.status || "received",
               isNew: Boolean(r.is_new),
+              livingArea: r.living_area ?? null,
+              plotArea: r.plot_area ?? null,
+              rooms: r.rooms ?? null,
+              yearBuilt: r.year_built ?? null,
+              condition: r.condition ?? null,
+              additionalInfo: r.additional_info ?? null,
+              fullName: r.full_name ?? null,
+              email: r.email ?? null,
+              phone: r.phone ?? null,
+              preferredContactMethod: r.preferred_contact_method ?? null,
             }))
           );
           if (res.metrics) setMetrics(res.metrics);
@@ -101,17 +104,60 @@ export default function MyPropertyRequestsPage() {
       .catch(() => {});
   }, []);
 
-  const filteredRequests = requests.filter((req) => {
-    if (filterType !== "All" && req.request !== filterType) return false;
-    if (
-      searchQuery &&
-      !req.property.toLowerCase().includes(searchQuery.toLowerCase()) &&
-      !req.propertyType.toLowerCase().includes(searchQuery.toLowerCase())
-    ) {
-      return false;
+  const handleCancelRequest = async (req: PropertyRequest) => {
+    setCancellingId(req.id);
+    setCancelError(null);
+    try {
+      await portalApi.cancelPropertyRequest(req.referenceNo || req.id);
+      setRequests((prev) =>
+        prev.map((item) =>
+          item.id === req.id
+            ? {
+                ...item,
+                status: "cancelled",
+                latestUpdate: "Cancelled by client",
+                isNew: false,
+              }
+            : item
+        )
+      );
+      setSelectedRequest((prev) =>
+        prev && prev.id === req.id
+          ? {
+              ...prev,
+              status: "cancelled",
+              latestUpdate: "Cancelled by client",
+              isNew: false,
+            }
+          : prev
+      );
+      setConfirmCancelId(null);
+    } catch (err: any) {
+      setCancelError(
+        err?.message ||
+          (isAr ? "تعذّر إلغاء الطلب. يرجى المحاولة مرة أخرى." : "Could not cancel request. Please try again.")
+      );
+    } finally {
+      setCancellingId(null);
     }
-    return true;
-  });
+  };
+
+  const filteredRequests = requests
+    .filter((req) => {
+      if (filterType !== "All" && req.request !== filterType) return false;
+      if (
+        searchQuery &&
+        !req.property.toLowerCase().includes(searchQuery.toLowerCase()) &&
+        !req.propertyType.toLowerCase().includes(searchQuery.toLowerCase()) &&
+        !(req.referenceNo || "").toLowerCase().includes(searchQuery.toLowerCase())
+      ) {
+        return false;
+      }
+      return true;
+    })
+    .sort((a, b) =>
+      sortBy === "Oldest First" ? a.createdAtTs - b.createdAtTs : b.createdAtTs - a.createdAtTs
+    );
 
   return (
     <PortalLayout activeTab="property-requests">
@@ -246,41 +292,321 @@ export default function MyPropertyRequestsPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#E5E3E0] text-[#1C1C1C]">
-                {filteredRequests.map((req) => (
-                  <tr key={req.id} className="hover:bg-[#FAF9F7] transition-colors">
-                    <td className="py-4 px-6 font-semibold">{req.property}</td>
-                    <td className="py-4 px-6">{translateRequestType(req.request)}</td>
-                    <td className="py-4 px-6 text-[#6E6B68]">{req.propertyType}</td>
-                    <td className="py-4 px-6 text-[#6E6B68]">{req.submitted}</td>
-                    <td className="py-4 px-6">
-                      <div className="flex items-center gap-2">
-                        <span>{translateUpdate(req.latestUpdate)}</span>
-                        {req.isNew && (
-                          <span className="px-2 py-0.5 rounded-full bg-[#EAE8E4] text-[#1C1C1C] text-[10px] font-bold">
-                            {isAr ? "• جديد" : "• New"}
-                          </span>
-                        )}
-                      </div>
-                    </td>
-                    <td className="py-4 px-6 text-right">
-                      <button
-                        type="button"
-                        onClick={() =>
-                          alert(isAr ? `تفاصيل ${req.property}` : `Details for ${req.property}`)
-                        }
-                        className="text-[#D10101] hover:text-[#B50000] font-semibold inline-flex items-center gap-1 cursor-pointer"
-                      >
-                        <span>{isAr ? "عرض التفاصيل" : "View Details"}</span>
-                        <ArrowRight size={13} />
-                      </button>
+                {filteredRequests.length === 0 ? (
+                  <tr>
+                    <td colSpan={6} className="py-10 px-6 text-center text-xs text-[#8E8B85]">
+                      {isAr ? "لا توجد طلبات عقارات مطابقة." : "No property requests found."}
                     </td>
                   </tr>
-                ))}
+                ) : (
+                  filteredRequests.map((req) => {
+                    const isCancelled = req.status === "cancelled";
+                    return (
+                      <tr key={req.id} className="hover:bg-[#FAF9F7] transition-colors">
+                        <td className="py-4 px-6 font-semibold">{req.property}</td>
+                        <td className="py-4 px-6">{translateRequestType(req.request)}</td>
+                        <td className="py-4 px-6 text-[#6E6B68]">{req.propertyType}</td>
+                        <td className="py-4 px-6 text-[#6E6B68]">{req.submitted}</td>
+                        <td className="py-4 px-6">
+                          <div className="flex items-center gap-2">
+                            <span
+                              className={
+                                isCancelled
+                                  ? "px-2.5 py-0.5 rounded-full bg-neutral-100 text-neutral-600 text-[11px] font-semibold"
+                                  : ""
+                              }
+                            >
+                              {translateUpdate(req.latestUpdate)}
+                            </span>
+                            {req.isNew && !isCancelled && (
+                              <span className="px-2 py-0.5 rounded-full bg-[#EAE8E4] text-[#1C1C1C] text-[10px] font-bold">
+                                {isAr ? "• جديد" : "• New"}
+                              </span>
+                            )}
+                          </div>
+                        </td>
+                        <td className="py-4 px-6 text-right">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setCancelError(null);
+                              setConfirmCancelId(null);
+                              setSelectedRequest(req);
+                            }}
+                            className="text-[#D10101] hover:text-[#B50000] font-semibold inline-flex items-center gap-1 cursor-pointer"
+                          >
+                            <span>{isAr ? "عرض التفاصيل" : "View Details"}</span>
+                            <ArrowRight size={13} className={isAr ? "rotate-180" : ""} />
+                          </button>
+                        </td>
+                      </tr>
+                    );
+                  })
+                )}
               </tbody>
             </table>
           </div>
         </div>
       </div>
+
+      {/* Property Request Details Modal */}
+      {selectedRequest && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-[2px] p-4"
+          onClick={() => {
+            setSelectedRequest(null);
+            setConfirmCancelId(null);
+            setCancelError(null);
+          }}
+        >
+          <div
+            className="bg-white rounded-3xl border border-[#E5E3E0] shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Modal Header */}
+            <div className="flex items-start justify-between gap-4 p-6 border-b border-[#E5E3E0]">
+              <div className="space-y-1">
+                <div className="flex items-center gap-2 flex-wrap">
+                  {selectedRequest.referenceNo && (
+                    <span className="px-2.5 py-0.5 rounded-full bg-[#F8F7F5] border border-[#E5E3E0] text-xs font-bold text-[#1C1C1C]">
+                      {selectedRequest.referenceNo}
+                    </span>
+                  )}
+                  <span
+                    className={`px-2.5 py-0.5 rounded-full text-xs font-semibold ${
+                      selectedRequest.status === "cancelled"
+                        ? "bg-neutral-100 text-neutral-600"
+                        : selectedRequest.status === "completed"
+                        ? "bg-[#DCFCE7] text-[#16A34A]"
+                        : "bg-amber-50 text-amber-700 border border-amber-200"
+                    }`}
+                  >
+                    {translateUpdate(selectedRequest.latestUpdate)}
+                  </span>
+                </div>
+                <h2 className="text-xl font-bold text-[#1C1C1C]">
+                  {isAr ? "تفاصيل طلب العقار" : "Property Request Details"}
+                </h2>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setSelectedRequest(null);
+                  setConfirmCancelId(null);
+                  setCancelError(null);
+                }}
+                className="w-9 h-9 rounded-full border border-[#E5E3E0] hover:bg-[#F8F7F5] flex items-center justify-center text-[#6E6B68] cursor-pointer shrink-0"
+                aria-label={isAr ? "إغلاق" : "Close"}
+              >
+                <X size={16} />
+              </button>
+            </div>
+
+            {/* Modal Body */}
+            <div className="p-6 space-y-6 text-sm">
+              {/* Primary Summary */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-[#FAF9F7] rounded-2xl p-4 border border-[#E5E3E0]">
+                <div className="space-y-1">
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-[#8E8B85] flex items-center gap-1.5">
+                    <MapPin size={12} />
+                    {isAr ? "العنوان / العقار" : "Property Address"}
+                  </span>
+                  <p className="font-semibold text-[#1C1C1C]">{selectedRequest.property}</p>
+                </div>
+
+                <div className="space-y-1">
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-[#8E8B85] flex items-center gap-1.5">
+                    <Home size={12} />
+                    {isAr ? "نوع الطلب والعقار" : "Request & Property Type"}
+                  </span>
+                  <p className="font-semibold text-[#1C1C1C]">
+                    {translateRequestType(selectedRequest.request)} · {selectedRequest.propertyType}
+                  </p>
+                </div>
+
+                <div className="space-y-1">
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-[#8E8B85] flex items-center gap-1.5">
+                    <Calendar size={12} />
+                    {isAr ? "تاريخ التقديم" : "Submitted On"}
+                  </span>
+                  <p className="font-semibold text-[#1C1C1C]">{selectedRequest.submitted}</p>
+                </div>
+
+                {selectedRequest.condition && (
+                  <div className="space-y-1">
+                    <span className="text-[11px] font-semibold uppercase tracking-wider text-[#8E8B85]">
+                      {isAr ? "الحالة العامة" : "Condition"}
+                    </span>
+                    <p className="font-semibold text-[#1C1C1C]">{selectedRequest.condition}</p>
+                  </div>
+                )}
+              </div>
+
+              {/* Property Specs (when available) */}
+              {(selectedRequest.livingArea ||
+                selectedRequest.plotArea ||
+                selectedRequest.rooms ||
+                selectedRequest.yearBuilt) && (
+                <div className="space-y-2">
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-[#8E8B85]">
+                    {isAr ? "مواصفات العقار" : "Property Specifications"}
+                  </h3>
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                    {selectedRequest.livingArea != null && (
+                      <div className="p-3 rounded-xl border border-[#E5E3E0] bg-white">
+                        <span className="text-[11px] text-[#8E8B85] block">
+                          {isAr ? "مساحة المعيشة" : "Living Area"}
+                        </span>
+                        <span className="font-bold text-[#1C1C1C]">
+                          {selectedRequest.livingArea} m²
+                        </span>
+                      </div>
+                    )}
+                    {selectedRequest.plotArea != null && (
+                      <div className="p-3 rounded-xl border border-[#E5E3E0] bg-white">
+                        <span className="text-[11px] text-[#8E8B85] block">
+                          {isAr ? "مساحة الأرض" : "Plot Area"}
+                        </span>
+                        <span className="font-bold text-[#1C1C1C]">
+                          {selectedRequest.plotArea} m²
+                        </span>
+                      </div>
+                    )}
+                    {selectedRequest.rooms != null && (
+                      <div className="p-3 rounded-xl border border-[#E5E3E0] bg-white">
+                        <span className="text-[11px] text-[#8E8B85] block">
+                          {isAr ? "الغرف" : "Rooms"}
+                        </span>
+                        <span className="font-bold text-[#1C1C1C]">{selectedRequest.rooms}</span>
+                      </div>
+                    )}
+                    {selectedRequest.yearBuilt != null && (
+                      <div className="p-3 rounded-xl border border-[#E5E3E0] bg-white">
+                        <span className="text-[11px] text-[#8E8B85] block">
+                          {isAr ? "سنة البناء" : "Year Built"}
+                        </span>
+                        <span className="font-bold text-[#1C1C1C]">{selectedRequest.yearBuilt}</span>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
+
+              {/* Additional Notes */}
+              {selectedRequest.additionalInfo && (
+                <div className="space-y-1.5">
+                  <span className="text-xs font-bold uppercase tracking-wider text-[#8E8B85] flex items-center gap-1.5">
+                    <Info size={13} />
+                    {isAr ? "معلومات إضافية" : "Additional Information"}
+                  </span>
+                  <p className="p-3.5 rounded-xl bg-[#FAF9F7] border border-[#E5E3E0] text-[#1C1C1C] whitespace-pre-line">
+                    {selectedRequest.additionalInfo}
+                  </p>
+                </div>
+              )}
+
+              {/* Contact Info */}
+              {(selectedRequest.fullName || selectedRequest.email || selectedRequest.phone) && (
+                <div className="space-y-2">
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-[#8E8B85]">
+                    {isAr ? "بيانات التواصل" : "Contact Information"}
+                  </h3>
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                    {selectedRequest.fullName && (
+                      <div className="p-3 rounded-xl border border-[#E5E3E0] flex items-center gap-2">
+                        <User size={14} className="text-[#8E8B85] shrink-0" />
+                        <span className="font-medium text-[#1C1C1C] truncate">
+                          {selectedRequest.fullName}
+                        </span>
+                      </div>
+                    )}
+                    {selectedRequest.email && (
+                      <div className="p-3 rounded-xl border border-[#E5E3E0] flex items-center gap-2">
+                        <Mail size={14} className="text-[#8E8B85] shrink-0" />
+                        <span className="font-medium text-[#1C1C1C] truncate" dir="ltr">
+                          {selectedRequest.email}
+                        </span>
+                      </div>
+                    )}
+                    {selectedRequest.phone && (
+                      <div className="p-3 rounded-xl border border-[#E5E3E0] flex items-center gap-2">
+                        <Phone size={14} className="text-[#8E8B85] shrink-0" />
+                        <span className="font-medium text-[#1C1C1C] truncate" dir="ltr">
+                          {selectedRequest.phone}
+                        </span>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
+
+              {cancelError && (
+                <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700 font-medium">
+                  {cancelError}
+                </div>
+              )}
+            </div>
+
+            {/* Modal Footer */}
+            <div className="flex flex-wrap items-center justify-between gap-3 p-6 border-t border-[#E5E3E0] bg-[#FAF9F7] rounded-b-3xl">
+              {selectedRequest.status !== "cancelled" && selectedRequest.status !== "completed" ? (
+                confirmCancelId === selectedRequest.id ? (
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="text-xs font-semibold text-[#D10101]">
+                      {isAr ? "تأكيد إلغاء هذا الطلب؟" : "Confirm cancelling this request?"}
+                    </span>
+                    <button
+                      type="button"
+                      disabled={cancellingId === selectedRequest.id}
+                      onClick={() => handleCancelRequest(selectedRequest)}
+                      className="px-4 h-9 rounded-full bg-[#D10101] hover:bg-[#B50000] disabled:opacity-50 text-white text-xs font-bold cursor-pointer"
+                    >
+                      {cancellingId === selectedRequest.id
+                        ? isAr
+                          ? "جارٍ الإلغاء..."
+                          : "Cancelling..."
+                        : isAr
+                        ? "نعم، إلغاء الطلب"
+                        : "Yes, Cancel"}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setConfirmCancelId(null)}
+                      className="px-4 h-9 rounded-full border border-[#E5E3E0] bg-white hover:bg-[#F8F7F5] text-xs font-semibold text-[#1C1C1C] cursor-pointer"
+                    >
+                      {isAr ? "تراجع" : "Keep"}
+                    </button>
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setConfirmCancelId(selectedRequest.id)}
+                    className="inline-flex items-center gap-1.5 px-4 h-10 rounded-full border border-red-200 bg-white hover:bg-red-50 text-red-700 text-xs font-semibold transition-colors cursor-pointer"
+                  >
+                    <XCircle size={14} />
+                    <span>{isAr ? "إلغاء الطلب" : "Cancel Request"}</span>
+                  </button>
+                )
+              ) : (
+                <div />
+              )}
+
+              <button
+                type="button"
+                onClick={() => {
+                  setSelectedRequest(null);
+                  setConfirmCancelId(null);
+                  setCancelError(null);
+                }}
+                className="px-6 h-10 rounded-full bg-[#1C1C1C] hover:bg-neutral-800 text-white text-xs font-bold cursor-pointer"
+              >
+                {isAr ? "إغلاق" : "Close"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </PortalLayout>
   );
 }

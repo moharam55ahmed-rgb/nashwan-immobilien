@@ -147,4 +147,47 @@ class PropertyRequestController extends Controller
 
         return response()->json(['data' => $request]);
     }
+
+    /**
+     * Cancel a property request by the client.
+     */
+    public function cancel(Request $request, string $id): JsonResponse
+    {
+        $propertyRequest = PropertyRequest::where('reference_no', $id)
+            ->orWhere('id', is_numeric($id) ? (int) $id : null)
+            ->firstOrFail();
+
+        $user = $request->user('sanctum');
+        if ($user) {
+            $ownsRequest = ($propertyRequest->user_id !== null && (int) $propertyRequest->user_id === (int) $user->id)
+                || ($propertyRequest->email && strcasecmp((string) $propertyRequest->email, (string) $user->email) === 0);
+            if (! $ownsRequest) {
+                return response()->json(['message' => 'You are not authorized to cancel this property request.'], 403);
+            }
+        }
+
+        if ($propertyRequest->status === 'cancelled') {
+            return response()->json([
+                'message' => 'Property request is already cancelled.',
+                'data' => $propertyRequest,
+            ]);
+        }
+
+        if ($propertyRequest->status === 'completed') {
+            return response()->json([
+                'message' => 'Completed property requests cannot be cancelled.',
+            ], 422);
+        }
+
+        $propertyRequest->update([
+            'status' => 'cancelled',
+            'latest_update_text' => 'Cancelled by client',
+            'is_new' => false,
+        ]);
+
+        return response()->json([
+            'message' => 'Property request cancelled successfully.',
+            'data' => $propertyRequest->fresh(),
+        ]);
+    }
 }

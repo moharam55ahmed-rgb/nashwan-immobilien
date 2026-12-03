@@ -115,6 +115,7 @@ class ValuationRequestResource extends Resource
                         'in_review' => 'In Review by Agent',
                         'result_ready' => 'Result Ready',
                         'completed' => 'Completed',
+                        'cancelled' => 'Cancelled',
                     ])
                     ->required()
                     ->default('received'),
@@ -175,6 +176,7 @@ class ValuationRequestResource extends Resource
                     ->color(fn (string $state): string => match ($state) {
                         'result_ready', 'result_available', 'completed' => 'success',
                         'in_review' => 'warning',
+                        'cancelled' => 'gray',
                         default => 'danger',
                     })
                     ->searchable(),
