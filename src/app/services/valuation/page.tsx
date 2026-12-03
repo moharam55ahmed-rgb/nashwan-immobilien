@@ -32,6 +32,7 @@ import { FIGMA_PROPERTY_TYPES } from "@/components/forms/propertyTypeData";
 import { useServiceFormConfig, CustomQuestionsBlock } from "@/components/forms/DynamicServiceFields";
 import { useLanguage } from "@/context/LanguageContext";
 import { formApi } from "@/lib/api";
+import { sanitizePhoneInput, isValidPhone, isValidEmail } from "@/lib/validation";
 
 // Step 2: Property Conditions from Figma
 const PROPERTY_CONDITIONS = [
@@ -288,11 +289,17 @@ export default function ValuationPage() {
     if (preferredContactMethod === "Email") {
       if (!email.trim()) {
         errs.email = isAr ? "عنوان البريد الإلكتروني مطلوب" : "Email address is required";
-      } else if (!/\S+@\S+\.\S+/.test(email)) {
+      } else if (!isValidEmail(email)) {
         errs.email = isAr ? "يرجى إدخال عنوان بريد إلكتروني صحيح" : "Please enter a valid email address";
       }
     } else {
-      if (!phone.trim()) errs.phone = isAr ? "رقم الهاتف مطلوب" : "Phone number is required";
+      if (!phone.trim()) {
+        errs.phone = isAr ? "رقم الهاتف مطلوب" : "Phone number is required";
+      } else if (!isValidPhone(phone)) {
+        errs.phone = isAr
+          ? "يرجى إدخال رقم صحيح بالأرقام فقط (7 إلى 18 رقماً)"
+          : "Please enter a valid phone number (digits only, 7–18 digits)";
+      }
     }
     setErrors(errs);
     return Object.keys(errs).length === 0;
@@ -1704,9 +1711,11 @@ export default function ValuationPage() {
                           </label>
                           <input
                             type="tel"
+                            inputMode="tel"
+                            dir="ltr"
                             value={phone}
                             onChange={(e) => {
-                              setPhone(e.target.value);
+                              setPhone(sanitizePhoneInput(e.target.value));
                               if (errors.phone) setErrors((prev) => ({ ...prev, phone: "" }));
                             }}
                             placeholder="+49 151 2345 6789"

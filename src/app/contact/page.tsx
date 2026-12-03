@@ -12,6 +12,7 @@ import {
   CheckCircle2,
   Info,
   ChevronDown,
+  AlertCircle,
 } from "lucide-react";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
@@ -19,6 +20,7 @@ import { SectionRegistry } from "@/components/cms/SectionRegistry";
 import { LocalContactSection } from "@/components/contact/LocalContactSection";
 import { cmsApi, formApi, CmsPageData } from "@/lib/api";
 import { useLanguage } from "@/context/LanguageContext";
+import { sanitizePhoneInput, isValidPhone, isValidEmail } from "@/lib/validation";
 
 export default function ContactPage() {
   const { lang, t } = useLanguage();
@@ -29,6 +31,7 @@ export default function ContactPage() {
     message: "",
   });
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
   const [selectedArea, setSelectedArea] = useState("Hockenheim");
   const [cmsPage, setCmsPage] = useState<CmsPageData | null>(null);
 
@@ -60,19 +63,44 @@ export default function ContactPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!formData.fullName || !formData.email || !formData.message) return;
+    setFormError(null);
+    if (!formData.fullName.trim()) {
+      setFormError(lang === "ar" ? "يرجى إدخال الاسم الكامل." : "Please enter your full name.");
+      return;
+    }
+    if (!isValidEmail(formData.email)) {
+      setFormError(lang === "ar" ? "يرجى إدخال عنوان بريد إلكتروني صحيح." : "Please enter a valid email address.");
+      return;
+    }
+    if (formData.phone.trim() && !isValidPhone(formData.phone)) {
+      setFormError(
+        lang === "ar"
+          ? "يرجى إدخال رقم هاتف صحيح بالأرقام فقط (7 إلى 18 رقماً)."
+          : "Please enter a valid phone number (digits only, 7–18 digits)."
+      );
+      return;
+    }
+    if (!formData.message.trim()) {
+      setFormError(lang === "ar" ? "يرجى كتابة رسالتك." : "Please enter your message.");
+      return;
+    }
     try {
       await formApi.submitInquiry({
-        name: formData.fullName,
-        email: formData.email,
-        phone: formData.phone,
-        message: formData.message,
+        name: formData.fullName.trim(),
+        email: formData.email.trim(),
+        phone: formData.phone.trim(),
+        message: formData.message.trim(),
         type: "general",
       });
-    } catch {
-      // still show confirmation in UI
+      setIsSubmitted(true);
+    } catch (err: any) {
+      setFormError(
+        err?.message ||
+          (lang === "ar"
+            ? "تعذّر إرسال الرسالة. يرجى التحقق من البيانات والمحاولة مرة أخرى."
+            : "Could not send message. Please check your details and try again.")
+      );
     }
-    setIsSubmitted(true);
   };
 
   const areas = [
@@ -237,7 +265,7 @@ export default function ContactPage() {
                   </button>
                 </div>
               ) : (
-                <form onSubmit={handleSubmit} className="space-y-6">
+                <form onSubmit={handleSubmit} noValidate className="space-y-6">
                   {/* Full Name & Email Row */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                     <div className="space-y-2">
@@ -280,10 +308,13 @@ export default function ContactPage() {
                     </label>
                     <input
                       type="tel"
+                      inputMode="tel"
+                      dir="ltr"
                       value={formData.phone}
-                      onChange={(e) =>
-                        setFormData({ ...formData, phone: e.target.value })
-                      }
+                      onChange={(e) => {
+                        setFormData({ ...formData, phone: sanitizePhoneInput(e.target.value) });
+                        if (formError) setFormError(null);
+                      }}
                       placeholder="+49 ..."
                       className="w-full h-12 px-4 rounded-xl border border-[#E5E3E0] bg-[#F8F7F5] text-sm text-[#1C1C1C] placeholder-[#8E8B85] focus:outline-none focus:border-[#D10101] transition-colors"
                     />
@@ -329,6 +360,14 @@ export default function ContactPage() {
                       )}
                     </span>
                   </div>
+
+                  {/* Validation / Server Error */}
+                  {formError && (
+                    <div className="p-3.5 rounded-xl bg-[#FFF1F1] border border-[#D10101]/30 text-xs text-[#D10101] flex items-start gap-2 font-medium">
+                      <AlertCircle size={16} className="shrink-0 mt-0.5" />
+                      <span>{formError}</span>
+                    </div>
+                  )}
 
                   {/* Form Actions */}
                   <div className="pt-2 flex flex-col sm:flex-row items-center justify-between gap-4">

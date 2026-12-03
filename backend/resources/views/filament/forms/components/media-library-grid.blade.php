@@ -1,5 +1,6 @@
 @php
     $allowDocuments = $allowDocuments ?? false;
+    $multiple = $multiple ?? false;
     $query = \App\Models\MediaItem::latest();
     if (! $allowDocuments) {
         $query->where('mime_type', 'like', 'image/%');
@@ -22,9 +23,41 @@
     <div
         x-data="{
             state: $wire.$entangle('{{ $getStatePath() }}'),
+            multiple: @js((bool) $multiple),
             search: '',
             folder: 'all',
             items: @js($items),
+            isSelected(id) {
+                const sid = String(id);
+                if (this.multiple) {
+                    return Array.isArray(this.state) && this.state.map(String).includes(sid);
+                }
+                return String(this.state ?? '') === sid;
+            },
+            selectionOrder(id) {
+                if (!this.multiple || !Array.isArray(this.state)) return null;
+                const idx = this.state.map(String).indexOf(String(id));
+                return idx >= 0 ? idx + 1 : null;
+            },
+            toggleItem(id) {
+                const sid = String(id);
+                if (this.multiple) {
+                    const arr = Array.isArray(this.state) ? this.state.map(String) : [];
+                    if (arr.includes(sid)) {
+                        this.state = arr.filter(x => x !== sid);
+                    } else {
+                        this.state = [...arr, sid];
+                    }
+                } else {
+                    this.state = sid;
+                }
+            },
+            get selectedCount() {
+                if (this.multiple) {
+                    return Array.isArray(this.state) ? this.state.length : 0;
+                }
+                return this.state ? 1 : 0;
+            },
             get filtered() {
                 const q = this.search.trim().toLowerCase();
                 return this.items.filter(item => {
@@ -64,6 +97,25 @@
             </div>
         </div>
 
+        {{-- Multi-Select Status Bar --}}
+        <div
+            x-show="multiple"
+            style="display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; padding: 8px 12px; border-radius: 10px; background: #FFF5F5; border: 1px solid rgba(209, 1, 1, 0.2); font-size: 12px;"
+        >
+            <span style="font-weight: 700; color: #1C1C1C;">
+                <span x-text="selectedCount"></span>
+                <span> images selected (click thumbnails to select/deselect multiple)</span>
+            </span>
+            <button
+                type="button"
+                x-show="selectedCount > 0"
+                x-on:click="state = []"
+                style="padding: 4px 10px; border-radius: 9999px; border: 1px solid #D10101; background: #FFFFFF; color: #D10101; font-size: 11px; font-weight: 700; cursor: pointer;"
+            >
+                Clear selection
+            </button>
+        </div>
+
         {{-- Empty State --}}
         <template x-if="filtered.length === 0">
             <div style="padding: 2.5rem 1rem; text-align: center; border-radius: 14px; border: 1px dashed #D4D4D8; background: #FAFAFA; color: #71717A; font-size: 13px;">
@@ -79,18 +131,18 @@
             <template x-for="item in filtered" :key="item.id">
                 <button
                     type="button"
-                    x-on:click="state = item.id"
-                    x-bind:style="String(state) === String(item.id)
+                    x-on:click="toggleItem(item.id)"
+                    x-bind:style="isSelected(item.id)
                         ? 'border: 2px solid #D10101; background: #FFF5F5; box-shadow: 0 0 0 3px rgba(209, 1, 1, 0.12);'
                         : 'border: 1px solid #E5E3E0; background: #FFFFFF;'"
                     style="position: relative; display: flex; flex-direction: column; text-align: left; border-radius: 14px; padding: 8px; cursor: pointer; transition: all 0.15s; overflow: hidden;"
                 >
-                    {{-- Selected Checkmark --}}
+                    {{-- Selected Badge (Numbered in multiple mode, checkmark in single mode) --}}
                     <div
-                        x-show="String(state) === String(item.id)"
-                        style="position: absolute; top: 12px; right: 12px; z-index: 10; width: 22px; height: 22px; border-radius: 9999px; background: #D10101; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; box-shadow: 0 2px 6px rgba(0,0,0,0.2);"
+                        x-show="isSelected(item.id)"
+                        style="position: absolute; top: 12px; right: 12px; z-index: 10; min-width: 24px; height: 24px; padding: 0 5px; border-radius: 9999px; background: #D10101; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; box-shadow: 0 2px 6px rgba(0,0,0,0.2);"
                     >
-                        ✓
+                        <span x-text="multiple ? (selectionOrder(item.id) ?? '✓') : '✓'"></span>
                     </div>
 
                     {{-- Thumbnail Preview --}}

@@ -107,7 +107,9 @@ class PropertyController extends Controller
         }])
             ->whereIn('status', ['active', 'published'])
             ->where('is_featured', true)
-            ->take(6)
+            ->orderByDesc('created_at')
+            ->orderByDesc('id')
+            ->take(12)
             ->get();
 
         return response()->json(['data' => $featured]);

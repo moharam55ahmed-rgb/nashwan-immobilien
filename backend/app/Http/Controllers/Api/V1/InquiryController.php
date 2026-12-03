@@ -39,8 +39,8 @@ class InquiryController extends Controller
     {
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'email', 'max:255'],
-            'phone' => ['nullable', 'string', 'max:50'],
+            'email' => ['required', 'email', 'regex:/^[^\s@]+@[^\s@]+\.[a-zA-Z]{2,}$/', 'max:255'],
+            'phone' => ['nullable', 'string', 'regex:/^\+?[0-9\s\-]{7,20}$/', 'max:50'],
             'subject' => ['nullable', 'string', 'max:255'],
             'message' => ['required', 'string'],
             'type' => ['nullable', 'string'],

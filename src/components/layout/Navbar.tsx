@@ -192,7 +192,7 @@ export function Navbar() {
 
           {/* My Account / Sign In Button */}
           <Link
-            href={isLoggedIn ? "/account/property-requests" : "/auth/signin"}
+            href={isLoggedIn ? "/account/overview" : "/auth/signin"}
             className="h-11 px-5 rounded-full border border-[#1C1C1C] text-[#1C1C1C] hover:bg-[#1C1C1C] hover:text-white text-sm font-semibold flex items-center justify-center transition-colors"
           >
             {isLoggedIn ? t("nav.my_account") : t("nav.sign_in")}
@@ -316,7 +316,7 @@ export function Navbar() {
 
           <div className="flex flex-col gap-3 pt-1">
             <Link
-              href={isLoggedIn ? "/account/property-requests" : "/auth/signin"}
+              href={isLoggedIn ? "/account/overview" : "/auth/signin"}
               onClick={() => setIsMobileMenuOpen(false)}
               className="w-full py-3 rounded-full border border-[#1C1C1C] text-[#1C1C1C] text-center font-semibold text-sm"
             >

@@ -13,6 +13,17 @@
         {{ auth()->user()?->role ? str_replace('_', ' ', auth()->user()->role) : 'Super Admin' }}
     </span>
 
+    <!-- Back to Website Link -->
+    <a
+        href="{{ config('app.frontend_url', 'https://nashwan.nodeteam.site') }}"
+        target="_blank"
+        rel="noopener noreferrer"
+        style="display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 9999px; font-size: 12px; font-weight: 600; color: var(--nw-text); background-color: transparent; border: 1px solid var(--nw-border); text-decoration: none; white-space: nowrap; transition: all 0.15s ease;"
+        title="Open Website"
+    >
+        <span>&larr; Back to Website</span>
+    </a>
+
     <!-- Light / Dark toggle: uses Filament's own theme mechanism (`theme-changed` event, `filament:theme:mode` storage, Alpine `theme` store) -->
     <button
         type="button"

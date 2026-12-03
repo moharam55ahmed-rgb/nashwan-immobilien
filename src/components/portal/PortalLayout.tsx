@@ -22,6 +22,7 @@ import {
   Menu,
   X,
   Globe,
+  ArrowLeft,
 } from "lucide-react";
 import { Logo } from "@/components/ui/Logo";
 import { useLanguage } from "@/context/LanguageContext";
@@ -154,7 +155,7 @@ export function PortalLayout({ children, activeTab }: PortalLayoutProps) {
     {
       id: "overview",
       label: t("portal.overview"),
-      href: "/account/property-requests",
+      href: "/account/overview",
       icon: LayoutGrid,
     },
     {
@@ -214,8 +215,18 @@ export function PortalLayout({ children, activeTab }: PortalLayoutProps) {
           </div>
         </div>
 
-        {/* Right: Language Toggle, Verified Badge, Notifications, User Profile */}
-        <div className="flex items-center gap-3 sm:gap-4">
+        {/* Right: Back to Website, Language Toggle, Verified Badge, Notifications, User Profile */}
+        <div className="flex items-center gap-2 sm:gap-4">
+          {/* Back to Website Button */}
+          <Link
+            href="/"
+            className="flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 rounded-full border border-[#E5E3E0] hover:border-[#1C1C1C] bg-white hover:bg-[#1C1C1C] text-[#1C1C1C] hover:text-white text-xs font-bold transition-colors"
+            title={isAr ? "العودة للموقع الرئيسي" : "Back to Website"}
+          >
+            <ArrowLeft size={14} className={isAr ? "rotate-180" : ""} />
+            <span className="hidden sm:inline">{isAr ? "العودة للرئيسية" : "Back to Website"}</span>
+          </Link>
+
           {/* Language Switcher */}
           <button
             type="button"
@@ -333,10 +344,20 @@ export function PortalLayout({ children, activeTab }: PortalLayoutProps) {
       <div className="flex-1 flex flex-col md:flex-row max-w-[1536px] w-full mx-auto">
         {/* Left Sidebar */}
         <aside
-          className={`w-full md:w-64 bg-white border-e border-[#E5E3E0] p-6 space-y-8 shrink-0 ${
+          className={`w-full md:w-64 bg-white border-e border-[#E5E3E0] p-6 space-y-6 shrink-0 ${
             isMobileMenuOpen ? "block" : "hidden md:block"
           }`}
         >
+          {/* Prominent Back to Website Button in Sidebar */}
+          <Link
+            href="/"
+            onClick={() => setIsMobileMenuOpen(false)}
+            className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-full bg-[#1C1C1C] hover:bg-[#D10101] text-white text-xs font-bold transition-colors shadow-xs"
+          >
+            <ArrowLeft size={14} className={isAr ? "rotate-180" : ""} />
+            <span>{isAr ? "العودة للموقع الرئيسي" : "Back to Website"}</span>
+          </Link>
+
           {/* Main Menu */}
           <div className="space-y-2">
             <span className="text-[11px] font-bold uppercase tracking-wider text-[#8E8B85] px-3 block">

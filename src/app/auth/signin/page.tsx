@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { Logo } from "@/components/ui/Logo";
 import { authApi } from "@/lib/api";
 import { useLanguage } from "@/context/LanguageContext";
+import { sanitizePhoneInput, isValidPhone, isValidEmail } from "@/lib/validation";
 import { Mail, Lock, ArrowRight, User, Phone, AlertCircle, CheckCircle2, Globe } from "lucide-react";
 
 export default function SignInPage() {
@@ -30,22 +31,26 @@ export default function SignInPage() {
 
   useEffect(() => {
     if (typeof window !== "undefined" && localStorage.getItem("nashwan_token")) {
-      router.replace("/account/property-requests");
+      router.replace("/account/overview");
     }
   }, [router]);
 
   const handleSignIn = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
+    if (!isValidEmail(email)) {
+      setError(isAr ? "يرجى إدخال عنوان بريد إلكتروني صحيح." : "Please enter a valid email address.");
+      return;
+    }
     setLoading(true);
     try {
       await authApi.login(email.trim(), password);
       if (typeof window !== "undefined") {
         window.dispatchEvent(new Event("nashwan-auth-change"));
-        window.location.href = "/account/property-requests";
+        window.location.href = "/account/overview";
         return;
       }
-      router.push("/account/property-requests");
+      router.push("/account/overview");
     } catch (err: any) {
       setError(err?.message || "Invalid email or password. Please try again.");
     } finally {
@@ -56,12 +61,24 @@ export default function SignInPage() {
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
+    if (!isValidEmail(regEmail)) {
+      setError(isAr ? "يرجى إدخال عنوان بريد إلكتروني صحيح." : "Please enter a valid email address.");
+      return;
+    }
+    if (phone.trim() && !isValidPhone(phone)) {
+      setError(
+        isAr
+          ? "يرجى إدخال رقم هاتف صحيح بالأرقام فقط (7 إلى 18 رقماً)."
+          : "Please enter a valid phone number (digits only, 7–18 digits)."
+      );
+      return;
+    }
     if (regPassword.length < 8) {
-      setError("Password must be at least 8 characters.");
+      setError(isAr ? "كلمة المرور يجب أن تكون 8 أحرف على الأقل." : "Password must be at least 8 characters.");
       return;
     }
     if (regPassword !== regPasswordConfirm) {
-      setError("Passwords do not match.");
+      setError(isAr ? "كلمتا المرور غير متطابقتين." : "Passwords do not match.");
       return;
     }
     setLoading(true);
@@ -75,10 +92,10 @@ export default function SignInPage() {
       });
       if (typeof window !== "undefined") {
         window.dispatchEvent(new Event("nashwan-auth-change"));
-        window.location.href = "/account/property-requests";
+        window.location.href = "/account/overview";
         return;
       }
-      router.push("/account/property-requests");
+      router.push("/account/overview");
     } catch (err: any) {
       setError(err?.message || "Could not create account. Please check your details.");
     } finally {
@@ -192,7 +209,7 @@ export default function SignInPage() {
               </button>
             </div>
 
-            <form onSubmit={handleSignIn} className="space-y-4">
+            <form onSubmit={handleSignIn} noValidate className="space-y-4">
               <div className="space-y-1.5">
                 <label className="text-xs font-semibold text-[#1C1C1C]">{t("auth.email")}</label>
                 <div className="relative">
@@ -240,7 +257,7 @@ export default function SignInPage() {
             </form>
           </>
         ) : (
-          <form onSubmit={handleRegister} className="space-y-4">
+          <form onSubmit={handleRegister} noValidate className="space-y-4">
             <div className="space-y-1.5">
               <label className="text-xs font-semibold text-[#1C1C1C]">
                 {isAr ? "الاسم الكامل *" : "Full Name *"}
@@ -283,8 +300,10 @@ export default function SignInPage() {
                 <Phone size={16} className="absolute start-3.5 top-1/2 -translate-y-1/2 text-[#8E8B85]" />
                 <input
                   type="tel"
+                  inputMode="tel"
+                  dir="ltr"
                   value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
+                  onChange={(e) => setPhone(sanitizePhoneInput(e.target.value))}
                   placeholder="+49 176 ..."
                   className="w-full ps-9 pe-4 py-3 bg-[#F8F7F5] border border-[#E5E3E0] rounded-xl text-xs text-[#1C1C1C] focus:outline-none focus:border-[#D10101] transition-colors"
                 />

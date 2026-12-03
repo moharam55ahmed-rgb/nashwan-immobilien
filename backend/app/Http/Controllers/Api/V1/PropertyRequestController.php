@@ -89,8 +89,8 @@ class PropertyRequestController extends Controller
             'condition' => ['nullable', 'string'],
             'additional_info' => ['nullable', 'string'],
             'full_name' => ['required', 'string'],
-            'email' => ['nullable', 'email'],
-            'phone' => ['nullable', 'string'],
+            'email' => ['nullable', 'email', 'regex:/^[^\s@]+@[^\s@]+\.[a-zA-Z]{2,}$/'],
+            'phone' => ['nullable', 'string', 'regex:/^\+?[0-9\s\-]{7,20}$/'],
             'preferred_contact_method' => ['nullable', 'string'],
             'custom_answers' => ['nullable', 'array'],
         ]);

@@ -25,6 +25,7 @@ import { Footer } from "@/components/layout/Footer";
 import { useServiceFormConfig, CustomQuestionsBlock } from "@/components/forms/DynamicServiceFields";
 import { useLanguage } from "@/context/LanguageContext";
 import { formApi } from "@/lib/api";
+import { sanitizePhoneInput, isValidPhone, isValidEmail } from "@/lib/validation";
 
 // Property Types for Step 2 Dropdown
 const PROPERTY_TYPE_OPTIONS = [
@@ -228,14 +229,17 @@ export default function SellOrRentPage() {
       ...serviceConfig.validateCustomStep(3, customAnswers),
     };
     if (!fullName.trim()) errs.fullName = isAr ? "الاسم الكامل مطلوب" : "Full name is required";
-    if (preferredContactMethod === "Email") {
-      if (!email.trim()) {
-        errs.email = isAr ? "عنوان البريد الإلكتروني مطلوب" : "Email address is required";
-      } else if (!/\S+@\S+\.\S+/.test(email)) {
-        errs.email = isAr ? "يرجى إدخال عنوان بريد إلكتروني صحيح" : "Please enter a valid email address";
-      }
-    } else if (!phone.trim()) {
+    if (preferredContactMethod === "Email" && !email.trim()) {
+      errs.email = isAr ? "عنوان البريد الإلكتروني مطلوب" : "Email address is required";
+    } else if (email.trim() && !isValidEmail(email)) {
+      errs.email = isAr ? "يرجى إدخال عنوان بريد إلكتروني صحيح" : "Please enter a valid email address";
+    }
+    if (preferredContactMethod !== "Email" && !phone.trim()) {
       errs.phone = isAr ? "رقم الهاتف مطلوب" : "Phone number is required";
+    } else if (phone.trim() && !isValidPhone(phone)) {
+      errs.phone = isAr
+        ? "يرجى إدخال رقم صحيح بالأرقام فقط (7 إلى 18 رقماً)"
+        : "Please enter a valid phone number (digits only, 7–18 digits)";
     }
     setErrors(errs);
     return Object.keys(errs).length === 0;
@@ -1174,9 +1178,11 @@ export default function SellOrRentPage() {
                             />
                             <input
                               type="tel"
+                              inputMode="tel"
+                              dir="ltr"
                               value={phone}
                               onChange={(e) => {
-                                setPhone(e.target.value);
+                                setPhone(sanitizePhoneInput(e.target.value));
                                 if (errors.phone) setErrors((prev) => ({ ...prev, phone: "" }));
                               }}
                               placeholder="+49"

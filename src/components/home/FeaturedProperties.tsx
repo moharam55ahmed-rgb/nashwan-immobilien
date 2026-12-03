@@ -11,7 +11,7 @@ import { useLanguage } from "@/context/LanguageContext";
 
 export function FeaturedProperties({ content }: { content?: Record<string, any> } = {}) {
   const { lang, t, isRtl } = useLanguage();
-  const [properties, setProperties] = useState<Property[]>(ALL_PROPERTIES.slice(0, 3));
+  const [properties, setProperties] = useState<Property[]>(ALL_PROPERTIES);
   const [favorites, setFavorites] = useState<Record<string, boolean>>({});
   const [currentIndex, setCurrentIndex] = useState(0);
   const badgeText = lang === "ar" ? (content?.__hasArBadge ? content.badge : t("home.featured_badge")) : (content?.badge || "Featured Properties");
@@ -28,7 +28,8 @@ export function FeaturedProperties({ content }: { content?: Record<string, any> 
         const rawItems = (res as any)?.data || (Array.isArray(res) ? res : []);
         if (Array.isArray(rawItems) && rawItems.length > 0 && isMounted) {
           const adapted = rawItems.map(adaptBackendProperty);
-          setProperties(adapted.slice(0, 3));
+          setProperties(adapted);
+          setCurrentIndex(0);
         }
       } catch (err) {
         console.warn("[FeaturedProperties] Using initial properties:", err);
@@ -39,6 +40,16 @@ export function FeaturedProperties({ content }: { content?: Record<string, any> 
       isMounted = false;
     };
   }, []);
+
+  const visibleCount = 3;
+  const maxIndex = Math.max(0, properties.length - visibleCount);
+  const safeIndex = Math.min(currentIndex, maxIndex);
+  const visibleProperties =
+    properties.length <= visibleCount
+      ? properties
+      : properties.slice(safeIndex, safeIndex + visibleCount);
+  const totalSteps = maxIndex + 1;
+  const progressPercent = totalSteps > 0 ? ((safeIndex + 1) / totalSteps) * 100 : 100;
 
   const toggleFavorite = (id: string, e: React.MouseEvent) => {
     e.preventDefault();
@@ -71,13 +82,13 @@ export function FeaturedProperties({ content }: { content?: Record<string, any> 
           className="h-11 px-6 rounded-full border border-[#1C1C1C] text-[#1C1C1C] hover:bg-[#1C1C1C] hover:text-white text-sm font-semibold flex items-center gap-2 transition-all group shrink-0"
         >
           <span>{ctaText}</span>
-          <ArrowRight size={15} className="transition-transform group-hover:translate-x-1" />
+          <ArrowRight size={15} className={isRtl ? "rotate-180 transition-transform group-hover:-translate-x-1" : "transition-transform group-hover:translate-x-1"} />
         </Link>
       </div>
 
       {/* Property Carousel Cards: 3 columns with 40px gap matching Figma */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 xl:gap-10">
-        {properties.map((property) => {
+        {visibleProperties.map((property) => {
           const isFav = !!favorites[property.id];
 
           return (
@@ -198,27 +209,38 @@ export function FeaturedProperties({ content }: { content?: Record<string, any> 
       {/* Carousel Progress Controls (Figma #139:795) */}
       <div className="pt-14 flex items-center justify-between border-t border-[#E5E3E0] mt-16">
         <div className="flex items-center gap-3">
-          <span className="text-xs font-bold text-[#D10101]">01</span>
+          <span className="text-xs font-bold text-[#D10101]">
+            {String(safeIndex + 1).padStart(2, "0")}
+          </span>
           <div className="w-24 sm:w-32 h-[3px] bg-[#E5E3E0] rounded-full overflow-hidden">
-            <div className="w-1/3 h-full bg-[#D10101] rounded-full" />
+            <div
+              className="h-full bg-[#D10101] rounded-full transition-all duration-300"
+              style={{ width: `${progressPercent}%` }}
+            />
           </div>
-          <span className="text-xs font-bold text-[#8E8B85]">03</span>
+          <span className="text-xs font-bold text-[#8E8B85]">
+            {String(totalSteps).padStart(2, "0")}
+          </span>
         </div>
 
         <div className="flex items-center gap-2">
           <button
+            type="button"
             onClick={() => setCurrentIndex((prev) => Math.max(0, prev - 1))}
-            className="w-11 h-11 rounded-full border border-[#E5E3E0] bg-white hover:border-[#1C1C1C] flex items-center justify-center transition-colors text-[#1C1C1C]"
-            aria-label="Previous property"
+            disabled={safeIndex <= 0}
+            className="w-11 h-11 rounded-full border border-[#E5E3E0] bg-white hover:border-[#1C1C1C] disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center transition-colors text-[#1C1C1C]"
+            aria-label={lang === "ar" ? "العقار السابق" : "Previous property"}
           >
-            <ArrowRight size={16} className="rotate-180" />
+            <ArrowRight size={16} className={isRtl ? "" : "rotate-180"} />
           </button>
           <button
-            onClick={() => setCurrentIndex((prev) => Math.min(2, prev + 1))}
-            className="w-11 h-11 rounded-full border border-[#1C1C1C] bg-[#1C1C1C] hover:bg-[#D10101] hover:border-[#D10101] text-white flex items-center justify-center transition-colors"
-            aria-label="Next property"
+            type="button"
+            onClick={() => setCurrentIndex((prev) => Math.min(maxIndex, prev + 1))}
+            disabled={safeIndex >= maxIndex}
+            className="w-11 h-11 rounded-full border border-[#1C1C1C] bg-[#1C1C1C] hover:bg-[#D10101] hover:border-[#D10101] disabled:opacity-40 disabled:cursor-not-allowed text-white flex items-center justify-center transition-colors"
+            aria-label={lang === "ar" ? "العقار التالي" : "Next property"}
           >
-            <ArrowRight size={16} />
+            <ArrowRight size={16} className={isRtl ? "rotate-180" : ""} />
           </button>
         </div>
       </div>

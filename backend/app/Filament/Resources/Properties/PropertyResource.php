@@ -2,29 +2,36 @@
 
 namespace App\Filament\Resources\Properties;
 
+use App\Filament\Forms\Components\MediaPicker;
 use App\Filament\Resources\Properties\Pages\CreateProperty;
 use App\Filament\Resources\Properties\Pages\EditProperty;
 use App\Filament\Resources\Properties\Pages\ListProperties;
-use App\Filament\Resources\Properties\RelationManagers\ImagesRelationManager;
+use App\Models\MediaItem;
 use App\Models\Property;
 use BackedEnum;
+use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Actions\ForceDeleteBulkAction;
 use Filament\Actions\RestoreBulkAction;
+use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\Toggle;
+use Filament\Forms\Components\ViewField;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Components\Tabs\Tab;
+use Filament\Schemas\Components\Utilities\Get;
+use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\IconColumn;
+use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Filters\TrashedFilter;
@@ -154,13 +161,17 @@ class PropertyResource extends Resource
                                         TextInput::make('living_area')
                                             ->label('Living Area (m²)')
                                             ->numeric()
+                                            ->default(0)
+                                            ->dehydrateStateUsing(fn ($state) => filled($state) ? $state : 0)
                                             ->suffix('m²'),
                                         TextInput::make('plot_area')
                                             ->label('Plot Area (m²)')
                                             ->numeric()
                                             ->suffix('m²'),
                                         TextInput::make('rooms')
-                                            ->numeric(),
+                                            ->numeric()
+                                            ->default(0)
+                                            ->dehydrateStateUsing(fn ($state) => filled($state) ? $state : 0),
                                         TextInput::make('bedrooms')
                                             ->numeric(),
                                         TextInput::make('bathrooms')
@@ -186,6 +197,112 @@ class PropertyResource extends Resource
                                         Toggle::make('has_basement'),
                                     ]),
                             ]),
+
+                        Tab::make('Photos & Gallery')
+                            ->icon(Heroicon::OutlinedPhoto)
+                            ->badge(fn (?Property $record) => $record ? (string) $record->images()->count() : null)
+                            ->badgeColor('info')
+                            ->schema([
+                                Section::make('Featured Image (الصورة الرئيسية / الغلاف)')
+                                    ->description('Main cover photo displayed on the homepage, property cards, and top banner.')
+                                    ->schema([
+                                        MediaPicker::make('featured_image_url')
+                                            ->label('Featured / Cover Image (الصورة الرئيسية)')
+                                            ->imagesOnly()
+                                            ->defaultFolder('properties')
+                                            ->live()
+                                            ->columnSpanFull(),
+                                        ViewField::make('featured_image_preview')
+                                            ->hiddenLabel()
+                                            ->dehydrated(false)
+                                            ->view('filament.forms.components.featured-image-preview')
+                                            ->columnSpanFull(),
+                                    ])
+                                    ->columnSpanFull(),
+
+                                Section::make('Property Gallery (معرض الصور — اختيار متعدد)')
+                                    ->description('Pick multiple photos at once from the Media Library or upload multiple photos from your device.')
+                                    ->headerActions([
+                                        Action::make('pickGalleryImages')
+                                            ->label('Select / Upload Gallery Photos (Multi-Select)')
+                                            ->icon('heroicon-o-photo')
+                                            ->color('primary')
+                                            ->modalWidth('5xl')
+                                            ->modalHeading('Add Photos to Property Gallery (Multi-Select)')
+                                            ->modalDescription('Click as many photos as you want in the Media Library to select them all at once, or upload multiple images from your device.')
+                                            ->modalSubmitActionLabel('Add Selected Photos to Gallery')
+                                            ->form([
+                                                Tabs::make('gallery_picker_tabs')
+                                                    ->tabs([
+                                                        Tab::make('choose_multiple')
+                                                            ->label('Media Library (Multi-Select)')
+                                                            ->icon('heroicon-o-squares-2x2')
+                                                            ->schema([
+                                                                ViewField::make('selected_media_ids')
+                                                                    ->hiddenLabel()
+                                                                    ->view('filament.forms.components.media-library-grid')
+                                                                    ->viewData([
+                                                                        'allowDocuments' => false,
+                                                                        'multiple' => true,
+                                                                    ]),
+                                                            ]),
+                                                        Tab::make('upload_multiple')
+                                                            ->label('Upload Multiple from Device')
+                                                            ->icon('heroicon-o-arrow-up-tray')
+                                                            ->schema([
+                                                                FileUpload::make('new_uploads')
+                                                                    ->label('Upload Multiple Images')
+                                                                    ->multiple()
+                                                                    ->disk('public')
+                                                                    ->directory('media')
+                                                                    ->acceptedFileTypes(['image/*'])
+                                                                    ->helperText('All uploaded images are automatically saved in your Media Library and added to this property gallery.'),
+                                                                Select::make('new_folder')
+                                                                    ->label('Save to Folder')
+                                                                    ->options([
+                                                                        'properties' => 'Properties',
+                                                                        'general' => 'General',
+                                                                        'pages' => 'Pages',
+                                                                        'branding' => 'Branding',
+                                                                    ])
+                                                                    ->default('properties'),
+                                                            ]),
+                                                    ]),
+                                            ])
+                                            ->action(function (array $data, Get $get, Set $set): void {
+                                                $current = is_array($get('gallery_images')) ? $get('gallery_images') : [];
+
+                                                foreach ($data['new_uploads'] ?? [] as $path) {
+                                                    if (blank($path)) {
+                                                        continue;
+                                                    }
+                                                    $media = MediaItem::create([
+                                                        'path' => $path,
+                                                        'folder' => $data['new_folder'] ?? 'properties',
+                                                    ]);
+                                                    $current[] = $media->url;
+                                                }
+
+                                                foreach ($data['selected_media_ids'] ?? [] as $id) {
+                                                    $media = MediaItem::find($id);
+                                                    if ($media?->url) {
+                                                        $current[] = $media->url;
+                                                    }
+                                                }
+
+                                                $current = array_values(array_unique(array_filter($current)));
+                                                $set('gallery_images', $current);
+                                            }),
+                                    ])
+                                    ->schema([
+                                        ViewField::make('gallery_images')
+                                            ->hiddenLabel()
+                                            ->default([])
+                                            ->view('filament.forms.components.property-gallery-preview')
+                                            ->columnSpanFull(),
+                                    ])
+                                    ->columnSpanFull(),
+                            ]),
                     ]),
             ]);
     }
@@ -194,6 +311,12 @@ class PropertyResource extends Resource
     {
         return $table
             ->columns([
+                ImageColumn::make('cover_preview')
+                    ->label('Photo')
+                    ->getStateUsing(fn (Property $record): ?string => $record->images()->orderByDesc('is_primary')->orderBy('sort_order')->value('url'))
+                    ->width(64)
+                    ->height(48)
+                    ->extraImgAttributes(['class' => 'rounded-lg object-cover']),
                 TextColumn::make('title')
                     ->label('Property')
                     ->searchable()
@@ -340,11 +463,43 @@ class PropertyResource extends Resource
             ]);
     }
 
+    public static function syncPropertyImages(Property $property, ?string $featuredUrl, array $galleryUrls): void
+    {
+        $featuredUrl = filled($featuredUrl) ? trim($featuredUrl) : null;
+        $galleryUrls = array_values(array_unique(array_filter(array_map(
+            fn ($u) => is_string($u) ? trim($u) : null,
+            $galleryUrls
+        ))));
+
+        if ($featuredUrl) {
+            $galleryUrls = array_values(array_filter($galleryUrls, fn ($u) => $u !== $featuredUrl));
+        }
+
+        $property->images()->delete();
+
+        $order = 0;
+        if ($featuredUrl) {
+            $property->images()->create([
+                'url' => $featuredUrl,
+                'title' => $property->title,
+                'is_primary' => true,
+                'sort_order' => $order++,
+            ]);
+        }
+
+        foreach ($galleryUrls as $idx => $url) {
+            $property->images()->create([
+                'url' => $url,
+                'title' => $property->title . ' #' . ($idx + 1),
+                'is_primary' => (! $featuredUrl && $idx === 0),
+                'sort_order' => $order++,
+            ]);
+        }
+    }
+
     public static function getRelations(): array
     {
-        return [
-            ImagesRelationManager::class,
-        ];
+        return [];
     }
 
     public static function getPages(): array

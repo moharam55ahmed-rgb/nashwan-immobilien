@@ -5,6 +5,7 @@ import Link from "next/link";
 import { PortalLayout } from "@/components/portal/PortalLayout";
 import { authApi, portalApi } from "@/lib/api";
 import { useLanguage } from "@/context/LanguageContext";
+import { sanitizePhoneInput, isValidPhone, isValidEmail } from "@/lib/validation";
 import { CheckCircle2, User, Mail, Phone, Save, AlertCircle } from "lucide-react";
 
 export default function AccountSettingsPage() {
@@ -43,10 +44,26 @@ export default function AccountSettingsPage() {
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
-    setSaving(true);
     setError(null);
+    if (!isValidEmail(email)) {
+      setError(isAr ? "يرجى إدخال عنوان بريد إلكتروني صحيح." : "Please enter a valid email address.");
+      return;
+    }
+    if (phone.trim() && !isValidPhone(phone)) {
+      setError(
+        isAr
+          ? "يرجى إدخال رقم هاتف صحيح بالأرقام فقط (7 إلى 18 رقماً)."
+          : "Please enter a valid phone number (digits only, 7–18 digits)."
+      );
+      return;
+    }
+    setSaving(true);
     try {
-      const res: any = await portalApi.updateProfile({ name, email, phone });
+      const res: any = await portalApi.updateProfile({
+        name: name.trim(),
+        email: email.trim(),
+        phone: phone.trim(),
+      });
       if (typeof window !== "undefined") {
         const current = JSON.parse(localStorage.getItem("nashwan_user") || "{}");
         localStorage.setItem(
@@ -111,7 +128,7 @@ export default function AccountSettingsPage() {
         )}
 
         {/* Form Card */}
-        <form onSubmit={handleSave} className="p-6 sm:p-8 rounded-2xl bg-white border border-[#E5E3E0] space-y-6 shadow-sm">
+        <form onSubmit={handleSave} noValidate className="p-6 sm:p-8 rounded-2xl bg-white border border-[#E5E3E0] space-y-6 shadow-sm">
           <div className="space-y-4">
             <h3 className="text-sm font-bold text-[#1C1C1C]">
               {isAr ? "المعلومات الشخصية" : "Personal Information"}
@@ -159,8 +176,10 @@ export default function AccountSettingsPage() {
                 <Phone size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#8E8B85]" />
                 <input
                   type="tel"
+                  inputMode="tel"
+                  dir="ltr"
                   value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
+                  onChange={(e) => setPhone(sanitizePhoneInput(e.target.value))}
                   className="w-full pl-9 pr-4 py-2.5 bg-[#F8F7F5] border border-[#E5E3E0] rounded-xl text-xs text-[#1C1C1C] focus:outline-none focus:border-[#1C1C1C]"
                 />
               </div>
