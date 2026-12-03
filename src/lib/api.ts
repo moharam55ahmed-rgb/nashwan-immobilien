@@ -3,15 +3,30 @@
  * Connects Next.js Frontend to Laravel /api/v1 Endpoints
  */
 
-const BACKEND_ORIGIN = (
+const envOrigin = (
   process.env.BACKEND_URL ||
   process.env.NEXT_PUBLIC_BACKEND_URL ||
-  "http://127.0.0.1:8000"
-).replace(/\/+$/, "");
+  (process.env.NEXT_PUBLIC_API_URL
+    ? process.env.NEXT_PUBLIC_API_URL.replace(/\/api\/v1\/?$/, "")
+    : "")
+)
+  .replace(/\/api\/v1\/?$/, "")
+  .replace(/\/+$/, "");
 
-const SERVER_API_BASE_URL = (
-  process.env.NEXT_PUBLIC_API_URL || `${BACKEND_ORIGIN}/api/v1`
-).replace("://localhost:8000", "://127.0.0.1:8000");
+const isLocalhostOrigin = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(envOrigin);
+
+const BACKEND_ORIGIN =
+  process.env.VERCEL && (!envOrigin || isLocalhostOrigin)
+    ? "https://nashwan-api.qeemawebtest.site"
+    : envOrigin || "http://127.0.0.1:8000";
+
+const envApiUrl = (process.env.NEXT_PUBLIC_API_URL || "").replace(/\/+$/, "");
+const isLocalhostApi = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?(\/|$)/i.test(envApiUrl);
+
+const SERVER_API_BASE_URL =
+  process.env.VERCEL && (!envApiUrl || isLocalhostApi)
+    ? `${BACKEND_ORIGIN}/api/v1`
+    : (envApiUrl || `${BACKEND_ORIGIN}/api/v1`).replace("://localhost:8000", "://127.0.0.1:8000");
 
 function getApiBaseUrl(): string {
   // In the browser, use same-origin /api/v1 (proxied to Laravel by next.config.ts)
