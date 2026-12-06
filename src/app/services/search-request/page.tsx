@@ -30,15 +30,16 @@ import { formApi } from "@/lib/api";
 interface PropertyTypeItem {
   id: string;
   label: string;
+  labelDe: string;
   labelAr: string;
   icon: React.ReactNode;
 }
 
 const PROPERTY_TYPES: PropertyTypeItem[] = [
-  { id: "Apartments", label: "Apartments", labelAr: "شقق", icon: <Building2 size={20} /> },
-  { id: "Houses", label: "Houses", labelAr: "منازل", icon: <Home size={20} /> },
-  { id: "Land & Plots", label: "Land & Plots", labelAr: "أراضٍ وقطع أراضٍ", icon: <Trees size={20} /> },
-  { id: "Commercial", label: "Commercial", labelAr: "عقارات تجارية", icon: <Briefcase size={20} /> },
+  { id: "Apartments", label: "Apartments", labelDe: "Wohnungen", labelAr: "شقق", icon: <Building2 size={20} /> },
+  { id: "Houses", label: "Houses", labelDe: "Häuser", labelAr: "منازل", icon: <Home size={20} /> },
+  { id: "Land & Plots", label: "Land & Plots", labelDe: "Grundstücke", labelAr: "أراضٍ وقطع أراضٍ", icon: <Trees size={20} /> },
+  { id: "Commercial", label: "Commercial", labelDe: "Gewerbe", labelAr: "عقارات تجارية", icon: <Briefcase size={20} /> },
 ];
 
 interface UploadedFileItem {
@@ -48,8 +49,7 @@ interface UploadedFileItem {
 }
 
 export default function SearchRequestPage() {
-  const { lang } = useLanguage();
-  const isAr = lang === "ar";
+  const { isDe, isAr, tr } = useLanguage();
 
   /**
    * Exact 5-Step Sequence from Official Figma & Reference Screenshots:
@@ -109,37 +109,30 @@ export default function SearchRequestPage() {
   const fMaxBudget = serviceConfig.getField("max_budget", {
     label:
       requestType === "Rent"
-        ? isAr
-          ? "الحد الأقصى للإيجار الأساسي (max. Kaltmiete)"
-          : "Maximum base rent (max. Kaltmiete)"
-        : isAr
-        ? "الحد الأقصى لسعر الشراء (max. Kaufpreis)"
-        : "Maximum purchase price (max. Kaufpreis)",
+        ? tr("Maximale Kaltmiete", "Maximum base rent (max. Kaltmiete)", "الحد الأقصى للإيجار الأساسي (max. Kaltmiete)")
+        : tr("Maximaler Kaufpreis", "Maximum purchase price (max. Kaufpreis)", "الحد الأقصى لسعر الشراء (max. Kaufpreis)"),
     placeholder:
       requestType === "Rent"
-        ? isAr
-          ? "المبلغ باليورو شهرياً"
-          : "Amount in € per month"
-        : isAr
-        ? "المبلغ باليورو (€)"
-        : "Amount in €",
+        ? tr("Betrag in € pro Monat", "Amount in € per month", "المبلغ باليورو شهرياً")
+        : tr("Betrag in €", "Amount in €", "المبلغ باليورو (€)"),
     required: true,
   });
-  const fMinRooms = serviceConfig.getField("min_rooms", { label: isAr ? "عدد الغرف (Zimmer)" : "Number of rooms (Zimmer)", placeholder: isAr ? "مثال: 3" : "e.g. 3", required: true });
-  const fMinLivingArea = serviceConfig.getField("min_living_area", { label: isAr ? "المساحة السكنية (Wohnfläche)" : "Living area (Wohnfläche)", placeholder: isAr ? "المساحة بالمتر المربع" : "Area in m²", required: true });
-  const fAdults = serviceConfig.getField("adults_count", { label: isAr ? "عدد البالغين (Erwachsene)" : "Number of adults (Erwachsene)", placeholder: isAr ? "مثال: 2" : "e.g. 2", required: true });
-  const fChildren = serviceConfig.getField("children_count", { label: isAr ? "عدد الأطفال (Kinder)" : "Number of children (Kinder)", placeholder: isAr ? "مثال: 0" : "e.g. 0", required: false });
-  const fMoveIn = serviceConfig.getField("desired_move_in_date", { label: isAr ? "تاريخ الانتقال المطلوب (Einzugsdatum)" : "Desired move-in date (Einzugsdatum)", placeholder: "DD.MM.YYYY", required: true });
-  const fNetIncome = serviceConfig.getField("net_income", { label: isAr ? "صافي دخل الأسرة (Haushaltsnettoeinkommen)" : "Household net income (Haushaltsnettoeinkommen)", placeholder: isAr ? "المبلغ باليورو شهرياً" : "Amount in € per month", required: true });
+  const fMinRooms = serviceConfig.getField("min_rooms", { label: tr("Anzahl Zimmer", "Number of rooms (Zimmer)", "عدد الغرف (Zimmer)"), placeholder: tr("z. B. 3", "e.g. 3", "مثال: 3"), required: true });
+  const fMinLivingArea = serviceConfig.getField("min_living_area", { label: tr("Wohnfläche", "Living area (Wohnfläche)", "المساحة السكنية (Wohnfläche)"), placeholder: tr("Fläche in m²", "Area in m²", "المساحة بالمتر المربع"), required: true });
+  const fAdults = serviceConfig.getField("adults_count", { label: tr("Anzahl Erwachsene", "Number of adults (Erwachsene)", "عدد البالغين (Erwachsene)"), placeholder: tr("z. B. 2", "e.g. 2", "مثال: 2"), required: true });
+  const fChildren = serviceConfig.getField("children_count", { label: tr("Anzahl Kinder", "Number of children (Kinder)", "عدد الأطفال (Kinder)"), placeholder: tr("z. B. 0", "e.g. 0", "مثال: 0"), required: false });
+  const fMoveIn = serviceConfig.getField("desired_move_in_date", { label: tr("Gewünschtes Einzugsdatum", "Desired move-in date (Einzugsdatum)", "تاريخ الانتقال المطلوب (Einzugsdatum)"), placeholder: tr("TT.MM.JJJJ", "DD.MM.YYYY", "DD.MM.YYYY"), required: true });
+  const fNetIncome = serviceConfig.getField("net_income", { label: tr("Haushaltsnettoeinkommen", "Household net income (Haushaltsnettoeinkommen)", "صافي دخل الأسرة (Haushaltsnettoeinkommen)"), placeholder: tr("Betrag in € pro Monat", "Amount in € per month", "المبلغ باليورو شهرياً"), required: true });
 
   // Display helpers (preserve English state & API payload values)
   const displayRequestType = (val: "Rent" | "Buy") =>
-    isAr ? (val === "Rent" ? "إيجار" : "شراء") : val;
+    val === "Rent" ? tr("Mieten", "Rent", "إيجار") : tr("Kaufen", "Buy", "شراء");
   const displayPropertyType = (val: string) => {
     const found = PROPERTY_TYPES.find((p) => p.id === val);
-    return found ? (isAr ? found.labelAr : found.label) : val;
+    return found ? (isAr ? found.labelAr : isDe ? found.labelDe : found.label) : val;
   };
-  const displayYesNo = (val: "Yes" | "No") => (isAr ? (val === "Yes" ? "نعم" : "لا") : val);
+  const displayYesNo = (val: "Yes" | "No") =>
+    val === "Yes" ? tr("Ja", "Yes", "نعم") : tr("Nein", "No", "لا");
 
   // File input refs
   const schufaInputRef = useRef<HTMLInputElement>(null);
@@ -194,9 +187,9 @@ export default function SearchRequestPage() {
     const errs: { [key: string]: string } = {
       ...serviceConfig.validateCustomStep(2, customAnswers),
     };
-    if (fMaxBudget.visible && fMaxBudget.required && !maxBudget.trim()) errs.maxBudget = isAr ? "الميزانية مطلوبة" : "Budget is required";
-    if (fMinRooms.visible && fMinRooms.required && !rooms.trim()) errs.rooms = isAr ? "عدد الغرف مطلوب" : "Rooms count is required";
-    if (fMinLivingArea.visible && fMinLivingArea.required && !livingArea.trim()) errs.livingArea = isAr ? "المساحة السكنية مطلوبة" : "Living area is required";
+    if (fMaxBudget.visible && fMaxBudget.required && !maxBudget.trim()) errs.maxBudget = tr("Budget ist erforderlich", "Budget is required", "الميزانية مطلوبة");
+    if (fMinRooms.visible && fMinRooms.required && !rooms.trim()) errs.rooms = tr("Anzahl der Zimmer ist erforderlich", "Rooms count is required", "عدد الغرف مطلوب");
+    if (fMinLivingArea.visible && fMinLivingArea.required && !livingArea.trim()) errs.livingArea = tr("Wohnfläche ist erforderlich", "Living area is required", "المساحة السكنية مطلوبة");
     setErrors(errs);
     return Object.keys(errs).length === 0;
   };
@@ -205,8 +198,8 @@ export default function SearchRequestPage() {
     const errs: { [key: string]: string } = {
       ...serviceConfig.validateCustomStep(3, customAnswers),
     };
-    if (fAdults.visible && fAdults.required && !adults.trim()) errs.adults = isAr ? "عدد البالغين مطلوب" : "Number of adults is required";
-    if (fMoveIn.visible && fMoveIn.required && !moveInDate.trim()) errs.moveInDate = isAr ? "تاريخ الانتقال المطلوب مطلوب" : "Desired move-in date is required";
+    if (fAdults.visible && fAdults.required && !adults.trim()) errs.adults = tr("Anzahl der Erwachsenen ist erforderlich", "Number of adults is required", "عدد البالغين مطلوب");
+    if (fMoveIn.visible && fMoveIn.required && !moveInDate.trim()) errs.moveInDate = tr("Gewünschtes Einzugsdatum ist erforderlich", "Desired move-in date is required", "تاريخ الانتقال المطلوب مطلوب");
     setErrors(errs);
     return Object.keys(errs).length === 0;
   };
@@ -215,7 +208,7 @@ export default function SearchRequestPage() {
     const errs: { [key: string]: string } = {
       ...serviceConfig.validateCustomStep(4, customAnswers),
     };
-    if (fNetIncome.visible && fNetIncome.required && !netIncome.trim()) errs.netIncome = isAr ? "صافي دخل الأسرة مطلوب" : "Household net income is required";
+    if (fNetIncome.visible && fNetIncome.required && !netIncome.trim()) errs.netIncome = tr("Haushaltsnettoeinkommen ist erforderlich", "Household net income is required", "صافي دخل الأسرة مطلوب");
     setErrors(errs);
     return Object.keys(errs).length === 0;
   };
@@ -272,9 +265,11 @@ export default function SearchRequestPage() {
         .catch((err: any) => {
           setSubmitError(
             err?.message ||
-              (isAr
-                ? "تعذر إرسال طلب البحث الخاص بك. يرجى المحاولة مرة أخرى."
-                : "Could not submit your search request. Please try again.")
+              tr(
+                "Ihr Suchauftrag konnte nicht gesendet werden. Bitte versuchen Sie es erneut.",
+                "Could not submit your search request. Please try again.",
+                "تعذر إرسال طلب البحث الخاص بك. يرجى المحاولة مرة أخرى."
+              )
           );
         })
         .finally(() => {
@@ -298,39 +293,44 @@ export default function SearchRequestPage() {
   // Header Context
   const getHeaderContext = () => {
     const reqTypeLabel = displayRequestType(requestType);
+    const reqTypeDePhrase = requestType === "Rent" ? "Mietanfrage" : "Kaufanfrage";
     switch (step) {
       case 1:
         return {
-          title: isAr ? "أخبرنا عمّا تبحث عنه." : "Tell Us What You Are Looking For.",
-          subtitle: isAr
-            ? "قدّم متطلباتك التفصيلية للعقار الذي ترغب في استئجاره أو شرائه. ابدأ باختيار نوع الطلب."
-            : "Submit your detailed requirements for a property you would like to rent or buy. Start by choosing the type of request.",
+          title: tr("Sagen Sie uns, wonach Sie suchen.", "Tell Us What You Are Looking For.", "أخبرنا عمّا تبحث عنه."),
+          subtitle: tr(
+            "Übermitteln Sie uns Ihre detaillierten Anforderungen für Ihre gewünschte Miet- oder Kaufimmobilie. Beginnen Sie mit der Wahl der Anfrageart.",
+            "Submit your detailed requirements for a property you would like to rent or buy. Start by choosing the type of request.",
+            "قدّم متطلباتك التفصيلية للعقار الذي ترغب في استئجاره أو شرائه. ابدأ باختيار نوع الطلب."
+          ),
         };
       case 2:
         return {
-          title: isAr ? "تفضيلات العقار" : "Property Preferences",
-          subtitle: isAr ? `الخطوة 2 من 5 · طلب ${reqTypeLabel}` : `Step 2 of 5 · ${requestType} request`,
+          title: tr("Immobilienpräferenzen", "Property Preferences", "تفضيلات العقار"),
+          subtitle: tr(`Schritt 2 von 5 · ${reqTypeDePhrase}`, `Step 2 of 5 · ${requestType} request`, `الخطوة 2 من 5 · طلب ${reqTypeLabel}`),
         };
       case 3:
         return {
-          title: isAr ? "الأسرة والمتطلبات" : "Household & Requirements",
-          subtitle: isAr ? `الخطوة 3 من 5 · طلب ${reqTypeLabel}` : `Step 3 of 5 · ${requestType} request`,
+          title: tr("Haushalt & Anforderungen", "Household & Requirements", "الأسرة والمتطلبات"),
+          subtitle: tr(`Schritt 3 von 5 · ${reqTypeDePhrase}`, `Step 3 of 5 · ${requestType} request`, `الخطوة 3 من 5 · طلب ${reqTypeLabel}`),
         };
       case 4:
         return {
-          title: isAr ? "التفاصيل المالية والمستندات" : "Financial Details & Documents",
-          subtitle: isAr ? `الخطوة 4 من 5 · طلب ${reqTypeLabel}` : `Step 4 of 5 · ${requestType} request`,
+          title: tr("Finanzielle Angaben & Unterlagen", "Financial Details & Documents", "التفاصيل المالية والمستندات"),
+          subtitle: tr(`Schritt 4 von 5 · ${reqTypeDePhrase}`, `Step 4 of 5 · ${requestType} request`, `الخطوة 4 من 5 · طلب ${reqTypeLabel}`),
         };
       case 5:
         return {
-          title: isAr ? "المراجعة والإرسال" : "Review & Submit",
-          subtitle: isAr
-            ? `الخطوة 5 من 5 · طلب ${reqTypeLabel} — راجع جميع المعلومات قبل الإرسال.`
-            : `Step 5 of 5 · ${requestType} request — check all information before submitting.`,
+          title: tr("Prüfen & absenden", "Review & Submit", "المراجعة والإرسال"),
+          subtitle: tr(
+            `Schritt 5 von 5 · ${reqTypeDePhrase} — prüfen Sie alle Angaben vor dem Absenden.`,
+            `Step 5 of 5 · ${requestType} request — check all information before submitting.`,
+            `الخطوة 5 من 5 · طلب ${reqTypeLabel} — راجع جميع المعلومات قبل الإرسال.`
+          ),
         };
       default:
         return {
-          title: isAr ? "أخبرنا عمّا تبحث عنه." : "Tell Us What You Are Looking For.",
+          title: tr("Sagen Sie uns, wonach Sie suchen.", "Tell Us What You Are Looking For.", "أخبرنا عمّا تبحث عنه."),
           subtitle: "",
         };
     }
@@ -346,13 +346,13 @@ export default function SearchRequestPage() {
         {/* Breadcrumb */}
         <div className="flex items-center gap-2 text-sm text-[#8E8B85] mb-6">
           <Link href="/" className="hover:text-[#1C1C1C] transition-colors">
-            {isAr ? "الرئيسية" : "Home"}
+            {tr("Startseite", "Home", "الرئيسية")}
           </Link>
           <span>/</span>
-          <span className="text-[#8E8B85]">{isAr ? "الخدمات" : "Services"}</span>
+          <span className="text-[#8E8B85]">{tr("Leistungen", "Services", "الخدمات")}</span>
           <span>/</span>
           <span className="text-[#1C1C1C] font-medium">
-            {isAr ? "طلب البحث عن عقار" : "Property Search Request"}
+            {tr("Suchauftrag", "Property Search Request", "طلب البحث عن عقار")}
           </span>
         </div>
 
@@ -366,45 +366,47 @@ export default function SearchRequestPage() {
                   <Check size={20} strokeWidth={2.5} />
                 </div>
                 <div className="px-3.5 py-1 rounded-full border border-[#16A34A] text-[#16A34A] text-xs font-semibold bg-[#DCFCE7]/20">
-                  {isAr ? "تم الإرسال" : "Submitted"}
+                  {tr("Eingereicht", "Submitted", "تم الإرسال")}
                 </div>
               </div>
 
               {/* Heading Group */}
               <div className="space-y-3">
                 <span className="text-xs font-bold uppercase tracking-wider text-[#D10101] block">
-                  {isAr ? "طلب البحث عن عقار" : "PROPERTY SEARCH REQUEST"}
+                  {tr("SUCHAUFTRAG", "PROPERTY SEARCH REQUEST", "طلب البحث عن عقار")}
                 </span>
                 <h1
                   className="text-3xl sm:text-4xl md:text-[38px] font-bold text-[#1C1C1C] tracking-tight leading-[1.2]"
                   style={{ fontFamily: "var(--font-manrope)" }}
                 >
-                  {isAr ? "تم إرسال طلب البحث الخاص بك" : "Your Search Request Has Been Submitted"}
+                  {tr("Ihr Suchauftrag wurde übermittelt", "Your Search Request Has Been Submitted", "تم إرسال طلب البحث الخاص بك")}
                 </h1>
                 <p className="text-base text-[#6E6B68] leading-relaxed max-w-2xl">
-                  {isAr
-                    ? "تم استلام طلبك بنجاح. يمكنك متابعة حالته في حسابك."
-                    : "Your request has been received. You can track its progress in your account."}
+                  {tr(
+                    "Ihre Anfrage ist bei uns eingegangen. Sie können den Fortschritt jederzeit in Ihrem Konto verfolgen.",
+                    "Your request has been received. You can track its progress in your account.",
+                    "تم استلام طلبك بنجاح. يمكنك متابعة حالته في حسابك."
+                  )}
                 </p>
               </div>
 
               {/* Summary Table */}
               <div className="border-t border-b border-[#E5E3E0] divide-y divide-[#E5E3E0] py-1 text-sm">
                 <div className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-1">
-                  <span className="text-[#8E8B85]">{isAr ? "نوع الطلب" : "Request type"}</span>
+                  <span className="text-[#8E8B85]">{tr("Anfrageart", "Request type", "نوع الطلب")}</span>
                   <span className="font-semibold text-[#1C1C1C]">{displayRequestType(requestType)}</span>
                 </div>
                 <div className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-1">
-                  <span className="text-[#8E8B85]">{isAr ? "تاريخ الإرسال" : "Submitted on"}</span>
+                  <span className="text-[#8E8B85]">{tr("Eingereicht am", "Submitted on", "تاريخ الإرسال")}</span>
                   <span className="font-semibold text-[#1C1C1C]">{new Date().toLocaleDateString("de-DE")}</span>
                 </div>
                 <div className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-1">
-                  <span className="text-[#8E8B85]">{isAr ? "الرقم المرجعي" : "Reference"}</span>
+                  <span className="text-[#8E8B85]">{tr("Referenznummer", "Reference", "الرقم المرجعي")}</span>
                   <span className="font-semibold text-[#1C1C1C]">{submissionReference}</span>
                 </div>
                 <div className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-1">
-                  <span className="text-[#8E8B85]">{isAr ? "التكلفة" : "Cost"}</span>
-                  <span className="font-semibold text-[#1C1C1C]">{isAr ? "مجاني بالكامل" : "Free of charge"}</span>
+                  <span className="text-[#8E8B85]">{tr("Kosten", "Cost", "التكلفة")}</span>
+                  <span className="font-semibold text-[#1C1C1C]">{tr("Kostenlos", "Free of charge", "مجاني بالكامل")}</span>
                 </div>
               </div>
 
@@ -412,9 +414,11 @@ export default function SearchRequestPage() {
               <div className="p-4 rounded-xl border border-[#E5E3E0] bg-[#F8F7F5] flex items-start gap-3 text-xs text-[#6E6B68] leading-relaxed">
                 <Info size={16} className="text-[#3B82F6] shrink-0 mt-0.5" />
                 <span>
-                  {isAr
-                    ? "يمكنك عرض طلبك ضمن «طلباتي». لا يمكن تعديل الطلبات المرسلة أو إلغاؤها."
-                    : "You can view your request under My Requests. Submitted requests cannot be edited or cancelled."}
+                  {tr(
+                    "Sie können Ihre Anfrage unter «Meine Anfragen» einsehen. Eingereichte Anfragen können nicht bearbeitet oder storniert werden.",
+                    "You can view your request under My Requests. Submitted requests cannot be edited or cancelled.",
+                    "يمكنك عرض طلبك ضمن «طلباتي». لا يمكن تعديل الطلبات المرسلة أو إلغاؤها."
+                  )}
                 </span>
               </div>
 
@@ -424,14 +428,14 @@ export default function SearchRequestPage() {
                   href="/account/search-requests"
                   className="w-full sm:w-auto h-[52px] px-8 rounded-full bg-[#D10101] hover:bg-[#B50000] text-white text-sm font-bold flex items-center justify-center gap-2.5 shadow-sm transition-all cursor-pointer"
                 >
-                  <span>{isAr ? "عرض طلبي" : "View My Request"}</span>
+                  <span>{tr("Meine Anfrage ansehen", "View My Request", "عرض طلبي")}</span>
                   <ArrowRight size={16} className={isAr ? "rotate-180" : ""} />
                 </Link>
                 <Link
                   href="/"
                   className="w-full sm:w-auto h-[52px] px-8 rounded-full bg-white hover:bg-[#F8F7F5] border border-[#1C1C1C] text-[#1C1C1C] text-sm font-semibold flex items-center justify-center transition-colors cursor-pointer"
                 >
-                  {isAr ? "العودة إلى الرئيسية" : "Back to Homepage"}
+                  {tr("Zurück zur Startseite", "Back to Homepage", "العودة إلى الرئيسية")}
                 </Link>
               </div>
             </div>
@@ -442,7 +446,7 @@ export default function SearchRequestPage() {
             {/* Step Header */}
             <div className="pb-8 border-b border-[#E5E3E0] mb-10">
               <span className="text-xs font-bold uppercase tracking-wider text-[#D10101] block mb-2">
-                {isAr ? "طلب البحث عن عقار" : "PROPERTY SEARCH REQUEST"}
+                {tr("SUCHAUFTRAG", "PROPERTY SEARCH REQUEST", "طلب البحث عن عقار")}
               </span>
               <h1
                 className="text-3xl sm:text-5xl font-bold tracking-tight text-[#1C1C1C]"
@@ -467,10 +471,10 @@ export default function SearchRequestPage() {
                           className="text-2xl font-semibold text-[#1C1C1C] tracking-tight"
                           style={{ fontFamily: "var(--font-manrope)" }}
                         >
-                          {isAr ? "نوع الطلب" : "Request type"}
+                          {tr("Anfrageart", "Request type", "نوع الطلب")}
                         </h3>
                         <label className="text-sm font-medium text-[#6E6B68] block">
-                          {isAr ? "هل ترغب في الاستئجار أم الشراء؟ *" : "Would you like to rent or buy? *"}
+                          {tr("Möchten Sie mieten oder kaufen? *", "Would you like to rent or buy? *", "هل ترغب في الاستئجار أم الشراء؟ *")}
                         </label>
                       </div>
 
@@ -504,10 +508,10 @@ export default function SearchRequestPage() {
                           </div>
                           <div className="space-y-1">
                             <span className="font-semibold text-base text-[#1C1C1C] block">
-                              {isAr ? "إيجار" : "Rent"}
+                              {tr("Mieten", "Rent", "إيجار")}
                             </span>
                             <p className="text-xs text-[#6E6B68]">
-                              {isAr ? "أبحث عن عقار للإيجار." : "Looking for a rental property."}
+                              {tr("Ich suche eine Mietimmobilie.", "Looking for a rental property.", "أبحث عن عقار للإيجار.")}
                             </p>
                           </div>
                         </button>
@@ -540,31 +544,31 @@ export default function SearchRequestPage() {
                           </div>
                           <div className="space-y-1">
                             <span className="font-semibold text-base text-[#1C1C1C] block">
-                              {isAr ? "شراء" : "Buy"}
+                              {tr("Kaufen", "Buy", "شراء")}
                             </span>
                             <p className="text-xs text-[#6E6B68]">
-                              {isAr ? "أبحث عن عقار للشراء." : "Looking for a property to purchase."}
+                              {tr("Ich suche eine Immobilie zum Kauf.", "Looking for a property to purchase.", "أبحث عن عقار للشراء.")}
                             </p>
                           </div>
                         </button>
                       </div>
 
                       <p className="text-xs text-[#8E8B85]">
-                        {isAr ? "تعتمد الأسئلة التالية على اختيارك." : "The following questions depend on your choice."}
+                        {tr("Die folgenden Fragen richten sich nach Ihrer Auswahl.", "The following questions depend on your choice.", "تعتمد الأسئلة التالية على اختيارك.")}
                       </p>
                     </div>
 
                     {/* Navigation: Image 4 */}
                     <div className="flex items-center justify-between pt-2">
                       <p className="text-xs text-[#8E8B85]">
-                        {isAr ? "جميع الحقول المميزة بـ * مطلوبة." : "All fields marked * are required."}
+                        {tr("Alle mit * markierten Felder sind Pflichtfelder.", "All fields marked * are required.", "جميع الحقول المميزة بـ * مطلوبة.")}
                       </p>
                       <button
                         type="button"
                         onClick={handleContinue}
                         className="h-12 px-8 rounded-full bg-[#D10101] hover:bg-[#B50000] text-white text-sm font-semibold flex items-center gap-2 shadow-sm transition-all cursor-pointer"
                       >
-                        <span>{isAr ? "متابعة" : "Continue"}</span>
+                        <span>{tr("Weiter", "Continue", "متابعة")}</span>
                         <ArrowRight size={16} className={isAr ? "rotate-180" : ""} />
                       </button>
                     </div>
@@ -581,10 +585,10 @@ export default function SearchRequestPage() {
                           className="text-2xl font-semibold text-[#1C1C1C] tracking-tight"
                           style={{ fontFamily: "var(--font-manrope)" }}
                         >
-                          {isAr ? "ما نوع العقار؟" : "What kind of property?"}
+                          {tr("Welche Art von Immobilie?", "What kind of property?", "ما نوع العقار؟")}
                         </h3>
                         <label className="text-sm font-medium text-[#6E6B68] block">
-                          {isAr ? "نوع العقار (Objektart) *" : "Property type (Objektart) *"}
+                          {tr("Objektart *", "Property type (Objektart) *", "نوع العقار (Objektart) *")}
                         </label>
                       </div>
 
@@ -617,7 +621,7 @@ export default function SearchRequestPage() {
                                 </div>
                               </div>
                               <span className="font-semibold text-sm text-[#1C1C1C] block">
-                                {isAr ? pt.labelAr : pt.label}
+                                {isAr ? pt.labelAr : isDe ? pt.labelDe : pt.label}
                               </span>
                             </button>
                           );
@@ -631,7 +635,7 @@ export default function SearchRequestPage() {
                         className="text-2xl font-semibold text-[#1C1C1C] tracking-tight"
                         style={{ fontFamily: "var(--font-manrope)" }}
                       >
-                        {isAr ? "الموقع / المواقع المفضلة" : "Preferred location(s)"}
+                        {tr("Bevorzugte Lage(n)", "Preferred location(s)", "الموقع / المواقع المفضلة")}
                       </h3>
 
                       <div className="space-y-2">
@@ -645,12 +649,12 @@ export default function SearchRequestPage() {
                             value={cityInput}
                             onChange={(e) => setCityInput(e.target.value)}
                             onKeyDown={handleAddCity}
-                            placeholder={isAr ? "ابحث وأضف مدينة" : "Search and add a city"}
+                            placeholder={tr("Ort suchen und hinzufügen", "Search and add a city", "ابحث وأضف مدينة")}
                             className="w-full h-12 ps-11 pe-4 rounded-xl border border-[#E5E3E0] bg-white text-sm text-[#1C1C1C] placeholder:text-[#8E8B85] focus:outline-none focus:border-[#D10101]"
                           />
                         </div>
                         <p className="text-xs text-[#8E8B85]">
-                          {isAr ? "يمكنك إضافة أكثر من مدينة." : "You can add more than one city."}
+                          {tr("Sie können mehrere Orte hinzufügen.", "You can add more than one city.", "يمكنك إضافة أكثر من مدينة.")}
                         </p>
 
                         {/* City Pills */}
@@ -679,7 +683,7 @@ export default function SearchRequestPage() {
                       <div className="space-y-3 pt-2">
                         <div className="flex items-center justify-between">
                           <label className="text-sm font-medium text-[#1C1C1C]">
-                            {isAr ? "نطاق البحث *" : "Search radius *"}
+                            {tr("Suchradius *", "Search radius *", "نطاق البحث *")}
                           </label>
                           <span className="text-sm font-semibold text-[#1C1C1C] px-3 py-1 rounded-lg bg-[#F8F7F5] border border-[#E5E3E0]">
                             {searchRadius} {isAr ? "كم" : "km"}
@@ -699,9 +703,11 @@ export default function SearchRequestPage() {
                           <span>100 {isAr ? "كم" : "km"}</span>
                         </div>
                         <p className="text-xs text-[#8E8B85]">
-                          {isAr
-                            ? "اختر نطاقاً يتراوح بين 10 و100 كم حول مدنك المفضلة."
-                            : "Choose a radius between 10 and 100 km around your preferred cities."}
+                          {tr(
+                            "Wählen Sie einen Umkreis zwischen 10 und 100 km um Ihre bevorzugten Orte.",
+                            "Choose a radius between 10 and 100 km around your preferred cities.",
+                            "اختر نطاقاً يتراوح بين 10 و100 كم حول مدنك المفضلة."
+                          )}
                         </p>
                       </div>
                     </div>
@@ -712,7 +718,7 @@ export default function SearchRequestPage() {
                         className="text-2xl font-semibold text-[#1C1C1C] tracking-tight"
                         style={{ fontFamily: "var(--font-manrope)" }}
                       >
-                        {isAr ? "الميزانية والمساحة" : "Budget & size"}
+                        {tr("Budget & Größe", "Budget & size", "الميزانية والمساحة")}
                       </h3>
 
                       {/* Maximum base rent or purchase price */}
@@ -741,12 +747,16 @@ export default function SearchRequestPage() {
                           <p className="text-xs text-[#8E8B85]">
                             {fMaxBudget.helperText ||
                               (requestType === "Rent"
-                                ? isAr
-                                  ? "الإيجار الأساسي فقط (Kaltmiete)، باستثناء المصاريف الإضافية والتدفئة."
-                                  : "Base rent only (Kaltmiete), excluding utilities and heating."
-                                : isAr
-                                ? "سعر الشراء باستثناء رسوم كاتب العدل والسجل العقاري وضريبة نقل الملكية."
-                                : "Purchase price excluding notary, land registry and property transfer tax.")}
+                                ? tr(
+                                    "Nur Kaltmiete, ohne Nebenkosten und Heizkosten.",
+                                    "Base rent only (Kaltmiete), excluding utilities and heating.",
+                                    "الإيجار الأساسي فقط (Kaltmiete)، باستثناء المصاريف الإضافية والتدفئة."
+                                  )
+                                : tr(
+                                    "Kaufpreis ohne Notar-, Grundbuchkosten und Grunderwerbsteuer.",
+                                    "Purchase price excluding notary, land registry and property transfer tax.",
+                                    "سعر الشراء باستثناء رسوم كاتب العدل والسجل العقاري وضريبة نقل الملكية."
+                                  ))}
                           </p>
                         </div>
                       )}
@@ -822,19 +832,19 @@ export default function SearchRequestPage() {
                           className="h-12 px-8 rounded-full border border-[#1C1C1C] bg-white hover:bg-[#F8F7F5] text-[#1C1C1C] text-sm font-semibold flex items-center gap-2 transition-colors cursor-pointer"
                         >
                           <ArrowLeft size={16} className={isAr ? "rotate-180" : ""} />
-                          <span>{isAr ? "الخطوة السابقة" : "Previous Step"}</span>
+                          <span>{tr("Vorheriger Schritt", "Previous Step", "الخطوة السابقة")}</span>
                         </button>
                         <button
                           type="button"
                           onClick={handleContinue}
                           className="h-12 px-8 rounded-full bg-[#D10101] hover:bg-[#B50000] text-white text-sm font-semibold flex items-center gap-2 shadow-sm transition-all cursor-pointer"
                         >
-                          <span>{isAr ? "متابعة" : "Continue"}</span>
+                          <span>{tr("Weiter", "Continue", "متابعة")}</span>
                           <ArrowRight size={16} className={isAr ? "rotate-180" : ""} />
                         </button>
                       </div>
                       <p className="text-xs text-[#8E8B85]">
-                        {isAr ? "جميع الحقول المميزة بـ * مطلوبة." : "All fields marked * are required."}
+                        {tr("Alle mit * markierten Felder sind Pflichtfelder.", "All fields marked * are required.", "جميع الحقول المميزة بـ * مطلوبة.")}
                       </p>
                     </div>
                   </div>
@@ -849,7 +859,7 @@ export default function SearchRequestPage() {
                         className="text-2xl font-semibold text-[#1C1C1C] tracking-tight"
                         style={{ fontFamily: "var(--font-manrope)" }}
                       >
-                        {isAr ? "بيانات الأسرة" : "Household"}
+                        {tr("Haushalt", "Household", "بيانات الأسرة")}
                       </h3>
 
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
@@ -933,14 +943,14 @@ export default function SearchRequestPage() {
                         className="text-2xl font-semibold text-[#1C1C1C] tracking-tight"
                         style={{ fontFamily: "var(--font-manrope)" }}
                       >
-                        {isAr ? "المتطلبات" : "Requirements"}
+                        {tr("Anforderungen", "Requirements", "المتطلبات")}
                       </h3>
 
                       <div className="space-y-0">
                         {/* Pets */}
                         <div className="flex items-center justify-between py-5 border-b border-[#F0EEEB]">
                           <span className="text-sm font-medium text-[#1C1C1C]">
-                            {isAr ? "حيوانات أليفة (Haustiere) *" : "Pets (Haustiere) *"}
+                            {tr("Haustiere *", "Pets (Haustiere) *", "حيوانات أليفة (Haustiere) *")}
                           </span>
                           <div className="inline-flex rounded-full p-1 bg-[#EDEDEB] w-48 sm:w-52 h-11">
                             <button
@@ -952,7 +962,7 @@ export default function SearchRequestPage() {
                                   : "text-[#5A5855] hover:text-[#1C1C1C]"
                               }`}
                             >
-                              {isAr ? "نعم" : "Yes"}
+                              {tr("Ja", "Yes", "نعم")}
                             </button>
                             <button
                               type="button"
@@ -963,7 +973,7 @@ export default function SearchRequestPage() {
                                   : "text-[#5A5855] hover:text-[#1C1C1C]"
                               }`}
                             >
-                              {isAr ? "لا" : "No"}
+                              {tr("Nein", "No", "لا")}
                             </button>
                           </div>
                         </div>
@@ -971,7 +981,7 @@ export default function SearchRequestPage() {
                         {/* Parking space or garage */}
                         <div className="flex items-center justify-between py-5 border-b border-[#F0EEEB]">
                           <span className="text-sm font-medium text-[#1C1C1C]">
-                            {isAr ? "موقف سيارة أو كراج (Stellplatz/Garage) *" : "Parking space or garage (Stellplatz/Garage) *"}
+                            {tr("Stellplatz oder Garage *", "Parking space or garage (Stellplatz/Garage) *", "موقف سيارة أو كراج (Stellplatz/Garage) *")}
                           </span>
                           <div className="inline-flex rounded-full p-1 bg-[#EDEDEB] w-48 sm:w-52 h-11">
                             <button
@@ -983,7 +993,7 @@ export default function SearchRequestPage() {
                                   : "text-[#5A5855] hover:text-[#1C1C1C]"
                               }`}
                             >
-                              {isAr ? "نعم" : "Yes"}
+                              {tr("Ja", "Yes", "نعم")}
                             </button>
                             <button
                               type="button"
@@ -994,7 +1004,7 @@ export default function SearchRequestPage() {
                                   : "text-[#5A5855] hover:text-[#1C1C1C]"
                               }`}
                             >
-                              {isAr ? "لا" : "No"}
+                              {tr("Nein", "No", "لا")}
                             </button>
                           </div>
                         </div>
@@ -1002,7 +1012,7 @@ export default function SearchRequestPage() {
                         {/* Balcony */}
                         <div className="flex items-center justify-between py-5 border-b border-[#F0EEEB]">
                           <span className="text-sm font-medium text-[#1C1C1C]">
-                            {isAr ? "شرفة (Balkon) *" : "Balcony (Balkon) *"}
+                            {tr("Balkon *", "Balcony (Balkon) *", "شرفة (Balkon) *")}
                           </span>
                           <div className="inline-flex rounded-full p-1 bg-[#EDEDEB] w-48 sm:w-52 h-11">
                             <button
@@ -1014,7 +1024,7 @@ export default function SearchRequestPage() {
                                   : "text-[#5A5855] hover:text-[#1C1C1C]"
                               }`}
                             >
-                              {isAr ? "نعم" : "Yes"}
+                              {tr("Ja", "Yes", "نعم")}
                             </button>
                             <button
                               type="button"
@@ -1025,7 +1035,7 @@ export default function SearchRequestPage() {
                                   : "text-[#5A5855] hover:text-[#1C1C1C]"
                               }`}
                             >
-                              {isAr ? "لا" : "No"}
+                              {tr("Nein", "No", "لا")}
                             </button>
                           </div>
                         </div>
@@ -1033,7 +1043,7 @@ export default function SearchRequestPage() {
                         {/* Terrace */}
                         <div className="flex items-center justify-between py-5 border-b border-[#F0EEEB]">
                           <span className="text-sm font-medium text-[#1C1C1C]">
-                            {isAr ? "تراس (Terrasse) *" : "Terrace (Terrasse) *"}
+                            {tr("Terrasse *", "Terrace (Terrasse) *", "تراس (Terrasse) *")}
                           </span>
                           <div className="inline-flex rounded-full p-1 bg-[#EDEDEB] w-48 sm:w-52 h-11">
                             <button
@@ -1045,7 +1055,7 @@ export default function SearchRequestPage() {
                                   : "text-[#5A5855] hover:text-[#1C1C1C]"
                               }`}
                             >
-                              {isAr ? "نعم" : "Yes"}
+                              {tr("Ja", "Yes", "نعم")}
                             </button>
                             <button
                               type="button"
@@ -1056,7 +1066,7 @@ export default function SearchRequestPage() {
                                   : "text-[#5A5855] hover:text-[#1C1C1C]"
                               }`}
                             >
-                              {isAr ? "لا" : "No"}
+                              {tr("Nein", "No", "لا")}
                             </button>
                           </div>
                         </div>
@@ -1064,7 +1074,7 @@ export default function SearchRequestPage() {
                         {/* Elevator */}
                         <div className="flex items-center justify-between py-5">
                           <span className="text-sm font-medium text-[#1C1C1C]">
-                            {isAr ? "مصعد (Aufzug) *" : "Elevator (Aufzug) *"}
+                            {tr("Aufzug *", "Elevator (Aufzug) *", "مصعد (Aufzug) *")}
                           </span>
                           <div className="inline-flex rounded-full p-1 bg-[#EDEDEB] w-48 sm:w-52 h-11">
                             <button
@@ -1076,7 +1086,7 @@ export default function SearchRequestPage() {
                                   : "text-[#5A5855] hover:text-[#1C1C1C]"
                               }`}
                             >
-                              {isAr ? "نعم" : "Yes"}
+                              {tr("Ja", "Yes", "نعم")}
                             </button>
                             <button
                               type="button"
@@ -1087,7 +1097,7 @@ export default function SearchRequestPage() {
                                   : "text-[#5A5855] hover:text-[#1C1C1C]"
                               }`}
                             >
-                              {isAr ? "لا" : "No"}
+                              {tr("Nein", "No", "لا")}
                             </button>
                           </div>
                         </div>
@@ -1110,19 +1120,19 @@ export default function SearchRequestPage() {
                           className="h-12 px-8 rounded-full border border-[#1C1C1C] bg-white hover:bg-[#F8F7F5] text-[#1C1C1C] text-sm font-semibold flex items-center gap-2 transition-colors cursor-pointer"
                         >
                           <ArrowLeft size={16} className={isAr ? "rotate-180" : ""} />
-                          <span>{isAr ? "الخطوة السابقة" : "Previous Step"}</span>
+                          <span>{tr("Vorheriger Schritt", "Previous Step", "الخطوة السابقة")}</span>
                         </button>
                         <button
                           type="button"
                           onClick={handleContinue}
                           className="h-12 px-8 rounded-full bg-[#D10101] hover:bg-[#B50000] text-white text-sm font-semibold flex items-center gap-2 shadow-sm transition-all cursor-pointer"
                         >
-                          <span>{isAr ? "متابعة" : "Continue"}</span>
+                          <span>{tr("Weiter", "Continue", "متابعة")}</span>
                           <ArrowRight size={16} className={isAr ? "rotate-180" : ""} />
                         </button>
                       </div>
                       <p className="text-xs text-[#8E8B85]">
-                        {isAr ? "جميع الحقول المميزة بـ * مطلوبة." : "All fields marked * are required."}
+                        {tr("Alle mit * markierten Felder sind Pflichtfelder.", "All fields marked * are required.", "جميع الحقول المميزة بـ * مطلوبة.")}
                       </p>
                     </div>
                   </div>
@@ -1138,7 +1148,7 @@ export default function SearchRequestPage() {
                           className="text-2xl font-semibold text-[#1C1C1C] tracking-tight"
                           style={{ fontFamily: "var(--font-manrope)" }}
                         >
-                          {isAr ? "التفاصيل المالية" : "Financial details"}
+                          {tr("Finanzielle Angaben", "Financial details", "التفاصيل المالية")}
                         </h3>
 
                         <div className="space-y-1.5">
@@ -1172,19 +1182,21 @@ export default function SearchRequestPage() {
                         className="text-2xl font-semibold text-[#1C1C1C] tracking-tight"
                         style={{ fontFamily: "var(--font-manrope)" }}
                       >
-                        {isAr ? "المستندات" : "Documents"}
+                        {tr("Unterlagen", "Documents", "المستندات")}
                       </h3>
 
                       {/* SCHUFA */}
                       <div className="space-y-2">
                         <div className="space-y-0.5">
                           <label className="text-sm font-medium text-[#1C1C1C] block">
-                            {isAr ? "تقرير شوفا (SCHUFA-Auskunft) *" : "SCHUFA (SCHUFA-Auskunft) *"}
+                            {tr("SCHUFA-Auskunft *", "SCHUFA (SCHUFA-Auskunft) *", "تقرير شوفا (SCHUFA-Auskunft) *")}
                           </label>
                           <p className="text-xs text-[#8E8B85]">
-                            {isAr
-                              ? "أنواع الملفات المقبولة والحد الأقصى للحجم: بانتظار التأكيد التقني."
-                              : "Accepted file types and size limit: pending technical confirmation."}
+                            {tr(
+                              "Zulässige Dateitypen und maximale Dateigröße: technische Bestätigung ausstehend.",
+                              "Accepted file types and size limit: pending technical confirmation.",
+                              "أنواع الملفات المقبولة والحد الأقصى للحجم: بانتظار التأكيد التقني."
+                            )}
                           </p>
                         </div>
                         <div className="border-2 border-dashed border-[#E5E3E0] hover:border-[#1C1C1C] rounded-2xl p-6 bg-white flex flex-col sm:flex-row items-center justify-between gap-4 transition-colors">
@@ -1202,16 +1214,12 @@ export default function SearchRequestPage() {
                             </div>
                             <div className="space-y-0.5 text-start">
                               <p className="text-sm font-medium text-[#1C1C1C]">
-                                {isAr ? "اسحب ملفاً هنا أو اختر ملفاً للرفع." : "Drag a file here or choose a file to upload."}
+                                {tr("Datei hierher ziehen oder zum Hochladen auswählen.", "Drag a file here or choose a file to upload.", "اسحب ملفاً هنا أو اختر ملفاً للرفع.")}
                               </p>
                               <p className="text-xs text-[#8E8B85]">
                                 {schufaDocs.length === 0
-                                  ? isAr
-                                    ? "لم يتم اختيار أي ملف."
-                                    : "No file selected."
-                                  : isAr
-                                  ? `تم اختيار ${schufaDocs.length} ملف`
-                                  : `${schufaDocs.length} file(s) selected`}
+                                  ? tr("Keine Datei ausgewählt.", "No file selected.", "لم يتم اختيار أي ملف.")
+                                  : tr(`${schufaDocs.length} Datei(en) ausgewählt`, `${schufaDocs.length} file(s) selected`, `تم اختيار ${schufaDocs.length} ملف`)}
                               </p>
                             </div>
                           </div>
@@ -1220,7 +1228,7 @@ export default function SearchRequestPage() {
                             onClick={() => schufaInputRef.current?.click()}
                             className="h-10 px-5 rounded-full border border-[#1C1C1C] bg-white hover:bg-[#F8F7F5] text-xs font-semibold text-[#1C1C1C] transition-colors cursor-pointer shrink-0"
                           >
-                            {isAr ? "اختيار ملف" : "Choose File"}
+                            {tr("Datei auswählen", "Choose File", "اختيار ملف")}
                           </button>
                         </div>
                         {schufaDocs.length > 0 && (
@@ -1252,12 +1260,14 @@ export default function SearchRequestPage() {
                       <div className="space-y-2 pt-2">
                         <div className="space-y-0.5">
                           <label className="text-sm font-medium text-[#1C1C1C] block">
-                            {isAr ? "المستندات الداعمة (Nachweise) *" : "Supporting documents (Nachweise) *"}
+                            {tr("Nachweise *", "Supporting documents (Nachweise) *", "المستندات الداعمة (Nachweise) *")}
                           </label>
                           <p className="text-xs text-[#8E8B85]">
-                            {isAr
-                              ? "قائمة المستندات وأنواع الملفات المقبولة: بانتظار التأكيد."
-                              : "Document list and accepted file types: pending confirmation."}
+                            {tr(
+                              "Liste der Unterlagen und zulässige Dateitypen: Bestätigung ausstehend.",
+                              "Document list and accepted file types: pending confirmation.",
+                              "قائمة المستندات وأنواع الملفات المقبولة: بانتظار التأكيد."
+                            )}
                           </p>
                         </div>
                         <div className="border-2 border-dashed border-[#E5E3E0] hover:border-[#1C1C1C] rounded-2xl p-6 bg-white flex flex-col sm:flex-row items-center justify-between gap-4 transition-colors">
@@ -1275,16 +1285,12 @@ export default function SearchRequestPage() {
                             </div>
                             <div className="space-y-0.5 text-start">
                               <p className="text-sm font-medium text-[#1C1C1C]">
-                                {isAr ? "اسحب ملفاً هنا أو اختر ملفاً للرفع." : "Drag a file here or choose a file to upload."}
+                                {tr("Datei hierher ziehen oder zum Hochladen auswählen.", "Drag a file here or choose a file to upload.", "اسحب ملفاً هنا أو اختر ملفاً للرفع.")}
                               </p>
                               <p className="text-xs text-[#8E8B85]">
                                 {supportingDocs.length === 0
-                                  ? isAr
-                                    ? "لم يتم اختيار أي ملف."
-                                    : "No file selected."
-                                  : isAr
-                                  ? `تم اختيار ${supportingDocs.length} ملف`
-                                  : `${supportingDocs.length} file(s) selected`}
+                                  ? tr("Keine Datei ausgewählt.", "No file selected.", "لم يتم اختيار أي ملف.")
+                                  : tr(`${supportingDocs.length} Datei(en) ausgewählt`, `${supportingDocs.length} file(s) selected`, `تم اختيار ${supportingDocs.length} ملف`)}
                               </p>
                             </div>
                           </div>
@@ -1293,7 +1299,7 @@ export default function SearchRequestPage() {
                             onClick={() => supportInputRef.current?.click()}
                             className="h-10 px-5 rounded-full border border-[#1C1C1C] bg-white hover:bg-[#F8F7F5] text-xs font-semibold text-[#1C1C1C] transition-colors cursor-pointer shrink-0"
                           >
-                            {isAr ? "اختيار ملف" : "Choose File"}
+                            {tr("Datei auswählen", "Choose File", "اختيار ملف")}
                           </button>
                         </div>
                         {supportingDocs.length > 0 && (
@@ -1340,19 +1346,19 @@ export default function SearchRequestPage() {
                           className="h-12 px-8 rounded-full border border-[#1C1C1C] bg-white hover:bg-[#F8F7F5] text-[#1C1C1C] text-sm font-semibold flex items-center gap-2 transition-colors cursor-pointer"
                         >
                           <ArrowLeft size={16} className={isAr ? "rotate-180" : ""} />
-                          <span>{isAr ? "الخطوة السابقة" : "Previous Step"}</span>
+                          <span>{tr("Vorheriger Schritt", "Previous Step", "الخطوة السابقة")}</span>
                         </button>
                         <button
                           type="button"
                           onClick={handleContinue}
                           className="h-12 px-8 rounded-full bg-[#D10101] hover:bg-[#B50000] text-white text-sm font-semibold flex items-center gap-2 shadow-sm transition-all cursor-pointer"
                         >
-                          <span>{isAr ? "المتابعة للمراجعة" : "Continue to Review"}</span>
+                          <span>{tr("Weiter zur Übersicht", "Continue to Review", "المتابعة للمراجعة")}</span>
                           <ArrowRight size={16} className={isAr ? "rotate-180" : ""} />
                         </button>
                       </div>
                       <p className="text-xs text-[#8E8B85]">
-                        {isAr ? "جميع الحقول المميزة بـ * مطلوبة." : "All fields marked * are required."}
+                        {tr("Alle mit * markierten Felder sind Pflichtfelder.", "All fields marked * are required.", "جميع الحقول المميزة بـ * مطلوبة.")}
                       </p>
                     </div>
                   </div>
@@ -1365,18 +1371,22 @@ export default function SearchRequestPage() {
                     <div className="p-4 rounded-2xl border border-amber-200 bg-amber-50/60 flex items-center gap-3 text-xs text-amber-900 leading-relaxed">
                       <Info size={16} className="text-amber-700 shrink-0" />
                       <span>
-                        {isAr
-                          ? "بمجرد الإرسال، لا يمكن تعديل طلبك أو إلغاؤه. يرجى مراجعة جميع المعلومات بعناية."
-                          : "Once submitted, your request cannot be edited or cancelled. Please review all information carefully."}
+                        {tr(
+                          "Nach dem Absenden kann Ihre Anfrage nicht mehr bearbeitet oder storniert werden. Bitte prüfen Sie alle Angaben sorgfältig.",
+                          "Once submitted, your request cannot be edited or cancelled. Please review all information carefully.",
+                          "بمجرد الإرسال، لا يمكن تعديل طلبك أو إلغاؤه. يرجى مراجعة جميع المعلومات بعناية."
+                        )}
                       </span>
                     </div>
 
                     {/* Sample Data Badge */}
                     <div>
                       <span className="px-3 py-1 rounded-full border border-dashed border-[#8E8B85] text-xs text-[#8E8B85]">
-                        {isAr
-                          ? "بيانات تجريبية — قيم افتراضية للعرض فقط"
-                          : "Sample data — fictional values for layout only"}
+                        {tr(
+                          "Beispieldaten — fiktive Werte nur zur Darstellung",
+                          "Sample data — fictional values for layout only",
+                          "بيانات تجريبية — قيم افتراضية للعرض فقط"
+                        )}
                       </span>
                     </div>
 
@@ -1384,7 +1394,7 @@ export default function SearchRequestPage() {
                     <div className="bg-white rounded-2xl p-6 border border-[#E5E3E0] shadow-xs space-y-3">
                       <div className="flex items-center justify-between">
                         <h4 className="font-semibold text-lg text-[#1C1C1C]">
-                          {isAr ? "نوع الطلب" : "Request type"}
+                          {tr("Anfrageart", "Request type", "نوع الطلب")}
                         </h4>
                         <button
                           type="button"
@@ -1392,11 +1402,11 @@ export default function SearchRequestPage() {
                           className="text-[#D10101] hover:text-[#B50000] text-sm font-semibold flex items-center gap-1 cursor-pointer"
                         >
                           <Edit3 size={15} />
-                          <span>{isAr ? "تعديل" : "Edit"}</span>
+                          <span>{tr("Bearbeiten", "Edit", "تعديل")}</span>
                         </button>
                       </div>
                       <div className="border-t border-[#F0EEEB] pt-3 flex items-center justify-between text-sm">
-                        <span className="text-[#8E8B85]">{isAr ? "نوع الطلب" : "Request type"}</span>
+                        <span className="text-[#8E8B85]">{tr("Anfrageart", "Request type", "نوع الطلب")}</span>
                         <span className="font-semibold text-[#1C1C1C]">{displayRequestType(requestType)}</span>
                       </div>
                     </div>
@@ -1405,7 +1415,7 @@ export default function SearchRequestPage() {
                     <div className="bg-white rounded-2xl p-6 border border-[#E5E3E0] shadow-xs space-y-3">
                       <div className="flex items-center justify-between">
                         <h4 className="font-semibold text-lg text-[#1C1C1C]">
-                          {isAr ? "تفضيلات العقار" : "Property preferences"}
+                          {tr("Immobilienpräferenzen", "Property preferences", "تفضيلات العقار")}
                         </h4>
                         <button
                           type="button"
@@ -1413,22 +1423,22 @@ export default function SearchRequestPage() {
                           className="text-[#D10101] hover:text-[#B50000] text-sm font-semibold flex items-center gap-1 cursor-pointer"
                         >
                           <Edit3 size={15} />
-                          <span>{isAr ? "تعديل" : "Edit"}</span>
+                          <span>{tr("Bearbeiten", "Edit", "تعديل")}</span>
                         </button>
                       </div>
                       <div className="border-t border-[#F0EEEB] divide-y divide-[#F0EEEB] text-sm">
                         <div className="py-2.5 flex items-center justify-between">
-                          <span className="text-[#8E8B85]">{isAr ? "نوع العقار" : "Property type"}</span>
+                          <span className="text-[#8E8B85]">{tr("Objektart", "Property type", "نوع العقار")}</span>
                           <span className="font-semibold text-[#1C1C1C]">{displayPropertyType(propertyType)}</span>
                         </div>
                         <div className="py-2.5 flex items-center justify-between">
-                          <span className="text-[#8E8B85]">{isAr ? "المدن المفضلة" : "Preferred cities"}</span>
+                          <span className="text-[#8E8B85]">{tr("Bevorzugte Orte", "Preferred cities", "المدن المفضلة")}</span>
                           <span className="font-semibold text-[#1C1C1C]">
                             {preferredCities.length > 0 ? preferredCities.join(", ") : "—"}
                           </span>
                         </div>
                         <div className="py-2.5 flex items-center justify-between">
-                          <span className="text-[#8E8B85]">{isAr ? "نطاق البحث" : "Search radius"}</span>
+                          <span className="text-[#8E8B85]">{tr("Suchradius", "Search radius", "نطاق البحث")}</span>
                           <span className="font-semibold text-[#1C1C1C]">
                             {searchRadius} {isAr ? "كم" : "km"}
                           </span>
@@ -1436,23 +1446,19 @@ export default function SearchRequestPage() {
                         <div className="py-2.5 flex items-center justify-between">
                           <span className="text-[#8E8B85]">
                             {requestType === "Rent"
-                              ? isAr
-                                ? "الحد الأقصى للإيجار الأساسي (Kaltmiete)"
-                                : "Maximum base rent (Kaltmiete)"
-                              : isAr
-                              ? "الحد الأقصى لسعر الشراء"
-                              : "Maximum purchase price"}
+                              ? tr("Maximale Kaltmiete", "Maximum base rent (Kaltmiete)", "الحد الأقصى للإيجار الأساسي (Kaltmiete)")
+                              : tr("Maximaler Kaufpreis", "Maximum purchase price", "الحد الأقصى لسعر الشراء")}
                           </span>
                           <span className="font-semibold text-[#1C1C1C]">
-                            € {maxBudget} {requestType === "Rent" ? (isAr ? "شهرياً" : "per month") : ""}
+                            € {maxBudget} {requestType === "Rent" ? tr("pro Monat", "per month", "شهرياً") : ""}
                           </span>
                         </div>
                         <div className="py-2.5 flex items-center justify-between">
-                          <span className="text-[#8E8B85]">{isAr ? "الغرف" : "Rooms"}</span>
+                          <span className="text-[#8E8B85]">{tr("Zimmer", "Rooms", "الغرف")}</span>
                           <span className="font-semibold text-[#1C1C1C]">{rooms}</span>
                         </div>
                         <div className="py-2.5 flex items-center justify-between">
-                          <span className="text-[#8E8B85]">{isAr ? "المساحة السكنية" : "Living area"}</span>
+                          <span className="text-[#8E8B85]">{tr("Wohnfläche", "Living area", "المساحة السكنية")}</span>
                           <span className="font-semibold text-[#1C1C1C]">
                             {livingArea} {isAr ? "م²" : "m²"}
                           </span>
@@ -1464,7 +1470,7 @@ export default function SearchRequestPage() {
                     <div className="bg-white rounded-2xl p-6 border border-[#E5E3E0] shadow-xs space-y-3">
                       <div className="flex items-center justify-between">
                         <h4 className="font-semibold text-lg text-[#1C1C1C]">
-                          {isAr ? "الأسرة والمتطلبات" : "Household & requirements"}
+                          {tr("Haushalt & Anforderungen", "Household & requirements", "الأسرة والمتطلبات")}
                         </h4>
                         <button
                           type="button"
@@ -1472,40 +1478,40 @@ export default function SearchRequestPage() {
                           className="text-[#D10101] hover:text-[#B50000] text-sm font-semibold flex items-center gap-1 cursor-pointer"
                         >
                           <Edit3 size={15} />
-                          <span>{isAr ? "تعديل" : "Edit"}</span>
+                          <span>{tr("Bearbeiten", "Edit", "تعديل")}</span>
                         </button>
                       </div>
                       <div className="border-t border-[#F0EEEB] divide-y divide-[#F0EEEB] text-sm">
                         <div className="py-2.5 flex items-center justify-between">
-                          <span className="text-[#8E8B85]">{isAr ? "البالغون" : "Adults"}</span>
+                          <span className="text-[#8E8B85]">{tr("Erwachsene", "Adults", "البالغون")}</span>
                           <span className="font-semibold text-[#1C1C1C]">{adults}</span>
                         </div>
                         <div className="py-2.5 flex items-center justify-between">
-                          <span className="text-[#8E8B85]">{isAr ? "الأطفال" : "Children"}</span>
+                          <span className="text-[#8E8B85]">{tr("Kinder", "Children", "الأطفال")}</span>
                           <span className="font-semibold text-[#1C1C1C]">{children}</span>
                         </div>
                         <div className="py-2.5 flex items-center justify-between">
-                          <span className="text-[#8E8B85]">{isAr ? "تاريخ الانتقال المطلوب" : "Desired move-in date"}</span>
+                          <span className="text-[#8E8B85]">{tr("Gewünschtes Einzugsdatum", "Desired move-in date", "تاريخ الانتقال المطلوب")}</span>
                           <span className="font-semibold text-[#1C1C1C]">{moveInDate}</span>
                         </div>
                         <div className="py-2.5 flex items-center justify-between">
-                          <span className="text-[#8E8B85]">{isAr ? "حيوانات أليفة" : "Pets"}</span>
+                          <span className="text-[#8E8B85]">{tr("Haustiere", "Pets", "حيوانات أليفة")}</span>
                           <span className="font-semibold text-[#1C1C1C]">{displayYesNo(hasPets)}</span>
                         </div>
                         <div className="py-2.5 flex items-center justify-between">
-                          <span className="text-[#8E8B85]">{isAr ? "موقف سيارة أو كراج" : "Parking space or garage"}</span>
+                          <span className="text-[#8E8B85]">{tr("Stellplatz oder Garage", "Parking space or garage", "موقف سيارة أو كراج")}</span>
                           <span className="font-semibold text-[#1C1C1C]">{displayYesNo(hasParking)}</span>
                         </div>
                         <div className="py-2.5 flex items-center justify-between">
-                          <span className="text-[#8E8B85]">{isAr ? "شرفة" : "Balcony"}</span>
+                          <span className="text-[#8E8B85]">{tr("Balkon", "Balcony", "شرفة")}</span>
                           <span className="font-semibold text-[#1C1C1C]">{displayYesNo(hasBalcony)}</span>
                         </div>
                         <div className="py-2.5 flex items-center justify-between">
-                          <span className="text-[#8E8B85]">{isAr ? "تراس" : "Terrace"}</span>
+                          <span className="text-[#8E8B85]">{tr("Terrasse", "Terrace", "تراس")}</span>
                           <span className="font-semibold text-[#1C1C1C]">{displayYesNo(hasTerrace)}</span>
                         </div>
                         <div className="py-2.5 flex items-center justify-between">
-                          <span className="text-[#8E8B85]">{isAr ? "مصعد" : "Elevator"}</span>
+                          <span className="text-[#8E8B85]">{tr("Aufzug", "Elevator", "مصعد")}</span>
                           <span className="font-semibold text-[#1C1C1C]">{displayYesNo(hasElevator)}</span>
                         </div>
                       </div>
@@ -1515,7 +1521,7 @@ export default function SearchRequestPage() {
                     <div className="bg-white rounded-2xl p-6 border border-[#E5E3E0] shadow-xs space-y-3">
                       <div className="flex items-center justify-between">
                         <h4 className="font-semibold text-lg text-[#1C1C1C]">
-                          {isAr ? "التفاصيل المالية" : "Financial details"}
+                          {tr("Finanzielle Angaben", "Financial details", "التفاصيل المالية")}
                         </h4>
                         <button
                           type="button"
@@ -1523,13 +1529,13 @@ export default function SearchRequestPage() {
                           className="text-[#D10101] hover:text-[#B50000] text-sm font-semibold flex items-center gap-1 cursor-pointer"
                         >
                           <Edit3 size={15} />
-                          <span>{isAr ? "تعديل" : "Edit"}</span>
+                          <span>{tr("Bearbeiten", "Edit", "تعديل")}</span>
                         </button>
                       </div>
                       <div className="border-t border-[#F0EEEB] pt-3 flex items-center justify-between text-sm">
-                        <span className="text-[#8E8B85]">{isAr ? "صافي دخل الأسرة" : "Household net income"}</span>
+                        <span className="text-[#8E8B85]">{tr("Haushaltsnettoeinkommen", "Household net income", "صافي دخل الأسرة")}</span>
                         <span className="font-semibold text-[#1C1C1C]">
-                          € {netIncome} {isAr ? "شهرياً" : "per month"}
+                          € {netIncome} {tr("pro Monat", "per month", "شهرياً")}
                         </span>
                       </div>
                     </div>
@@ -1538,7 +1544,7 @@ export default function SearchRequestPage() {
                     <div className="bg-white rounded-2xl p-6 border border-[#E5E3E0] shadow-xs space-y-3">
                       <div className="flex items-center justify-between">
                         <h4 className="font-semibold text-lg text-[#1C1C1C]">
-                          {isAr ? "المستندات" : "Documents"}
+                          {tr("Unterlagen", "Documents", "المستندات")}
                         </h4>
                         <button
                           type="button"
@@ -1546,30 +1552,26 @@ export default function SearchRequestPage() {
                           className="text-[#D10101] hover:text-[#B50000] text-sm font-semibold flex items-center gap-1 cursor-pointer"
                         >
                           <Edit3 size={15} />
-                          <span>{isAr ? "تعديل" : "Edit"}</span>
+                          <span>{tr("Bearbeiten", "Edit", "تعديل")}</span>
                         </button>
                       </div>
                       <div className="border-t border-[#F0EEEB] divide-y divide-[#F0EEEB] text-sm">
                         <div className="py-2.5 flex items-center justify-between">
-                          <span className="text-[#8E8B85]">{isAr ? "تقرير شوفا (SCHUFA)" : "SCHUFA"}</span>
+                          <span className="text-[#8E8B85]">{tr("SCHUFA-Auskunft", "SCHUFA", "تقرير شوفا (SCHUFA)")}</span>
                           <span className="font-semibold text-[#1C1C1C]">
                             {schufaDocs.length > 0
-                              ? `${schufaDocs.map((d) => d.name).join(", ")} · ${isAr ? "تم الرفع" : "Uploaded"}`
-                              : isAr
-                              ? "تم الرفع"
-                              : "Uploaded"}
+                              ? `${schufaDocs.map((d) => d.name).join(", ")} · ${tr("Hochgeladen", "Uploaded", "تم الرفع")}`
+                              : tr("Hochgeladen", "Uploaded", "تم الرفع")}
                           </span>
                         </div>
                         <div className="py-2.5 flex items-center justify-between">
                           <span className="text-[#8E8B85]">
-                            {isAr ? "المستندات الداعمة (Nachweise)" : "Supporting documents (Nachweise)"}
+                            {tr("Nachweise", "Supporting documents (Nachweise)", "المستندات الداعمة (Nachweise)")}
                           </span>
                           <span className="font-semibold text-[#1C1C1C]">
                             {supportingDocs.length > 0
-                              ? `${supportingDocs.map((d) => d.name).join(", ")} · ${isAr ? "تم الرفع" : "Uploaded"}`
-                              : isAr
-                              ? "تم الرفع"
-                              : "Uploaded"}
+                              ? `${supportingDocs.map((d) => d.name).join(", ")} · ${tr("Hochgeladen", "Uploaded", "تم الرفع")}`
+                              : tr("Hochgeladen", "Uploaded", "تم الرفع")}
                           </span>
                         </div>
                       </div>
@@ -1578,7 +1580,7 @@ export default function SearchRequestPage() {
                     {serviceConfig.getAllVisibleCustomFields().some((cf) => (customAnswers[cf.field_key] ?? "").trim() !== "") && (
                       <div className="bg-white rounded-2xl p-6 border border-[#E5E3E0] shadow-xs space-y-3">
                         <h4 className="font-semibold text-lg text-[#1C1C1C]">
-                          {isAr ? "أسئلة إضافية" : "Additional Questions"}
+                          {tr("Zusätzliche Fragen", "Additional Questions", "أسئلة إضافية")}
                         </h4>
                         <div className="border-t border-[#F0EEEB] divide-y divide-[#F0EEEB] text-sm">
                           {serviceConfig.getAllVisibleCustomFields().map((cf) => {
@@ -1604,21 +1606,23 @@ export default function SearchRequestPage() {
                           className="h-12 px-8 rounded-full border border-[#1C1C1C] bg-white hover:bg-[#F8F7F5] text-[#1C1C1C] text-sm font-semibold flex items-center gap-2 transition-colors cursor-pointer"
                         >
                           <ArrowLeft size={16} className={isAr ? "rotate-180" : ""} />
-                          <span>{isAr ? "الخطوة السابقة" : "Previous Step"}</span>
+                          <span>{tr("Vorheriger Schritt", "Previous Step", "الخطوة السابقة")}</span>
                         </button>
                         <button
                           type="button"
                           onClick={handleContinue}
                           className="h-12 px-8 rounded-full bg-[#D10101] hover:bg-[#B50000] text-white text-sm font-semibold flex items-center gap-2 shadow-sm transition-all cursor-pointer"
                         >
-                          <span>{isAr ? "إرسال طلب البحث" : "Submit Search Request"}</span>
+                          <span>{tr("Suchauftrag absenden", "Submit Search Request", "إرسال طلب البحث")}</span>
                           <ArrowRight size={16} className={isAr ? "rotate-180" : ""} />
                         </button>
                       </div>
                       <p className="text-xs text-[#8E8B85]">
-                        {isAr
-                          ? "تقديم الطلب مجاني بالكامل. لا يلزم دفع أي رسوم."
-                          : "Submitting is free of charge. No payment is required."}
+                        {tr(
+                          "Die Einreichung ist kostenlos. Es ist keine Zahlung erforderlich.",
+                          "Submitting is free of charge. No payment is required.",
+                          "تقديم الطلب مجاني بالكامل. لا يلزم دفع أي رسوم."
+                        )}
                       </p>
                     </div>
                   </div>
@@ -1633,7 +1637,7 @@ export default function SearchRequestPage() {
                       className="text-lg font-bold text-[#1C1C1C]"
                       style={{ fontFamily: "var(--font-manrope)" }}
                     >
-                      {isAr ? "طلبك" : "Your Request"}
+                      {tr("Ihre Anfrage", "Your Request", "طلبك")}
                     </h3>
                     <span className="px-3 py-1 rounded-full text-xs font-semibold bg-[#1C1C1C] text-white">
                       {displayRequestType(requestType)}
@@ -1643,11 +1647,11 @@ export default function SearchRequestPage() {
                   {/* 5 Steps Indicator */}
                   <div className="space-y-4">
                     {[
-                      { num: 1, label: isAr ? "نوع الطلب" : "Request type" },
-                      { num: 2, label: isAr ? "تفضيلات العقار" : "Property preferences" },
-                      { num: 3, label: isAr ? "الأسرة والمتطلبات" : "Household & requirements" },
-                      { num: 4, label: isAr ? "التفاصيل المالية والمستندات" : "Financial details & documents" },
-                      { num: 5, label: isAr ? "المراجعة والإرسال" : "Review & submit" },
+                      { num: 1, label: tr("Anfrageart", "Request type", "نوع الطلب") },
+                      { num: 2, label: tr("Immobilienpräferenzen", "Property preferences", "تفضيلات العقار") },
+                      { num: 3, label: tr("Haushalt & Anforderungen", "Household & requirements", "الأسرة والمتطلبات") },
+                      { num: 4, label: tr("Finanzielle Angaben & Unterlagen", "Financial details & documents", "التفاصيل المالية والمستندات") },
+                      { num: 5, label: tr("Prüfen & absenden", "Review & submit", "المراجعة والإرسال") },
                     ].map((s) => {
                       const isCurrent = step === s.num;
                       const isPassed = step > s.num;
@@ -1684,22 +1688,26 @@ export default function SearchRequestPage() {
                   <div className="pt-4 border-t border-[#E5E3E0] space-y-3.5 text-xs text-[#6E6B68] leading-relaxed">
                     <div className="flex items-start gap-2.5">
                       <Info size={15} className="text-[#8E8B85] shrink-0 mt-0.5" />
-                      <span>{isAr ? "مجاناً بالكامل." : "Free of charge."}</span>
+                      <span>{tr("Kostenlos.", "Free of charge.", "مجاناً بالكامل.")}</span>
                     </div>
                     <div className="flex items-start gap-2.5">
                       <Info size={15} className="text-[#8E8B85] shrink-0 mt-0.5" />
                       <span>
-                        {isAr
-                          ? "تتكيف الخطوات حسب اختيارك للإيجار أو الشراء."
-                          : "Steps adapt to your choice of Rent or Buy."}
+                        {tr(
+                          "Die Schritte passen sich Ihrer Auswahl (Mieten oder Kaufen) an.",
+                          "Steps adapt to your choice of Rent or Buy.",
+                          "تتكيف الخطوات حسب اختيارك للإيجار أو الشراء."
+                        )}
                       </span>
                     </div>
                     <div className="flex items-start gap-2.5">
                       <Info size={15} className="text-[#8E8B85] shrink-0 mt-0.5" />
                       <span>
-                        {isAr
-                          ? "بعد الإرسال، يظهر طلبك ضمن «طلباتي» في حسابك. لا يمكن تعديل الطلب أو إلغاؤه بعد إرساله."
-                          : "After submission, your request is shown under My Requests in your account. It cannot be edited or cancelled once submitted."}
+                        {tr(
+                          "Nach dem Absenden wird Ihre Anfrage unter «Meine Anfragen» in Ihrem Konto angezeigt. Einmal eingereicht, kann sie nicht mehr bearbeitet oder storniert werden.",
+                          "After submission, your request is shown under My Requests in your account. It cannot be edited or cancelled once submitted.",
+                          "بعد الإرسال، يظهر طلبك ضمن «طلباتي» في حسابك. لا يمكن تعديل الطلب أو إلغاؤه بعد إرساله."
+                        )}
                       </span>
                     </div>
                   </div>

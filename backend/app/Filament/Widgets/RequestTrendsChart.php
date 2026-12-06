@@ -10,11 +10,21 @@ use Filament\Widgets\ChartWidget;
 
 class RequestTrendsChart extends ChartWidget
 {
-    protected ?string $heading = 'Client Request Volume & Workflow Distribution';
-
-    protected ?string $description = 'Total client submissions across all intake channels';
-
     protected static ?int $sort = 4;
+
+    public function getHeading(): ?string
+    {
+        return __('admin.widgets.request_trends_heading');
+    }
+
+    public function getDescription(): ?string
+    {
+        return match (app()->getLocale()) {
+            'ar' => 'إجمالي طلبات العملاء عبر جميع القنوات',
+            'en' => 'Total client submissions across all intake channels',
+            default => 'Gesamtanzahl der Kundenanfragen über alle Kanäle',
+        };
+    }
 
     protected static bool $isLazy = false;
 
@@ -36,7 +46,11 @@ class RequestTrendsChart extends ChartWidget
         return [
             'datasets' => [
                 [
-                    'label' => 'Submissions',
+                    'label' => match (app()->getLocale()) {
+                        'ar' => 'الطلبات',
+                        'en' => 'Submissions',
+                        default => 'Anfragen',
+                    },
                     'data' => [$valuations, $propertyRequests, $searches, $inquiries],
                     'backgroundColor' => [
                         '#D97706',
@@ -56,12 +70,11 @@ class RequestTrendsChart extends ChartWidget
                     'barPercentage' => 0.65,
                 ],
             ],
-            'labels' => [
-                'Valuations',
-                'Sell / Rent',
-                'Searches',
-                'Inquiries',
-            ],
+            'labels' => match (app()->getLocale()) {
+                'ar' => ['التقييمات', 'بيع / إيجار', 'طلبات البحث', 'الاستفسارات'],
+                'en' => ['Valuations', 'Sell / Rent', 'Searches', 'Inquiries'],
+                default => ['Bewertungen', 'Verkauf / Vermietung', 'Suchaufträge', 'Kontaktanfragen'],
+            },
         ];
     }
 

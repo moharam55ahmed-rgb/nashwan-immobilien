@@ -101,14 +101,70 @@ const servicesDataAr: ServiceItem[] = [
   },
 ];
 
+const servicesDataDe: ServiceItem[] = [
+  {
+    number: "01",
+    title: "Immobilie kaufen",
+    description: "Entdecken Sie verfügbare Wohnungen, Häuser, Grundstücke und Gewerbeimmobilien zum Kauf.",
+    actionText: "Immobilien ansehen",
+    image: "/images/category-houses.png",
+    link: "/properties?type=buy",
+  },
+  {
+    number: "02",
+    title: "Immobilie mieten",
+    description: "Entdecken Sie verfügbare Mietobjekte im gesamten Rhein-Neckar-Kreis.",
+    actionText: "Mietobjekte ansehen",
+    image: "/images/category-apartments.png",
+    link: "/properties?type=rent",
+  },
+  {
+    number: "03",
+    title: "Suchauftrag aufgeben",
+    description: "Übermitteln Sie Ihre genauen Anforderungen für eine Immobilie zum Kauf oder zur Miete.",
+    actionText: "Suchauftrag absenden",
+    image: "/images/featured-apartment.png",
+    link: "/services/search-request",
+  },
+  {
+    number: "04",
+    title: "Kostenlose Immobilienbewertung",
+    description: "Übermitteln Sie Ihre Objektdaten und Unterlagen für eine kostenfreie Bewertung, individuell erstellt durch unser Büro.",
+    actionText: "Kostenlose Bewertung anfragen",
+    image: "/images/featured-townhouse.png",
+    link: "/services/valuation",
+  },
+  {
+    number: "05",
+    title: "Immobilie verkaufen oder vermieten",
+    description: "Sie planen den Verkauf oder die Vermietung Ihrer Immobilie? Teilen Sie uns Ihre Objektdaten mit – wir begleiten Sie durch alle Schritte.",
+    actionText: "Objektanfrage absenden",
+    image: "/images/category-commercial.png",
+    link: "/services/sell-or-rent",
+  },
+];
+
 export function ServicesSection({ content }: { content?: any } = {}) {
   const { lang, t } = useLanguage();
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
 
-  const badge = lang === "ar" ? (content?.__hasArBadge ? content.badge : t("home.services_badge")) : (content?.badge || "Our Services");
+  const badge =
+    lang === "ar"
+      ? content?.__hasArBadge
+        ? content.badge
+        : t("home.services_badge")
+      : lang === "de"
+      ? content?.__hasDeBadge
+        ? content.badge
+        : t("home.services_badge")
+      : content?.badge || "Our Services";
   const headline =
     lang === "ar"
       ? content?.__hasArHeadline
+        ? content.headline
+        : t("home.services_title")
+      : lang === "de"
+      ? content?.__hasDeHeadline
         ? content.headline
         : t("home.services_title")
       : content?.headline || (
@@ -122,10 +178,14 @@ export function ServicesSection({ content }: { content?: any } = {}) {
       ? content?.__hasArSubheadline
         ? content.subheadline
         : t("home.services_sub")
+      : lang === "de"
+      ? content?.__hasDeSubheadline
+        ? content.subheadline
+        : t("home.services_sub")
       : content?.subheadline || "Personal brokerage for buying and renting property in the Rhein-Neckar-Kreis region — clear advice at every step.";
-  const baseList = lang === "ar" ? servicesDataAr : servicesData;
+  const baseList = lang === "ar" ? servicesDataAr : lang === "de" ? servicesDataDe : servicesData;
   const items: ServiceItem[] =
-    lang !== "ar" && Array.isArray(content?.services) && content.services.length > 0
+    lang === "en" && Array.isArray(content?.services) && content.services.length > 0
       ? content.services.map((s: any, idx: number) => ({
           number: s.num || `0${idx + 1}`,
           title: s.title || baseList[idx]?.title || "Service",

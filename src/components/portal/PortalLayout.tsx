@@ -46,7 +46,7 @@ let hasVerifiedSession = false;
 export function PortalLayout({ children, activeTab }: PortalLayoutProps) {
   const pathname = usePathname();
   const router = useRouter();
-  const { lang, toggleLang, t } = useLanguage();
+  const { lang, setLang, t, tr } = useLanguage();
   const isAr = lang === "ar";
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
@@ -207,10 +207,10 @@ export function PortalLayout({ children, activeTab }: PortalLayoutProps) {
           </Link>
           <div className="hidden md:block ps-6 border-s border-[#E5E3E0]">
             <span className="text-[11px] font-bold uppercase tracking-wider text-[#8E8B85] block">
-              {isAr ? "بوابة العملاء" : "CLIENT PORTAL"}
+              {tr("KUNDENPORTAL", "CLIENT PORTAL", "بوابة العملاء")}
             </span>
             <h2 className="text-base lg:text-lg font-bold text-[#1C1C1C]">
-              {isAr ? `أهلاً بك، ${displayName}` : `Welcome back, ${displayName}`}
+              {tr(`Willkommen zurück, ${displayName}`, `Welcome back, ${displayName}`, `أهلاً بك، ${displayName}`)}
             </h2>
           </div>
         </div>
@@ -221,27 +221,37 @@ export function PortalLayout({ children, activeTab }: PortalLayoutProps) {
           <Link
             href="/"
             className="flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 rounded-full border border-[#E5E3E0] hover:border-[#1C1C1C] bg-white hover:bg-[#1C1C1C] text-[#1C1C1C] hover:text-white text-xs font-bold transition-colors"
-            title={isAr ? "العودة للموقع الرئيسي" : "Back to Website"}
+            title={tr("Zur Website", "Back to Website", "العودة للموقع الرئيسي")}
           >
             <ArrowLeft size={14} className={isAr ? "rotate-180" : ""} />
-            <span className="hidden sm:inline">{isAr ? "العودة للرئيسية" : "Back to Website"}</span>
+            <span className="hidden sm:inline">{tr("Zur Website", "Back to Website", "العودة للرئيسية")}</span>
           </Link>
 
-          {/* Language Switcher */}
-          <button
-            type="button"
-            onClick={toggleLang}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-[#E5E3E0] hover:border-[#D10101] hover:text-[#D10101] bg-[#F8F7F5] text-[#1C1C1C] text-xs font-bold transition-colors cursor-pointer"
-            title={isAr ? "Switch to English" : "التحويل للعربية"}
+          {/* 3-Language Switcher */}
+          <div
+            className="flex items-center gap-0.5 p-0.5 rounded-full border border-[#E5E3E0] bg-[#F8F7F5] text-[11px] font-bold"
+            role="group"
+            aria-label="Language switcher"
           >
-            <Globe size={14} />
-            <span>{isAr ? "EN" : "العربية"}</span>
-          </button>
+            <Globe size={13} className="text-[#D10101] mx-1 hidden sm:block" />
+            {(["de", "en", "ar"] as const).map((code) => (
+              <button
+                key={code}
+                type="button"
+                onClick={() => setLang(code)}
+                className={`px-2 py-1 rounded-full transition-colors cursor-pointer ${
+                  lang === code ? "bg-[#D10101] text-white" : "text-[#6E6B68] hover:text-[#1C1C1C]"
+                }`}
+              >
+                {code === "ar" ? "عربي" : code.toUpperCase()}
+              </button>
+            ))}
+          </div>
 
           {/* Email Verified Badge */}
           <div className="hidden sm:flex items-center gap-1.5 px-3 py-1 rounded-full border border-[#16A34A]/30 bg-[#DCFCE7]/40 text-[#16A34A] text-xs font-semibold">
             <CheckCircle2 size={14} />
-            <span>{isAr ? "البريد موثّق" : "Email verified"}</span>
+            <span>{tr("E-Mail bestätigt", "Email verified", "البريد موثّق")}</span>
           </div>
 
           {/* Notifications Button */}
@@ -261,21 +271,37 @@ export function PortalLayout({ children, activeTab }: PortalLayoutProps) {
 
             {/* Notifications Dropdown */}
             {isNotificationsOpen && (
-              <div className="absolute right-0 mt-2 w-80 bg-white border border-[#E5E3E0] rounded-2xl shadow-xl p-4 z-50 text-xs">
+              <div className="absolute end-0 mt-2 w-80 bg-white border border-[#E5E3E0] rounded-2xl shadow-xl p-4 z-50 text-xs">
                 <div className="flex items-center justify-between pb-3 border-b border-[#E5E3E0]">
-                  <span className="font-bold text-sm text-[#1C1C1C]">Notifications</span>
-                  <span className="text-[11px] text-[#D10101] font-semibold cursor-pointer">Mark all read</span>
+                  <span className="font-bold text-sm text-[#1C1C1C]">
+                    {tr("Benachrichtigungen", "Notifications", "الإشعارات")}
+                  </span>
+                  <span className="text-[11px] text-[#D10101] font-semibold cursor-pointer">
+                    {tr("Alle als gelesen markieren", "Mark all read", "تحديد الكل كمقروء")}
+                  </span>
                 </div>
                 <div className="divide-y divide-[#E5E3E0]/60 max-h-64 overflow-y-auto pt-2">
                   <div className="py-2.5 flex flex-col gap-1">
-                    <span className="font-semibold text-[#1C1C1C]">Valuation Report Ready</span>
-                    <span className="text-neutral-500 text-[11px]">Report for REF-0003 is available to download.</span>
-                    <span className="text-neutral-400 text-[10px]">2 hours ago</span>
+                    <span className="font-semibold text-[#1C1C1C]">
+                      {tr("Bewertungsbericht bereit", "Valuation Report Ready", "تقرير التقييم جاهز")}
+                    </span>
+                    <span className="text-neutral-500 text-[11px]">
+                      {tr("Der Bericht für REF-0003 steht zum Download bereit.", "Report for REF-0003 is available to download.", "التقرير الخاص بـ REF-0003 متاح للتحميل.")}
+                    </span>
+                    <span className="text-neutral-400 text-[10px]">
+                      {tr("Vor 2 Stunden", "2 hours ago", "منذ ساعتين")}
+                    </span>
                   </div>
                   <div className="py-2.5 flex flex-col gap-1">
-                    <span className="font-semibold text-[#1C1C1C]">Exposé Unlocked</span>
-                    <span className="text-neutral-500 text-[11px]">Property Title B exposé is now available.</span>
-                    <span className="text-neutral-400 text-[10px]">Yesterday</span>
+                    <span className="font-semibold text-[#1C1C1C]">
+                      {tr("Exposé freigeschaltet", "Exposé Unlocked", "تم فتح ملف العقار")}
+                    </span>
+                    <span className="text-neutral-500 text-[11px]">
+                      {tr("Das Exposé ist jetzt verfügbar.", "Property Title B exposé is now available.", "ملف العقار متاح الآن للعرض والتحميل.")}
+                    </span>
+                    <span className="text-neutral-400 text-[10px]">
+                      {tr("Gestern", "Yesterday", "أمس")}
+                    </span>
                   </div>
                 </div>
               </div>
@@ -355,13 +381,13 @@ export function PortalLayout({ children, activeTab }: PortalLayoutProps) {
             className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-full bg-[#1C1C1C] hover:bg-[#D10101] text-white text-xs font-bold transition-colors shadow-xs"
           >
             <ArrowLeft size={14} className={isAr ? "rotate-180" : ""} />
-            <span>{isAr ? "العودة للموقع الرئيسي" : "Back to Website"}</span>
+            <span>{tr("Zur Website", "Back to Website", "العودة للموقع الرئيسي")}</span>
           </Link>
 
           {/* Main Menu */}
           <div className="space-y-2">
             <span className="text-[11px] font-bold uppercase tracking-wider text-[#8E8B85] px-3 block">
-              {isAr ? "القائمة الرئيسية" : "MAIN MENU"}
+              {tr("HAUPTMENÜ", "MAIN MENU", "القائمة الرئيسية")}
             </span>
             <nav className="space-y-1 text-sm font-medium">
               {navItems.map((item) => {
@@ -389,7 +415,7 @@ export function PortalLayout({ children, activeTab }: PortalLayoutProps) {
           {/* Account Menu */}
           <div className="space-y-2 pt-4 border-t border-[#E5E3E0]">
             <span className="text-[11px] font-bold uppercase tracking-wider text-[#8E8B85] px-3 block">
-              {isAr ? "الحساب" : "ACCOUNT"}
+              {tr("KONTO", "ACCOUNT", "الحساب")}
             </span>
             <nav className="space-y-1 text-sm font-medium">
               <Link
@@ -417,7 +443,7 @@ export function PortalLayout({ children, activeTab }: PortalLayoutProps) {
 
           {/* Need Assistance Card (Figma Authenticated) */}
           <div className="p-4 rounded-2xl bg-[#F8F7F5] border border-[#E5E3E0] flex flex-col gap-2.5 text-xs">
-            <span className="font-bold text-[#1C1C1C]">{isAr ? "تحتاج مساعدة؟" : "Need assistance?"}</span>
+            <span className="font-bold text-[#1C1C1C]">{tr("Brauchen Sie Hilfe?", "Need assistance?", "تحتاج مساعدة؟")}</span>
             <a
               href="tel:+4917663262176"
               dir="ltr"

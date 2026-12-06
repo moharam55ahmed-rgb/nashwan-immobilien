@@ -7,10 +7,37 @@ import { ArrowUpRight } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
 
 export function PropertyTypes({ content }: { content?: Record<string, any> } = {}) {
-  const { lang, t } = useLanguage();
-  const badgeText = lang === "ar" ? (content?.__hasArBadge ? content.badge : t("home.types_badge")) : (content?.badge || "Property Types");
-  const headlineText = lang === "ar" ? (content?.__hasArHeadline ? content.headline : t("home.types_title")) : (content?.headline || "Explore by Property Type");
-  const subheadlineText = lang === "ar" ? (content?.__hasArSubheadline ? content.subheadline : t("home.types_sub")) : (content?.subheadline || "Apartments, houses, land and commercial property for sale and rent.");
+  const { lang, t, tr } = useLanguage();
+  const badgeText =
+    lang === "ar"
+      ? content?.__hasArBadge
+        ? content.badge
+        : t("home.types_badge")
+      : lang === "de"
+      ? content?.__hasDeBadge
+        ? content.badge
+        : t("home.types_badge")
+      : content?.badge || "Property Types";
+  const headlineText =
+    lang === "ar"
+      ? content?.__hasArHeadline
+        ? content.headline
+        : t("home.types_title")
+      : lang === "de"
+      ? content?.__hasDeHeadline
+        ? content.headline
+        : t("home.types_title")
+      : content?.headline || "Explore by Property Type";
+  const subheadlineText =
+    lang === "ar"
+      ? content?.__hasArSubheadline
+        ? content.subheadline
+        : t("home.types_sub")
+      : lang === "de"
+      ? content?.__hasDeSubheadline
+        ? content.subheadline
+        : t("home.types_sub")
+      : content?.subheadline || "Apartments, houses, land and commercial property for sale and rent.";
   return (
     <section className="pt-24 pb-16 px-4 md:px-8 max-w-[1392px] mx-auto w-full">
       {/* 04 — Explore by Property Type Header */}
@@ -52,10 +79,10 @@ export function PropertyTypes({ content }: { content?: Record<string, any> } = {
                 className="text-2xl sm:text-3xl font-bold tracking-tight text-white"
                 style={{ fontFamily: "var(--font-manrope)" }}
               >
-                {lang === "ar" ? "شقق سكنية" : "Apartments"}
+                {tr("Wohnungen", "Apartments", "شقق سكنية")}
               </h3>
               <span className="text-sm text-white/85 font-medium">
-                {lang === "ar" ? "تصفح الشقق" : "Browse apartments"}
+                {tr("Wohnungen entdecken", "Browse apartments", "تصفح الشقق")}
               </span>
             </div>
 
@@ -87,10 +114,10 @@ export function PropertyTypes({ content }: { content?: Record<string, any> } = {
                   className="text-2xl font-bold tracking-tight text-white"
                   style={{ fontFamily: "var(--font-manrope)" }}
                 >
-                  {lang === "ar" ? "منازل وفلل" : "Houses"}
+                  {tr("Häuser", "Houses", "منازل وفلل")}
                 </h3>
                 <span className="text-sm text-white/85 font-medium">
-                  {lang === "ar" ? "تصفح المنازل" : "Browse houses"}
+                  {tr("Häuser entdecken", "Browse houses", "تصفح المنازل")}
                 </span>
               </div>
               <div className="w-11 h-11 rounded-full bg-white text-[#1C1C1C] group-hover:bg-[#D10101] group-hover:text-white flex items-center justify-center transition-all duration-300 shadow-md">
@@ -120,10 +147,10 @@ export function PropertyTypes({ content }: { content?: Record<string, any> } = {
                     className="text-xl font-bold tracking-tight text-white"
                     style={{ fontFamily: "var(--font-manrope)" }}
                   >
-                    {lang === "ar" ? "أراضٍ وقسائم بناء" : "Land & Plots"}
+                    {tr("Grundstücke", "Land & Plots", "أراضٍ وقسائم بناء")}
                   </h3>
                   <span className="text-xs text-white/85 font-medium">
-                    {lang === "ar" ? "تصفح الأراضي" : "Browse land"}
+                    {tr("Grundstücke entdecken", "Browse land", "تصفح الأراضي")}
                   </span>
                 </div>
                 <div className="w-10 h-10 rounded-full bg-white text-[#1C1C1C] group-hover:bg-[#D10101] group-hover:text-white flex items-center justify-center transition-all duration-300 shadow-md">
@@ -151,10 +178,10 @@ export function PropertyTypes({ content }: { content?: Record<string, any> } = {
                     className="text-xl font-bold tracking-tight text-white"
                     style={{ fontFamily: "var(--font-manrope)" }}
                   >
-                    Commercial
+                    {tr("Gewerbe", "Commercial", "عقارات تجارية")}
                   </h3>
                   <span className="text-xs text-white/85 font-medium">
-                    Browse commercial
+                    {tr("Gewerbe entdecken", "Browse commercial", "تصفح العقارات التجارية")}
                   </span>
                 </div>
                 <div className="w-10 h-10 rounded-full bg-white text-[#1C1C1C] group-hover:bg-[#D10101] group-hover:text-white flex items-center justify-center transition-all duration-300 shadow-md">

@@ -12,7 +12,7 @@ interface HeroProps {
 }
 
 export function Hero({ content }: HeroProps = {}) {
-  const { lang, t, isRtl } = useLanguage();
+  const { lang, t, tr, isRtl } = useLanguage();
   const router = useRouter();
   const [activeTab, setActiveTab] = useState<"buy" | "rent">("buy");
   const [location, setLocation] = useState("City or postcode");
@@ -52,28 +52,27 @@ export function Hero({ content }: HeroProps = {}) {
     }
   };
 
-  const isAr = lang === "ar";
   const locationLabels: Record<string, string> = {
-    "City or postcode": isAr ? "المدينة أو الرمز البريدي" : "City or postcode",
-    "Hockenheim": isAr ? "هوكنهايم" : "Hockenheim",
-    "Heidelberg": isAr ? "هايدلبرغ" : "Heidelberg",
-    "Mannheim": isAr ? "مانهايم" : "Mannheim",
-    "Schwetzingen": isAr ? "شفيتسينغن" : "Schwetzingen",
-    "All Locations": isAr ? "جميع المناطق" : "All Locations",
+    "City or postcode": tr("Stadt oder PLZ", "City or postcode", "المدينة أو الرمز البريدي"),
+    "Hockenheim": tr("Hockenheim", "Hockenheim", "هوكنهايم"),
+    "Heidelberg": tr("Heidelberg", "Heidelberg", "هايدلبرغ"),
+    "Mannheim": tr("Mannheim", "Mannheim", "مانهايم"),
+    "Schwetzingen": tr("Schwetzingen", "Schwetzingen", "شفيتسينغن"),
+    "All Locations": tr("Alle Standorte", "All Locations", "جميع المناطق"),
   };
   const typeLabels: Record<string, string> = {
-    "All types": isAr ? "جميع الأنواع" : "All types",
-    "House": isAr ? "منزل" : "House",
-    "Apartment": isAr ? "شقة" : "Apartment",
-    "Land & Plots": isAr ? "أراضي وقطع بناء" : "Land & Plots",
-    "Commercial": isAr ? "تجاري" : "Commercial",
+    "All types": tr("Alle Immobilienarten", "All types", "جميع الأنواع"),
+    "House": tr("Haus", "House", "منزل"),
+    "Apartment": tr("Wohnung", "Apartment", "شقة"),
+    "Land & Plots": tr("Grundstücke", "Land & Plots", "أراضي وقطع بناء"),
+    "Commercial": tr("Gewerbe", "Commercial", "تجاري"),
   };
   const priceLabels: Record<string, string> = {
-    "Any price": isAr ? "أي سعر" : "Any price",
-    "Up to € 300,000": isAr ? "حتى 300,000 €" : "Up to € 300,000",
-    "€ 300k - € 600k": isAr ? "300 ألف - 600 ألف €" : "€ 300k - € 600k",
-    "€ 600k - € 1M": isAr ? "600 ألف - 1 مليون €" : "€ 600k - € 1M",
-    "Above € 1M": isAr ? "أكثر من 1 مليون €" : "Above € 1M",
+    "Any price": tr("Beliebiger Preis", "Any price", "أي سعر"),
+    "Up to € 300,000": tr("Bis 300.000 €", "Up to € 300,000", "حتى 300,000 €"),
+    "€ 300k - € 600k": tr("300 Tsd. – 600 Tsd. €", "€ 300k - € 600k", "300 ألف - 600 ألف €"),
+    "€ 600k - € 1M": tr("600 Tsd. – 1 Mio. €", "€ 600k - € 1M", "600 ألف - 1 مليون €"),
+    "Above € 1M": tr("Über 1 Mio. €", "Above € 1M", "أكثر من 1 مليون €"),
   };
 
   return (
@@ -125,6 +124,15 @@ export function Hero({ content }: HeroProps = {}) {
                     {t("hero.headline_2")}
                   </>
                 )
+              ) : lang === "de" ? (
+                content?.__hasDeHeadline ? (
+                  content.headline
+                ) : (
+                  <>
+                    {t("hero.headline_1")} <br />
+                    {t("hero.headline_2")}
+                  </>
+                )
               ) : content?.headline ? (
                 content.headline
               ) : (
@@ -138,6 +146,10 @@ export function Hero({ content }: HeroProps = {}) {
             <p className="text-sm sm:text-lg text-white/95 max-w-[480px] leading-[1.7] font-normal">
               {lang === "ar"
                 ? content?.__hasArSubheadline
+                  ? content.subheadline
+                  : t("hero.subheadline")
+                : lang === "de"
+                ? content?.__hasDeSubheadline
                   ? content.subheadline
                   : t("hero.subheadline")
                 : content?.subheadline || (
@@ -160,6 +172,10 @@ export function Hero({ content }: HeroProps = {}) {
                     ? content?.__hasArPrimaryCta
                       ? content.primary_cta_text
                       : t("hero.cta_explore")
+                    : lang === "de"
+                    ? content?.__hasDePrimaryCta
+                      ? content.primary_cta_text
+                      : t("hero.cta_explore")
                     : content?.primary_cta_text || "Explore Properties"}
                 </span>
                 <ArrowRight size={18} className={isRtl ? "rotate-180" : ""} />
@@ -172,6 +188,10 @@ export function Hero({ content }: HeroProps = {}) {
               >
                 {lang === "ar"
                   ? content?.__hasArSecondaryCta
+                    ? content.secondary_cta_text
+                    : t("nav.book_consultation")
+                  : lang === "de"
+                  ? content?.__hasDeSecondaryCta
                     ? content.secondary_cta_text
                     : t("nav.book_consultation")
                   : content?.secondary_cta_text || "Book a Consultation"}
@@ -252,7 +272,7 @@ export function Hero({ content }: HeroProps = {}) {
                 >
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-semibold text-white/80">
-                      {isAr ? "الموقع" : "Location"}
+                      {tr("Standort", "Location", "الموقع")}
                     </span>
                     <ChevronDown size={14} className="text-white/60" />
                   </div>
@@ -292,7 +312,7 @@ export function Hero({ content }: HeroProps = {}) {
                 >
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-semibold text-white/80">
-                      {isAr ? "نوع العقار" : "Property Type"}
+                      {tr("Immobilienart", "Property Type", "نوع العقار")}
                     </span>
                     <ChevronDown size={14} className="text-white/60" />
                   </div>
@@ -332,7 +352,7 @@ export function Hero({ content }: HeroProps = {}) {
                 >
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-semibold text-white/80">
-                      {isAr ? "نطاق السعر" : "Price Range"}
+                      {tr("Preisspanne", "Price Range", "نطاق السعر")}
                     </span>
                     <ChevronDown size={14} className="text-white/60" />
                   </div>
@@ -364,7 +384,7 @@ export function Hero({ content }: HeroProps = {}) {
                   type="button"
                   onClick={handleSearch}
                   className="w-full sm:w-16 h-12 sm:h-16 rounded-full bg-[#D10101] hover:bg-[#B50000] text-white flex items-center justify-center gap-2 shrink-0 shadow-lg shadow-red-900/40 active:scale-95 transition-all cursor-pointer sm:ms-2 mt-2 sm:mt-0 font-semibold text-sm"
-                  aria-label="Search properties"
+                  aria-label={t("hero.search_btn")}
                 >
                   <Search size={20} className="text-white" />
                   <span className="sm:hidden">{t("hero.search_btn")}</span>

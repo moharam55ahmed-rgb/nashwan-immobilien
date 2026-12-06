@@ -45,6 +45,19 @@ const PROPERTY_CONDITIONS = [
   "Needs renovation (Renovierungsbedürftig)",
 ];
 
+const PROPERTY_TYPE_DE: Record<string, { label: string; description: string }> = {
+  "single-family": { label: "Einfamilienhaus", description: "Freistehendes Wohnhaus" },
+  "two-family": { label: "Zweifamilienhaus", description: "Zwei Wohneinheiten" },
+  "multi-family": { label: "Mehrfamilienhaus", description: "Mehrere Wohneinheiten" },
+  condominium: { label: "Eigentumswohnung", description: "Wohnung im Teileigentum" },
+  terraced: { label: "Reihenhaus", description: "Haus in geschlossener Reihe" },
+  "semi-detached": { label: "Doppelhaushälfte", description: "Zweigeteiltes Wohnhaus" },
+  bungalow: { label: "Bungalow", description: "Ebenerdiges Wohnhaus" },
+  commercial: { label: "Gewerbeimmobilie", description: "Büro, Laden oder Praxis" },
+  land: { label: "Grundstück", description: "Bau- oder Freizeitgrundstück" },
+  other: { label: "Sonstiges", description: "Weitere Immobilienarten" },
+};
+
 const PROPERTY_TYPE_AR: Record<string, { label: string; description: string }> = {
   "single-family": { label: "منزل عائلي منفرد", description: "Einfamilienhaus" },
   "two-family": { label: "منزل لعائلتين", description: "Zweifamilienhaus" },
@@ -58,6 +71,16 @@ const PROPERTY_TYPE_AR: Record<string, { label: string; description: string }> =
   other: { label: "أخرى", description: "Sonstiges" },
 };
 
+const CONDITION_DE: Record<string, string> = {
+  "Select condition": "Zustand auswählen",
+  "First occupancy (Erstbezug)": "Erstbezug",
+  "New (Neuwertig)": "Neuwertig",
+  "Like new (Sehr gepflegt)": "Sehr gepflegt",
+  "Well maintained (Gepflegt)": "Gepflegt",
+  "Partially renovated (Teilrenoviert)": "Teilrenoviert",
+  "Needs renovation (Renovierungsbedürftig)": "Renovierungsbedürftig",
+};
+
 const CONDITION_AR: Record<string, string> = {
   "Select condition": "اختر الحالة",
   "First occupancy (Erstbezug)": "سكن أول (Erstbezug)",
@@ -69,19 +92,19 @@ const CONDITION_AR: Record<string, string> = {
 };
 
 const SELLING_TIMEFRAMES = [
-  { value: "Immediately (Sofort)", ar: "فوراً (Sofort)" },
-  { value: "In 3 months", ar: "خلال 3 أشهر" },
-  { value: "In 6 months", ar: "خلال 6 أشهر" },
-  { value: "In 12 months", ar: "خلال 12 شهراً" },
-  { value: "More than 12 months", ar: "أكثر من 12 شهراً" },
+  { value: "Immediately (Sofort)", de: "Sofort", ar: "فوراً (Sofort)" },
+  { value: "In 3 months", de: "In 3 Monaten", ar: "خلال 3 أشهر" },
+  { value: "In 6 months", de: "In 6 Monaten", ar: "خلال 6 أشهر" },
+  { value: "In 12 months", de: "In 12 Monaten", ar: "خلال 12 شهراً" },
+  { value: "More than 12 months", de: "In mehr als 12 Monaten", ar: "أكثر من 12 شهراً" },
 ];
 
 // Step 4: Reasons for Valuation from Figma #219:11121
 const VALUATION_REASONS = [
-  { id: "Intention to sell (Verkaufsabsicht)", label: "Intention to sell (Verkaufsabsicht)", ar: "نية البيع (Verkaufsabsicht)" },
-  { id: "Market value inquiry (Marktwert)", label: "Market value inquiry (Marktwert)", ar: "معرفة القيمة السوقية (Marktwert)" },
-  { id: "Inheritance (Erbschaft)", label: "Inheritance (Erbschaft)", ar: "ميراث (Erbschaft)" },
-  { id: "Divorce (Scheidung)", label: "Divorce (Scheidung)", ar: "طلاق (Scheidung)" },
+  { id: "Intention to sell (Verkaufsabsicht)", label: "Intention to sell (Verkaufsabsicht)", de: "Verkaufsabsicht", ar: "نية البيع (Verkaufsabsicht)" },
+  { id: "Market value inquiry (Marktwert)", label: "Market value inquiry (Marktwert)", de: "Marktwert ermitteln", ar: "معرفة القيمة السوقية (Marktwert)" },
+  { id: "Inheritance (Erbschaft)", label: "Inheritance (Erbschaft)", de: "Erbschaft", ar: "ميراث (Erbschaft)" },
+  { id: "Divorce (Scheidung)", label: "Divorce (Scheidung)", de: "Scheidung", ar: "طلاق (Scheidung)" },
 ];
 
 interface UploadedFileItem {
@@ -91,8 +114,7 @@ interface UploadedFileItem {
 }
 
 export default function ValuationPage() {
-  const { lang } = useLanguage();
-  const isAr = lang === "ar";
+  const { isDe, isAr, tr } = useLanguage();
 
   /**
    * 5-Step Official Figma Valuation Journey:
@@ -176,18 +198,18 @@ export default function ValuationPage() {
     }
   };
 
-  const fAddress = serviceConfig.getField("address", { label: isAr ? "عنوان العقار (Adresse)" : "Property address (Adresse)", placeholder: isAr ? "الشارع، رقم المنزل، الرمز البريدي، المدينة" : "Street, house number, postcode, city", required: true });
-  const fYearBuilt = serviceConfig.getField("year_built", { label: isAr ? "سنة البناء (Baujahr)" : "Year built (Baujahr)", placeholder: isAr ? "مثال: 1995" : "e.g. 1995", required: true });
-  const fLivingArea = serviceConfig.getField("living_area", { label: isAr ? "المساحة السكنية (Wohnfläche)" : "Living area (Wohnfläche)", placeholder: isAr ? "المساحة بالمتر المربع" : "Area in m²", required: true });
-  const fPlotArea = serviceConfig.getField("plot_area", { label: isAr ? "مساحة الأرض (Grundstücksfläche)" : "Plot area (Grundstücksfläche)", placeholder: isAr ? "المساحة بالمتر المربع" : "Area in m²", required: false });
-  const fRooms = serviceConfig.getField("rooms", { label: isAr ? "الغرف (Zimmer)" : "Rooms (Zimmer)", placeholder: isAr ? "مثال: 5" : "e.g. 5", required: true });
-  const fBathrooms = serviceConfig.getField("bathrooms", { label: isAr ? "الحمامات (Bäder)" : "Bathrooms (Bäder)", placeholder: isAr ? "مثال: 2" : "e.g. 2", required: true });
-  const fFloors = serviceConfig.getField("floors", { label: isAr ? "الطوابق (Etagen)" : "Floors (Etagen)", placeholder: isAr ? "مثال: 2" : "e.g. 2", required: true });
-  const fCondition = serviceConfig.getField("condition", { label: isAr ? "الحالة العامة (Zustand)" : "Overall condition (Zustand)", placeholder: isAr ? "اختر الحالة" : "Select condition", required: true, options: PROPERTY_CONDITIONS.slice(1) });
-  const fRoof = serviceConfig.getField("roof_status", { label: isAr ? "السقف (Dach)" : "Roof (Dach)", placeholder: isAr ? "آخر تجديد / الحالة" : "Last renovation / status", required: false });
-  const fWindows = serviceConfig.getField("windows_status", { label: isAr ? "النوافذ (Fenster)" : "Windows (Fenster)", placeholder: isAr ? "آخر تجديد / الحالة" : "Last renovation / status", required: false });
-  const fHeating = serviceConfig.getField("heating_status", { label: isAr ? "التدفئة (Heizung)" : "Heating (Heizung)", placeholder: isAr ? "آخر تجديد / الحالة" : "Last renovation / status", required: false });
-  const fEnergy = serviceConfig.getField("energy_certificate_info", { label: isAr ? "معلومات شهادة الطاقة (Energieausweis)" : "Energy certificate information (Energieausweis)", placeholder: isAr ? "مثال: نوع الشهادة وفئة الطاقة" : "e.g. certificate type and energy class", helperText: isAr ? "يمكنك رفع الشهادة نفسها في الخطوة الرابعة." : "You can upload the certificate itself in step 4.", required: false });
+  const fAddress = serviceConfig.getField("address", { label: tr("Adresse der Immobilie", "Property address (Adresse)", "عنوان العقار (Adresse)"), placeholder: tr("Straße, Hausnummer, PLZ, Ort", "Street, house number, postcode, city", "الشارع، رقم المنزل، الرمز البريدي، المدينة"), required: true });
+  const fYearBuilt = serviceConfig.getField("year_built", { label: tr("Baujahr", "Year built (Baujahr)", "سنة البناء (Baujahr)"), placeholder: tr("z. B. 1995", "e.g. 1995", "مثال: 1995"), required: true });
+  const fLivingArea = serviceConfig.getField("living_area", { label: tr("Wohnfläche", "Living area (Wohnfläche)", "المساحة السكنية (Wohnfläche)"), placeholder: tr("Fläche in m²", "Area in m²", "المساحة بالمتر المربع"), required: true });
+  const fPlotArea = serviceConfig.getField("plot_area", { label: tr("Grundstücksfläche", "Plot area (Grundstücksfläche)", "مساحة الأرض (Grundstücksfläche)"), placeholder: tr("Fläche in m²", "Area in m²", "المساحة بالمتر المربع"), required: false });
+  const fRooms = serviceConfig.getField("rooms", { label: tr("Zimmer", "Rooms (Zimmer)", "الغرف (Zimmer)"), placeholder: tr("z. B. 5", "e.g. 5", "مثال: 5"), required: true });
+  const fBathrooms = serviceConfig.getField("bathrooms", { label: tr("Bäder", "Bathrooms (Bäder)", "الحمامات (Bäder)"), placeholder: tr("z. B. 2", "e.g. 2", "مثال: 2"), required: true });
+  const fFloors = serviceConfig.getField("floors", { label: tr("Etagen", "Floors (Etagen)", "الطوابق (Etagen)"), placeholder: tr("z. B. 2", "e.g. 2", "مثال: 2"), required: true });
+  const fCondition = serviceConfig.getField("condition", { label: tr("Gesamtzustand", "Overall condition (Zustand)", "الحالة العامة (Zustand)"), placeholder: tr("Zustand auswählen", "Select condition", "اختر الحالة"), required: true, options: PROPERTY_CONDITIONS.slice(1) });
+  const fRoof = serviceConfig.getField("roof_status", { label: tr("Dach", "Roof (Dach)", "السقف (Dach)"), placeholder: tr("Letzte Sanierung / Zustand", "Last renovation / status", "آخر تجديد / الحالة"), required: false });
+  const fWindows = serviceConfig.getField("windows_status", { label: tr("Fenster", "Windows (Fenster)", "النوافذ (Fenster)"), placeholder: tr("Letzte Sanierung / Zustand", "Last renovation / status", "آخر تجديد / الحالة"), required: false });
+  const fHeating = serviceConfig.getField("heating_status", { label: tr("Heizung", "Heating (Heizung)", "التدفئة (Heizung)"), placeholder: tr("Letzte Sanierung / Zustand", "Last renovation / status", "آخر تجديد / الحالة"), required: false });
+  const fEnergy = serviceConfig.getField("energy_certificate_info", { label: tr("Angaben zum Energieausweis", "Energy certificate information (Energieausweis)", "معلومات شهادة الطاقة (Energieausweis)"), placeholder: tr("z. B. Ausweistyp und Energieeffizienzklasse", "e.g. certificate type and energy class", "مثال: نوع الشهادة وفئة الطاقة"), helperText: tr("Den Energieausweis selbst können Sie in Schritt 4 hochladen.", "You can upload the certificate itself in step 4.", "يمكنك رفع الشهادة نفسها في الخطوة الرابعة."), required: false });
 
   // File input refs
   const photoInputRef = useRef<HTMLInputElement>(null);
@@ -200,32 +222,39 @@ export default function ValuationPage() {
 
   // Localized display helpers (preserve English state/payload values)
   const displayTypeLabel = (opt: typeof selectedTypeObj) =>
-    isAr && PROPERTY_TYPE_AR[opt.id] ? PROPERTY_TYPE_AR[opt.id].label : opt.label;
+    isAr && PROPERTY_TYPE_AR[opt.id]
+      ? PROPERTY_TYPE_AR[opt.id].label
+      : isDe && PROPERTY_TYPE_DE[opt.id]
+      ? PROPERTY_TYPE_DE[opt.id].label
+      : opt.label;
   const displayTypeDesc = (opt: typeof selectedTypeObj) =>
-    isAr && PROPERTY_TYPE_AR[opt.id] ? PROPERTY_TYPE_AR[opt.id].description : opt.description;
-  const displayCondition = (val: string) => (isAr ? (CONDITION_AR[val] ?? val) : val);
-  const displayYesNo = (val: "Yes" | "No") => (isAr ? (val === "Yes" ? "نعم" : "لا") : val);
+    isAr && PROPERTY_TYPE_AR[opt.id]
+      ? PROPERTY_TYPE_AR[opt.id].description
+      : isDe && PROPERTY_TYPE_DE[opt.id]
+      ? PROPERTY_TYPE_DE[opt.id].description
+      : opt.description;
+  const displayCondition = (val: string) =>
+    isAr ? (CONDITION_AR[val] ?? val) : isDe ? (CONDITION_DE[val] ?? val) : val;
+  const displayYesNo = (val: "Yes" | "No") =>
+    val === "Yes" ? tr("Ja", "Yes", "نعم") : tr("Nein", "No", "لا");
   const displayUsage = (val: "Owner-occupied (Eigennutzung)" | "Rented (Vermietung)") =>
-    isAr
-      ? val === "Owner-occupied (Eigennutzung)"
-        ? "سكن شخصي (Eigennutzung)"
-        : "مؤجر (Vermietung)"
-      : val;
+    val === "Owner-occupied (Eigennutzung)"
+      ? tr("Eigennutzung", "Owner-occupied (Eigennutzung)", "سكن شخصي (Eigennutzung)")
+      : tr("Vermietung", "Rented (Vermietung)", "مؤجر (Vermietung)");
   const displayTimeframe = (val: string) => {
-    if (!isAr) return val;
     const found = SELLING_TIMEFRAMES.find((t) => t.value === val);
-    return found ? found.ar : val;
+    if (!found) return val;
+    return isAr ? found.ar : isDe ? found.de : found.value;
   };
   const displayReason = (val: string) => {
-    if (!isAr) return val;
     const found = VALUATION_REASONS.find((r) => r.id === val);
-    return found ? found.ar : val;
+    if (!found) return val;
+    return isAr ? found.ar : isDe ? found.de : found.label;
   };
   const displayContactMethod = (val: "Phone" | "WhatsApp" | "Email") => {
-    if (!isAr) return val;
-    if (val === "Phone") return "الهاتف";
-    if (val === "WhatsApp") return "واتساب";
-    return "البريد الإلكتروني";
+    if (val === "Phone") return tr("Telefon", "Phone", "الهاتف");
+    if (val === "WhatsApp") return tr("WhatsApp", "WhatsApp", "واتساب");
+    return tr("E-Mail", "Email", "البريد الإلكتروني");
   };
 
   // Format file size
@@ -255,13 +284,13 @@ export default function ValuationPage() {
     const errs: { [key: string]: string } = {
       ...serviceConfig.validateCustomStep(2, customAnswers),
     };
-    if (fAddress.visible && fAddress.required && !address.trim()) errs.address = isAr ? `${fAddress.label} مطلوب` : `${fAddress.label} is required`;
-    if (fYearBuilt.visible && fYearBuilt.required && !yearBuilt.trim()) errs.yearBuilt = isAr ? `${fYearBuilt.label} مطلوب` : `${fYearBuilt.label} is required`;
-    if (fLivingArea.visible && fLivingArea.required && !livingArea.trim()) errs.livingArea = isAr ? `${fLivingArea.label} مطلوب` : `${fLivingArea.label} is required`;
-    if (fRooms.visible && fRooms.required && !rooms.trim()) errs.rooms = isAr ? `${fRooms.label} مطلوب` : `${fRooms.label} is required`;
-    if (fBathrooms.visible && fBathrooms.required && !bathrooms.trim()) errs.bathrooms = isAr ? `${fBathrooms.label} مطلوب` : `${fBathrooms.label} is required`;
-    if (fFloors.visible && fFloors.required && !floors.trim()) errs.floors = isAr ? `${fFloors.label} مطلوب` : `${fFloors.label} is required`;
-    if (fCondition.visible && fCondition.required && (!condition || condition === "Select condition")) errs.condition = isAr ? `يرجى اختيار ${fCondition.label}` : `Please select ${fCondition.label}`;
+    if (fAddress.visible && fAddress.required && !address.trim()) errs.address = tr(`${fAddress.label} ist erforderlich`, `${fAddress.label} is required`, `${fAddress.label} مطلوب`);
+    if (fYearBuilt.visible && fYearBuilt.required && !yearBuilt.trim()) errs.yearBuilt = tr(`${fYearBuilt.label} ist erforderlich`, `${fYearBuilt.label} is required`, `${fYearBuilt.label} مطلوب`);
+    if (fLivingArea.visible && fLivingArea.required && !livingArea.trim()) errs.livingArea = tr(`${fLivingArea.label} ist erforderlich`, `${fLivingArea.label} is required`, `${fLivingArea.label} مطلوب`);
+    if (fRooms.visible && fRooms.required && !rooms.trim()) errs.rooms = tr(`${fRooms.label} ist erforderlich`, `${fRooms.label} is required`, `${fRooms.label} مطلوب`);
+    if (fBathrooms.visible && fBathrooms.required && !bathrooms.trim()) errs.bathrooms = tr(`${fBathrooms.label} ist erforderlich`, `${fBathrooms.label} is required`, `${fBathrooms.label} مطلوب`);
+    if (fFloors.visible && fFloors.required && !floors.trim()) errs.floors = tr(`${fFloors.label} ist erforderlich`, `${fFloors.label} is required`, `${fFloors.label} مطلوب`);
+    if (fCondition.visible && fCondition.required && (!condition || condition === "Select condition")) errs.condition = tr(`Bitte wählen Sie ${fCondition.label}`, `Please select ${fCondition.label}`, `يرجى اختيار ${fCondition.label}`);
     setErrors(errs);
     return Object.keys(errs).length === 0;
   };
@@ -272,9 +301,9 @@ export default function ValuationPage() {
       ...serviceConfig.validateCustomStep(3, customAnswers),
     };
     if (usage === "Rented (Vermietung)") {
-      if (!rentalIncome.trim()) errs.rentalIncome = isAr ? "دخل الإيجار مطلوب عندما يكون العقار مؤجراً" : "Rental income is required when rented";
-      if (!vacancy.trim()) errs.vacancy = isAr ? "معلومات الشغور مطلوبة عندما يكون العقار مؤجراً" : "Vacancy information is required when rented";
-      if (!rentalContracts.trim()) errs.rentalContracts = isAr ? "معلومات عقود الإيجار مطلوبة عندما يكون العقار مؤجراً" : "Rental contract info is required when rented";
+      if (!rentalIncome.trim()) errs.rentalIncome = tr("Mieteinnahmen sind erforderlich, wenn die Immobilie vermietet ist", "Rental income is required when rented", "دخل الإيجار مطلوب عندما يكون العقار مؤجراً");
+      if (!vacancy.trim()) errs.vacancy = tr("Angaben zum Leerstand sind erforderlich, wenn die Immobilie vermietet ist", "Vacancy information is required when rented", "معلومات الشغور مطلوبة عندما يكون العقار مؤجراً");
+      if (!rentalContracts.trim()) errs.rentalContracts = tr("Angaben zu den Mietverträgen sind erforderlich, wenn die Immobilie vermietet ist", "Rental contract info is required when rented", "معلومات عقود الإيجار مطلوبة عندما يكون العقار مؤجراً");
     }
     setErrors(errs);
     return Object.keys(errs).length === 0;
@@ -285,20 +314,22 @@ export default function ValuationPage() {
     const errs: { [key: string]: string } = {
       ...serviceConfig.validateCustomStep(4, customAnswers),
     };
-    if (!fullName.trim()) errs.fullName = isAr ? "الاسم الكامل مطلوب" : "Full name is required";
+    if (!fullName.trim()) errs.fullName = tr("Vollständiger Name ist erforderlich", "Full name is required", "الاسم الكامل مطلوب");
     if (preferredContactMethod === "Email") {
       if (!email.trim()) {
-        errs.email = isAr ? "عنوان البريد الإلكتروني مطلوب" : "Email address is required";
+        errs.email = tr("E-Mail-Adresse ist erforderlich", "Email address is required", "عنوان البريد الإلكتروني مطلوب");
       } else if (!isValidEmail(email)) {
-        errs.email = isAr ? "يرجى إدخال عنوان بريد إلكتروني صحيح" : "Please enter a valid email address";
+        errs.email = tr("Bitte geben Sie eine gültige E-Mail-Adresse ein", "Please enter a valid email address", "يرجى إدخال عنوان بريد إلكتروني صحيح");
       }
     } else {
       if (!phone.trim()) {
-        errs.phone = isAr ? "رقم الهاتف مطلوب" : "Phone number is required";
+        errs.phone = tr("Telefonnummer ist erforderlich", "Phone number is required", "رقم الهاتف مطلوب");
       } else if (!isValidPhone(phone)) {
-        errs.phone = isAr
-          ? "يرجى إدخال رقم صحيح بالأرقام فقط (7 إلى 18 رقماً)"
-          : "Please enter a valid phone number (digits only, 7–18 digits)";
+        errs.phone = tr(
+          "Bitte geben Sie eine gültige Telefonnummer ein (nur Ziffern, 7–18 Stellen)",
+          "Please enter a valid phone number (digits only, 7–18 digits)",
+          "يرجى إدخال رقم صحيح بالأرقام فقط (7 إلى 18 رقماً)"
+        );
       }
     }
     setErrors(errs);
@@ -373,9 +404,11 @@ export default function ValuationPage() {
         .catch((err: any) => {
           setSubmitError(
             err?.message ||
-              (isAr
-                ? "تعذر إرسال طلب التقييم الخاص بك. يرجى المحاولة مرة أخرى."
-                : "Could not submit your valuation request. Please try again.")
+              tr(
+                "Ihre Bewertungsanfrage konnte nicht gesendet werden. Bitte versuchen Sie es erneut.",
+                "Could not submit your valuation request. Please try again.",
+                "تعذر إرسال طلب التقييم الخاص بك. يرجى المحاولة مرة أخرى."
+              )
           );
         })
         .finally(() => {
@@ -403,48 +436,58 @@ export default function ValuationPage() {
     switch (currentStep) {
       case 1:
         return {
-          stepBadge: isAr ? "الخطوة 01 من 05 — نوع العقار" : "Step 01 of 05 — Property Type",
-          title: isAr ? "ما نوع العقار الذي تملكه؟" : "What Type of Property Do You Own?",
-          subtitle: isAr
-            ? "اكتشف القيمة السوقية التقديرية لعقارك عبر تقييم احترافي من فريقنا. ابدأ باختيار نوع العقار — ستتكيف الأسئلة التالية وفقاً لاختيارك."
-            : "Discover the estimated market value of your property with a professional valuation from our team. Start by choosing the property type — the following questions adapt to your choice.",
+          stepBadge: tr("Schritt 01 von 05 — Objektart", "Step 01 of 05 — Property Type", "الخطوة 01 من 05 — نوع العقار"),
+          title: tr("Welche Art von Immobilie besitzen Sie?", "What Type of Property Do You Own?", "ما نوع العقار الذي تملكه؟"),
+          subtitle: tr(
+            "Erfahren Sie den geschätzten Marktwert Ihrer Immobilie durch eine professionelle Bewertung unseres Teams. Beginnen Sie mit der Wahl der Objektart — die folgenden Fragen passen sich Ihrer Auswahl an.",
+            "Discover the estimated market value of your property with a professional valuation from our team. Start by choosing the property type — the following questions adapt to your choice.",
+            "اكتشف القيمة السوقية التقديرية لعقارك عبر تقييم احترافي من فريقنا. ابدأ باختيار نوع العقار — ستتكيف الأسئلة التالية وفقاً لاختيارك."
+          ),
         };
       case 2:
         return {
-          stepBadge: isAr ? "الخطوة 02 من 05 — التفاصيل والحالة" : "Step 02 of 05 — Details & Condition",
-          title: isAr ? "تفاصيل العقار وحالته" : "Property Details & Condition",
-          subtitle: isAr
-            ? "الخطوة 2 من 5 · أخبرنا عن موقع العقار ومساحته وحالته."
-            : "Step 2 of 5 · Tell us about the location, size and condition of your property.",
+          stepBadge: tr("Schritt 02 von 05 — Details & Zustand", "Step 02 of 05 — Details & Condition", "الخطوة 02 من 05 — التفاصيل والحالة"),
+          title: tr("Immobiliendetails & Zustand", "Property Details & Condition", "تفاصيل العقار وحالته"),
+          subtitle: tr(
+            "Schritt 2 von 5 · Geben Sie uns Auskunft über Lage, Größe und Zustand Ihrer Immobilie.",
+            "Step 2 of 5 · Tell us about the location, size and condition of your property.",
+            "الخطوة 2 من 5 · أخبرنا عن موقع العقار ومساحته وحالته."
+          ),
         };
       case 3:
         return {
-          stepBadge: isAr ? "الخطوة 03 من 05 — الاستخدام والتفاصيل الخاصة" : "Step 03 of 05 — Usage & Specific Details",
-          title: isAr ? "الاستخدام والتفاصيل الخاصة" : "Usage & Specific Details",
-          subtitle: isAr
-            ? "الخطوة 3 من 5 · أخبرنا بكيفية استخدام العقار وما إذا كنت تفكر في بيعه."
-            : "Step 3 of 5 · Tell us how the property is used and whether you are considering selling.",
+          stepBadge: tr("Schritt 03 von 05 — Nutzung & spezifische Angaben", "Step 03 of 05 — Usage & Specific Details", "الخطوة 03 من 05 — الاستخدام والتفاصيل الخاصة"),
+          title: tr("Nutzung & spezifische Angaben", "Usage & Specific Details", "الاستخدام والتفاصيل الخاصة"),
+          subtitle: tr(
+            "Schritt 3 von 5 · Teilen Sie uns mit, wie die Immobilie genutzt wird und ob Sie einen Verkauf in Betracht ziehen.",
+            "Step 3 of 5 · Tell us how the property is used and whether you are considering selling.",
+            "الخطوة 3 من 5 · أخبرنا بكيفية استخدام العقار وما إذا كنت تفكر في بيعه."
+          ),
         };
       case 4:
         return {
-          stepBadge: isAr ? "الخطوة 04 من 05 — السبب والمستندات والتواصل" : "Step 04 of 05 — Reason, Documents & Contact",
-          title: isAr ? "السبب والمستندات والتواصل" : "Reason, Documents & Contact",
-          subtitle: isAr
-            ? "الخطوة 4 من 5 · أخبرنا بسبب رغبتك في التقييم وكيف يمكننا التواصل معك."
-            : "Step 4 of 5 · Tell us why you need the valuation and how we can reach you.",
+          stepBadge: tr("Schritt 04 von 05 — Anlass, Unterlagen & Kontakt", "Step 04 of 05 — Reason, Documents & Contact", "الخطوة 04 من 05 — السبب والمستندات والتواصل"),
+          title: tr("Anlass, Unterlagen & Kontakt", "Reason, Documents & Contact", "السبب والمستندات والتواصل"),
+          subtitle: tr(
+            "Schritt 4 von 5 · Teilen Sie uns mit, weshalb Sie die Bewertung wünschen und wie wir Sie erreichen können.",
+            "Step 4 of 5 · Tell us why you need the valuation and how we can reach you.",
+            "الخطوة 4 من 5 · أخبرنا بسبب رغبتك في التقييم وكيف يمكننا التواصل معك."
+          ),
         };
       case 5:
         return {
-          stepBadge: isAr ? "الخطوة 05 من 05 — المراجعة والإرسال" : "Step 05 of 05 — Review & Submit",
-          title: isAr ? "المراجعة والإرسال" : "Review & Submit",
-          subtitle: isAr
-            ? "الخطوة 5 من 5 — راجع جميع المعلومات قبل الإرسال."
-            : "Step 5 of 5 — check all information before submitting.",
+          stepBadge: tr("Schritt 05 von 05 — Prüfen & absenden", "Step 05 of 05 — Review & Submit", "الخطوة 05 من 05 — المراجعة والإرسال"),
+          title: tr("Prüfen & absenden", "Review & Submit", "المراجعة والإرسال"),
+          subtitle: tr(
+            "Schritt 5 von 5 — prüfen Sie alle Angaben vor dem Absenden.",
+            "Step 5 of 5 — check all information before submitting.",
+            "الخطوة 5 من 5 — راجع جميع المعلومات قبل الإرسال."
+          ),
         };
       default:
         return {
-          stepBadge: isAr ? "الخطوة 05 من 05" : "Step 05 of 05",
-          title: isAr ? "تقييم عقاري مجاني" : "Free Property Valuation",
+          stepBadge: tr("Schritt 05 von 05", "Step 05 of 05", "الخطوة 05 من 05"),
+          title: tr("Kostenlose Immobilienbewertung", "Free Property Valuation", "تقييم عقاري مجاني"),
           subtitle: "",
         };
     }
@@ -454,11 +497,11 @@ export default function ValuationPage() {
 
   // Sidebar 5-step items
   const sidebarSteps = [
-    { number: 1, title: isAr ? "نوع العقار" : "Property type" },
-    { number: 2, title: isAr ? "التفاصيل والحالة" : "Details & condition" },
-    { number: 3, title: isAr ? "الاستخدام والتفاصيل الخاصة" : "Usage & specific details" },
-    { number: 4, title: isAr ? "السبب والمستندات والتواصل" : "Reason, documents & contact" },
-    { number: 5, title: isAr ? "المراجعة والإرسال" : "Review & submit" },
+    { number: 1, title: tr("Objektart", "Property type", "نوع العقار") },
+    { number: 2, title: tr("Details & Zustand", "Details & condition", "التفاصيل والحالة") },
+    { number: 3, title: tr("Nutzung & spezifische Angaben", "Usage & specific details", "الاستخدام والتفاصيل الخاصة") },
+    { number: 4, title: tr("Anlass, Unterlagen & Kontakt", "Reason, documents & contact", "السبب والمستندات والتواصل") },
+    { number: 5, title: tr("Prüfen & absenden", "Review & submit", "المراجعة والإرسال") },
   ];
 
   return (
@@ -469,13 +512,13 @@ export default function ValuationPage() {
         {/* Breadcrumb (Figma #219:9655) */}
         <div className="flex items-center gap-2 text-sm text-[#8E8B85] mb-6">
           <Link href="/" className="hover:text-[#1C1C1C] transition-colors">
-            {isAr ? "الرئيسية" : "Home"}
+            {tr("Startseite", "Home", "الرئيسية")}
           </Link>
           <span>/</span>
-          <span className="text-[#8E8B85]">{isAr ? "الخدمات" : "Services"}</span>
+          <span className="text-[#8E8B85]">{tr("Leistungen", "Services", "الخدمات")}</span>
           <span>/</span>
           <span className="text-[#1C1C1C] font-medium">
-            {isAr ? "تقييم عقاري مجاني" : "Free Property Valuation"}
+            {tr("Kostenlose Immobilienbewertung", "Free Property Valuation", "تقييم عقاري مجاني")}
           </span>
         </div>
 
@@ -492,6 +535,10 @@ export default function ValuationPage() {
                     {isAr ? (
                       <>
                         <strong>تم تسجيل طلب التقييم:</strong> تم إنشاء الرقم المرجعي <strong>{submissionReference}</strong> وتعيينه لفريق التقييم لدينا.
+                      </>
+                    ) : isDe ? (
+                      <>
+                        <strong>Bewertungsanfrage registriert:</strong> Die Referenznummer <strong>{submissionReference}</strong> wurde erstellt und unserem Bewertungsteam zugewiesen.
                       </>
                     ) : (
                       <>
@@ -511,53 +558,55 @@ export default function ValuationPage() {
                   <Check size={20} strokeWidth={2.5} />
                 </div>
                 <div className="px-3.5 py-1 rounded-full border border-[#16A34A] text-[#16A34A] text-xs font-semibold bg-[#DCFCE7]/20">
-                  {isAr ? "تم الإرسال" : "Submitted"}
+                  {tr("Eingereicht", "Submitted", "تم الإرسال")}
                 </div>
               </div>
 
               {/* Heading Group */}
               <div className="space-y-3">
                 <span className="text-xs font-bold uppercase tracking-wider text-[#D10101] block">
-                  {isAr ? "تقييم عقاري مجاني" : "Free Property Valuation"}
+                  {tr("Kostenlose Immobilienbewertung", "Free Property Valuation", "تقييم عقاري مجاني")}
                 </span>
                 <h1
                   className="text-3xl sm:text-4xl md:text-[38px] font-bold text-[#1C1C1C] tracking-tight leading-[1.2]"
                   style={{ fontFamily: "var(--font-manrope)" }}
                 >
-                  {isAr ? "تم إرسال طلب التقييم الخاص بك" : "Your Valuation Request Has Been Submitted"}
+                  {tr("Ihre Bewertungsanfrage wurde übermittelt", "Your Valuation Request Has Been Submitted", "تم إرسال طلب التقييم الخاص بك")}
                 </h1>
                 <p className="text-base text-[#6E6B68] leading-relaxed max-w-2xl">
-                  {isAr
-                    ? "تم استلام طلبك بنجاح. سيقوم فريقنا بمراجعة المعلومات وإعداد التقييم. يمكنك متابعة حالة الطلب في حسابك."
-                    : "Your request has been received. Our team will review the information and prepare the valuation. You can track the request in your account."}
+                  {tr(
+                    "Ihre Anfrage ist bei uns eingegangen. Unser Team prüft Ihre Angaben und erstellt die Bewertung. Sie können den Status in Ihrem Konto verfolgen.",
+                    "Your request has been received. Our team will review the information and prepare the valuation. You can track the request in your account.",
+                    "تم استلام طلبك بنجاح. سيقوم فريقنا بمراجعة المعلومات وإعداد التقييم. يمكنك متابعة حالة الطلب في حسابك."
+                  )}
                 </p>
               </div>
 
               {/* Submission Summary Table */}
               <div className="border-t border-b border-[#E5E3E0] divide-y divide-[#E5E3E0] py-1 text-sm">
                 <div className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-1">
-                  <span className="text-[#8E8B85]">{isAr ? "نوع الطلب" : "Request type"}</span>
+                  <span className="text-[#8E8B85]">{tr("Anfrageart", "Request type", "نوع الطلب")}</span>
                   <span className="font-semibold text-[#1C1C1C]">
-                    {isAr ? "تقييم عقاري" : "Property Valuation"}
+                    {tr("Immobilienbewertung", "Property Valuation", "تقييم عقاري")}
                   </span>
                 </div>
                 <div className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-1">
-                  <span className="text-[#8E8B85]">{isAr ? "نوع العقار" : "Property type"}</span>
+                  <span className="text-[#8E8B85]">{tr("Objektart", "Property type", "نوع العقار")}</span>
                   <span className="font-semibold text-[#1C1C1C]">
-                    {displayTypeLabel(selectedTypeObj)} ({displayTypeDesc(selectedTypeObj)})
+                    {isDe ? displayTypeLabel(selectedTypeObj) : `${displayTypeLabel(selectedTypeObj)} (${displayTypeDesc(selectedTypeObj)})`}
                   </span>
                 </div>
                 <div className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-1">
-                  <span className="text-[#8E8B85]">{isAr ? "عنوان العقار" : "Property address"}</span>
+                  <span className="text-[#8E8B85]">{tr("Adresse der Immobilie", "Property address", "عنوان العقار")}</span>
                   <span className="font-semibold text-[#1C1C1C]">{address || "—"}</span>
                 </div>
                 <div className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-1">
-                  <span className="text-[#8E8B85]">{isAr ? "الحالة" : "Status"}</span>
-                  <span className="font-semibold text-[#16A34A]">{isAr ? "تم الإرسال" : "Submitted"}</span>
+                  <span className="text-[#8E8B85]">{tr("Status", "Status", "الحالة")}</span>
+                  <span className="font-semibold text-[#16A34A]">{tr("Eingereicht", "Submitted", "تم الإرسال")}</span>
                 </div>
                 <div className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-1">
-                  <span className="text-[#8E8B85]">{isAr ? "التكلفة" : "Cost"}</span>
-                  <span className="font-semibold text-[#1C1C1C]">{isAr ? "مجاني بالكامل" : "Free of charge"}</span>
+                  <span className="text-[#8E8B85]">{tr("Kosten", "Cost", "التكلفة")}</span>
+                  <span className="font-semibold text-[#1C1C1C]">{tr("Kostenlos", "Free of charge", "مجاني بالكامل")}</span>
                 </div>
               </div>
 
@@ -565,9 +614,11 @@ export default function ValuationPage() {
               <div className="p-4 rounded-xl border border-[#E5E3E0] bg-[#F8F7F5] flex items-start gap-3 text-xs text-[#6E6B68] leading-relaxed">
                 <Info size={16} className="text-[#D10101] shrink-0 mt-0.5" />
                 <span>
-                  {isAr
-                    ? "ستظهر نتيجة التقييم داخل هذا الطلب ضمن «طلباتي» بمجرد انتهاء مكتبنا من إعداده. لا يمكن تعديل الطلبات المرسلة أو إلغاؤها."
-                    : "The valuation result will be shown in this request under My Requests once our office has completed it. Submitted requests cannot be edited or cancelled."}
+                  {tr(
+                    "Das Bewertungsergebnis wird in dieser Anfrage unter «Meine Anfragen» angezeigt, sobald unser Büro sie abgeschlossen hat. Eingereichte Anfragen können nicht bearbeitet oder storniert werden.",
+                    "The valuation result will be shown in this request under My Requests once our office has completed it. Submitted requests cannot be edited or cancelled.",
+                    "ستظهر نتيجة التقييم داخل هذا الطلب ضمن «طلباتي» بمجرد انتهاء مكتبنا من إعداده. لا يمكن تعديل الطلبات المرسلة أو إلغاؤها."
+                  )}
                 </span>
               </div>
 
@@ -577,14 +628,14 @@ export default function ValuationPage() {
                   href="/account/valuation-requests"
                   className="w-full sm:w-auto h-[52px] px-8 rounded-full bg-[#D10101] hover:bg-[#B50000] text-white text-sm font-bold flex items-center justify-center gap-2.5 shadow-sm transition-all cursor-pointer"
                 >
-                  <span>{isAr ? "عرض طلبي" : "View My Request"}</span>
+                  <span>{tr("Meine Anfrage ansehen", "View My Request", "عرض طلبي")}</span>
                   <ArrowRight size={16} className={isAr ? "rotate-180" : ""} />
                 </Link>
                 <Link
                   href="/"
                   className="w-full sm:w-auto h-[52px] px-8 rounded-full bg-white hover:bg-[#F8F7F5] border border-[#1C1C1C] text-[#1C1C1C] text-sm font-semibold flex items-center justify-center transition-colors cursor-pointer"
                 >
-                  {isAr ? "العودة إلى الرئيسية" : "Back to Homepage"}
+                  {tr("Zurück zur Startseite", "Back to Homepage", "العودة إلى الرئيسية")}
                 </Link>
               </div>
             </div>
@@ -595,7 +646,7 @@ export default function ValuationPage() {
             {/* Step Header */}
             <div className="pb-8 border-b border-[#E5E3E0] mb-10">
               <span className="text-xs font-bold uppercase tracking-wider text-[#D10101] block mb-2">
-                {isAr ? "تقييم احترافي" : "Professional Valuation"} · {headerInfo.stepBadge}
+                {tr("Professionelle Bewertung", "Professional Valuation", "تقييم احترافي")} · {headerInfo.stepBadge}
               </span>
               <h1
                 className="text-3xl sm:text-5xl font-bold tracking-tight text-[#1C1C1C]"
@@ -619,10 +670,10 @@ export default function ValuationPage() {
                         className="text-2xl font-semibold text-[#1C1C1C] tracking-tight"
                         style={{ fontFamily: "var(--font-manrope)" }}
                       >
-                        {isAr ? "نوع العقار" : "Property type"}
+                        {tr("Objektart", "Property type", "نوع العقار")}
                       </h3>
                       <label className="text-sm font-medium text-[#6E6B68] block">
-                        {isAr ? "نوع العقار (Objektart) *" : "Property type (Objektart) *"}
+                        {tr("Objektart *", "Property type (Objektart) *", "نوع العقار (Objektart) *")}
                       </label>
                     </div>
 
@@ -653,7 +704,7 @@ export default function ValuationPage() {
                         className="text-2xl font-semibold text-[#1C1C1C] tracking-tight"
                         style={{ fontFamily: "var(--font-manrope)" }}
                       >
-                        {isAr ? "الموقع والمعلومات الأساسية" : "Location & basic information"}
+                        {tr("Lage & Basisangaben", "Location & basic information", "الموقع والمعلومات الأساسية")}
                       </h3>
 
                       {/* Property Address */}
@@ -763,7 +814,7 @@ export default function ValuationPage() {
                         className="text-2xl font-semibold text-[#1C1C1C] tracking-tight"
                         style={{ fontFamily: "var(--font-manrope)" }}
                       >
-                        {isAr ? "الغرف ومواصفات المبنى" : "Rooms & building features"}
+                        {tr("Zimmer & Gebäudeausstattung", "Rooms & building features", "الغرف ومواصفات المبنى")}
                       </h3>
 
                       {/* Rooms, Bathrooms, Floors in 3 columns */}
@@ -849,7 +900,7 @@ export default function ValuationPage() {
                         {/* Basement */}
                         <div className="flex items-center justify-between py-5 border-b border-[#F0EEEB]">
                           <span className="text-sm font-medium text-[#1C1C1C]">
-                            {isAr ? "قبو (Keller) *" : "Basement (Keller) *"}
+                            {tr("Keller *", "Basement (Keller) *", "قبو (Keller) *")}
                           </span>
                           <div className="inline-flex rounded-full p-1 bg-[#EDEDEB] w-48 sm:w-52 h-11">
                             <button
@@ -861,7 +912,7 @@ export default function ValuationPage() {
                                   : "text-[#5A5855] hover:text-[#1C1C1C]"
                               }`}
                             >
-                              {isAr ? "نعم" : "Yes"}
+                              {tr("Ja", "Yes", "نعم")}
                             </button>
                             <button
                               type="button"
@@ -872,7 +923,7 @@ export default function ValuationPage() {
                                   : "text-[#5A5855] hover:text-[#1C1C1C]"
                               }`}
                             >
-                              {isAr ? "لا" : "No"}
+                              {tr("Nein", "No", "لا")}
                             </button>
                           </div>
                         </div>
@@ -880,7 +931,7 @@ export default function ValuationPage() {
                         {/* Garage */}
                         <div className="flex items-center justify-between py-5 border-b border-[#F0EEEB]">
                           <span className="text-sm font-medium text-[#1C1C1C]">
-                            {isAr ? "كراج *" : "Garage *"}
+                            {tr("Garage *", "Garage *", "كراج *")}
                           </span>
                           <div className="inline-flex rounded-full p-1 bg-[#EDEDEB] w-48 sm:w-52 h-11">
                             <button
@@ -892,7 +943,7 @@ export default function ValuationPage() {
                                   : "text-[#5A5855] hover:text-[#1C1C1C]"
                               }`}
                             >
-                              {isAr ? "نعم" : "Yes"}
+                              {tr("Ja", "Yes", "نعم")}
                             </button>
                             <button
                               type="button"
@@ -903,7 +954,7 @@ export default function ValuationPage() {
                                   : "text-[#5A5855] hover:text-[#1C1C1C]"
                               }`}
                             >
-                              {isAr ? "لا" : "No"}
+                              {tr("Nein", "No", "لا")}
                             </button>
                           </div>
                         </div>
@@ -911,7 +962,7 @@ export default function ValuationPage() {
                         {/* Balcony */}
                         <div className="flex items-center justify-between py-5">
                           <span className="text-sm font-medium text-[#1C1C1C]">
-                            {isAr ? "شرفة (Balkon) *" : "Balcony (Balkon) *"}
+                            {tr("Balkon *", "Balcony (Balkon) *", "شرفة (Balkon) *")}
                           </span>
                           <div className="inline-flex rounded-full p-1 bg-[#EDEDEB] w-48 sm:w-52 h-11">
                             <button
@@ -923,7 +974,7 @@ export default function ValuationPage() {
                                   : "text-[#5A5855] hover:text-[#1C1C1C]"
                               }`}
                             >
-                              {isAr ? "نعم" : "Yes"}
+                              {tr("Ja", "Yes", "نعم")}
                             </button>
                             <button
                               type="button"
@@ -934,7 +985,7 @@ export default function ValuationPage() {
                                   : "text-[#5A5855] hover:text-[#1C1C1C]"
                               }`}
                             >
-                              {isAr ? "لا" : "No"}
+                              {tr("Nein", "No", "لا")}
                             </button>
                           </div>
                         </div>
@@ -947,7 +998,7 @@ export default function ValuationPage() {
                         className="text-2xl font-semibold text-[#1C1C1C] tracking-tight"
                         style={{ fontFamily: "var(--font-manrope)" }}
                       >
-                        {isAr ? "الحالة والتجديدات" : "Condition & renovations"}
+                        {tr("Zustand & Sanierungen", "Condition & renovations", "الحالة والتجديدات")}
                       </h3>
 
                       {/* Overall condition */}
@@ -968,7 +1019,7 @@ export default function ValuationPage() {
                           }`}
                         >
                           <option value="Select condition" disabled>
-                            {fCondition.placeholder || (isAr ? "اختر الحالة" : "Select condition")}
+                            {fCondition.placeholder || tr("Zustand auswählen", "Select condition", "اختر الحالة")}
                           </option>
                           {fCondition.options.map((cond, idx) => (
                             <option key={idx} value={cond}>
@@ -984,7 +1035,7 @@ export default function ValuationPage() {
                       {/* Renovation status 3 columns */}
                       <div className="space-y-2">
                         <label className="text-sm font-medium text-[#1C1C1C] block">
-                          {isAr ? "حالة التجديد (Sanierungsstand) *" : "Renovation status (Sanierungsstand) *"}
+                          {tr("Sanierungsstand *", "Renovation status (Sanierungsstand) *", "حالة التجديد (Sanierungsstand) *")}
                         </label>
                         <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
                           <div className="space-y-1.5">
@@ -1059,10 +1110,10 @@ export default function ValuationPage() {
                           className="text-2xl font-semibold text-[#1C1C1C] tracking-tight"
                           style={{ fontFamily: "var(--font-manrope)" }}
                         >
-                          {isAr ? "الاستخدام الحالي" : "Current usage"}
+                          {tr("Aktuelle Nutzung", "Current usage", "الاستخدام الحالي")}
                         </h3>
                         <label className="text-sm font-medium text-[#6E6B68] block">
-                          {isAr ? "كيف يُستخدم العقار حالياً؟ *" : "How is the property used? *"}
+                          {tr("Wie wird die Immobilie aktuell genutzt? *", "How is the property used? *", "كيف يُستخدم العقار حالياً؟ *")}
                         </label>
                       </div>
 
@@ -1134,7 +1185,7 @@ export default function ValuationPage() {
                         <div className="pt-2 space-y-4 animate-in fade-in duration-200">
                           <div className="space-y-1.5">
                             <label className="text-sm font-medium text-[#1C1C1C] block">
-                              {isAr ? "دخل الإيجار (Mieteinnahmen) *" : "Rental income (Mieteinnahmen) *"}
+                              {tr("Mieteinnahmen *", "Rental income (Mieteinnahmen) *", "دخل الإيجار (Mieteinnahmen) *")}
                             </label>
                             <input
                               type="text"
@@ -1143,7 +1194,7 @@ export default function ValuationPage() {
                                 setRentalIncome(e.target.value);
                                 if (errors.rentalIncome) setErrors((prev) => ({ ...prev, rentalIncome: "" }));
                               }}
-                              placeholder={isAr ? "المبلغ باليورو (€)" : "Amount in €"}
+                              placeholder={tr("Betrag in €", "Amount in €", "المبلغ باليورو (€)")}
                               className={`w-full h-12 px-4 rounded-xl border bg-white text-sm text-[#1C1C1C] placeholder:text-[#8E8B85] focus:outline-none transition-colors ${
                                 errors.rentalIncome
                                   ? "border-[#D10101] bg-[#FFF1F1]"
@@ -1157,7 +1208,7 @@ export default function ValuationPage() {
 
                           <div className="space-y-1.5">
                             <label className="text-sm font-medium text-[#1C1C1C] block">
-                              {isAr ? "الوحدات الشاغرة (Leerstand) *" : "Vacancy (Leerstand) *"}
+                              {tr("Leerstand *", "Vacancy (Leerstand) *", "الوحدات الشاغرة (Leerstand) *")}
                             </label>
                             <input
                               type="text"
@@ -1166,7 +1217,7 @@ export default function ValuationPage() {
                                 setVacancy(e.target.value);
                                 if (errors.vacancy) setErrors((prev) => ({ ...prev, vacancy: "" }));
                               }}
-                              placeholder={isAr ? "اذكر أي وحدات شاغرة أو فترات شغور" : "Describe any vacant units or periods"}
+                              placeholder={tr("Beschreiben Sie leerstehende Einheiten oder Zeiträume", "Describe any vacant units or periods", "اذكر أي وحدات شاغرة أو فترات شغور")}
                               className={`w-full h-12 px-4 rounded-xl border bg-white text-sm text-[#1C1C1C] placeholder:text-[#8E8B85] focus:outline-none transition-colors ${
                                 errors.vacancy
                                   ? "border-[#D10101] bg-[#FFF1F1]"
@@ -1180,7 +1231,7 @@ export default function ValuationPage() {
 
                           <div className="space-y-1.5">
                             <label className="text-sm font-medium text-[#1C1C1C] block">
-                              {isAr ? "عقود الإيجار (Verträge) *" : "Rental contracts (Verträge) *"}
+                              {tr("Mietverträge *", "Rental contracts (Verträge) *", "عقود الإيجار (Verträge) *")}
                             </label>
                             <textarea
                               rows={3}
@@ -1189,7 +1240,7 @@ export default function ValuationPage() {
                                 setRentalContracts(e.target.value);
                                 if (errors.rentalContracts) setErrors((prev) => ({ ...prev, rentalContracts: "" }));
                               }}
-                              placeholder={isAr ? "معلومات حول عقود الإيجار الحالية" : "Information about current rental contracts"}
+                              placeholder={tr("Angaben zu bestehenden Mietverträgen", "Information about current rental contracts", "معلومات حول عقود الإيجار الحالية")}
                               className={`w-full p-4 rounded-xl border bg-white text-sm text-[#1C1C1C] placeholder:text-[#8E8B85] focus:outline-none transition-colors resize-y ${
                                 errors.rentalContracts
                                   ? "border-[#D10101] bg-[#FFF1F1]"
@@ -1211,10 +1262,10 @@ export default function ValuationPage() {
                           className="text-2xl font-semibold text-[#1C1C1C] tracking-tight"
                           style={{ fontFamily: "var(--font-manrope)" }}
                         >
-                          {isAr ? "خطط البيع" : "Selling plans"}
+                          {tr("Verkaufsabsichten", "Selling plans", "خطط البيع")}
                         </h3>
                         <label className="text-sm font-medium text-[#6E6B68] block">
-                          {isAr ? "هل تفكر في بيع هذا العقار؟ *" : "Are you considering selling this property? *"}
+                          {tr("Ziehen Sie einen Verkauf dieser Immobilie in Betracht? *", "Are you considering selling this property? *", "هل تفكر في بيع هذا العقار؟ *")}
                         </label>
                       </div>
 
@@ -1228,7 +1279,7 @@ export default function ValuationPage() {
                               : "text-[#5A5855] hover:text-[#1C1C1C]"
                           }`}
                         >
-                          {isAr ? "نعم" : "Yes"}
+                          {tr("Ja", "Yes", "نعم")}
                         </button>
                         <button
                           type="button"
@@ -1239,14 +1290,14 @@ export default function ValuationPage() {
                               : "text-[#5A5855] hover:text-[#1C1C1C]"
                           }`}
                         >
-                          {isAr ? "لا" : "No"}
+                          {tr("Nein", "No", "لا")}
                         </button>
                       </div>
 
                       {consideringSelling === "Yes" && (
                         <div className="pt-2 space-y-1.5 animate-in fade-in duration-200">
                           <label className="text-sm font-medium text-[#1C1C1C] block">
-                            {isAr ? "الإطار الزمني المتوقع للبيع" : "Expected selling timeframe"}
+                            {tr("Geplanter Verkaufszeitraum", "Expected selling timeframe", "الإطار الزمني المتوقع للبيع")}
                           </label>
                           <select
                             value={sellingTimeframe}
@@ -1255,7 +1306,7 @@ export default function ValuationPage() {
                           >
                             {SELLING_TIMEFRAMES.map((tf) => (
                               <option key={tf.value} value={tf.value}>
-                                {isAr ? tf.ar : tf.value}
+                                {isAr ? tf.ar : isDe ? tf.de : tf.value}
                               </option>
                             ))}
                           </select>
@@ -1263,7 +1314,7 @@ export default function ValuationPage() {
                       )}
 
                       <p className="text-xs text-[#8E8B85]">
-                        {isAr ? "يساعد ذلك فريقنا في إعداد تقييم أدق لعقارك." : "This helps our team prepare your valuation."}
+                        {tr("Diese Angabe hilft unserem Team bei der Vorbereitung Ihrer Bewertung.", "This helps our team prepare your valuation.", "يساعد ذلك فريقنا في إعداد تقييم أدق لعقارك.")}
                       </p>
                     </div>
 
@@ -1273,7 +1324,7 @@ export default function ValuationPage() {
                         className="text-2xl font-semibold text-[#1C1C1C] tracking-tight"
                         style={{ fontFamily: "var(--font-manrope)" }}
                       >
-                        {isAr ? "أسئلة خاصة بنوع العقار" : "Property-specific questions"}
+                        {tr("Objektspezifische Fragen", "Property-specific questions", "أسئلة خاصة بنوع العقار")}
                       </h3>
 
                       {propertyType === "condominium" ? (
@@ -1281,37 +1332,37 @@ export default function ValuationPage() {
                           <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
                             <div className="space-y-1.5">
                               <label className="text-sm font-medium text-[#1C1C1C] block">
-                                {isAr ? "الرسوم الشهرية للمبنى (Hausgeld) *" : "Monthly housing fee (Hausgeld) *"}
+                                {tr("Monatliches Hausgeld *", "Monthly housing fee (Hausgeld) *", "الرسوم الشهرية للمبنى (Hausgeld) *")}
                               </label>
                               <input
                                 type="text"
                                 value={monthlyHausgeld}
                                 onChange={(e) => setMonthlyHausgeld(e.target.value)}
-                                placeholder={isAr ? "المبلغ باليورو شهرياً" : "Amount in € per month"}
+                                placeholder={tr("Betrag in € pro Monat", "Amount in € per month", "المبلغ باليورو شهرياً")}
                                 className="w-full h-12 px-4 rounded-xl border border-[#E5E3E0] bg-white text-sm text-[#1C1C1C] focus:outline-none focus:border-[#D10101]"
                               />
                             </div>
                             <div className="space-y-1.5">
                               <label className="text-sm font-medium text-[#1C1C1C] block">
-                                {isAr ? "احتياطي الصيانة (Rücklage)" : "Maintenance reserve (Rücklage)"}
+                                {tr("Instandhaltungsrücklage", "Maintenance reserve (Rücklage)", "احتياطي الصيانة (Rücklage)")}
                               </label>
                               <input
                                 type="text"
                                 value={maintenanceReserve}
                                 onChange={(e) => setMaintenanceReserve(e.target.value)}
-                                placeholder={isAr ? "المبلغ باليورو (€)" : "Amount in €"}
+                                placeholder={tr("Betrag in €", "Amount in €", "المبلغ باليورو (€)")}
                                 className="w-full h-12 px-4 rounded-xl border border-[#E5E3E0] bg-white text-sm text-[#1C1C1C] focus:outline-none focus:border-[#D10101]"
                               />
                             </div>
                             <div className="space-y-1.5">
                               <label className="text-sm font-medium text-[#1C1C1C] block">
-                                {isAr ? "عدد الوحدات في المبنى (Wohneinheiten)" : "Units in building (Wohneinheiten)"}
+                                {tr("Wohneinheiten im Gebäude", "Units in building (Wohneinheiten)", "عدد الوحدات في المبنى (Wohneinheiten)")}
                               </label>
                               <input
                                 type="text"
                                 value={buildingUnits}
                                 onChange={(e) => setBuildingUnits(e.target.value)}
-                                placeholder={isAr ? "مثال: 12" : "e.g. 12"}
+                                placeholder={tr("z. B. 12", "e.g. 12", "مثال: 12")}
                                 className="w-full h-12 px-4 rounded-xl border border-[#E5E3E0] bg-white text-sm text-[#1C1C1C] focus:outline-none focus:border-[#D10101]"
                               />
                             </div>
@@ -1323,9 +1374,11 @@ export default function ValuationPage() {
                             i
                           </div>
                           <span>
-                            {isAr
-                              ? "لا توجد أسئلة إضافية لهذا النوع من العقارات."
-                              : "There are no additional questions for this property type."}
+                            {tr(
+                              "Für diese Objektart sind keine zusätzlichen Fragen erforderlich.",
+                              "There are no additional questions for this property type.",
+                              "لا توجد أسئلة إضافية لهذا النوع من العقارات."
+                            )}
                           </span>
                         </div>
                       )}
@@ -1350,10 +1403,10 @@ export default function ValuationPage() {
                           className="text-2xl font-semibold text-[#1C1C1C] tracking-tight"
                           style={{ fontFamily: "var(--font-manrope)" }}
                         >
-                          {isAr ? "سبب التقييم" : "Reason for the valuation"}
+                          {tr("Anlass der Bewertung", "Reason for the valuation", "سبب التقييم")}
                         </h3>
                         <label className="text-sm font-medium text-[#6E6B68] block">
-                          {isAr ? "لماذا ترغب في تقييم العقار؟ (Anlass) *" : "Why would you like a valuation? (Anlass) *"}
+                          {tr("Warum wünschen Sie eine Bewertung? *", "Why would you like a valuation? (Anlass) *", "لماذا ترغب في تقييم العقار؟ (Anlass) *")}
                         </label>
                       </div>
 
@@ -1370,7 +1423,7 @@ export default function ValuationPage() {
                             }`}
                           >
                             <span className="font-semibold text-sm text-[#1C1C1C]">
-                              {isAr ? r.ar : r.label}
+                              {isAr ? r.ar : isDe ? r.de : r.label}
                             </span>
                             <div
                               className={`w-5 h-5 rounded-full flex items-center justify-center border-2 shrink-0 ${
@@ -1395,12 +1448,14 @@ export default function ValuationPage() {
                           className="text-2xl font-semibold text-[#1C1C1C] tracking-tight"
                           style={{ fontFamily: "var(--font-manrope)" }}
                         >
-                          {isAr ? "المستندات الداعمة" : "Supporting documents"}
+                          {tr("Unterlagen", "Supporting documents", "المستندات الداعمة")}
                         </h3>
                         <p className="text-xs text-[#8E8B85]">
-                          {isAr
-                            ? "ارفع الصور والمخططات الطابقية وشهادة الطاقة لتسريع إعداد التقرير اليدوي."
-                            : "Upload photos, floor plans, and energy certificates to expedite your manual report."}
+                          {tr(
+                            "Laden Sie Fotos, Grundrisse und den Energieausweis hoch, um die manuelle Erstellung Ihrer Bewertung zu beschleunigen.",
+                            "Upload photos, floor plans, and energy certificates to expedite your manual report.",
+                            "ارفع الصور والمخططات الطابقية وشهادة الطاقة لتسريع إعداد التقرير اليدوي."
+                          )}
                         </p>
                       </div>
 
@@ -1409,10 +1464,10 @@ export default function ValuationPage() {
                         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
                           <label className="text-xs font-bold text-[#1C1C1C] uppercase tracking-wider flex items-center gap-1.5">
                             <ImageIcon size={14} className="text-[#6E6B68]" />
-                            <span>{isAr ? "صور العقار (Fotos) *" : "Property photos (Fotos) *"}</span>
+                            <span>{tr("Immobilienfotos *", "Property photos (Fotos) *", "صور العقار (Fotos) *")}</span>
                           </label>
                           <span className="text-xs text-[#8E8B85]">
-                            {isAr ? "صور خارجية وداخلية للعقار." : "Exterior and interior photos of the property."}
+                            {tr("Außen- und Innenaufnahmen der Immobilie.", "Exterior and interior photos of the property.", "صور خارجية وداخلية للعقار.")}
                           </span>
                         </div>
                         <div className="border-2 border-dashed border-[#E5E3E0] hover:border-[#1C1C1C] rounded-2xl p-5 bg-[#F8F7F5] text-center space-y-2 transition-colors">
@@ -1426,19 +1481,15 @@ export default function ValuationPage() {
                           />
                           <p className="text-sm font-medium text-[#1C1C1C]">
                             {photos.length === 0
-                              ? isAr
-                                ? "اسحب ملفاً هنا أو اختر ملفاً للرفع."
-                                : "Drag a file here or choose a file to upload."
-                              : isAr
-                              ? `تم اختيار ${photos.length} صورة.`
-                              : `${photos.length} photo(s) selected.`}
+                              ? tr("Datei hierher ziehen oder zum Hochladen auswählen.", "Drag a file here or choose a file to upload.", "اسحب ملفاً هنا أو اختر ملفاً للرفع.")
+                              : tr(`${photos.length} Foto(s) ausgewählt.`, `${photos.length} photo(s) selected.`, `تم اختيار ${photos.length} صورة.`)}
                           </p>
                           <button
                             type="button"
                             onClick={() => photoInputRef.current?.click()}
                             className="px-4 py-1.5 rounded-full bg-white border border-[#1C1C1C] text-xs font-bold text-[#1C1C1C] hover:bg-[#1C1C1C] hover:text-white transition-colors cursor-pointer"
                           >
-                            {isAr ? "اختيار ملف" : "Choose File"}
+                            {tr("Datei auswählen", "Choose File", "اختيار ملف")}
                           </button>
                         </div>
                         {photos.length > 0 && (
@@ -1460,10 +1511,10 @@ export default function ValuationPage() {
                         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
                           <label className="text-xs font-bold text-[#1C1C1C] uppercase tracking-wider flex items-center gap-1.5">
                             <FileText size={14} className="text-[#6E6B68]" />
-                            <span>{isAr ? "المخططات الطابقية (Grundrisse) *" : "Floor plans (Grundrisse) *"}</span>
+                            <span>{tr("Grundrisse *", "Floor plans (Grundrisse) *", "المخططات الطابقية (Grundrisse) *")}</span>
                           </label>
                           <span className="text-xs text-[#8E8B85]">
-                            {isAr ? "مخططات طابقية لجميع الطوابق." : "Floor plans of all levels."}
+                            {tr("Grundrisse aller Etagen.", "Floor plans of all levels.", "مخططات طابقية لجميع الطوابق.")}
                           </span>
                         </div>
                         <div className="border-2 border-dashed border-[#E5E3E0] hover:border-[#1C1C1C] rounded-2xl p-5 bg-[#F8F7F5] text-center space-y-2 transition-colors">
@@ -1477,19 +1528,15 @@ export default function ValuationPage() {
                           />
                           <p className="text-sm font-medium text-[#1C1C1C]">
                             {floorPlans.length === 0
-                              ? isAr
-                                ? "اسحب ملفاً هنا أو اختر ملفاً للرفع."
-                                : "Drag a file here or choose a file to upload."
-                              : isAr
-                              ? `تم اختيار ${floorPlans.length} مخطط طابقي.`
-                              : `${floorPlans.length} floor plan(s) selected.`}
+                              ? tr("Datei hierher ziehen oder zum Hochladen auswählen.", "Drag a file here or choose a file to upload.", "اسحب ملفاً هنا أو اختر ملفاً للرفع.")
+                              : tr(`${floorPlans.length} Grundriss(e) ausgewählt.`, `${floorPlans.length} floor plan(s) selected.`, `تم اختيار ${floorPlans.length} مخطط طابقي.`)}
                           </p>
                           <button
                             type="button"
                             onClick={() => floorPlanInputRef.current?.click()}
                             className="px-4 py-1.5 rounded-full bg-white border border-[#1C1C1C] text-xs font-bold text-[#1C1C1C] hover:bg-[#1C1C1C] hover:text-white transition-colors cursor-pointer"
                           >
-                            {isAr ? "اختيار ملف" : "Choose File"}
+                            {tr("Datei auswählen", "Choose File", "اختيار ملف")}
                           </button>
                         </div>
                         {floorPlans.length > 0 && (
@@ -1511,10 +1558,10 @@ export default function ValuationPage() {
                         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
                           <label className="text-xs font-bold text-[#1C1C1C] uppercase tracking-wider flex items-center gap-1.5">
                             <FileText size={14} className="text-[#6E6B68]" />
-                            <span>{isAr ? "شهادة الطاقة (Energieausweis) *" : "Energy certificate (Energieausweis) *"}</span>
+                            <span>{tr("Energieausweis *", "Energy certificate (Energieausweis) *", "شهادة الطاقة (Energieausweis) *")}</span>
                           </label>
                           <span className="text-xs text-[#8E8B85]">
-                            {isAr ? "نسخة من شهادة الطاقة الحالية." : "A copy of the current energy certificate."}
+                            {tr("Eine Kopie des aktuellen Energieausweises.", "A copy of the current energy certificate.", "نسخة من شهادة الطاقة الحالية.")}
                           </span>
                         </div>
                         <div className="border-2 border-dashed border-[#E5E3E0] hover:border-[#1C1C1C] rounded-2xl p-5 bg-[#F8F7F5] text-center space-y-2 transition-colors">
@@ -1528,19 +1575,15 @@ export default function ValuationPage() {
                           />
                           <p className="text-sm font-medium text-[#1C1C1C]">
                             {energyCertificates.length === 0
-                              ? isAr
-                                ? "اسحب ملفاً هنا أو اختر ملفاً للرفع."
-                                : "Drag a file here or choose a file to upload."
-                              : isAr
-                              ? `تم اختيار ${energyCertificates.length} ملف شهادة.`
-                              : `${energyCertificates.length} certificate file(s) selected.`}
+                              ? tr("Datei hierher ziehen oder zum Hochladen auswählen.", "Drag a file here or choose a file to upload.", "اسحب ملفاً هنا أو اختر ملفاً للرفع.")
+                              : tr(`${energyCertificates.length} Energieausweis-Datei(en) ausgewählt.`, `${energyCertificates.length} certificate file(s) selected.`, `تم اختيار ${energyCertificates.length} ملف شهادة.`)}
                           </p>
                           <button
                             type="button"
                             onClick={() => energyCertInputRef.current?.click()}
                             className="px-4 py-1.5 rounded-full bg-white border border-[#1C1C1C] text-xs font-bold text-[#1C1C1C] hover:bg-[#1C1C1C] hover:text-white transition-colors cursor-pointer"
                           >
-                            {isAr ? "اختيار ملف" : "Choose File"}
+                            {tr("Datei auswählen", "Choose File", "اختيار ملف")}
                           </button>
                         </div>
                         {energyCertificates.length > 0 && (
@@ -1565,10 +1608,10 @@ export default function ValuationPage() {
                           className="text-2xl font-semibold text-[#1C1C1C] tracking-tight"
                           style={{ fontFamily: "var(--font-manrope)" }}
                         >
-                          {isAr ? "وسيلة التواصل المفضلة" : "Preferred contact method"}
+                          {tr("Bevorzugter Kontaktweg", "Preferred contact method", "وسيلة التواصل المفضلة")}
                         </h3>
                         <label className="text-sm font-medium text-[#6E6B68] block">
-                          {isAr ? "كيف تفضل أن نتواصل معك؟ *" : "How should we contact you? *"}
+                          {tr("Wie sollen wir Sie kontaktieren? *", "How should we contact you? *", "كيف تفضل أن نتواصل معك؟ *")}
                         </label>
                       </div>
 
@@ -1636,15 +1679,17 @@ export default function ValuationPage() {
                       </div>
 
                       <p className="text-xs text-[#8E8B85]">
-                        {isAr
-                          ? "اختر وسيلة واحدة — يُطلب إدخال بيانات الوسيلة المختارة فقط."
-                          : "Choose one method — only the selected method is required."}
+                        {tr(
+                          "Wählen Sie einen Kontaktweg — nur das gewählte Feld ist erforderlich.",
+                          "Choose one method — only the selected method is required.",
+                          "اختر وسيلة واحدة — يُطلب إدخال بيانات الوسيلة المختارة فقط."
+                        )}
                       </p>
 
                       {/* Recipient Full Name */}
                       <div className="space-y-2 pt-2">
                         <label className="text-xs font-bold text-[#1C1C1C] uppercase tracking-wider block">
-                          {isAr ? "الاسم الكامل *" : "Full Name *"}
+                          {tr("Vollständiger Name *", "Full Name *", "الاسم الكامل *")}
                         </label>
                         <input
                           type="text"
@@ -1653,7 +1698,7 @@ export default function ValuationPage() {
                             setFullName(e.target.value);
                             if (errors.fullName) setErrors((prev) => ({ ...prev, fullName: "" }));
                           }}
-                          placeholder={isAr ? "اسمك الكامل" : "Your full name"}
+                          placeholder={tr("Ihr vollständiger Name", "Your full name", "اسمك الكامل")}
                           className={`w-full h-12 px-4 rounded-xl border bg-[#F8F7F5] text-sm text-[#1C1C1C] placeholder:text-[#8E8B85] focus:outline-none transition-colors ${
                             errors.fullName
                               ? "border-[#D10101] bg-[#FFF1F1]"
@@ -1670,7 +1715,7 @@ export default function ValuationPage() {
                         <div className="space-y-2">
                           <label className="text-xs font-bold text-[#1C1C1C] uppercase tracking-wider flex items-center gap-1.5">
                             <Mail size={14} className="text-[#6E6B68]" />
-                            <span>{isAr ? "عنوان البريد الإلكتروني *" : "Email address *"}</span>
+                            <span>{tr("E-Mail-Adresse *", "Email address *", "عنوان البريد الإلكتروني *")}</span>
                           </label>
                           <input
                             type="email"
@@ -1690,9 +1735,11 @@ export default function ValuationPage() {
                             <p className="text-xs text-[#D10101] font-medium">{errors.email}</p>
                           )}
                           <p className="text-xs text-[#8E8B85]">
-                            {isAr
-                              ? "يتم ملؤه تلقائياً من حسابك إن وجد — يرجى التحقق منه."
-                              : "Prefilled from your account where available — please check."}
+                            {tr(
+                              "Sofern vorhanden aus Ihrem Konto vorausgefüllt — bitte prüfen.",
+                              "Prefilled from your account where available — please check.",
+                              "يتم ملؤه تلقائياً من حسابك إن وجد — يرجى التحقق منه."
+                            )}
                           </p>
                         </div>
                       ) : (
@@ -1701,12 +1748,8 @@ export default function ValuationPage() {
                             <Phone size={14} className="text-[#6E6B68]" />
                             <span>
                               {preferredContactMethod === "WhatsApp"
-                                ? isAr
-                                  ? "رقم واتساب *"
-                                  : "WhatsApp number *"
-                                : isAr
-                                ? "رقم الهاتف *"
-                                : "Phone number *"}
+                                ? tr("WhatsApp-Nummer *", "WhatsApp number *", "رقم واتساب *")
+                                : tr("Telefonnummer *", "Phone number *", "رقم الهاتف *")}
                             </span>
                           </label>
                           <input
@@ -1748,9 +1791,11 @@ export default function ValuationPage() {
                     <div className="p-4 rounded-xl border border-amber-200 bg-amber-50/70 text-amber-900 text-xs flex items-start gap-3 shadow-xs">
                       <AlertTriangle size={16} className="text-amber-600 shrink-0 mt-0.5" />
                       <span>
-                        {isAr
-                          ? "بمجرد الإرسال، لا يمكن تعديل طلب التقييم أو إلغاؤه. يرجى مراجعة جميع المعلومات بعناية."
-                          : "Once submitted, your valuation request cannot be edited or cancelled. Please review all information carefully."}
+                        {tr(
+                          "Nach dem Absenden kann Ihre Bewertungsanfrage nicht mehr bearbeitet oder storniert werden. Bitte prüfen Sie alle Angaben sorgfältig.",
+                          "Once submitted, your valuation request cannot be edited or cancelled. Please review all information carefully.",
+                          "بمجرد الإرسال، لا يمكن تعديل طلب التقييم أو إلغاؤه. يرجى مراجعة جميع المعلومات بعناية."
+                        )}
                       </span>
                     </div>
 
@@ -1758,17 +1803,17 @@ export default function ValuationPage() {
                     <div className="bg-white rounded-[24px] p-6 sm:p-7 border border-[#E5E3E0] shadow-sm space-y-4">
                       <div className="flex items-center justify-between pb-3 border-b border-[#E5E3E0]">
                         <h4 className="text-lg font-bold text-[#1C1C1C]" style={{ fontFamily: "var(--font-manrope)" }}>
-                          {isAr ? "نوع العقار" : "Property type"}
+                          {tr("Objektart", "Property type", "نوع العقار")}
                         </h4>
                         <button type="button" onClick={() => handleEdit(1)} className="inline-flex items-center gap-1.5 text-xs font-bold text-[#D10101] hover:underline cursor-pointer">
                           <Edit3 size={13} />
-                          <span>{isAr ? "تعديل" : "Edit"}</span>
+                          <span>{tr("Bearbeiten", "Edit", "تعديل")}</span>
                         </button>
                       </div>
                       <div className="flex items-center justify-between text-sm py-1">
-                        <span className="text-[#8E8B85]">{isAr ? "النوع المختار" : "Selected Type"}</span>
+                        <span className="text-[#8E8B85]">{tr("Ausgewählte Objektart", "Selected Type", "النوع المختار")}</span>
                         <span className="font-semibold text-[#1C1C1C]">
-                          {displayTypeLabel(selectedTypeObj)} ({displayTypeDesc(selectedTypeObj)})
+                          {isDe ? displayTypeLabel(selectedTypeObj) : `${displayTypeLabel(selectedTypeObj)} (${displayTypeDesc(selectedTypeObj)})`}
                         </span>
                       </div>
                     </div>
@@ -1777,30 +1822,30 @@ export default function ValuationPage() {
                     <div className="bg-white rounded-[24px] p-6 sm:p-7 border border-[#E5E3E0] shadow-sm space-y-4">
                       <div className="flex items-center justify-between pb-3 border-b border-[#E5E3E0]">
                         <h4 className="text-lg font-bold text-[#1C1C1C]" style={{ fontFamily: "var(--font-manrope)" }}>
-                          {isAr ? "الموقع والمعلومات الأساسية" : "Location & basic information"}
+                          {tr("Lage & Basisangaben", "Location & basic information", "الموقع والمعلومات الأساسية")}
                         </h4>
                         <button type="button" onClick={() => handleEdit(2)} className="inline-flex items-center gap-1.5 text-xs font-bold text-[#D10101] hover:underline cursor-pointer">
                           <Edit3 size={13} />
-                          <span>{isAr ? "تعديل" : "Edit"}</span>
+                          <span>{tr("Bearbeiten", "Edit", "تعديل")}</span>
                         </button>
                       </div>
                       <div className="divide-y divide-[#E5E3E0] text-sm">
                         <div className="py-2.5 flex items-center justify-between">
-                          <span className="text-[#8E8B85]">{isAr ? "عنوان العقار" : "Property address"}</span>
+                          <span className="text-[#8E8B85]">{tr("Adresse der Immobilie", "Property address", "عنوان العقار")}</span>
                           <span className="font-semibold text-[#1C1C1C]">{address || "—"}</span>
                         </div>
                         <div className="py-2.5 flex items-center justify-between">
-                          <span className="text-[#8E8B85]">{isAr ? "سنة البناء" : "Year built"}</span>
+                          <span className="text-[#8E8B85]">{tr("Baujahr", "Year built", "سنة البناء")}</span>
                           <span className="font-semibold text-[#1C1C1C]">{yearBuilt || "—"}</span>
                         </div>
                         <div className="py-2.5 flex items-center justify-between">
-                          <span className="text-[#8E8B85]">{isAr ? "المساحة السكنية" : "Living area"}</span>
+                          <span className="text-[#8E8B85]">{tr("Wohnfläche", "Living area", "المساحة السكنية")}</span>
                           <span className="font-semibold text-[#1C1C1C]">
                             {livingArea ? `${livingArea} ${isAr ? "م²" : "m²"}` : "—"}
                           </span>
                         </div>
                         <div className="py-2.5 flex items-center justify-between">
-                          <span className="text-[#8E8B85]">{isAr ? "مساحة الأرض" : "Plot area"}</span>
+                          <span className="text-[#8E8B85]">{tr("Grundstücksfläche", "Plot area", "مساحة الأرض")}</span>
                           <span className="font-semibold text-[#1C1C1C]">
                             {plotArea ? `${plotArea} ${isAr ? "م²" : "m²"}` : "—"}
                           </span>
@@ -1812,36 +1857,36 @@ export default function ValuationPage() {
                     <div className="bg-white rounded-[24px] p-6 sm:p-7 border border-[#E5E3E0] shadow-sm space-y-4">
                       <div className="flex items-center justify-between pb-3 border-b border-[#E5E3E0]">
                         <h4 className="text-lg font-bold text-[#1C1C1C]" style={{ fontFamily: "var(--font-manrope)" }}>
-                          {isAr ? "الغرف ومواصفات المبنى" : "Rooms & building features"}
+                          {tr("Zimmer & Gebäudeausstattung", "Rooms & building features", "الغرف ومواصفات المبنى")}
                         </h4>
                         <button type="button" onClick={() => handleEdit(2)} className="inline-flex items-center gap-1.5 text-xs font-bold text-[#D10101] hover:underline cursor-pointer">
                           <Edit3 size={13} />
-                          <span>{isAr ? "تعديل" : "Edit"}</span>
+                          <span>{tr("Bearbeiten", "Edit", "تعديل")}</span>
                         </button>
                       </div>
                       <div className="divide-y divide-[#E5E3E0] text-sm">
                         <div className="py-2.5 flex items-center justify-between">
-                          <span className="text-[#8E8B85]">{isAr ? "الغرف" : "Rooms"}</span>
+                          <span className="text-[#8E8B85]">{tr("Zimmer", "Rooms", "الغرف")}</span>
                           <span className="font-semibold text-[#1C1C1C]">{rooms || "—"}</span>
                         </div>
                         <div className="py-2.5 flex items-center justify-between">
-                          <span className="text-[#8E8B85]">{isAr ? "الحمامات" : "Bathrooms"}</span>
+                          <span className="text-[#8E8B85]">{tr("Bäder", "Bathrooms", "الحمامات")}</span>
                           <span className="font-semibold text-[#1C1C1C]">{bathrooms || "—"}</span>
                         </div>
                         <div className="py-2.5 flex items-center justify-between">
-                          <span className="text-[#8E8B85]">{isAr ? "الطوابق" : "Floors"}</span>
+                          <span className="text-[#8E8B85]">{tr("Etagen", "Floors", "الطوابق")}</span>
                           <span className="font-semibold text-[#1C1C1C]">{floors || "—"}</span>
                         </div>
                         <div className="py-2.5 flex items-center justify-between">
-                          <span className="text-[#8E8B85]">{isAr ? "قبو" : "Basement"}</span>
+                          <span className="text-[#8E8B85]">{tr("Keller", "Basement", "قبو")}</span>
                           <span className="font-semibold text-[#1C1C1C]">{displayYesNo(hasBasement)}</span>
                         </div>
                         <div className="py-2.5 flex items-center justify-between">
-                          <span className="text-[#8E8B85]">{isAr ? "كراج" : "Garage"}</span>
+                          <span className="text-[#8E8B85]">{tr("Garage", "Garage", "كراج")}</span>
                           <span className="font-semibold text-[#1C1C1C]">{displayYesNo(hasGarage)}</span>
                         </div>
                         <div className="py-2.5 flex items-center justify-between">
-                          <span className="text-[#8E8B85]">{isAr ? "شرفة" : "Balcony"}</span>
+                          <span className="text-[#8E8B85]">{tr("Balkon", "Balcony", "شرفة")}</span>
                           <span className="font-semibold text-[#1C1C1C]">{displayYesNo(hasBalcony)}</span>
                         </div>
                       </div>
@@ -1851,32 +1896,32 @@ export default function ValuationPage() {
                     <div className="bg-white rounded-[24px] p-6 sm:p-7 border border-[#E5E3E0] shadow-sm space-y-4">
                       <div className="flex items-center justify-between pb-3 border-b border-[#E5E3E0]">
                         <h4 className="text-lg font-bold text-[#1C1C1C]" style={{ fontFamily: "var(--font-manrope)" }}>
-                          {isAr ? "الحالة والتجديدات" : "Condition & renovations"}
+                          {tr("Zustand & Sanierungen", "Condition & renovations", "الحالة والتجديدات")}
                         </h4>
                         <button type="button" onClick={() => handleEdit(2)} className="inline-flex items-center gap-1.5 text-xs font-bold text-[#D10101] hover:underline cursor-pointer">
                           <Edit3 size={13} />
-                          <span>{isAr ? "تعديل" : "Edit"}</span>
+                          <span>{tr("Bearbeiten", "Edit", "تعديل")}</span>
                         </button>
                       </div>
                       <div className="divide-y divide-[#E5E3E0] text-sm">
                         <div className="py-2.5 flex items-center justify-between">
-                          <span className="text-[#8E8B85]">{isAr ? "الحالة العامة" : "Overall condition"}</span>
+                          <span className="text-[#8E8B85]">{tr("Gesamtzustand", "Overall condition", "الحالة العامة")}</span>
                           <span className="font-semibold text-[#1C1C1C]">{condition ? displayCondition(condition) : "—"}</span>
                         </div>
                         <div className="py-2.5 flex items-center justify-between">
-                          <span className="text-[#8E8B85]">{isAr ? "السقف" : "Roof"}</span>
+                          <span className="text-[#8E8B85]">{tr("Dach", "Roof", "السقف")}</span>
                           <span className="font-semibold text-[#1C1C1C]">{roofStatus || "—"}</span>
                         </div>
                         <div className="py-2.5 flex items-center justify-between">
-                          <span className="text-[#8E8B85]">{isAr ? "النوافذ" : "Windows"}</span>
+                          <span className="text-[#8E8B85]">{tr("Fenster", "Windows", "النوافذ")}</span>
                           <span className="font-semibold text-[#1C1C1C]">{windowsStatus || "—"}</span>
                         </div>
                         <div className="py-2.5 flex items-center justify-between">
-                          <span className="text-[#8E8B85]">{isAr ? "التدفئة" : "Heating"}</span>
+                          <span className="text-[#8E8B85]">{tr("Heizung", "Heating", "التدفئة")}</span>
                           <span className="font-semibold text-[#1C1C1C]">{heatingStatus || "—"}</span>
                         </div>
                         <div className="py-2.5 flex items-center justify-between">
-                          <span className="text-[#8E8B85]">{isAr ? "معلومات شهادة الطاقة" : "Energy certificate information"}</span>
+                          <span className="text-[#8E8B85]">{tr("Angaben zum Energieausweis", "Energy certificate information", "معلومات شهادة الطاقة")}</span>
                           <span className="font-semibold text-[#1C1C1C]">{energyCertificateInfo || "—"}</span>
                         </div>
                       </div>
@@ -1886,30 +1931,30 @@ export default function ValuationPage() {
                     <div className="bg-white rounded-[24px] p-6 sm:p-7 border border-[#E5E3E0] shadow-sm space-y-4">
                       <div className="flex items-center justify-between pb-3 border-b border-[#E5E3E0]">
                         <h4 className="text-lg font-bold text-[#1C1C1C]" style={{ fontFamily: "var(--font-manrope)" }}>
-                          {isAr ? "الاستخدام" : "Usage"}
+                          {tr("Nutzung", "Usage", "الاستخدام")}
                         </h4>
                         <button type="button" onClick={() => handleEdit(3)} className="inline-flex items-center gap-1.5 text-xs font-bold text-[#D10101] hover:underline cursor-pointer">
                           <Edit3 size={13} />
-                          <span>{isAr ? "تعديل" : "Edit"}</span>
+                          <span>{tr("Bearbeiten", "Edit", "تعديل")}</span>
                         </button>
                       </div>
                       <div className="divide-y divide-[#E5E3E0] text-sm">
                         <div className="py-2.5 flex items-center justify-between">
-                          <span className="text-[#8E8B85]">{isAr ? "الاستخدام" : "Usage"}</span>
+                          <span className="text-[#8E8B85]">{tr("Nutzung", "Usage", "الاستخدام")}</span>
                           <span className="font-semibold text-[#1C1C1C]">{displayUsage(usage)}</span>
                         </div>
                         {usage === "Rented (Vermietung)" && (
                           <>
                             <div className="py-2.5 flex items-center justify-between">
-                              <span className="text-[#8E8B85]">{isAr ? "دخل الإيجار" : "Rental income"}</span>
+                              <span className="text-[#8E8B85]">{tr("Mieteinnahmen", "Rental income", "دخل الإيجار")}</span>
                               <span className="font-semibold text-[#1C1C1C]">{rentalIncome || "—"}</span>
                             </div>
                             <div className="py-2.5 flex items-center justify-between">
-                              <span className="text-[#8E8B85]">{isAr ? "الوحدات الشاغرة" : "Vacancy"}</span>
+                              <span className="text-[#8E8B85]">{tr("Leerstand", "Vacancy", "الوحدات الشاغرة")}</span>
                               <span className="font-semibold text-[#1C1C1C]">{vacancy || "—"}</span>
                             </div>
                             <div className="py-2.5 flex items-center justify-between">
-                              <span className="text-[#8E8B85]">{isAr ? "عقود الإيجار" : "Rental contracts"}</span>
+                              <span className="text-[#8E8B85]">{tr("Mietverträge", "Rental contracts", "عقود الإيجار")}</span>
                               <span className="font-semibold text-[#1C1C1C]">{rentalContracts || "—"}</span>
                             </div>
                           </>
@@ -1921,21 +1966,21 @@ export default function ValuationPage() {
                     <div className="bg-white rounded-[24px] p-6 sm:p-7 border border-[#E5E3E0] shadow-sm space-y-4">
                       <div className="flex items-center justify-between pb-3 border-b border-[#E5E3E0]">
                         <h4 className="text-lg font-bold text-[#1C1C1C]" style={{ fontFamily: "var(--font-manrope)" }}>
-                          {isAr ? "خطط البيع" : "Selling plans"}
+                          {tr("Verkaufsabsichten", "Selling plans", "خطط البيع")}
                         </h4>
                         <button type="button" onClick={() => handleEdit(3)} className="inline-flex items-center gap-1.5 text-xs font-bold text-[#D10101] hover:underline cursor-pointer">
                           <Edit3 size={13} />
-                          <span>{isAr ? "تعديل" : "Edit"}</span>
+                          <span>{tr("Bearbeiten", "Edit", "تعديل")}</span>
                         </button>
                       </div>
                       <div className="divide-y divide-[#E5E3E0] text-sm">
                         <div className="py-2.5 flex items-center justify-between">
-                          <span className="text-[#8E8B85]">{isAr ? "التفكير في البيع" : "Considering selling"}</span>
+                          <span className="text-[#8E8B85]">{tr("Verkauf in Betracht gezogen", "Considering selling", "التفكير في البيع")}</span>
                           <span className="font-semibold text-[#1C1C1C]">{displayYesNo(consideringSelling)}</span>
                         </div>
                         {consideringSelling === "Yes" && (
                           <div className="py-2.5 flex items-center justify-between">
-                            <span className="text-[#8E8B85]">{isAr ? "الإطار الزمني المتوقع للبيع" : "Expected selling timeframe"}</span>
+                            <span className="text-[#8E8B85]">{tr("Geplanter Verkaufszeitraum", "Expected selling timeframe", "الإطار الزمني المتوقع للبيع")}</span>
                             <span className="font-semibold text-[#1C1C1C]">{displayTimeframe(sellingTimeframe)}</span>
                           </div>
                         )}
@@ -1946,34 +1991,34 @@ export default function ValuationPage() {
                     <div className="bg-white rounded-[24px] p-6 sm:p-7 border border-[#E5E3E0] shadow-sm space-y-4">
                       <div className="flex items-center justify-between pb-3 border-b border-[#E5E3E0]">
                         <h4 className="text-lg font-bold text-[#1C1C1C]" style={{ fontFamily: "var(--font-manrope)" }}>
-                          {isAr ? "السبب والمستندات" : "Reason & Documents"}
+                          {tr("Anlass & Unterlagen", "Reason & Documents", "السبب والمستندات")}
                         </h4>
                         <button type="button" onClick={() => handleEdit(4)} className="inline-flex items-center gap-1.5 text-xs font-bold text-[#D10101] hover:underline cursor-pointer">
                           <Edit3 size={13} />
-                          <span>{isAr ? "تعديل" : "Edit"}</span>
+                          <span>{tr("Bearbeiten", "Edit", "تعديل")}</span>
                         </button>
                       </div>
                       <div className="divide-y divide-[#E5E3E0] text-sm">
                         <div className="py-2.5 flex items-center justify-between">
-                          <span className="text-[#8E8B85]">{isAr ? "السبب" : "Reason"}</span>
+                          <span className="text-[#8E8B85]">{tr("Anlass", "Reason", "السبب")}</span>
                           <span className="font-semibold text-[#1C1C1C]">{displayReason(valuationReason)}</span>
                         </div>
                         <div className="py-2.5 flex items-center justify-between">
-                          <span className="text-[#8E8B85]">{isAr ? "صور العقار" : "Property photos"}</span>
+                          <span className="text-[#8E8B85]">{tr("Immobilienfotos", "Property photos", "صور العقار")}</span>
                           <span className="font-semibold text-[#1C1C1C] truncate max-w-xs">
-                            {photos.length > 0 ? photos.map((p) => p.name).join(", ") : isAr ? "لم يتم رفع ملفات" : "None uploaded"}
+                            {photos.length > 0 ? photos.map((p) => p.name).join(", ") : tr("Keine hochgeladen", "None uploaded", "لم يتم رفع ملفات")}
                           </span>
                         </div>
                         <div className="py-2.5 flex items-center justify-between">
-                          <span className="text-[#8E8B85]">{isAr ? "المخططات الطابقية" : "Floor plans"}</span>
+                          <span className="text-[#8E8B85]">{tr("Grundrisse", "Floor plans", "المخططات الطابقية")}</span>
                           <span className="font-semibold text-[#1C1C1C] truncate max-w-xs">
-                            {floorPlans.length > 0 ? floorPlans.map((f) => f.name).join(", ") : isAr ? "لم يتم رفع ملفات" : "None uploaded"}
+                            {floorPlans.length > 0 ? floorPlans.map((f) => f.name).join(", ") : tr("Keine hochgeladen", "None uploaded", "لم يتم رفع ملفات")}
                           </span>
                         </div>
                         <div className="py-2.5 flex items-center justify-between">
-                          <span className="text-[#8E8B85]">{isAr ? "شهادة الطاقة" : "Energy certificate"}</span>
+                          <span className="text-[#8E8B85]">{tr("Energieausweis", "Energy certificate", "شهادة الطاقة")}</span>
                           <span className="font-semibold text-[#1C1C1C] truncate max-w-xs">
-                            {energyCertificates.length > 0 ? energyCertificates.map((c) => c.name).join(", ") : isAr ? "لم يتم رفع ملفات" : "None uploaded"}
+                            {energyCertificates.length > 0 ? energyCertificates.map((c) => c.name).join(", ") : tr("Keine hochgeladen", "None uploaded", "لم يتم رفع ملفات")}
                           </span>
                         </div>
                       </div>
@@ -1983,24 +2028,24 @@ export default function ValuationPage() {
                     <div className="bg-white rounded-[24px] p-6 sm:p-7 border border-[#E5E3E0] shadow-sm space-y-4">
                       <div className="flex items-center justify-between pb-3 border-b border-[#E5E3E0]">
                         <h4 className="text-lg font-bold text-[#1C1C1C]" style={{ fontFamily: "var(--font-manrope)" }}>
-                          {isAr ? "وسيلة التواصل المفضلة" : "Preferred contact method"}
+                          {tr("Bevorzugter Kontaktweg", "Preferred contact method", "وسيلة التواصل المفضلة")}
                         </h4>
                         <button type="button" onClick={() => handleEdit(4)} className="inline-flex items-center gap-1.5 text-xs font-bold text-[#D10101] hover:underline cursor-pointer">
                           <Edit3 size={13} />
-                          <span>{isAr ? "تعديل" : "Edit"}</span>
+                          <span>{tr("Bearbeiten", "Edit", "تعديل")}</span>
                         </button>
                       </div>
                       <div className="divide-y divide-[#E5E3E0] text-sm">
                         <div className="py-2.5 flex items-center justify-between">
-                          <span className="text-[#8E8B85]">{isAr ? "الاسم الكامل" : "Full Name"}</span>
+                          <span className="text-[#8E8B85]">{tr("Vollständiger Name", "Full Name", "الاسم الكامل")}</span>
                           <span className="font-semibold text-[#1C1C1C]">{fullName || "—"}</span>
                         </div>
                         <div className="py-2.5 flex items-center justify-between">
-                          <span className="text-[#8E8B85]">{isAr ? "الوسيلة" : "Method"}</span>
+                          <span className="text-[#8E8B85]">{tr("Kontaktweg", "Method", "الوسيلة")}</span>
                           <span className="font-semibold text-[#1C1C1C]">{displayContactMethod(preferredContactMethod)}</span>
                         </div>
                         <div className="py-2.5 flex items-center justify-between">
-                          <span className="text-[#8E8B85]">{isAr ? "البريد الإلكتروني / الرقم" : "Contact Address / Number"}</span>
+                          <span className="text-[#8E8B85]">{tr("E-Mail / Telefonnummer", "Contact Address / Number", "البريد الإلكتروني / الرقم")}</span>
                           <span className="font-semibold text-[#1C1C1C]">
                             {preferredContactMethod === "Email" ? email || "—" : phone || "—"}
                           </span>
@@ -2012,7 +2057,7 @@ export default function ValuationPage() {
                       <div className="bg-white rounded-[24px] p-6 sm:p-7 border border-[#E5E3E0] shadow-sm space-y-4">
                         <div className="flex items-center justify-between pb-3 border-b border-[#E5E3E0]">
                           <h4 className="font-semibold text-lg text-[#1C1C1C]">
-                            {isAr ? "أسئلة إضافية" : "Additional Questions"}
+                            {tr("Zusätzliche Fragen", "Additional Questions", "أسئلة إضافية")}
                           </h4>
                         </div>
                         <div className="divide-y divide-[#E5E3E0] text-sm">
@@ -2048,11 +2093,11 @@ export default function ValuationPage() {
                         className="h-12 px-8 rounded-full border border-[#1C1C1C] bg-white hover:bg-[#F8F7F5] text-[#1C1C1C] text-sm font-semibold flex items-center gap-2 transition-colors cursor-pointer"
                       >
                         <ArrowLeft size={16} className={isAr ? "rotate-180" : ""} />
-                        <span>{isAr ? "الخطوة السابقة" : "Previous Step"}</span>
+                        <span>{tr("Vorheriger Schritt", "Previous Step", "الخطوة السابقة")}</span>
                       </button>
                     ) : (
                       <span className="text-xs text-[#8E8B85]">
-                        {isAr ? "جميع الحقول المميزة بـ * مطلوبة." : "All fields marked * are required."}
+                        {tr("Alle mit * markierten Felder sind Pflichtfelder.", "All fields marked * are required.", "جميع الحقول المميزة بـ * مطلوبة.")}
                       </span>
                     )}
 
@@ -2064,16 +2109,10 @@ export default function ValuationPage() {
                     >
                       <span>
                         {isSubmitting
-                          ? isAr
-                            ? "جاري الإرسال..."
-                            : "Submitting..."
+                          ? tr("Wird übermittelt...", "Submitting...", "جاري الإرسال...")
                           : currentStep === 5
-                          ? isAr
-                            ? "إرسال طلب التقييم"
-                            : "Submit Valuation Request"
-                          : isAr
-                          ? "متابعة"
-                          : "Continue"}
+                          ? tr("Bewertungsanfrage absenden", "Submit Valuation Request", "إرسال طلب التقييم")
+                          : tr("Weiter", "Continue", "متابعة")}
                       </span>
                       <ArrowRight size={16} className={isAr ? "rotate-180" : ""} />
                     </button>
@@ -2082,12 +2121,16 @@ export default function ValuationPage() {
                   {currentStep > 1 && (
                     <p className="text-xs text-[#8E8B85]">
                       {currentStep === 5
-                        ? isAr
-                          ? "مجاناً بالكامل. لا يتم احتساب السعر تلقائياً على الموقع — يقوم مكتبنا بإعداد التقييم يدوياً."
-                          : "Free of charge. No price is calculated on this website — our office prepares the valuation manually."
-                        : isAr
-                        ? "جميع الحقول المميزة بـ * مطلوبة."
-                        : "All fields marked * are required."}
+                        ? tr(
+                            "Kostenlos. Auf dieser Website wird kein Preis automatisch berechnet — unser Büro erstellt die Bewertung manuell.",
+                            "Free of charge. No price is calculated on this website — our office prepares the valuation manually.",
+                            "مجاناً بالكامل. لا يتم احتساب السعر تلقائياً على الموقع — يقوم مكتبنا بإعداد التقييم يدوياً."
+                          )
+                        : tr(
+                            "Alle mit * markierten Felder sind Pflichtfelder.",
+                            "All fields marked * are required.",
+                            "جميع الحقول المميزة بـ * مطلوبة."
+                          )}
                     </p>
                   )}
                 </div>
@@ -2102,10 +2145,10 @@ export default function ValuationPage() {
                       className="text-xl font-bold text-[#1C1C1C]"
                       style={{ fontFamily: "var(--font-manrope)" }}
                     >
-                      {isAr ? "طلبك" : "Your Request"}
+                      {tr("Ihre Anfrage", "Your Request", "طلبك")}
                     </h3>
                     <span className="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-[#FFF1F1] text-[#D10101]">
-                      {isAr ? "تقييم" : "Valuation"}
+                      {tr("Bewertung", "Valuation", "تقييم")}
                     </span>
                   </div>
 
@@ -2153,10 +2196,10 @@ export default function ValuationPage() {
                   {currentStep >= 2 && (
                     <div className="p-4 rounded-2xl bg-[#F8F7F5] border border-[#E5E3E0] space-y-1 animate-in fade-in duration-200">
                       <span className="text-[11px] font-bold text-[#8E8B85] uppercase tracking-wider block">
-                        {isAr ? "نوع العقار" : "Property type"}
+                        {tr("Objektart", "Property type", "نوع العقار")}
                       </span>
                       <span className="text-sm font-bold text-[#1C1C1C] block">
-                        {displayTypeLabel(selectedTypeObj)} ({displayTypeDesc(selectedTypeObj)})
+                        {isDe ? displayTypeLabel(selectedTypeObj) : `${displayTypeLabel(selectedTypeObj)} (${displayTypeDesc(selectedTypeObj)})`}
                       </span>
                     </div>
                   )}
@@ -2165,24 +2208,28 @@ export default function ValuationPage() {
                   <div className="border-t border-[#E5E3E0] pt-4 space-y-3">
                     <div className="flex items-start gap-2.5 text-xs text-[#6E6B68]">
                       <Info size={15} className="text-[#D10101] shrink-0 mt-0.5" />
-                      <span className="leading-relaxed">{isAr ? "مجاناً بالكامل." : "Free of charge."}</span>
+                      <span className="leading-relaxed">{tr("Kostenlos.", "Free of charge.", "مجاناً بالكامل.")}</span>
                     </div>
 
                     <div className="flex items-start gap-2.5 text-xs text-[#6E6B68]">
                       <Info size={15} className="text-[#D10101] shrink-0 mt-0.5" />
                       <span className="leading-relaxed">
-                        {isAr
-                          ? "يتم إعداد التقييم يدوياً بواسطة مكتبنا — لا يقوم الموقع باحتساب السعر تلقائياً."
-                          : "The valuation is prepared manually by our office — the website does not calculate a price."}
+                        {tr(
+                          "Die Bewertung wird manuell von unserem Büro erstellt — die Website berechnet keinen automatischen Preis.",
+                          "The valuation is prepared manually by our office — the website does not calculate a price.",
+                          "يتم إعداد التقييم يدوياً بواسطة مكتبنا — لا يقوم الموقع باحتساب السعر تلقائياً."
+                        )}
                       </span>
                     </div>
 
                     <div className="flex items-start gap-2.5 text-xs text-[#6E6B68]">
                       <Info size={15} className="text-[#D10101] shrink-0 mt-0.5" />
                       <span className="leading-relaxed">
-                        {isAr
-                          ? "بعد الإرسال، يظهر طلبك ضمن «طلباتي». لا يمكن إلغاء الطلب بعد إرساله."
-                          : "After submission, your request appears under My Requests. It cannot be cancelled once submitted."}
+                        {tr(
+                          "Nach dem Absenden erscheint Ihre Anfrage unter «Meine Anfragen». Einmal eingereicht, kann sie nicht storniert werden.",
+                          "After submission, your request appears under My Requests. It cannot be cancelled once submitted.",
+                          "بعد الإرسال، يظهر طلبك ضمن «طلباتي». لا يمكن إلغاء الطلب بعد إرساله."
+                        )}
                       </span>
                     </div>
                   </div>

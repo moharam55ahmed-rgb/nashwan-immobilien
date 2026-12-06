@@ -23,7 +23,7 @@ import { useLanguage } from "@/context/LanguageContext";
 import { sanitizePhoneInput, isValidPhone, isValidEmail } from "@/lib/validation";
 
 export default function ContactPage() {
-  const { lang, t } = useLanguage();
+  const { lang, t, tr } = useLanguage();
   const [formData, setFormData] = useState({
     fullName: "",
     email: "",
@@ -48,40 +48,70 @@ export default function ContactPage() {
     (s) => s.id !== heroSec?.id && s.id !== locSec?.id
   );
 
-  const heroBadge = lang === "ar" ? (heroSec?.content_ar?.badge || t("contact.badge")) : (heroSec?.content?.badge || "Get in Touch");
-  const heroHeadline = lang === "ar" ? (heroSec?.content_ar?.headline || cmsPage?.title_ar || t("contact.title")) : (heroSec?.content?.headline || heroSec?.title || cmsPage?.title || "Let’s Start a \nConversation.");
+  const heroBadge =
+    lang === "ar"
+      ? heroSec?.content_ar?.badge || t("contact.badge")
+      : lang === "de"
+      ? heroSec?.content_de?.badge || t("contact.badge")
+      : heroSec?.content?.badge || "Get in Touch";
+  const heroHeadline =
+    lang === "ar"
+      ? heroSec?.content_ar?.headline || cmsPage?.title_ar || t("contact.title")
+      : lang === "de"
+      ? heroSec?.content_de?.headline || cmsPage?.title_de || t("contact.title")
+      : heroSec?.content?.headline || heroSec?.title || cmsPage?.title || "Let’s Start a \nConversation.";
   const heroSubheadline =
     lang === "ar"
       ? heroSec?.content_ar?.subheadline || cmsPage?.seo?.meta_description_ar || t("contact.subtitle")
+      : lang === "de"
+      ? heroSec?.content_de?.subheadline || cmsPage?.seo?.meta_description_de || t("contact.subtitle")
       : heroSec?.content?.subheadline ||
         cmsPage?.seo?.meta_description ||
         "Contact Nashwan & Partner Immobilien for property inquiries, available listings, and consultation requests.";
-  const officeAddress = lang === "ar" ? "هينتر دين بيرغن 14A، 68766 هوكنهايم، ألمانيا" : (locSec?.content?.address || "Hinter Den Bergen 14A, 68766 Hockenheim, Germany");
+  const officeAddress =
+    lang === "ar"
+      ? "هينتر دين بيرغن 14A، 68766 هوكنهايم، ألمانيا"
+      : lang === "de"
+      ? locSec?.content_de?.address || "Hinter Den Bergen 14A, 68766 Hockenheim, Deutschland"
+      : locSec?.content?.address || "Hinter Den Bergen 14A, 68766 Hockenheim, Germany";
   const officePhone = locSec?.content?.phone || "+49 176 63262176";
   const officeEmail = locSec?.content?.email || "info@nashwan-immobilien.de";
-  const officeHours = lang === "ar" ? "الإثنين – الجمعة: 09:00 – 18:00" : (locSec?.content?.hours || "Mon – Fri: 09:00 – 18:00");
+  const officeHours =
+    lang === "ar"
+      ? "الإثنين – الجمعة: 09:00 – 18:00"
+      : lang === "de"
+      ? locSec?.content_de?.hours || "Mo – Fr: 09:00 – 18:00 Uhr"
+      : locSec?.content?.hours || "Mon – Fri: 09:00 – 18:00";
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setFormError(null);
     if (!formData.fullName.trim()) {
-      setFormError(lang === "ar" ? "يرجى إدخال الاسم الكامل." : "Please enter your full name.");
+      setFormError(
+        tr("Bitte geben Sie Ihren vollständigen Namen ein.", "Please enter your full name.", "يرجى إدخال الاسم الكامل.")
+      );
       return;
     }
     if (!isValidEmail(formData.email)) {
-      setFormError(lang === "ar" ? "يرجى إدخال عنوان بريد إلكتروني صحيح." : "Please enter a valid email address.");
+      setFormError(
+        tr("Bitte geben Sie eine gültige E-Mail-Adresse ein.", "Please enter a valid email address.", "يرجى إدخال عنوان بريد إلكتروني صحيح.")
+      );
       return;
     }
     if (formData.phone.trim() && !isValidPhone(formData.phone)) {
       setFormError(
-        lang === "ar"
-          ? "يرجى إدخال رقم هاتف صحيح بالأرقام فقط (7 إلى 18 رقماً)."
-          : "Please enter a valid phone number (digits only, 7–18 digits)."
+        tr(
+          "Bitte geben Sie eine gültige Telefonnummer ein (nur Ziffern, 7–18 Stellen).",
+          "Please enter a valid phone number (digits only, 7–18 digits).",
+          "يرجى إدخال رقم هاتف صحيح بالأرقام فقط (7 إلى 18 رقماً)."
+        )
       );
       return;
     }
     if (!formData.message.trim()) {
-      setFormError(lang === "ar" ? "يرجى كتابة رسالتك." : "Please enter your message.");
+      setFormError(
+        tr("Bitte geben Sie Ihre Nachricht ein.", "Please enter your message.", "يرجى كتابة رسالتك.")
+      );
       return;
     }
     try {
@@ -96,9 +126,11 @@ export default function ContactPage() {
     } catch (err: any) {
       setFormError(
         err?.message ||
-          (lang === "ar"
-            ? "تعذّر إرسال الرسالة. يرجى التحقق من البيانات والمحاولة مرة أخرى."
-            : "Could not send message. Please check your details and try again.")
+          tr(
+            "Nachricht konnte nicht gesendet werden. Bitte prüfen Sie Ihre Angaben und versuchen Sie es erneut.",
+            "Could not send message. Please check your details and try again.",
+            "تعذّر إرسال الرسالة. يرجى التحقق من البيانات والمحاولة مرة أخرى."
+          )
       );
     }
   };
@@ -122,7 +154,7 @@ export default function ContactPage() {
         <div className="mb-12">
           <div className="flex items-center gap-2 text-sm text-[#8E8B85] mb-4">
             <Link href="/" className="hover:text-[#1C1C1C] transition-colors">
-              Home
+              {t("nav.home")}
             </Link>
             <span>/</span>
             <span className="text-[#1C1C1C] font-medium">{t("nav.contact")}</span>
@@ -160,11 +192,15 @@ export default function ContactPage() {
               >
                 {lang === "ar"
                   ? locSec?.content_ar?.headline || "التواصل المباشر وزيارة المكتب"
+                  : lang === "de"
+                  ? locSec?.content_de?.headline || "Direkter Kontakt"
                   : locSec?.content?.headline || locSec?.title || "Direct Contact"}
               </h3>
               <p className="text-sm text-[#6E6B68] leading-relaxed">
                 {lang === "ar"
                   ? locSec?.content_ar?.body || "نحن متاحون عبر الهاتف أو البريد الإلكتروني أو للاستشارات الشخصية المجدولة في مكتبنا في هوكنهايم."
+                  : lang === "de"
+                  ? locSec?.content_de?.body || "Wir sind telefonisch, per E-Mail oder nach Terminvereinbarung persönlich in unserem Büro in Hockenheim für Sie da."
                   : locSec?.content?.body || "We are available by phone, email, or for scheduled in-person consultations at our Hockenheim office."}
               </p>
             </div>
@@ -223,7 +259,7 @@ export default function ContactPage() {
                     {officeEmail}
                   </a>
                   <p className="text-xs text-[#8E8B85] mt-0.5">
-                    {lang === "ar" ? "نرد خلال 24 ساعة" : "We respond within 24 hours"}
+                    {tr("Wir antworten innerhalb von 24 Stunden", "We respond within 24 hours", "نرد خلال 24 ساعة")}
                   </p>
                 </div>
               </div>
@@ -241,9 +277,11 @@ export default function ContactPage() {
                   {t("contact.send_message")}
                 </h3>
                 <p className="text-sm text-[#6E6B68] mt-1.5">
-                  {lang === "ar"
-                    ? "أدخل بياناتك أدناه وسنتواصل معك في أسرع وقت ممكن."
-                    : "Fill in your details below and we will get back to you promptly."}
+                  {tr(
+                    "Geben Sie unten Ihre Daten ein – wir melden uns umgehend bei Ihnen.",
+                    "Fill in your details below and we will get back to you promptly.",
+                    "أدخل بياناتك أدناه وسنتواصل معك في أسرع وقت ممكن."
+                  )}
                 </p>
               </div>
 
@@ -261,7 +299,7 @@ export default function ContactPage() {
                     }}
                     className="mt-4 px-6 py-2.5 rounded-full bg-[#1C1C1C] text-white text-xs font-bold hover:bg-[#D10101] transition-colors"
                   >
-                    {lang === "ar" ? "إرسال رسالة أخرى" : "Send Another Message"}
+                    {tr("Weitere Nachricht senden", "Send Another Message", "إرسال رسالة أخرى")}
                   </button>
                 </div>
               ) : (
@@ -279,7 +317,7 @@ export default function ContactPage() {
                         onChange={(e) =>
                           setFormData({ ...formData, fullName: e.target.value })
                         }
-                        placeholder={lang === "ar" ? "اسمك الكامل" : "Your name"}
+                        placeholder={tr("Ihr Name", "Your name", "اسمك الكامل")}
                         className="w-full h-12 px-4 rounded-xl border border-[#E5E3E0] bg-[#F8F7F5] text-sm text-[#1C1C1C] placeholder-[#8E8B85] focus:outline-none focus:border-[#D10101] transition-colors"
                       />
                     </div>
@@ -304,7 +342,7 @@ export default function ContactPage() {
                   {/* Phone Input */}
                   <div className="space-y-2">
                     <label className="text-xs font-bold uppercase tracking-wider text-[#6E6B68]">
-                      {lang === "ar" ? "رقم الهاتف (اختياري)" : "Phone (optional)"}
+                      {tr("Telefon (optional)", "Phone (optional)", "رقم الهاتف (اختياري)")}
                     </label>
                     <input
                       type="tel"
@@ -349,6 +387,14 @@ export default function ContactPage() {
                           </Link>{" "}
                           لمعرفة كيفية تعاملنا مع بياناتك الشخصية.
                         </>
+                      ) : lang === "de" ? (
+                        <>
+                          Bitte beachten Sie unsere{" "}
+                          <Link href="/privacy" className="text-[#1C1C1C] font-semibold underline">
+                            Datenschutzerklärung
+                          </Link>{" "}
+                          für Informationen zum Umgang mit Ihren personenbezogenen Daten.
+                        </>
                       ) : (
                         <>
                           Please see our{" "}
@@ -372,7 +418,7 @@ export default function ContactPage() {
                   {/* Form Actions */}
                   <div className="pt-2 flex flex-col sm:flex-row items-center justify-between gap-4">
                     <span className="text-xs text-[#8E8B85]">
-                      {lang === "ar" ? "* حقل مطلوب" : "* Required field"}
+                      {tr("* Pflichtfeld", "* Required field", "* حقل مطلوب")}
                     </span>
                     <button
                       type="submit"
@@ -444,12 +490,14 @@ export default function ContactPage() {
               className="text-2xl sm:text-3xl lg:text-4xl font-bold text-white tracking-tight"
               style={{ fontFamily: "var(--font-manrope)" }}
             >
-              {lang === "ar" ? "تفضّل التحدث معنا شخصياً؟" : "Prefer to Talk in Person?"}
+              {tr("Sprechen Sie lieber persönlich mit uns?", "Prefer to Talk in Person?", "تفضّل التحدث معنا شخصياً؟")}
             </h3>
             <p className="text-neutral-400 text-sm sm:text-base">
-              {lang === "ar"
-                ? "احجز استشارة أولية مجانية مع فريق مكتبنا."
-                : "Book a free initial consultation with our office."}
+              {tr(
+                "Vereinbaren Sie eine kostenlose Erstberatung mit unserem Büro.",
+                "Book a free initial consultation with our office.",
+                "احجز استشارة أولية مجانية مع فريق مكتبنا."
+              )}
             </p>
           </div>
 

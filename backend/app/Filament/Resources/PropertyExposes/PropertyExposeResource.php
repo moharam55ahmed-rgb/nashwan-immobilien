@@ -31,9 +31,27 @@ class PropertyExposeResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedDocumentArrowDown;
 
-    protected static string|\UnitEnum|null $navigationGroup = 'Real Estate';
-
     protected static ?int $navigationSort = 2;
+
+    public static function getNavigationGroup(): ?string
+    {
+        return __('admin.nav_groups.real_estate');
+    }
+
+    public static function getNavigationLabel(): string
+    {
+        return __('admin.resources.property_exposes.nav');
+    }
+
+    public static function getModelLabel(): string
+    {
+        return __('admin.resources.property_exposes.label');
+    }
+
+    public static function getPluralModelLabel(): string
+    {
+        return __('admin.resources.property_exposes.plural');
+    }
 
     public static function form(Schema $schema): Schema
     {

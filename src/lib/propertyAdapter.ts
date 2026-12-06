@@ -86,6 +86,45 @@ export function adaptBackendProperty(p: any): Property {
       p.energy_class ? `Energy Class ${p.energy_class}` : null,
       p.condition ? p.condition : null,
     ].filter(Boolean) as string[],
+    de: {
+      title: p.title_de || p.title || "Ausgewählte Immobilie",
+      category:
+        p.property_category_de ||
+        (category === "Apartment"
+          ? "Wohnung"
+          : category === "Land & Plots"
+          ? "Grundstück"
+          : category === "Commercial"
+          ? "Gewerbe"
+          : "Haus"),
+      price:
+        p.formatted_price_de ||
+        (isRent
+          ? `€ ${numPrice.toLocaleString("de-DE")} / Monat`
+          : `€ ${numPrice.toLocaleString("de-DE")}`),
+      priceLabel: isRent ? "Kaltmiete" : "Kaufpreis",
+      facts: `${p.living_area ? `${p.living_area} m²` : "—"}   |   ${p.rooms ? `${p.rooms} Zimmer` : "—"}   |   ${
+        p.property_category_de ||
+        (category === "Apartment"
+          ? "Wohnung"
+          : category === "Land & Plots"
+          ? "Grundstück"
+          : category === "Commercial"
+          ? "Gewerbe"
+          : "Haus")
+      }`,
+      location: `${p.city_de || city}, ${p.region_de || region}`,
+      description: p.description_de || undefined,
+      features: [
+        p.has_balcony ? "Balkon" : null,
+        p.has_terrace ? "Terrasse" : null,
+        p.has_garage ? "Garage / Stellplatz" : null,
+        p.has_basement ? "Keller" : null,
+        p.has_elevator ? "Aufzug" : null,
+        p.energy_class ? `Energieklasse ${p.energy_class}` : null,
+        p.condition_de || p.condition || null,
+      ].filter(Boolean) as string[],
+    },
     ar: {
       title: p.title_ar || p.title || "عقار مميز",
       category:

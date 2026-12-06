@@ -21,10 +21,11 @@ interface SectionProps {
 }
 
 export function SectionRegistry({ section }: SectionProps) {
-  const { lang } = useLanguage();
+  const { lang, tr } = useLanguage();
   const { section_type } = section;
   const baseContent = section.content || {};
   const arOverrides = section.content_ar || {};
+  const deOverrides = section.content_de || {};
   const content: Record<string, any> =
     lang === "ar"
       ? {
@@ -40,8 +41,27 @@ export function SectionRegistry({ section }: SectionProps) {
           __hasArPrimaryCta: Boolean(arOverrides?.primary_cta_text),
           __hasArSecondaryCta: Boolean(arOverrides?.secondary_cta_text),
         }
+      : lang === "de"
+      ? {
+          ...baseContent,
+          ...Object.fromEntries(
+            Object.entries(deOverrides).filter(([, v]) => v !== null && v !== undefined && v !== "")
+          ),
+          __isDe: true,
+          __hasDeHeadline: Boolean(deOverrides?.headline),
+          __hasDeSubheadline: Boolean(deOverrides?.subheadline),
+          __hasDeBadge: Boolean(deOverrides?.badge),
+          __hasDeBody: Boolean(deOverrides?.body),
+          __hasDePrimaryCta: Boolean(deOverrides?.primary_cta_text),
+          __hasDeSecondaryCta: Boolean(deOverrides?.secondary_cta_text),
+        }
       : baseContent;
-  const title = lang === "ar" && section.title_ar ? section.title_ar : section.title;
+  const title =
+    lang === "ar" && section.title_ar
+      ? section.title_ar
+      : lang === "de" && section.title_de
+      ? section.title_de
+      : section.title;
 
   switch (section_type) {
     // 01: Homepage Sections
@@ -122,10 +142,10 @@ export function SectionRegistry({ section }: SectionProps) {
                   className="text-lg sm:text-xl font-bold text-[#1C1C1C]"
                   style={{ fontFamily: "var(--font-manrope)" }}
                 >
-                  {content.location_title || (lang === "ar" ? "مقرنا في هوكنهايم" : "Based in Hockenheim")}
+                  {content.location_title || tr("Standort Hockenheim", "Based in Hockenheim", "مقرنا في هوكنهايم")}
                 </h4>
                 <p className="text-xs sm:text-sm text-[#8E8B85]">
-                  {content.location_subtitle || (lang === "ar" ? "منطقة راين-نيكار-كرايس، ألمانيا" : "Rhein-Neckar-Kreis region, Germany")}
+                  {content.location_subtitle || tr("Region Rhein-Neckar-Kreis, Deutschland", "Rhein-Neckar-Kreis region, Germany", "منطقة راين-نيكار-كرايس، ألمانيا")}
                 </p>
               </div>
             </div>
@@ -133,7 +153,7 @@ export function SectionRegistry({ section }: SectionProps) {
             {/* Bottom-Right Illustrative Badge */}
             <div className="absolute bottom-6 right-6 z-10">
               <span className="px-3 py-1.5 rounded-full text-xs font-medium bg-black/60 backdrop-blur-md text-white/90">
-                {lang === "ar" ? "صورة توضيحية" : "Illustrative image"}
+                {tr("Symbolbild", "Illustrative image", "صورة توضيحية")}
               </span>
             </div>
           </div>
@@ -195,7 +215,7 @@ export function SectionRegistry({ section }: SectionProps) {
                 className="text-3xl sm:text-4xl font-bold text-[#1C1C1C]"
                 style={{ fontFamily: "var(--font-manrope)" }}
               >
-                {content.headline || title || "Our Services"}
+                {content.headline || title || tr("Unsere Leistungen", "Our Services", "خدماتنا")}
               </h2>
             </div>
             {content.subheadline && (
@@ -272,7 +292,7 @@ export function SectionRegistry({ section }: SectionProps) {
                 className="text-2xl sm:text-3xl font-bold text-[#1C1C1C]"
                 style={{ fontFamily: "var(--font-manrope)" }}
               >
-                {content.headline || "Licensed real estate broker in Hockenheim, Germany."}
+                {content.headline || tr("Lizenzierter Immobilienmakler in Hockenheim, Deutschland.", "Licensed real estate broker in Hockenheim, Germany.", "وسيط عقاري مرخص في هوكنهايم، ألمانيا.")}
               </h3>
               {content.subheadline && (
                 <p className="text-sm text-[#6E6B68] leading-relaxed">
@@ -311,7 +331,7 @@ export function SectionRegistry({ section }: SectionProps) {
               className="text-3xl sm:text-5xl font-bold tracking-tight text-white leading-tight"
               style={{ fontFamily: "var(--font-manrope)" }}
             >
-              {content.headline || "Ready to Discuss Your Property Plans?"}
+              {content.headline || tr("Bereit für Ihr Immobilienvorhaben?", "Ready to Discuss Your Property Plans?", "جاهز لمناقشة خطتك العقارية؟")}
             </h2>
             {content.subheadline && (
               <p className="text-base sm:text-lg text-white/80 leading-relaxed font-normal">
@@ -323,7 +343,7 @@ export function SectionRegistry({ section }: SectionProps) {
                 href={content.primary_cta_link || "/contact"}
                 className="h-[52px] px-8 rounded-full bg-[#D10101] hover:bg-[#B50000] text-white text-base font-semibold transition-all shadow-md active:scale-95 flex items-center justify-center gap-3"
               >
-                <span>{content.primary_cta_text || "Contact Us"}</span>
+                <span>{content.primary_cta_text || tr("Kontakt aufnehmen", "Contact Us", "تواصل معنا")}</span>
                 <ArrowRight size={18} />
               </Link>
               {content.secondary_cta_link && (
@@ -331,7 +351,7 @@ export function SectionRegistry({ section }: SectionProps) {
                   href={content.secondary_cta_link}
                   className="h-[52px] px-8 rounded-full bg-white/10 hover:bg-white/20 text-white text-base font-semibold transition-all active:scale-95 flex items-center justify-center"
                 >
-                  {content.secondary_cta_text || "View Properties"}
+                  {content.secondary_cta_text || tr("Immobilien ansehen", "View Properties", "عرض العقارات")}
                 </Link>
               )}
             </div>

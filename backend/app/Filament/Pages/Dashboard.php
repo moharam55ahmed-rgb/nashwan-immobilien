@@ -6,6 +6,21 @@ use Filament\Pages\Dashboard as BaseDashboard;
 
 class Dashboard extends BaseDashboard
 {
+    public static function getNavigationGroup(): ?string
+    {
+        return __('admin.nav_groups.overview');
+    }
+
+    public static function getNavigationLabel(): string
+    {
+        return __('admin.pages.dashboard');
+    }
+
+    public function getTitle(): string
+    {
+        return __('admin.pages.dashboard');
+    }
+
     /**
      * Define the responsive columns for the Dashboard grid.
      * Balanced 2-column layout on desktop/tablet, 1-column on mobile.

@@ -11,7 +11,7 @@ export function Navbar() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isServicesOpen, setIsServicesOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const { lang, toggleLang, t, isRtl } = useLanguage();
+  const { lang, setLang, t, isRtl } = useLanguage();
   const [isLoggedIn, setIsLoggedIn] = useState(false);
 
   useEffect(() => {
@@ -179,16 +179,28 @@ export function Navbar() {
 
         {/* Right: Actions (Language, Sign In, Book Consultation CTA) */}
         <div className="hidden lg:flex items-center gap-3">
-          {/* Language Switcher (EN / العربية) */}
-          <button
-            type="button"
-            onClick={toggleLang}
-            className="h-10 px-3.5 rounded-full border border-[#E5E3E0] flex items-center gap-1.5 text-sm font-semibold text-[#1C1C1C] hover:bg-[#FFF1F1] hover:border-[#D10101]/40 hover:text-[#D10101] transition-colors cursor-pointer"
-            aria-label="Switch language"
+          {/* 3-Language Switcher (DE / EN / AR) */}
+          <div
+            className="h-10 p-1 rounded-full border border-[#E5E3E0] bg-[#F8F7F5] flex items-center gap-0.5 text-xs font-bold"
+            role="group"
+            aria-label="Language switcher"
           >
-            <Globe size={15} className="text-[#D10101]" />
-            <span>{lang === "en" ? "العربية" : "English"}</span>
-          </button>
+            <Globe size={14} className="text-[#D10101] mx-1.5 shrink-0" />
+            {(["de", "en", "ar"] as const).map((code) => (
+              <button
+                key={code}
+                type="button"
+                onClick={() => setLang(code)}
+                className={`px-2.5 h-8 rounded-full transition-colors cursor-pointer ${
+                  lang === code
+                    ? "bg-[#D10101] text-white shadow-xs"
+                    : "text-[#6E6B68] hover:text-[#1C1C1C]"
+                }`}
+              >
+                {code === "ar" ? "عربي" : code.toUpperCase()}
+              </button>
+            ))}
+          </div>
 
           {/* My Account / Sign In Button */}
           <Link
@@ -211,14 +223,24 @@ export function Navbar() {
 
         {/* Mobile Actions: Language + Hamburger */}
         <div className="lg:hidden flex items-center gap-2">
-          <button
-            type="button"
-            onClick={toggleLang}
-            className="h-9 px-3 rounded-full border border-[#E5E3E0] flex items-center gap-1 text-xs font-bold text-[#1C1C1C]"
+          <div
+            className="h-9 p-0.5 rounded-full border border-[#E5E3E0] bg-[#F8F7F5] flex items-center gap-0.5 text-[11px] font-bold"
+            role="group"
+            aria-label="Language switcher"
           >
-            <Globe size={14} className="text-[#D10101]" />
-            <span>{lang === "en" ? "عربي" : "EN"}</span>
-          </button>
+            {(["de", "en", "ar"] as const).map((code) => (
+              <button
+                key={code}
+                type="button"
+                onClick={() => setLang(code)}
+                className={`px-2 h-7 rounded-full transition-colors cursor-pointer ${
+                  lang === code ? "bg-[#D10101] text-white" : "text-[#6E6B68]"
+                }`}
+              >
+                {code === "ar" ? "عربي" : code.toUpperCase()}
+              </button>
+            ))}
+          </div>
           <button
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
             className="p-2 text-[#1C1C1C] hover:text-[#D10101] transition-colors"

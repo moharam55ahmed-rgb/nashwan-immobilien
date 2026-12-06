@@ -8,11 +8,21 @@ use Illuminate\Support\Facades\DB;
 
 class PropertyTypeChart extends ChartWidget
 {
-    protected ?string $heading = 'Portfolio Distribution by Property Category';
-
-    protected ?string $description = 'Live breakdown of properties in the database by category';
-
     protected static ?int $sort = 3;
+
+    public function getHeading(): ?string
+    {
+        return __('admin.widgets.property_types_heading');
+    }
+
+    public function getDescription(): ?string
+    {
+        return match (app()->getLocale()) {
+            'ar' => 'توزيع العقارات المسجلة حسب الفئة',
+            'en' => 'Live breakdown of properties in the database by category',
+            default => 'Aktuelle Verteilung aller Immobilien nach Kategorie',
+        };
+    }
 
     protected static bool $isLazy = false;
 
@@ -47,7 +57,7 @@ class PropertyTypeChart extends ChartWidget
         return [
             'datasets' => [
                 [
-                    'label' => 'Properties',
+                    'label' => __('admin.resources.properties.plural'),
                     'data' => $data,
                     'backgroundColor' => [
                         '#D10101',

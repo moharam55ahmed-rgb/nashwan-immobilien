@@ -34,15 +34,27 @@ class ServiceFormFieldResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedClipboardDocumentList;
 
-    protected static string|\UnitEnum|null $navigationGroup = 'Content Management';
-
-    protected static ?string $navigationLabel = 'Service Form Fields';
-
-    protected static ?string $modelLabel = 'Service Question / Field';
-
-    protected static ?string $pluralModelLabel = 'Service Form Fields & Questions';
-
     protected static ?int $navigationSort = 5;
+
+    public static function getNavigationGroup(): ?string
+    {
+        return __('admin.nav_groups.content_management');
+    }
+
+    public static function getNavigationLabel(): string
+    {
+        return __('admin.resources.service_form_fields.nav');
+    }
+
+    public static function getModelLabel(): string
+    {
+        return __('admin.resources.service_form_fields.label');
+    }
+
+    public static function getPluralModelLabel(): string
+    {
+        return __('admin.resources.service_form_fields.plural');
+    }
 
     public static function form(Schema $schema): Schema
     {
@@ -51,7 +63,31 @@ class ServiceFormFieldResource extends Resource
                 Tabs::make('Service Field Languages')
                     ->columnSpanFull()
                     ->tabs([
-                        Tab::make('English & Settings')
+                        Tab::make(__('admin.tabs.german'))
+                            ->icon(Heroicon::OutlinedLanguage)
+                            ->badge(fn (?ServiceFormField $record) => filled($record?->label_de) ? '✓' : '!')
+                            ->badgeColor(fn (?ServiceFormField $record) => filled($record?->label_de) ? 'success' : 'warning')
+                            ->schema([
+                                Grid::make(2)
+                                    ->schema([
+                                        TextInput::make('section_title_de')
+                                            ->label('Abschnittstitel (DE)')
+                                            ->placeholder('z.B. Zusätzliche Fragen'),
+                                        TextInput::make('label_de')
+                                            ->label('Frage / Feldbezeichnung (DE)')
+                                            ->placeholder('z.B. Ist eine Fußbodenheizung vorhanden?'),
+                                        TextInput::make('placeholder_de')
+                                            ->label('Platzhaltertext (DE)'),
+                                        TextInput::make('helper_text_de')
+                                            ->label('Hilfetext (DE)'),
+                                        TagsInput::make('options_de')
+                                            ->label('Auswahloptionen — Deutsch (Enter nach jeder Option)')
+                                            ->visible(fn ($get) => $get('field_type') === 'select')
+                                            ->placeholder('Option hinzufügen und Enter drücken')
+                                            ->columnSpanFull(),
+                                    ]),
+                            ]),
+                        Tab::make(__('admin.tabs.english'))
                             ->icon(Heroicon::OutlinedLanguage)
                             ->schema([
                                 Grid::make(2)
@@ -132,7 +168,7 @@ class ServiceFormFieldResource extends Resource
                                             ->helperText('Turn off to hide an existing field or pause a custom question.'),
                                     ]),
                             ]),
-                        Tab::make('العربية (Arabic)')
+                        Tab::make(__('admin.tabs.arabic'))
                             ->icon(Heroicon::OutlinedGlobeAlt)
                             ->badge(fn (?ServiceFormField $record) => filled($record?->label_ar) ? '✓' : '!')
                             ->badgeColor(fn (?ServiceFormField $record) => filled($record?->label_ar) ? 'success' : 'warning')

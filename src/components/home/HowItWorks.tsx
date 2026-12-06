@@ -91,19 +91,76 @@ const stepsDataAr: StepItem[] = [
   },
 ];
 
+const stepsDataDe: StepItem[] = [
+  {
+    num: "01",
+    stepIndex: 1,
+    title: "Immobilien entdecken",
+    desc: "Stöbern Sie durch Häuser und Wohnungen zum Kauf und zur Miete und sehen Sie die öffentliche Objektübersicht.",
+    badge: "Für alle zugänglich",
+    x: 0,
+    y: 0,
+  },
+  {
+    num: "02",
+    stepIndex: 2,
+    title: "Konto erstellen",
+    desc: "Registrieren Sie sich und bestätigen Sie Ihre E-Mail-Adresse, um vollständige Objektdetails anzufordern.",
+    badge: "E-Mail-Bestätigung",
+    x: 328,
+    y: 72,
+  },
+  {
+    num: "03",
+    stepIndex: 3,
+    title: "Prüfen & Signieren",
+    desc: "Prüfen und unterzeichnen Sie die erforderlichen Maklerunterlagen elektronisch, um das vollständige Exposé freizuschalten.",
+    badge: "Sicherer Dokumentenzugang",
+    x: 656,
+    y: 144,
+  },
+  {
+    num: "04",
+    stepIndex: 4,
+    title: "Besichtigung buchen",
+    desc: "Wählen Sie einen passenden Besichtigungstermin – und verschieben Sie ihn bei Bedarf flexibel online.",
+    badge: "Kostenfrei",
+    x: 984,
+    y: 216,
+  },
+];
+
 export function HowItWorks({ content }: { content?: any } = {}) {
   const { lang, t, isRtl } = useLanguage();
-  const activeStepsData = lang === "ar" ? stepsDataAr : stepsData;
+  const activeStepsData = lang === "ar" ? stepsDataAr : lang === "de" ? stepsDataDe : stepsData;
   const sectionRef = useRef<HTMLElement>(null);
   const [activeStep, setActiveStep] = useState<number>(1);
   const [hoveredStep, setHoveredStep] = useState<number | null>(null);
 
-  const badge = lang === "ar" ? (content?.__hasArBadge ? content.badge : t("home.how_badge")) : (content?.badge || "How It Works");
+  const badge =
+    lang === "ar"
+      ? content?.__hasArBadge
+        ? content.badge
+        : t("home.how_badge")
+      : lang === "de"
+      ? content?.__hasDeBadge
+        ? content.badge
+        : t("home.how_badge")
+      : content?.badge || "How It Works";
   const headline =
     lang === "ar"
       ? content?.__hasArHeadline
         ? content.headline
         : "من أول بحث حتى استلام المفتاح."
+      : lang === "de"
+      ? content?.__hasDeHeadline
+        ? content.headline
+        : (
+            <>
+              Von der ersten Suche <br className="hidden sm:inline" />
+              bis zur Besichtigung.
+            </>
+          )
       : content?.headline || (
           <>
             From First Search <br className="hidden sm:inline" />
@@ -115,6 +172,10 @@ export function HowItWorks({ content }: { content?: any } = {}) {
       ? content?.__hasArSubheadline
         ? content.subheadline
         : "أربع خطوات واضحة. الاستشارات الأولية ومعاينات العقارات مجانية بالكامل."
+      : lang === "de"
+      ? content?.__hasDeSubheadline
+        ? content.subheadline
+        : "Vier klare Schritte. Erstberatungen und Objektbesichtigungen sind für Sie kostenfrei."
       : content?.subheadline || "Four clear steps. Initial consultations and property viewings are free of charge.";
 
   useEffect(() => {

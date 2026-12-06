@@ -19,8 +19,7 @@ import {
 } from "lucide-react";
 
 export default function AppointmentDetailPage() {
-  const { lang } = useLanguage();
-  const isAr = lang === "ar";
+  const { tr } = useLanguage();
   const params = useParams();
   const id = (params?.id as string) || "BK-0001";
   const [record, setRecord] = useState<any>(null);
@@ -34,7 +33,7 @@ export default function AppointmentDetailPage() {
   }, [id]);
 
   const prop = record?.property;
-  const propTitle = prop?.title || (isAr ? "عنوان العقار" : "Property Title");
+  const propTitle = prop?.title || tr("Objekttitel", "Property Title", "عنوان العقار");
   const propRef = prop?.id ? `REF-${String(prop.id).padStart(4, "0")}` : "REF-0001";
   const propSlug = prop?.slug ? `/properties/${prop.slug}` : "/properties";
   const location = record?.location || (prop ? `${prop.city}, ${prop.region || "Rhein-Neckar-Kreis"}` : "Hockenheim, Rhein-Neckar-Kreis");
@@ -44,26 +43,28 @@ export default function AppointmentDetailPage() {
   const timeStr = record?.appointment_time || "14:00";
   const rawTypeStr = record?.appointment_type || "Property Viewing";
   const typeStr =
-    isAr && rawTypeStr === "Property Viewing" ? "معاينة عقار" : rawTypeStr;
+    rawTypeStr === "Property Viewing"
+      ? tr("Immobilienbesichtigung", "Property Viewing", "معاينة عقار")
+      : rawTypeStr;
   const rawStatus = record?.status || "upcoming";
   const statusStr = (() => {
-    if (!isAr) {
-      return record?.status ? record.status.replace(/_/g, " ") : "Upcoming";
-    }
-    const map: Record<string, string> = {
-      upcoming: "قادم",
-      pending_confirmation: "بانتظار التأكيد",
-      completed: "مكتمل",
-      cancelled: "ملغى",
-      confirmed: "مؤكد",
+    const map: Record<string, [string, string, string]> = {
+      upcoming: ["Bevorstehend", "Upcoming", "قادم"],
+      pending_confirmation: ["Bestätigung ausstehend", "Pending Confirmation", "بانتظار التأكيد"],
+      completed: ["Abgeschlossen", "Completed", "مكتمل"],
+      cancelled: ["Storniert", "Cancelled", "ملغى"],
+      confirmed: ["Bestätigt", "Confirmed", "مؤكد"],
     };
-    return map[rawStatus] || rawStatus.replace(/_/g, " ");
+    const entry = map[rawStatus];
+    return entry ? tr(entry[0], entry[1], entry[2]) : rawStatus.replace(/_/g, " ");
   })();
   const notesStr =
     record?.notes ||
-    (isAr
-      ? "سيقابلك وكيلنا مباشرة عند مدخل العقار قبل موعد المعاينة المحدد بـ 5 دقائق."
-      : "Our agent will meet you directly at the property entrance 5 minutes prior to the scheduled viewing time.");
+    tr(
+      "Unser Makler erwartet Sie 5 Minuten vor dem vereinbarten Besichtigungstermin direkt am Eingang der Immobilie.",
+      "Our agent will meet you directly at the property entrance 5 minutes prior to the scheduled viewing time.",
+      "سيقابلك وكيلنا مباشرة عند مدخل العقار قبل موعد المعاينة المحدد بـ 5 دقائق."
+    );
 
   return (
     <PortalLayout activeTab="appointments">
@@ -71,15 +72,15 @@ export default function AppointmentDetailPage() {
         {/* Breadcrumbs */}
         <div className="text-xs font-medium text-[#8E8B85] flex items-center gap-2">
           <Link href="/account/property-requests" className="hover:text-[#1C1C1C]">
-            {isAr ? "بوابة العملاء" : "Client Portal"}
+            {tr("Kundenportal", "Client Portal", "بوابة العملاء")}
           </Link>
           <span>&gt;</span>
           <Link href="/account/appointments" className="hover:text-[#1C1C1C]">
-            {isAr ? "مواعيدي" : "My Appointments"}
+            {tr("Meine Termine", "My Appointments", "مواعيدي")}
           </Link>
           <span>&gt;</span>
           <span className="text-[#1C1C1C] font-semibold">
-            {isAr ? "تفاصيل الموعد" : "Appointment Details"}
+            {tr("Termindetails", "Appointment Details", "تفاصيل الموعد")}
           </span>
         </div>
 
@@ -87,7 +88,7 @@ export default function AppointmentDetailPage() {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-1.5">
             <h1 className="text-2xl sm:text-3xl font-bold text-[#1C1C1C] tracking-tight">
-              {isAr ? "تفاصيل الموعد" : "Appointment Details"}
+              {tr("Termindetails", "Appointment Details", "تفاصيل الموعد")}
             </h1>
             <div className="flex items-center gap-2 text-xs flex-wrap">
               <span className="font-bold text-[#1C1C1C]">{id}</span>
@@ -105,7 +106,7 @@ export default function AppointmentDetailPage() {
             href="/account/appointments"
             className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-[#1C1C1C] hover:bg-[#F8F7F5] text-xs font-semibold text-[#1C1C1C] transition-colors self-start sm:self-auto shrink-0"
           >
-            <span>{isAr ? "العودة إلى مواعيدي" : "Back to My Appointments"}</span>
+            <span>{tr("Zurück zu meinen Terminen", "Back to My Appointments", "العودة إلى مواعيدي")}</span>
             <ArrowLeft size={14} className="rotate-180" />
           </Link>
         </div>
@@ -115,9 +116,11 @@ export default function AppointmentDetailPage() {
           <div className="flex items-center gap-3">
             <Info size={18} className="text-[#3B82F6] shrink-0" />
             <p className="text-xs text-neutral-600">
-              {isAr
-                ? "تفاصيل الموعد للعرض فقط. لا يمكن تعديل التاريخ أو الوقت أو الموقع من بوابة العملاء."
-                : "Appointment details are read-only. The date, time and location cannot be changed in the Client Portal."}
+              {tr(
+                "Termindetails sind schreibgeschützt. Datum, Uhrzeit und Ort können im Kundenportal nicht geändert werden.",
+                "Appointment details are read-only. The date, time and location cannot be changed in the Client Portal.",
+                "تفاصيل الموعد للعرض فقط. لا يمكن تعديل التاريخ أو الوقت أو الموقع من بوابة العملاء."
+              )}
             </p>
           </div>
         </div>
@@ -129,7 +132,7 @@ export default function AppointmentDetailPage() {
             {/* Property Card */}
             <div className="rounded-2xl bg-white border border-[#E5E3E0] overflow-hidden p-6 space-y-4">
               <span className="text-[11px] font-bold uppercase tracking-wider text-[#8E8B85] block">
-                {isAr ? "العقار" : "PROPERTY"}
+                {tr("IMMOBILIE", "PROPERTY", "العقار")}
               </span>
 
               <div className="flex flex-col sm:flex-row gap-5 items-start">
@@ -145,7 +148,7 @@ export default function AppointmentDetailPage() {
                 <div className="space-y-1.5 flex-1">
                   <h3 className="text-lg font-bold text-[#1C1C1C]">{propTitle}</h3>
                   <span className="text-xs text-[#8E8B85] block">
-                    {isAr ? `المرجع ${propRef}` : `Reference ${propRef}`}
+                    {tr(`Referenz ${propRef}`, `Reference ${propRef}`, `المرجع ${propRef}`)}
                   </span>
                   <div className="flex items-center gap-1.5 text-xs text-[#8E8B85] pt-1">
                     <MapPin size={13} />
@@ -155,7 +158,7 @@ export default function AppointmentDetailPage() {
                     href={propSlug}
                     className="inline-flex items-center gap-1 text-xs font-bold text-[#D10101] hover:text-[#B50000] pt-2"
                   >
-                    <span>{isAr ? "عرض تفاصيل العقار" : "View Property Details"}</span>
+                    <span>{tr("Immobiliendetails ansehen", "View Property Details", "عرض تفاصيل العقار")}</span>
                     <ArrowRight size={13} />
                   </Link>
                 </div>
@@ -169,41 +172,41 @@ export default function AppointmentDetailPage() {
                   <Calendar size={14} />
                 </div>
                 <h3 className="text-sm font-bold text-[#1C1C1C]">
-                  {isAr ? "معلومات الموعد" : "Appointment Information"}
+                  {tr("Termininformationen", "Appointment Information", "معلومات الموعد")}
                 </h3>
               </div>
 
               <div className="divide-y divide-[#E5E3E0]/60 text-xs">
                 <div className="py-3 flex justify-between">
                   <span className="text-[#8E8B85]">
-                    {isAr ? "مرجع الحجز" : "Booking reference"}
+                    {tr("Buchungsreferenz", "Booking reference", "مرجع الحجز")}
                   </span>
                   <span className="font-semibold text-[#1C1C1C]">{id}</span>
                 </div>
                 <div className="py-3 flex justify-between">
-                  <span className="text-[#8E8B85]">{isAr ? "التاريخ" : "Date"}</span>
+                  <span className="text-[#8E8B85]">{tr("Datum", "Date", "التاريخ")}</span>
                   <span className="font-medium text-[#1C1C1C]">{dateStr}</span>
                 </div>
                 <div className="py-3 flex justify-between">
-                  <span className="text-[#8E8B85]">{isAr ? "الوقت" : "Time"}</span>
+                  <span className="text-[#8E8B85]">{tr("Uhrzeit", "Time", "الوقت")}</span>
                   <span className="font-medium text-[#1C1C1C]">{timeStr}</span>
                 </div>
                 <div className="py-3 flex justify-between">
                   <span className="text-[#8E8B85]">
-                    {isAr ? "نوع الموعد" : "Appointment type"}
+                    {tr("Terminart", "Appointment type", "نوع الموعد")}
                   </span>
                   <span className="font-medium text-[#1C1C1C]">{typeStr}</span>
                 </div>
                 <div className="py-3 flex justify-between gap-4">
                   <span className="text-[#8E8B85] shrink-0">
-                    {isAr ? "موقع اللقاء" : "Meeting location"}
+                    {tr("Treffpunkt", "Meeting location", "موقع اللقاء")}
                   </span>
                   <span className="font-medium text-[#1C1C1C] text-right">
                     {location}
                   </span>
                 </div>
                 <div className="py-3 flex justify-between">
-                  <span className="text-[#8E8B85]">{isAr ? "الحالة" : "Status"}</span>
+                  <span className="text-[#8E8B85]">{tr("Status", "Status", "الحالة")}</span>
                   <span className="font-medium text-[#1C1C1C] capitalize">{statusStr}</span>
                 </div>
               </div>
@@ -216,7 +219,7 @@ export default function AppointmentDetailPage() {
                   <Info size={14} />
                 </div>
                 <h3 className="text-sm font-bold text-[#1C1C1C]">
-                  {isAr ? "ملاحظات من نشوان وشركاؤه" : "Notes from Nashwan & Partner"}
+                  {tr("Hinweise von Nashwan & Partner", "Notes from Nashwan & Partner", "ملاحظات من نشوان وشركاؤه")}
                 </h3>
               </div>
               <p className="text-xs text-neutral-600 leading-relaxed">
@@ -230,7 +233,7 @@ export default function AppointmentDetailPage() {
             {/* Date & Time Card (Red outlined card in Image 7) */}
             <div className="rounded-2xl bg-white border-2 border-[#D10101]/40 p-6 space-y-5 shadow-sm">
               <span className="text-[11px] font-bold uppercase tracking-wider text-[#D10101] block">
-                {isAr ? "التاريخ والوقت" : "DATE & TIME"}
+                {tr("DATUM & UHRZEIT", "DATE & TIME", "التاريخ والوقت")}
               </span>
 
               <div className="space-y-4">
@@ -240,7 +243,7 @@ export default function AppointmentDetailPage() {
                   </div>
                   <div>
                     <span className="text-xs text-[#8E8B85] block">
-                      {isAr ? "التاريخ" : "Date"}
+                      {tr("Datum", "Date", "التاريخ")}
                     </span>
                     <span className="text-sm font-bold text-[#1C1C1C]">{dateStr}</span>
                   </div>
@@ -252,7 +255,7 @@ export default function AppointmentDetailPage() {
                   </div>
                   <div>
                     <span className="text-xs text-[#8E8B85] block">
-                      {isAr ? "الوقت" : "Time"}
+                      {tr("Uhrzeit", "Time", "الوقت")}
                     </span>
                     <span className="text-sm font-bold text-[#1C1C1C]">{timeStr}</span>
                   </div>
@@ -267,12 +270,14 @@ export default function AppointmentDetailPage() {
             {/* Contact Nashwan & Partner Card */}
             <div className="rounded-2xl bg-white border border-[#E5E3E0] p-6 space-y-4 shadow-sm">
               <h3 className="text-sm font-bold text-[#1C1C1C]">
-                {isAr ? "تواصل مع نشوان وشركاؤه" : "Contact Nashwan & Partner"}
+                {tr("Kontakt zu Nashwan & Partner", "Contact Nashwan & Partner", "تواصل مع نشوان وشركاؤه")}
               </h3>
               <p className="text-xs text-[#6E6B68]">
-                {isAr
-                  ? "هل لديك أسئلة حول هذا الموعد؟ تواصل مع فريقنا."
-                  : "Questions about this appointment? Get in touch with our team."}
+                {tr(
+                  "Fragen zu diesem Termin? Kontaktieren Sie unser Team.",
+                  "Questions about this appointment? Get in touch with our team.",
+                  "هل لديك أسئلة حول هذا الموعد؟ تواصل مع فريقنا."
+                )}
               </p>
 
               <div className="space-y-3 pt-2 text-xs">

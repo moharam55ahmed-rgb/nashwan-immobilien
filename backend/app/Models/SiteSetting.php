@@ -2,12 +2,22 @@
 
 namespace App\Models;
 
+use App\Traits\AutoTranslatesFields;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class SiteSetting extends Model
 {
-    use HasFactory;
+    use AutoTranslatesFields, HasFactory;
+
+    protected array $translatableTextFields = [
+        'value',
+    ];
+
+    public function shouldAutoTranslate(): bool
+    {
+        return in_array($this->type, ['text', 'textarea', 'string', null], true);
+    }
 
     protected $fillable = [
         'group',
@@ -15,6 +25,7 @@ class SiteSetting extends Model
         'label',
         'type',
         'value',
+        'value_de',
         'value_ar',
     ];
 

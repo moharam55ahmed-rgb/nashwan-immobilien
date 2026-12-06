@@ -1,11 +1,19 @@
+@php
+    $locale = app()->getLocale();
+    $t = fn (string $de, string $en, string $ar): string => match ($locale) {
+        'ar' => $ar,
+        'en' => $en,
+        default => $de,
+    };
+@endphp
 <x-filament-widgets::widget>
     <div class="recent-activity-card" style="border-radius: 20px; border: 1px solid var(--nw-border); background-color: var(--nw-card); padding: 1.35rem 1.5rem; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.025);">
     <div style="display: flex; align-items: center; justify-content: space-between; padding-bottom: 0.875rem; border-bottom: 1px solid var(--nw-border);">
         <div style="display: flex; align-items: center; gap: 0.625rem;">
             <span style="width: 9px; height: 9px; min-width: 9px; min-height: 9px; border-radius: 9999px; background-color: #16A34A; box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.18); display: inline-block;"></span>
-            <h3 style="font-size: 14.5px; font-weight: 700; color: var(--nw-text); margin: 0;">Live Client Activity Feed</h3>
+            <h3 style="font-size: 14.5px; font-weight: 700; color: var(--nw-text); margin: 0;">{{ __('admin.widgets.recent_activity_heading') }}</h3>
         </div>
-        <span style="font-size: 12px; color: var(--nw-muted);">Real-time submissions from Portal &amp; Website</span>
+        <span style="font-size: 12px; color: var(--nw-muted);">{{ $t('Echtzeit-Eingänge aus Portal & Website', 'Real-time submissions from Portal & Website', 'الطلبات الواردة مباشرة من البوابة والموقع') }}</span>
     </div>
 
     <div style="margin-top: 0.35rem; display: flex; flex-direction: column;">
@@ -49,13 +57,13 @@
                 <div style="display: flex; align-items: center; gap: 0.875rem; flex-shrink: 0;">
                     <span style="font-size: 11px; color: var(--nw-muted);">{{ $act['time'] }}</span>
                     <span style="font-size: 12px; font-weight: 700; color: #D10101; padding: 4px 10px; border-radius: 9999px; background-color: var(--nw-accent-soft);">
-                        Open →
+                        {{ $t('Öffnen →', 'Open →', 'فتح ←') }}
                     </span>
                 </div>
             </a>
         @empty
             <div style="padding: 1.5rem 0; text-align: center; font-size: 12px; color: var(--nw-muted);">
-                No recent activity logged.
+                {{ $t('Keine aktuellen Aktivitäten vorhanden.', 'No recent activity logged.', 'لا توجد أنشطة حديثة.') }}
             </div>
         @endforelse
     </div>

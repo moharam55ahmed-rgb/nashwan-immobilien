@@ -11,7 +11,7 @@ import { Mail, Lock, ArrowRight, User, Phone, AlertCircle, CheckCircle2, Globe }
 
 export default function SignInPage() {
   const router = useRouter();
-  const { lang, toggleLang, t } = useLanguage();
+  const { lang, setLang, t, tr } = useLanguage();
   const isAr = lang === "ar";
   const [mode, setMode] = useState<"signin" | "register">("signin");
 
@@ -39,7 +39,9 @@ export default function SignInPage() {
     e.preventDefault();
     setError(null);
     if (!isValidEmail(email)) {
-      setError(isAr ? "يرجى إدخال عنوان بريد إلكتروني صحيح." : "Please enter a valid email address.");
+      setError(
+        tr("Bitte geben Sie eine gültige E-Mail-Adresse ein.", "Please enter a valid email address.", "يرجى إدخال عنوان بريد إلكتروني صحيح.")
+      );
       return;
     }
     setLoading(true);
@@ -52,7 +54,14 @@ export default function SignInPage() {
       }
       router.push("/account/overview");
     } catch (err: any) {
-      setError(err?.message || "Invalid email or password. Please try again.");
+      setError(
+        err?.message ||
+          tr(
+            "Ungültige E-Mail-Adresse oder falsches Passwort. Bitte versuchen Sie es erneut.",
+            "Invalid email or password. Please try again.",
+            "البريد الإلكتروني أو كلمة المرور غير صحيحة. يرجى المحاولة مرة أخرى."
+          )
+      );
     } finally {
       setLoading(false);
     }
@@ -62,23 +71,31 @@ export default function SignInPage() {
     e.preventDefault();
     setError(null);
     if (!isValidEmail(regEmail)) {
-      setError(isAr ? "يرجى إدخال عنوان بريد إلكتروني صحيح." : "Please enter a valid email address.");
+      setError(
+        tr("Bitte geben Sie eine gültige E-Mail-Adresse ein.", "Please enter a valid email address.", "يرجى إدخال عنوان بريد إلكتروني صحيح.")
+      );
       return;
     }
     if (phone.trim() && !isValidPhone(phone)) {
       setError(
-        isAr
-          ? "يرجى إدخال رقم هاتف صحيح بالأرقام فقط (7 إلى 18 رقماً)."
-          : "Please enter a valid phone number (digits only, 7–18 digits)."
+        tr(
+          "Bitte geben Sie eine gültige Telefonnummer ein (nur Ziffern, 7–18 Stellen).",
+          "Please enter a valid phone number (digits only, 7–18 digits).",
+          "يرجى إدخال رقم هاتف صحيح بالأرقام فقط (7 إلى 18 رقماً)."
+        )
       );
       return;
     }
     if (regPassword.length < 8) {
-      setError(isAr ? "كلمة المرور يجب أن تكون 8 أحرف على الأقل." : "Password must be at least 8 characters.");
+      setError(
+        tr("Das Passwort muss mindestens 8 Zeichen lang sein.", "Password must be at least 8 characters.", "كلمة المرور يجب أن تكون 8 أحرف على الأقل.")
+      );
       return;
     }
     if (regPassword !== regPasswordConfirm) {
-      setError(isAr ? "كلمتا المرور غير متطابقتين." : "Passwords do not match.");
+      setError(
+        tr("Die Passwörter stimmen nicht überein.", "Passwords do not match.", "كلمتا المرور غير متطابقتين.")
+      );
       return;
     }
     setLoading(true);
@@ -97,7 +114,14 @@ export default function SignInPage() {
       }
       router.push("/account/overview");
     } catch (err: any) {
-      setError(err?.message || "Could not create account. Please check your details.");
+      setError(
+        err?.message ||
+          tr(
+            "Konto konnte nicht erstellt werden. Bitte prüfen Sie Ihre Angaben.",
+            "Could not create account. Please check your details.",
+            "تعذّر إنشاء الحساب. يرجى التحقق من البيانات."
+          )
+      );
     } finally {
       setLoading(false);
     }
@@ -113,14 +137,23 @@ export default function SignInPage() {
   return (
     <div className="min-h-screen bg-[#F8F7F5] flex flex-col justify-center items-center px-4 sm:px-6 py-12 selection:bg-[#D10101] selection:text-white relative">
       {/* Language Switcher Top Corner */}
-      <button
-        type="button"
-        onClick={toggleLang}
-        className="absolute top-6 end-6 flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white border border-[#E5E3E0] hover:border-[#D10101] hover:text-[#D10101] text-xs font-bold text-[#1C1C1C] shadow-xs transition-colors cursor-pointer"
-      >
-        <Globe size={14} />
-        <span>{isAr ? "English" : "العربية"}</span>
-      </button>
+      <div className="absolute top-6 end-6 flex items-center gap-1 p-1 rounded-full bg-white border border-[#E5E3E0] shadow-xs">
+        <Globe size={14} className="ms-2 text-[#8E8B85]" />
+        {(["de", "en", "ar"] as const).map((code) => (
+          <button
+            key={code}
+            type="button"
+            onClick={() => setLang(code)}
+            className={`px-2.5 py-1 rounded-full text-xs font-bold transition-colors cursor-pointer ${
+              lang === code
+                ? "bg-[#D10101] text-white"
+                : "text-[#6E6B68] hover:text-[#1C1C1C]"
+            }`}
+          >
+            {code === "de" ? "DE" : code === "en" ? "EN" : "العربية"}
+          </button>
+        ))}
+      </div>
 
       {/* Brand Logo */}
       <div className="mb-8">
@@ -133,21 +166,25 @@ export default function SignInPage() {
       <div className="w-full max-w-md bg-white rounded-3xl border border-[#E5E3E0] shadow-xl p-8 sm:p-10 space-y-6">
         <div className="text-center space-y-2">
           <span className="text-[11px] font-bold uppercase tracking-wider text-[#D10101]">
-            {isAr ? "بوابة العملاء" : "CLIENT PORTAL"}
+            {tr("KUNDENPORTAL", "CLIENT PORTAL", "بوابة العملاء")}
           </span>
           <h1 className="text-2xl sm:text-3xl font-bold text-[#1C1C1C]">
             {mode === "signin"
-              ? isAr ? "تسجيل الدخول إلى حسابك" : "Sign in to your account"
-              : isAr ? "إنشاء حساب جديد" : "Create your account"}
+              ? tr("Bei Ihrem Konto anmelden", "Sign in to your account", "تسجيل الدخول إلى حسابك")
+              : tr("Ihr Konto erstellen", "Create your account", "إنشاء حساب جديد")}
           </h1>
           <p className="text-xs text-[#6E6B68]">
             {mode === "signin"
-              ? isAr
-                ? "استعرض ملفات العقارات (Exposés) وتقارير التقييم ومواعيد المعاينة."
-                : "Access your exposés, valuation reports, and viewing appointments."
-              : isAr
-                ? "سجّل الآن لمتابعة طلبات العقارات والتقييمات ومواعيد المعاينة."
-                : "Register to track your property requests, valuations, and viewings."}
+              ? tr(
+                  "Greifen Sie auf Exposés, Bewertungsberichte und Besichtigungstermine zu.",
+                  "Access your exposés, valuation reports, and viewing appointments.",
+                  "استعرض ملفات العقارات (Exposés) وتقارير التقييم ومواعيد المعاينة."
+                )
+              : tr(
+                  "Registrieren Sie sich, um Ihre Immobilienanfragen, Bewertungen und Besichtigungen zu verwalten.",
+                  "Register to track your property requests, valuations, and viewings.",
+                  "سجّل الآن لمتابعة طلبات العقارات والتقييمات ومواعيد المعاينة."
+                )}
           </p>
         </div>
 
@@ -197,7 +234,7 @@ export default function SignInPage() {
               <div className="flex items-center gap-2">
                 <CheckCircle2 size={15} />
                 <span className="font-semibold">
-                  {isAr ? "حساب عميل تجريبي متاح" : "Demo client account available"}
+                  {tr("Demo-Kundenkonto verfügbar", "Demo client account available", "حساب عميل تجريبي متاح")}
                 </span>
               </div>
               <button
@@ -205,7 +242,7 @@ export default function SignInPage() {
                 onClick={fillDemoCredentials}
                 className="text-[11px] font-bold underline cursor-pointer shrink-0"
               >
-                {isAr ? "تعبئة تلقائية" : "Fill Demo"}
+                {tr("Demo ausfüllen", "Fill Demo", "تعبئة تلقائية")}
               </button>
             </div>
 
@@ -235,7 +272,7 @@ export default function SignInPage() {
                     type="password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    placeholder={isAr ? "أدخل كلمة المرور" : "Enter your password"}
+                    placeholder={tr("Passwort eingeben", "Enter your password", "أدخل كلمة المرور")}
                     className="w-full ps-9 pe-4 py-3 bg-[#F8F7F5] border border-[#E5E3E0] rounded-xl text-xs text-[#1C1C1C] focus:outline-none focus:border-[#D10101] transition-colors"
                     required
                   />
@@ -249,8 +286,8 @@ export default function SignInPage() {
               >
                 <span>
                   {loading
-                    ? isAr ? "جاري تسجيل الدخول..." : "Signing in..."
-                    : isAr ? "تسجيل الدخول إلى بوابة العملاء" : "Sign in to Client Portal"}
+                    ? tr("Anmeldung läuft...", "Signing in...", "جاري تسجيل الدخول...")
+                    : t("auth.signin_btn")}
                 </span>
                 <ArrowRight size={16} className={isAr ? "rotate-180" : ""} />
               </button>
@@ -260,7 +297,7 @@ export default function SignInPage() {
           <form onSubmit={handleRegister} noValidate className="space-y-4">
             <div className="space-y-1.5">
               <label className="text-xs font-semibold text-[#1C1C1C]">
-                {isAr ? "الاسم الكامل *" : "Full Name *"}
+                {tr("Vollständiger Name *", "Full Name *", "الاسم الكامل *")}
               </label>
               <div className="relative">
                 <User size={16} className="absolute start-3.5 top-1/2 -translate-y-1/2 text-[#8E8B85]" />
@@ -268,7 +305,7 @@ export default function SignInPage() {
                   type="text"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  placeholder={isAr ? "الاسم الكامل" : "Your full name"}
+                  placeholder={tr("Ihr vollständiger Name", "Your full name", "الاسم الكامل")}
                   className="w-full ps-9 pe-4 py-3 bg-[#F8F7F5] border border-[#E5E3E0] rounded-xl text-xs text-[#1C1C1C] focus:outline-none focus:border-[#D10101] transition-colors"
                   required
                 />
@@ -277,7 +314,7 @@ export default function SignInPage() {
 
             <div className="space-y-1.5">
               <label className="text-xs font-semibold text-[#1C1C1C]">
-                {isAr ? "البريد الإلكتروني *" : "Email address *"}
+                {tr("E-Mail-Adresse *", "Email address *", "البريد الإلكتروني *")}
               </label>
               <div className="relative">
                 <Mail size={16} className="absolute start-3.5 top-1/2 -translate-y-1/2 text-[#8E8B85]" />
@@ -294,7 +331,7 @@ export default function SignInPage() {
 
             <div className="space-y-1.5">
               <label className="text-xs font-semibold text-[#1C1C1C]">
-                {isAr ? "رقم الهاتف (اختياري)" : "Phone (optional)"}
+                {tr("Telefon (optional)", "Phone (optional)", "رقم الهاتف (اختياري)")}
               </label>
               <div className="relative">
                 <Phone size={16} className="absolute start-3.5 top-1/2 -translate-y-1/2 text-[#8E8B85]" />
@@ -312,7 +349,7 @@ export default function SignInPage() {
 
             <div className="space-y-1.5">
               <label className="text-xs font-semibold text-[#1C1C1C]">
-                {isAr ? "كلمة المرور (8 أحرف على الأقل) *" : "Password (min 8 chars) *"}
+                {tr("Passwort (mind. 8 Zeichen) *", "Password (min 8 chars) *", "كلمة المرور (8 أحرف على الأقل) *")}
               </label>
               <div className="relative">
                 <Lock size={16} className="absolute start-3.5 top-1/2 -translate-y-1/2 text-[#8E8B85]" />
@@ -320,7 +357,7 @@ export default function SignInPage() {
                   type="password"
                   value={regPassword}
                   onChange={(e) => setRegPassword(e.target.value)}
-                  placeholder={isAr ? "8 أحرف على الأقل" : "At least 8 characters"}
+                  placeholder={tr("Mindestens 8 Zeichen", "At least 8 characters", "8 أحرف على الأقل")}
                   className="w-full ps-9 pe-4 py-3 bg-[#F8F7F5] border border-[#E5E3E0] rounded-xl text-xs text-[#1C1C1C] focus:outline-none focus:border-[#D10101] transition-colors"
                   required
                   minLength={8}
@@ -330,7 +367,7 @@ export default function SignInPage() {
 
             <div className="space-y-1.5">
               <label className="text-xs font-semibold text-[#1C1C1C]">
-                {isAr ? "تأكيد كلمة المرور *" : "Confirm Password *"}
+                {tr("Passwort bestätigen *", "Confirm Password *", "تأكيد كلمة المرور *")}
               </label>
               <div className="relative">
                 <Lock size={16} className="absolute start-3.5 top-1/2 -translate-y-1/2 text-[#8E8B85]" />
@@ -338,7 +375,7 @@ export default function SignInPage() {
                   type="password"
                   value={regPasswordConfirm}
                   onChange={(e) => setRegPasswordConfirm(e.target.value)}
-                  placeholder={isAr ? "أعد كتابة كلمة المرور" : "Repeat your password"}
+                  placeholder={tr("Passwort wiederholen", "Repeat your password", "أعد كتابة كلمة المرور")}
                   className="w-full ps-9 pe-4 py-3 bg-[#F8F7F5] border border-[#E5E3E0] rounded-xl text-xs text-[#1C1C1C] focus:outline-none focus:border-[#D10101] transition-colors"
                   required
                   minLength={8}
@@ -353,7 +390,7 @@ export default function SignInPage() {
             >
               <span>
                 {loading
-                  ? isAr ? "جاري إنشاء الحساب..." : "Creating account..."
+                  ? tr("Konto wird erstellt...", "Creating account...", "جاري إنشاء الحساب...")
                   : t("auth.register_tab")}
               </span>
               <ArrowRight size={16} className={isAr ? "rotate-180" : ""} />
@@ -363,9 +400,9 @@ export default function SignInPage() {
 
         <div className="text-center pt-2 border-t border-[#E5E3E0]">
           <p className="text-xs text-[#8E8B85]">
-            {isAr ? "تحتاج مساعدة؟ " : "Need help? "}
+            {tr("Benötigen Sie Hilfe? ", "Need help? ", "تحتاج مساعدة؟ ")}
             <Link href="/contact" className="text-[#D10101] font-semibold hover:underline">
-              {isAr ? "تواصل مع مكتبنا" : "Contact our office"}
+              {tr("Kontaktieren Sie unser Büro", "Contact our office", "تواصل مع مكتبنا")}
             </Link>
           </p>
         </div>

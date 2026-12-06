@@ -1,10 +1,13 @@
-<div style="display: flex; align-items: center; gap: 1rem; padding-left: 1rem; border-left: 1px solid var(--nw-border); height: 42px; margin-top: auto; margin-bottom: auto;" class="topbar-header-container">
+@php
+    $currentLocale = app()->getLocale();
+@endphp
+<div style="display: flex; align-items: center; gap: 0.75rem; padding-left: 1rem; border-left: 1px solid var(--nw-border); height: 42px; margin-top: auto; margin-bottom: auto;" class="topbar-header-container">
     <div style="display: flex; flex-direction: column; line-height: 1.2;">
         <span style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--nw-muted);" class="topbar-portal-label">
-            ADMIN PORTAL
+            {{ __('admin.topbar.portal_label') }}
         </span>
         <h2 style="font-size: 14px; font-weight: 700; color: var(--nw-text); margin: 0; padding: 0;" class="topbar-user-greeting">
-            Welcome back, {{ auth()->user()?->name ?? 'Administrator' }}
+            {{ __('admin.topbar.welcome_back', ['name' => auth()->user()?->name ?? __('admin.topbar.administrator')]) }}
         </h2>
     </div>
 
@@ -19,19 +22,31 @@
         target="_blank"
         rel="noopener noreferrer"
         style="display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 9999px; font-size: 12px; font-weight: 600; color: var(--nw-text); background-color: transparent; border: 1px solid var(--nw-border); text-decoration: none; white-space: nowrap; transition: all 0.15s ease;"
-        title="Open Website"
+        title="{{ __('admin.topbar.open_website') }}"
     >
-        <span>&larr; Back to Website</span>
+        <span>&larr; {{ __('admin.topbar.back_to_website') }}</span>
     </a>
 
-    <!-- Light / Dark toggle: uses Filament's own theme mechanism (`theme-changed` event, `filament:theme:mode` storage, Alpine `theme` store) -->
+    <!-- Admin Locale Switcher (DE / EN / AR) -->
+    <div style="display: inline-flex; align-items: center; gap: 2px; padding: 2px; border-radius: 9999px; border: 1px solid var(--nw-border); background-color: transparent;" aria-label="Admin language switcher">
+        @foreach (['de' => 'DE', 'en' => 'EN', 'ar' => 'عربي'] as $code => $label)
+            <a
+                href="{{ route('admin.locale.switch', ['locale' => $code]) }}"
+                style="padding: 3px 8px; border-radius: 9999px; font-size: 11px; font-weight: 700; text-decoration: none; white-space: nowrap; {{ $currentLocale === $code ? 'background-color: #D10101; color: #FFFFFF;' : 'color: var(--nw-muted);' }}"
+            >
+                {{ $label }}
+            </a>
+        @endforeach
+    </div>
+
+    <!-- Light / Dark toggle -->
     <button
         type="button"
         id="theme-toggle-btn"
         x-data
         x-on:click="$dispatch('theme-changed', $store.theme === 'dark' ? 'light' : 'dark')"
-        x-bind:aria-label="$store.theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'"
-        x-bind:title="$store.theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'"
+        x-bind:aria-label="$store.theme === 'dark' ? '{{ __('admin.topbar.switch_light') }}' : '{{ __('admin.topbar.switch_dark') }}'"
+        x-bind:title="$store.theme === 'dark' ? '{{ __('admin.topbar.switch_light') }}' : '{{ __('admin.topbar.switch_dark') }}'"
         class="theme-toggle-button"
     >
         <svg id="theme-toggle-sun" x-show="$store.theme === 'dark'" x-cloak viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:#F59E0B">

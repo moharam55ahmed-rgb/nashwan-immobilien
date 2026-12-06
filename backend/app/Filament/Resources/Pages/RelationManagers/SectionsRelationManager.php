@@ -92,7 +92,34 @@ class SectionsRelationManager extends RelationManager
                 Tabs::make('Section Content Languages')
                     ->columnSpanFull()
                     ->tabs([
-                        Tab::make('English')
+                        Tab::make(__('admin.tabs.german'))
+                            ->icon(Heroicon::OutlinedLanguage)
+                            ->badge(fn (?PageSection $record) => filled($record?->title_de) || filled($record?->content_de['headline'] ?? null) ? '✓' : '!')
+                            ->badgeColor(fn (?PageSection $record) => filled($record?->title_de) || filled($record?->content_de['headline'] ?? null) ? 'success' : 'warning')
+                            ->schema([
+                                Grid::make(2)
+                                    ->schema([
+                                        TextInput::make('title_de')
+                                            ->label('Abschnittstitel (Deutsch)'),
+                                        TextInput::make('content_de.badge')
+                                            ->label('Dachzeile / Badge (DE)'),
+                                        TextInput::make('content_de.headline')
+                                            ->label('Hauptüberschrift (DE)')
+                                            ->columnSpanFull(),
+                                        TextInput::make('content_de.subheadline')
+                                            ->label('Unterüberschrift / Lead-Text (DE)')
+                                            ->columnSpanFull(),
+                                        Textarea::make('content_de.body')
+                                            ->label('Haupttext / Beschreibung (DE)')
+                                            ->rows(4)
+                                            ->columnSpanFull(),
+                                        TextInput::make('content_de.primary_cta_text')
+                                            ->label('Primärer Button-Text (DE)'),
+                                        TextInput::make('content_de.secondary_cta_text')
+                                            ->label('Sekundärer Button-Text (DE)'),
+                                    ]),
+                            ]),
+                        Tab::make(__('admin.tabs.english'))
                             ->icon(Heroicon::OutlinedLanguage)
                             ->schema([
                                 TextInput::make('content.badge')
@@ -112,7 +139,7 @@ class SectionsRelationManager extends RelationManager
                                     ->rows(5)
                                     ->columnSpanFull(),
                             ]),
-                        Tab::make('العربية (Arabic)')
+                        Tab::make(__('admin.tabs.arabic'))
                             ->icon(Heroicon::OutlinedGlobeAlt)
                             ->badge(fn (?PageSection $record) => filled($record?->title_ar) || filled($record?->content_ar['headline'] ?? null) ? '✓' : '!')
                             ->badgeColor(fn (?PageSection $record) => filled($record?->title_ar) || filled($record?->content_ar['headline'] ?? null) ? 'success' : 'warning')

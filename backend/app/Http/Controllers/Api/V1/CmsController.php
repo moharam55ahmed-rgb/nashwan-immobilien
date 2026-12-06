@@ -23,7 +23,12 @@ class CmsController extends Controller
                 $q->whereNull('published_at')->orWhere('published_at', '<=', now());
             })
             ->orderBy('sort_order')
-            ->get(['id', 'title', 'slug', 'template', 'meta_title', 'meta_description', 'canonical_url', 'updated_at']);
+            ->get([
+                'id', 'title', 'title_de', 'title_ar', 'slug', 'template',
+                'meta_title', 'meta_title_de', 'meta_title_ar',
+                'meta_description', 'meta_description_de', 'meta_description_ar',
+                'canonical_url', 'updated_at',
+            ]);
 
         return response()->json([
             'status' => 'success',
@@ -81,14 +86,17 @@ class CmsController extends Controller
             'data' => [
                 'id' => $page->id,
                 'title' => $page->title,
+                'title_de' => $page->title_de,
                 'title_ar' => $page->title_ar,
                 'slug' => $page->slug,
                 'template' => $page->template,
                 'status' => $page->status,
                 'seo' => [
                     'meta_title' => $page->meta_title ?: $page->title,
+                    'meta_title_de' => $page->meta_title_de ?: $page->title_de,
                     'meta_title_ar' => $page->meta_title_ar ?: $page->title_ar,
                     'meta_description' => $page->meta_description,
+                    'meta_description_de' => $page->meta_description_de,
                     'meta_description_ar' => $page->meta_description_ar,
                     'canonical_url' => $page->canonical_url,
                     'og_image' => $page->og_image,
@@ -100,8 +108,10 @@ class CmsController extends Controller
                         'id' => $section->id,
                         'section_type' => $section->section_type,
                         'title' => $section->title,
+                        'title_de' => $section->title_de,
                         'title_ar' => $section->title_ar,
                         'content' => $section->content,
+                        'content_de' => $section->content_de,
                         'content_ar' => $section->content_ar,
                         'settings' => $section->settings,
                         'sort_order' => $section->sort_order,
@@ -129,6 +139,26 @@ class CmsController extends Controller
                 $val = filter_var($setting->value, FILTER_VALIDATE_BOOLEAN);
             }
             $grouped[$setting->group][$setting->key] = $val;
+
+            if ($setting->value_de !== null) {
+                $valDe = $setting->value_de;
+                if ($setting->type === 'json' || $setting->type === 'array') {
+                    $valDe = json_decode($setting->value_de, true);
+                } elseif ($setting->type === 'boolean') {
+                    $valDe = filter_var($setting->value_de, FILTER_VALIDATE_BOOLEAN);
+                }
+                $grouped[$setting->group][$setting->key . '_de'] = $valDe;
+            }
+
+            if ($setting->value_ar !== null) {
+                $valAr = $setting->value_ar;
+                if ($setting->type === 'json' || $setting->type === 'array') {
+                    $valAr = json_decode($setting->value_ar, true);
+                } elseif ($setting->type === 'boolean') {
+                    $valAr = filter_var($setting->value_ar, FILTER_VALIDATE_BOOLEAN);
+                }
+                $grouped[$setting->group][$setting->key . '_ar'] = $valAr;
+            }
         }
 
         return response()->json([

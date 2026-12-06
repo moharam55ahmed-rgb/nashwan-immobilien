@@ -25,9 +25,27 @@ class RedirectResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedArrowsRightLeft;
 
-    protected static string|\UnitEnum|null $navigationGroup = 'Content Management';
-
     protected static ?int $navigationSort = 4;
+
+    public static function getNavigationGroup(): ?string
+    {
+        return __('admin.nav_groups.content_management');
+    }
+
+    public static function getNavigationLabel(): string
+    {
+        return __('admin.resources.redirects.nav');
+    }
+
+    public static function getModelLabel(): string
+    {
+        return __('admin.resources.redirects.label');
+    }
+
+    public static function getPluralModelLabel(): string
+    {
+        return __('admin.resources.redirects.plural');
+    }
 
     public static function form(Schema $schema): Schema
     {

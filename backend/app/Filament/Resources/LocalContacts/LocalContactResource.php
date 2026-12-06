@@ -31,15 +31,27 @@ class LocalContactResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedMapPin;
 
-    protected static string|\UnitEnum|null $navigationGroup = 'Content Management';
-
-    protected static ?string $navigationLabel = 'Local Contacts & Areas';
-
-    protected static ?string $modelLabel = 'Local Contact & Area';
-
-    protected static ?string $pluralModelLabel = 'Local Contacts & Areas';
-
     protected static ?int $navigationSort = 4;
+
+    public static function getNavigationGroup(): ?string
+    {
+        return __('admin.nav_groups.content_management');
+    }
+
+    public static function getNavigationLabel(): string
+    {
+        return __('admin.resources.local_contacts.nav');
+    }
+
+    public static function getModelLabel(): string
+    {
+        return __('admin.resources.local_contacts.label');
+    }
+
+    public static function getPluralModelLabel(): string
+    {
+        return __('admin.resources.local_contacts.plural');
+    }
 
     public static function form(Schema $schema): Schema
     {
@@ -48,7 +60,32 @@ class LocalContactResource extends Resource
                 Tabs::make('Local Contact Languages')
                     ->columnSpanFull()
                     ->tabs([
-                        Tab::make('English & Contact Info')
+                        Tab::make(__('admin.tabs.german'))
+                            ->icon(Heroicon::OutlinedLanguage)
+                            ->badge(fn (?LocalContact $record) => filled($record?->area_name_de) ? '✓' : '!')
+                            ->badgeColor(fn (?LocalContact $record) => filled($record?->area_name_de) ? 'success' : 'warning')
+                            ->schema([
+                                Grid::make(2)
+                                    ->schema([
+                                        TextInput::make('area_name_de')
+                                            ->label('Region / Gemeinde (DE)')
+                                            ->placeholder('z.B. Hockenheim, Schwetzingen, Heidelberg'),
+                                        TextInput::make('agent_name_de')
+                                            ->label('Ansprechpartner (DE)')
+                                            ->placeholder('z.B. Nashwan Darman'),
+                                        TextInput::make('agent_role_de')
+                                            ->label('Position / Rolle (DE)')
+                                            ->placeholder('z.B. Immobilienberater, Nashwan & Partner Immobilien'),
+                                        TextInput::make('address_de')
+                                            ->label('Büroadresse (DE)')
+                                            ->placeholder('z.B. Hinter Den Bergen 14A, 68766 Hockenheim'),
+                                        TextInput::make('description_de')
+                                            ->label('Gebietshinweis (DE)')
+                                            ->placeholder('z.B. Wohn- & Anlageimmobilien')
+                                            ->columnSpanFull(),
+                                    ]),
+                            ]),
+                        Tab::make(__('admin.tabs.english'))
                             ->icon(Heroicon::OutlinedLanguage)
                             ->schema([
                                 Grid::make(2)
@@ -87,7 +124,7 @@ class LocalContactResource extends Resource
                                             ->placeholder('e.g. Residential & Investment Properties'),
                                     ]),
                             ]),
-                        Tab::make('العربية (Arabic)')
+                        Tab::make(__('admin.tabs.arabic'))
                             ->icon(Heroicon::OutlinedGlobeAlt)
                             ->badge(fn (?LocalContact $record) => filled($record?->area_name_ar) ? '✓' : '!')
                             ->badgeColor(fn (?LocalContact $record) => filled($record?->area_name_ar) ? 'success' : 'warning')

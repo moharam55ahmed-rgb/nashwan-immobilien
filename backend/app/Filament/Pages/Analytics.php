@@ -21,15 +21,26 @@ class Analytics extends Page
 {
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedChartBarSquare;
 
-    protected static string|\UnitEnum|null $navigationGroup = 'Overview';
-
     protected static ?int $navigationSort = 2;
 
     protected string $view = 'filament.pages.analytics';
 
-    protected static ?string $title = 'Business Analytics & Intelligence';
-
     public string $timeRange = '30';
+
+    public static function getNavigationGroup(): ?string
+    {
+        return __('admin.nav_groups.overview');
+    }
+
+    public static function getNavigationLabel(): string
+    {
+        return __('admin.pages.analytics');
+    }
+
+    public function getTitle(): string
+    {
+        return __('admin.pages.analytics');
+    }
 
     public function getHeaderWidgets(): array
     {

@@ -19,37 +19,50 @@ class RecentProperties extends TableWidget
 
     protected int|string|array $columnSpan = 'full';
 
-    protected static ?string $heading = 'Recently Added & Managed Properties';
+    protected function getTableHeading(): ?string
+    {
+        return __('admin.widgets.recent_properties_heading');
+    }
 
     public function table(Table $table): Table
     {
+        $locale = app()->getLocale();
+        $t = fn (string $de, string $en, string $ar): string => match ($locale) {
+            'ar' => $ar,
+            'en' => $en,
+            default => $de,
+        };
+
         return $table
             ->query(fn (): Builder => Property::query()->latest()->limit(5))
             ->columns([
                 ImageColumn::make('primaryImage.url')
-                    ->label('Thumbnail')
+                    ->label($t('Foto', 'Thumbnail', 'الصورة'))
                     ->defaultImageUrl('/images/properties/prop-1.png')
                     ->circular(false)
                     ->width(60)
                     ->height(45),
                 TextColumn::make('title')
-                    ->label('Property Title')
+                    ->label($t('Immobilie', 'Property Title', 'العقار'))
                     ->searchable()
                     ->weight('bold'),
                 TextColumn::make('type')
+                    ->label($t('Art', 'Type', 'النوع'))
                     ->badge()
                     ->color(fn (string $state): string => strtolower($state) === 'rent' ? 'info' : 'danger')
                     ->formatStateUsing(fn (string $state): string => ucfirst($state)),
                 TextColumn::make('property_category')
+                    ->label($t('Kategorie', 'Category', 'الفئة'))
                     ->badge()
                     ->color('gray'),
                 TextColumn::make('price')
-                    ->label('Price (€)')
+                    ->label($t('Preis (€)', 'Price (€)', 'السعر (€)'))
                     ->money('EUR')
                     ->sortable(),
                 TextColumn::make('city')
-                    ->label('Location'),
+                    ->label($t('Standort', 'Location', 'الموقع')),
                 TextColumn::make('status')
+                    ->label($t('Status', 'Status', 'الحالة'))
                     ->badge()
                     ->color(fn (string $state): string => match ($state) {
                         'active', 'published' => 'success',
@@ -58,7 +71,7 @@ class RecentProperties extends TableWidget
                         default => 'gray',
                     }),
                 TextColumn::make('created_at')
-                    ->label('Added')
+                    ->label($t('Erstellt', 'Added', 'تاريخ الإضافة'))
                     ->dateTime('d.m.Y H:i')
                     ->sortable(),
             ])

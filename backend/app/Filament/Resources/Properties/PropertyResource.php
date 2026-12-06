@@ -45,9 +45,27 @@ class PropertyResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedHomeModern;
 
-    protected static string|\UnitEnum|null $navigationGroup = 'Real Estate';
-
     protected static ?int $navigationSort = 1;
+
+    public static function getNavigationGroup(): ?string
+    {
+        return __('admin.nav_groups.real_estate');
+    }
+
+    public static function getNavigationLabel(): string
+    {
+        return __('admin.resources.properties.nav');
+    }
+
+    public static function getModelLabel(): string
+    {
+        return __('admin.resources.properties.label');
+    }
+
+    public static function getPluralModelLabel(): string
+    {
+        return __('admin.resources.properties.plural');
+    }
 
     public static function form(Schema $schema): Schema
     {
@@ -56,52 +74,97 @@ class PropertyResource extends Resource
                 Tabs::make('Property Language & Details')
                     ->columnSpanFull()
                     ->tabs([
-                        Tab::make('English')
+                        Tab::make(__('admin.tabs.german'))
+                            ->icon(Heroicon::OutlinedLanguage)
+                            ->badge(fn (?Property $record) => filled($record?->title_de) ? '✓' : '!')
+                            ->badgeColor(fn (?Property $record) => filled($record?->title_de) ? 'success' : 'warning')
+                            ->schema([
+                                Grid::make(2)
+                                    ->schema([
+                                        TextInput::make('title_de')
+                                            ->label('Immobilientitel (DE)')
+                                            ->placeholder('z.B. Moderne Villa in Hockenheim')
+                                            ->helperText('Wird beim Speichern automatisch ins Englische & Arabische übersetzt.'),
+                                        TextInput::make('slug')
+                                            ->label('URL-Slug (optional)')
+                                            ->placeholder('Wird automatisch generiert')
+                                            ->unique(ignoreRecord: true),
+                                        Select::make('type')
+                                            ->label('Angebotsart')
+                                            ->options([
+                                                'buy' => 'Zum Kauf (For Sale)',
+                                                'rent' => 'Zur Miete (For Rent)',
+                                            ])
+                                            ->default('buy')
+                                            ->required(),
+                                        Select::make('property_category')
+                                            ->label('Immobilienkategorie')
+                                            ->options([
+                                                'House' => 'Haus (Einfamilienhaus)',
+                                                'Apartment' => 'Wohnung (Apartment)',
+                                                'Villa' => 'Villa',
+                                                'Commercial' => 'Gewerbe (Commercial)',
+                                                'Land' => 'Grundstück (Plot)',
+                                            ])
+                                            ->required()
+                                            ->default('House'),
+                                        TextInput::make('price')
+                                            ->label('Preis (€)')
+                                            ->required()
+                                            ->numeric()
+                                            ->prefix('€'),
+                                        TextInput::make('formatted_price_de')
+                                            ->label('Anzeigepreis (DE)')
+                                            ->placeholder('z.B. € 890.000'),
+                                        TextInput::make('address_de')
+                                            ->label('Adresse (DE)')
+                                            ->placeholder('z.B. Hauptstraße 12'),
+                                        TextInput::make('city_de')
+                                            ->label('Stadt (DE)')
+                                            ->default('Hockenheim')
+                                            ->placeholder('z.B. Hockenheim'),
+                                        TextInput::make('postal_code')
+                                            ->label('PLZ')
+                                            ->default('68766'),
+                                        TextInput::make('region_de')
+                                            ->label('Region (DE)')
+                                            ->default('Rhein-Neckar-Kreis'),
+                                        TextInput::make('property_category_de')
+                                            ->label('Kategorie-Text (DE, optional)')
+                                            ->placeholder('z.B. Einfamilienhaus, Wohnung, Villa'),
+                                        TextInput::make('condition_de')
+                                            ->label('Zustand (DE)')
+                                            ->placeholder('z.B. Erstbezug, Gepflegt, Saniert'),
+                                        TextInput::make('heating_type_de')
+                                            ->label('Heizungsart (DE)')
+                                            ->placeholder('z.B. Wärmepumpe, Fußbodenheizung'),
+                                        Textarea::make('description_de')
+                                            ->label('Beschreibung (Deutsch)')
+                                            ->helperText('Wird automatisch ins Englische & Arabische übersetzt, falls die anderen Tabs leer sind.')
+                                            ->rows(5)
+                                            ->columnSpanFull(),
+                                    ]),
+                            ]),
+
+                        Tab::make(__('admin.tabs.english'))
                             ->icon(Heroicon::OutlinedLanguage)
                             ->schema([
                                 Grid::make(2)
                                     ->schema([
                                         TextInput::make('title')
                                             ->label('Property Title (EN)')
-                                            ->required(),
-                                        TextInput::make('slug')
-                                            ->required()
-                                            ->unique(ignoreRecord: true),
-                                        Select::make('type')
-                                            ->label('Listing Type')
-                                            ->options([
-                                                'buy' => 'For Sale (Kauf)',
-                                                'rent' => 'For Rent (Miete)',
-                                            ])
-                                            ->required(),
-                                        Select::make('property_category')
-                                            ->label('Property Category')
-                                            ->options([
-                                                'House' => 'House (Einfamilienhaus)',
-                                                'Apartment' => 'Apartment (Wohnung)',
-                                                'Villa' => 'Villa',
-                                                'Commercial' => 'Commercial (Gewerbe)',
-                                                'Land' => 'Plot (Grundstück)',
-                                            ])
-                                            ->required()
-                                            ->default('House'),
-                                        TextInput::make('price')
-                                            ->label('Price (€)')
-                                            ->required()
-                                            ->numeric()
-                                            ->prefix('€'),
+                                            ->placeholder('Auto-translated from German if left empty'),
                                         TextInput::make('formatted_price')
-                                            ->label('Display Price (e.g. € 890.000)'),
+                                            ->label('Display Price (EN, e.g. € 890,000)'),
                                         TextInput::make('address')
-                                            ->required(),
+                                            ->label('Address (EN)')
+                                            ->placeholder('Auto-translated from German if left empty'),
                                         TextInput::make('city')
-                                            ->required()
-                                            ->default('Hockenheim'),
-                                        TextInput::make('postal_code')
-                                            ->default('68766'),
+                                            ->label('City (EN)')
+                                            ->placeholder('Auto-translated from German if left empty'),
                                         TextInput::make('region')
-                                            ->required()
-                                            ->default('Rhein-Neckar-Kreis'),
+                                            ->label('Region (EN)')
+                                            ->placeholder('Auto-translated from German if left empty'),
                                         Textarea::make('description')
                                             ->label('Description (English)')
                                             ->columnSpanFull()
@@ -109,7 +172,7 @@ class PropertyResource extends Resource
                                     ]),
                             ]),
 
-                        Tab::make('العربية (Arabic)')
+                        Tab::make(__('admin.tabs.arabic'))
                             ->icon(Heroicon::OutlinedGlobeAlt)
                             ->badge(fn (?Property $record) => filled($record?->title_ar) ? '✓' : '!')
                             ->badgeColor(fn (?Property $record) => filled($record?->title_ar) ? 'success' : 'warning')
@@ -153,7 +216,7 @@ class PropertyResource extends Resource
                                     ]),
                             ]),
 
-                        Tab::make('Specs & Features')
+                        Tab::make(__('admin.tabs.specs'))
                             ->icon(Heroicon::OutlinedAdjustmentsHorizontal)
                             ->schema([
                                 Grid::make(3)
@@ -198,7 +261,7 @@ class PropertyResource extends Resource
                                     ]),
                             ]),
 
-                        Tab::make('Photos & Gallery')
+                        Tab::make(__('admin.tabs.photos'))
                             ->icon(Heroicon::OutlinedPhoto)
                             ->badge(fn (?Property $record) => $record ? (string) $record->images()->count() : null)
                             ->badgeColor('info')
@@ -359,6 +422,12 @@ class PropertyResource extends Resource
                 IconColumn::make('is_featured')
                     ->label('Featured')
                     ->boolean(),
+                TextColumn::make('title_de')
+                    ->label('Deutsch (DE)')
+                    ->badge()
+                    ->formatStateUsing(fn (?string $state) => filled($state) ? '✓ DE' : 'Offen')
+                    ->color(fn (?string $state) => filled($state) ? 'success' : 'warning')
+                    ->tooltip(fn (Property $record) => $record->title_de ?: 'Im Tab „Deutsch“ übersetzen'),
                 TextColumn::make('title_ar')
                     ->label('العربية (AR)')
                     ->badge()

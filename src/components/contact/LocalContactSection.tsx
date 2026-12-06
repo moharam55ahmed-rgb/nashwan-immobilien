@@ -9,84 +9,114 @@ const FALLBACK_CONTACTS: LocalContactItem[] = [
   {
     id: 1,
     area_name: "Hockenheim",
+    area_name_de: "Hockenheim",
+    area_name_ar: "هوكنهايم",
     agent_name: "Nashwan Darman",
     agent_role: "Owner, Nashwan & Partner Immobilien",
+    agent_role_de: "Inhaber, Nashwan & Partner Immobilien",
+    agent_role_ar: "المالك، نشوان وشركاه للعقارات",
     agent_photo_url: null,
     initials: "ND",
     phone: "+49 176 63262176",
     email: "info@nashwan-immobilien.de",
     address: "Hinter Den Bergen 14A, 68766 Hockenheim",
     description: "Headquarters & Primary Brokerage",
+    description_de: "Hauptsitz & Immobilienvermittlung",
     sort_order: 1,
     is_active: true,
   },
   {
     id: 2,
     area_name: "Schwetzingen",
+    area_name_de: "Schwetzingen",
+    area_name_ar: "شفيتسينغن",
     agent_name: "Nashwan Darman",
     agent_role: "Owner, Nashwan & Partner Immobilien",
+    agent_role_de: "Inhaber, Nashwan & Partner Immobilien",
+    agent_role_ar: "المالك، نشوان وشركاه للعقارات",
     agent_photo_url: null,
     initials: "ND",
     phone: "+49 176 63262176",
     email: "info@nashwan-immobilien.de",
     address: "Schwetzingen & Umgebung",
     description: "Residential & Historic Properties",
+    description_de: "Wohn- & Bestandsimmobilien",
     sort_order: 2,
     is_active: true,
   },
   {
     id: 3,
     area_name: "Walldorf / Wiesloch",
+    area_name_de: "Walldorf / Wiesloch",
+    area_name_ar: "فالدورف / فيسلوخ",
     agent_name: "Nashwan Darman",
     agent_role: "Owner, Nashwan & Partner Immobilien",
+    agent_role_de: "Inhaber, Nashwan & Partner Immobilien",
+    agent_role_ar: "المالك، نشوان وشركاه للعقارات",
     agent_photo_url: null,
     initials: "ND",
     phone: "+49 176 63262176",
     email: "info@nashwan-immobilien.de",
     address: "Walldorf & Wiesloch",
     description: "Commercial & Family Homes",
+    description_de: "Gewerbe & Einfamilienhäuser",
     sort_order: 3,
     is_active: true,
   },
   {
     id: 4,
     area_name: "Ketsch",
+    area_name_de: "Ketsch",
+    area_name_ar: "كيتش",
     agent_name: "Nashwan Darman",
     agent_role: "Owner, Nashwan & Partner Immobilien",
+    agent_role_de: "Inhaber, Nashwan & Partner Immobilien",
+    agent_role_ar: "المالك، نشوان وشركاه للعقارات",
     agent_photo_url: null,
     initials: "ND",
     phone: "+49 176 63262176",
     email: "info@nashwan-immobilien.de",
     address: "Ketsch, Rhein-Neckar-Kreis",
     description: "Plots & Single-Family Homes",
+    description_de: "Grundstücke & Einfamilienhäuser",
     sort_order: 4,
     is_active: true,
   },
   {
     id: 5,
     area_name: "Mannheim & Heidelberg",
+    area_name_de: "Mannheim & Heidelberg",
+    area_name_ar: "مانهايم وهايدلبرغ",
     agent_name: "Nashwan Darman",
     agent_role: "Owner, Nashwan & Partner Immobilien",
+    agent_role_de: "Inhaber, Nashwan & Partner Immobilien",
+    agent_role_ar: "المالك، نشوان وشركاه للعقارات",
     agent_photo_url: null,
     initials: "ND",
     phone: "+49 176 63262176",
     email: "info@nashwan-immobilien.de",
     address: "Greater Metropolitan Region",
     description: "Apartments & Urban Investments",
+    description_de: "Wohnungen & Kapitalanlagen",
     sort_order: 5,
     is_active: true,
   },
   {
     id: 6,
     area_name: "Other location",
+    area_name_de: "Anderer Ort",
+    area_name_ar: "منطقة أخرى",
     agent_name: "Nashwan Darman",
     agent_role: "Owner, Nashwan & Partner Immobilien",
+    agent_role_de: "Inhaber, Nashwan & Partner Immobilien",
+    agent_role_ar: "المالك، نشوان وشركاه للعقارات",
     agent_photo_url: null,
     initials: "ND",
     phone: "+49 176 63262176",
     email: "info@nashwan-immobilien.de",
     address: "Rhein-Neckar-Kreis & Surrounding",
     description: "General Office Team Coverage",
+    description_de: "Allgemeine Betreuung durch unser Büroteam",
     sort_order: 99,
     is_active: true,
   },
@@ -102,7 +132,7 @@ function computeInitials(name: string): string {
 }
 
 export function LocalContactSection() {
-  const { t, pick, isRtl } = useLanguage();
+  const { t, pick, tr, isRtl } = useLanguage();
   const [contacts, setContacts] = useState<LocalContactItem[]>(FALLBACK_CONTACTS);
   const [selectedArea, setSelectedArea] = useState<string>("");
   const [imgErrorId, setImgErrorId] = useState<number | null>(null);
@@ -124,9 +154,15 @@ export function LocalContactSection() {
       ? currentContact.agent_photo_url
       : null;
 
-  const displayAreaName = currentContact ? pick(currentContact.area_name, currentContact.area_name_ar) : "";
-  const displayAgentName = currentContact ? pick(currentContact.agent_name, currentContact.agent_name_ar) : "";
-  const displayAgentRole = currentContact ? pick(currentContact.agent_role, currentContact.agent_role_ar) : "";
+  const displayAreaName = currentContact
+    ? pick(currentContact.area_name, currentContact.area_name_ar, currentContact.area_name_de)
+    : "";
+  const displayAgentName = currentContact
+    ? pick(currentContact.agent_name, currentContact.agent_name_ar, currentContact.agent_name_de)
+    : "";
+  const displayAgentRole = currentContact
+    ? pick(currentContact.agent_role, currentContact.agent_role_ar, currentContact.agent_role_de)
+    : "";
   const initials = currentContact
     ? currentContact.initials || computeInitials(currentContact.agent_name)
     : "ND";
@@ -180,7 +216,7 @@ export function LocalContactSection() {
               <option value="">{t("local_contact.choose_placeholder")}</option>
               {contacts.map((c) => (
                 <option key={c.id + "-" + c.area_name} value={c.area_name} className="text-[#1C1C1C]">
-                  {pick(c.area_name, c.area_name_ar)}
+                  {pick(c.area_name, c.area_name_ar, c.area_name_de)}
                 </option>
               ))}
             </select>
@@ -305,7 +341,11 @@ export function LocalContactSection() {
                   </a>
                   <a
                     href={`mailto:${currentContact.email}?subject=${encodeURIComponent(
-                      `Property Inquiry — ${currentContact.area_name}`
+                      tr(
+                        `Immobilienanfrage — ${displayAreaName}`,
+                        `Property Inquiry — ${displayAreaName}`,
+                        `استفسار عقاري — ${displayAreaName}`
+                      )
                     )}`}
                     className="h-11 px-6 rounded-full border border-[#1C1C1C] hover:bg-[#1C1C1C] hover:text-white text-[#1C1C1C] text-xs sm:text-[13px] font-semibold inline-flex items-center gap-2 transition-all active:scale-95"
                   >

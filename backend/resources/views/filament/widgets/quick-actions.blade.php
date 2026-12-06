@@ -1,11 +1,19 @@
+@php
+    $locale = app()->getLocale();
+    $t = fn (string $de, string $en, string $ar): string => match ($locale) {
+        'ar' => $ar,
+        'en' => $en,
+        default => $de,
+    };
+@endphp
 <x-filament-widgets::widget>
     <div class="quick-actions-card" style="border-radius: 1rem; border: 1px solid var(--nw-border); background-color: var(--nw-card); padding: 1.25rem; box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.02);">
     <div style="display: flex; align-items: center; justify-content: space-between; padding-bottom: 0.75rem; border-bottom: 1px solid var(--nw-border);" class="quick-actions-header">
         <div style="display: flex; align-items: center; gap: 0.625rem;">
             <span style="width: 8px; height: 8px; min-width: 8px; min-height: 8px; border-radius: 9999px; background-color: #D10101; display: inline-block;"></span>
-            <h3 style="font-size: 14px; font-weight: 700; color: var(--nw-text); margin: 0;" class="quick-actions-title">Quick Operations</h3>
+            <h3 style="font-size: 14px; font-weight: 700; color: var(--nw-text); margin: 0;" class="quick-actions-title">{{ __('admin.widgets.quick_actions') }}</h3>
         </div>
-        <span style="font-size: 12px; color: var(--nw-muted);" class="quick-actions-desc">Frequently used administrative tasks</span>
+        <span style="font-size: 12px; color: var(--nw-muted);" class="quick-actions-desc">{{ $t('Häufig genutzte Verwaltungsaufgaben', 'Frequently used administrative tasks', 'المهام الإدارية الأكثر استخداماً') }}</span>
     </div>
 
     <div class="quick-actions-grid" style="display: grid; gap: 0.75rem; margin-top: 0.875rem;">
@@ -17,8 +25,8 @@
                 </svg>
             </div>
             <div style="display: flex; flex-direction: column; min-width: 0;">
-                <span class="quick-action-label" style="font-size: 13px; font-weight: 700; color: var(--nw-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">Add Property</span>
-                <span class="quick-action-sublabel" style="font-size: 11px; color: var(--nw-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">Create new listing</span>
+                <span class="quick-action-label" style="font-size: 13px; font-weight: 700; color: var(--nw-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{ __('admin.widgets.add_property') }}</span>
+                <span class="quick-action-sublabel" style="font-size: 11px; color: var(--nw-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{ $t('Neues Objekt anlegen', 'Create new listing', 'إضافة عقار جديد') }}</span>
             </div>
         </a>
 
@@ -30,8 +38,8 @@
                 </svg>
             </div>
             <div style="display: flex; flex-direction: column; min-width: 0;">
-                <span class="quick-action-label" style="font-size: 13px; font-weight: 700; color: var(--nw-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">Review Valuations</span>
-                <span class="quick-action-sublabel" style="font-size: 11px; color: var(--nw-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">Client submissions</span>
+                <span class="quick-action-label" style="font-size: 13px; font-weight: 700; color: var(--nw-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{ __('admin.widgets.view_valuations') }}</span>
+                <span class="quick-action-sublabel" style="font-size: 11px; color: var(--nw-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{ $t('Kundenanfragen prüfen', 'Client submissions', 'طلبات التقييم الواردة') }}</span>
             </div>
         </a>
 
@@ -43,8 +51,8 @@
                 </svg>
             </div>
             <div style="display: flex; flex-direction: column; min-width: 0;">
-                <span class="quick-action-label" style="font-size: 13px; font-weight: 700; color: var(--nw-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">Edit Pages</span>
-                <span class="quick-action-sublabel" style="font-size: 11px; color: var(--nw-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">CMS sections</span>
+                <span class="quick-action-label" style="font-size: 13px; font-weight: 700; color: var(--nw-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{ __('admin.widgets.manage_pages') }}</span>
+                <span class="quick-action-sublabel" style="font-size: 11px; color: var(--nw-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{ $t('CMS-Abschnitte bearbeiten', 'CMS sections', 'أقسام نظام المحتوى') }}</span>
             </div>
         </a>
 
@@ -56,8 +64,8 @@
                 </svg>
             </div>
             <div style="display: flex; flex-direction: column; min-width: 0;">
-                <span class="quick-action-label" style="font-size: 13px; font-weight: 700; color: var(--nw-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">View Analytics</span>
-                <span class="quick-action-sublabel" style="font-size: 11px; color: var(--nw-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">Performance BI</span>
+                <span class="quick-action-label" style="font-size: 13px; font-weight: 700; color: var(--nw-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{ __('admin.pages.analytics') }}</span>
+                <span class="quick-action-sublabel" style="font-size: 11px; color: var(--nw-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{ $t('Kennzahlen & Berichte', 'Performance BI', 'التقارير والأداء') }}</span>
             </div>
         </a>
     </div>

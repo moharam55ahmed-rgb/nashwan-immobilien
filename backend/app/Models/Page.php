@@ -2,16 +2,24 @@
 
 namespace App\Models;
 
+use App\Traits\AutoTranslatesFields;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Page extends Model
 {
-    use HasFactory, SoftDeletes;
+    use AutoTranslatesFields, HasFactory, SoftDeletes;
+
+    protected array $translatableTextFields = [
+        'title',
+        'meta_title',
+        'meta_description',
+    ];
 
     protected $fillable = [
         'title',
+        'title_de',
         'title_ar',
         'slug',
         'parent_id',
@@ -20,8 +28,10 @@ class Page extends Model
         'published_at',
         'sort_order',
         'meta_title',
+        'meta_title_de',
         'meta_title_ar',
         'meta_description',
+        'meta_description_de',
         'meta_description_ar',
         'canonical_url',
         'og_image',

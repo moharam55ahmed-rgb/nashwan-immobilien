@@ -70,57 +70,64 @@ class StatsOverview extends StatsOverviewWidget
             $inquiriesTrend
         );
 
+        $locale = app()->getLocale();
+        $t = fn (string $de, string $en, string $ar): string => match ($locale) {
+            'ar' => $ar,
+            'en' => $en,
+            default => $de,
+        };
+
         return [
-            Stat::make('Total Properties', $totalProps)
-                ->description("{$publishedProps} Published · {$draftProps} Draft")
+            Stat::make($t('Immobilien gesamt', 'Total Properties', 'إجمالي العقارات'), $totalProps)
+                ->description("{$publishedProps} " . __('admin.statuses.published') . " · {$draftProps} " . __('admin.statuses.draft'))
                 ->descriptionIcon('heroicon-m-home-modern')
                 ->color('danger')
                 ->chart($this->dailyTrend(Property::class))
                 ->url('/admin/properties'),
 
-            Stat::make('Published Properties', $publishedProps)
-                ->description('Live on website catalog')
+            Stat::make(__('admin.widgets.active_properties'), $publishedProps)
+                ->description(__('admin.widgets.active_properties_desc'))
                 ->descriptionIcon('heroicon-m-check-badge')
                 ->color('success')
                 ->chart($this->dailyTrend(Property::class, fn (Builder $q) => $q->whereIn('status', ['active', 'published'])))
                 ->url('/admin/properties'),
 
-            Stat::make('Draft Properties', $draftProps)
-                ->description('Unpublished inventory')
+            Stat::make($t('Entwürfe', 'Draft Properties', 'مسودات العقارات'), $draftProps)
+                ->description($t('Unveröffentlichter Bestand', 'Unpublished inventory', 'عقارات غير منشورة'))
                 ->descriptionIcon('heroicon-m-document-text')
                 ->color($draftProps > 0 ? 'warning' : 'gray')
                 ->url('/admin/properties'),
 
-            Stat::make('Registered Clients', $totalClients)
-                ->description('Client Portal users')
+            Stat::make($t('Registrierte Kunden', 'Registered Clients', 'العملاء المسجلون'), $totalClients)
+                ->description($t('Kundenportal-Benutzer', 'Client Portal users', 'مستخدمو بوابة العملاء'))
                 ->descriptionIcon('heroicon-m-user-group')
                 ->color('primary')
                 ->chart($this->dailyTrend(User::class, fn (Builder $q) => $q->where('role', 'client')))
                 ->url('/admin/users'),
 
-            Stat::make('New Client Requests', $newRequests)
-                ->description('Requires staff follow-up')
+            Stat::make(__('admin.widgets.new_inquiries'), $newRequests)
+                ->description(__('admin.widgets.new_inquiries_desc'))
                 ->descriptionIcon('heroicon-m-inbox-stack')
                 ->color($newRequests > 0 ? 'danger' : 'gray')
                 ->chart($combinedNewRequestsTrend)
                 ->url('/admin/property-requests'),
 
-            Stat::make('Pending Valuations', $pendingValuations)
-                ->description('Awaiting PDF report')
+            Stat::make(__('admin.widgets.pending_valuations'), $pendingValuations)
+                ->description(__('admin.widgets.pending_valuations_desc'))
                 ->descriptionIcon('heroicon-m-calculator')
                 ->color($pendingValuations > 0 ? 'warning' : 'gray')
                 ->chart($this->dailyTrend(ValuationRequest::class, fn (Builder $q) => $q->whereIn('status', ['received', 'in_review'])))
                 ->url('/admin/valuation-requests'),
 
-            Stat::make('Upcoming Appointments', $upcomingAppointments)
-                ->description('Property viewings')
+            Stat::make(__('admin.widgets.upcoming_appointments'), $upcomingAppointments)
+                ->description(__('admin.widgets.upcoming_appointments_desc'))
                 ->descriptionIcon('heroicon-m-calendar-days')
                 ->color('info')
                 ->chart($this->dailyTrend(Appointment::class, fn (Builder $q) => $q->whereIn('status', ['pending', 'confirmed', 'upcoming'])))
                 ->url('/admin/appointments'),
 
-            Stat::make('Active Search Requests', $activeSearches)
-                ->description('Prospective buyers & tenants')
+            Stat::make($t('Aktive Suchaufträge', 'Active Search Requests', 'طلبات البحث النشطة'), $activeSearches)
+                ->description($t('Kauf- & Mietinteressenten', 'Prospective buyers & tenants', 'المشترون والمستأجرون المحتملون'))
                 ->descriptionIcon('heroicon-m-magnifying-glass')
                 ->color('success')
                 ->chart($this->dailyTrend(SearchRequest::class, fn (Builder $q) => $q->where('status', 'active')))

@@ -3,8 +3,8 @@ import "./globals.css";
 import { LanguageProvider } from "@/context/LanguageContext";
 
 export const metadata: Metadata = {
-  title: "Nashwan & Partner Immobilien | Exceptional Properties in Rhein-Neckar-Kreis",
-  description: "Discover exceptional properties for sale and rent across the Rhein-Neckar-Kreis region. Personal brokerage with clear digital processes.",
+  title: "Nashwan & Partner Immobilien | Immobilien im Rhein-Neckar-Kreis",
+  description: "Entdecken Sie ausgewählte Immobilien zum Kauf und zur Miete im Rhein-Neckar-Kreis. Persönliche Beratung mit klaren digitalen Prozessen.",
   icons: {
     icon: "/icon.svg",
     shortcut: "/icon.svg",
@@ -18,7 +18,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" dir="ltr" className="scroll-smooth">
+    <html lang="de" dir="ltr" className="scroll-smooth">
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />

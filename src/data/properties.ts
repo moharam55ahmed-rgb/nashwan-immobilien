@@ -29,6 +29,16 @@ export interface Property {
     body2: string;
   };
   features: string[];
+  de?: {
+    title?: string;
+    category?: string;
+    price?: string;
+    priceLabel?: string;
+    facts?: string;
+    location?: string;
+    description?: string;
+    features?: string[];
+  };
   ar?: {
     title?: string;
     category?: string;

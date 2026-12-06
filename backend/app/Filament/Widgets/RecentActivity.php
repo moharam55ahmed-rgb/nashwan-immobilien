@@ -23,14 +23,21 @@ class RecentActivity extends Widget
     {
         $activities = collect();
 
+        $locale = app()->getLocale();
+        $t = fn (string $de, string $en, string $ar): string => match ($locale) {
+            'ar' => $ar,
+            'en' => $en,
+            default => $de,
+        };
+
         // 1. Recent Valuations
         foreach (ValuationRequest::latest()->take(3)->get() as $item) {
             $loc = $item->city ?: $item->address;
             $activities->push([
                 'kind' => 'valuation',
-                'type' => 'Valuation Request',
-                'title' => "Valuation #{$item->reference_no} — {$item->property_type}",
-                'subtitle' => "Submitted by {$item->full_name}" . ($loc ? " ({$loc})" : ''),
+                'type' => __('admin.resources.valuation_requests.label'),
+                'title' => $t("Bewertung #{$item->reference_no}", "Valuation #{$item->reference_no}", "تقييم #{$item->reference_no}") . " — {$item->property_type}",
+                'subtitle' => $t("Eingereicht von {$item->full_name}", "Submitted by {$item->full_name}", "مقدم من {$item->full_name}") . ($loc ? " ({$loc})" : ''),
                 'status' => $item->status,
                 'created_at' => $item->created_at,
                 'time' => $item->created_at->diffForHumans(),
@@ -44,9 +51,9 @@ class RecentActivity extends Widget
         foreach (PropertyRequest::latest()->take(3)->get() as $item) {
             $activities->push([
                 'kind' => 'property_request',
-                'type' => 'Property Listing Request',
-                'title' => "{$item->request_type} Request #{$item->reference_no}",
-                'subtitle' => "{$item->property_type} in {$item->address} · {$item->full_name}",
+                'type' => __('admin.resources.property_requests.label'),
+                'title' => "{$item->request_type} #{$item->reference_no}",
+                'subtitle' => "{$item->property_type} · {$item->address} · {$item->full_name}",
                 'status' => $item->status,
                 'created_at' => $item->created_at,
                 'time' => $item->created_at->diffForHumans(),
@@ -61,9 +68,9 @@ class RecentActivity extends Widget
             $cities = is_array($item->preferred_cities) ? implode(', ', $item->preferred_cities) : $item->preferred_cities;
             $activities->push([
                 'kind' => 'search',
-                'type' => 'Search Request',
-                'title' => "Search #{$item->reference_no} ({$item->request_type})",
-                'subtitle' => "Target: {$cities} · Max €" . number_format((float) $item->max_budget, 0, ',', '.'),
+                'type' => __('admin.resources.search_requests.label'),
+                'title' => $t("Suchauftrag #{$item->reference_no}", "Search #{$item->reference_no}", "طلب بحث #{$item->reference_no}") . " ({$item->request_type})",
+                'subtitle' => $t("Ziel: {$cities} · Max. €", "Target: {$cities} · Max €", "الهدف: {$cities} · الحد الأقصى €") . number_format((float) $item->max_budget, 0, ',', '.'),
                 'status' => $item->status,
                 'created_at' => $item->created_at,
                 'time' => $item->created_at->diffForHumans(),
@@ -78,8 +85,8 @@ class RecentActivity extends Widget
             $dateStr = $item->appointment_date ? $item->appointment_date->format('d.m.Y') : '';
             $activities->push([
                 'kind' => 'appointment',
-                'type' => 'Viewing Appointment',
-                'title' => "Booking #{$item->booking_reference} ({$dateStr} {$item->appointment_time})",
+                'type' => __('admin.resources.appointments.label'),
+                'title' => $t("Termin #{$item->booking_reference}", "Booking #{$item->booking_reference}", "موعد #{$item->booking_reference}") . " ({$dateStr} {$item->appointment_time})",
                 'subtitle' => $item->location,
                 'status' => $item->status,
                 'created_at' => $item->created_at,
@@ -94,8 +101,8 @@ class RecentActivity extends Widget
         foreach (ContactInquiry::latest()->take(2)->get() as $item) {
             $activities->push([
                 'kind' => 'inquiry',
-                'type' => 'Contact Inquiry',
-                'title' => "Message from {$item->name}",
+                'type' => __('admin.resources.contact_inquiries.label'),
+                'title' => $t("Nachricht von {$item->name}", "Message from {$item->name}", "رسالة من {$item->name}"),
                 'subtitle' => $item->subject ?: \Illuminate\Support\Str::limit($item->message, 60),
                 'status' => $item->status,
                 'created_at' => $item->created_at,

@@ -37,17 +37,16 @@ const DOCUMENTS = [
 ];
 
 export default function MyDocumentsPage() {
-  const { lang } = useLanguage();
-  const isAr = lang === "ar";
+  const { tr } = useLanguage();
 
   const translateCategory = (cat: string) => {
-    if (!isAr) return cat;
-    const map: Record<string, string> = {
-      "Valuation Report": "تقرير التقييم",
-      "Agreements & Contracts": "الاتفاقيات والعقود",
-      "Exposé": "ملف تعريفي",
+    const map: Record<string, [string, string, string]> = {
+      "Valuation Report": ["Bewertungsbericht", "Valuation Report", "تقرير التقييم"],
+      "Agreements & Contracts": ["Vereinbarungen & Verträge", "Agreements & Contracts", "الاتفاقيات والعقود"],
+      Exposé: ["Exposé", "Exposé", "ملف تعريفي"],
     };
-    return map[cat] || cat;
+    const entry = map[cat];
+    return entry ? tr(entry[0], entry[1], entry[2]) : cat;
   };
 
   return (
@@ -56,23 +55,25 @@ export default function MyDocumentsPage() {
         {/* Breadcrumbs */}
         <div className="text-xs font-medium text-[#8E8B85] flex items-center gap-2">
           <Link href="/account/property-requests" className="hover:text-[#1C1C1C]">
-            {isAr ? "بوابة العملاء" : "Client Portal"}
+            {tr("Kundenportal", "Client Portal", "بوابة العملاء")}
           </Link>
           <span>&gt;</span>
           <span className="text-[#1C1C1C] font-semibold">
-            {isAr ? "مستنداتي" : "My Documents"}
+            {tr("Meine Dokumente", "My Documents", "مستنداتي")}
           </span>
         </div>
 
         {/* Header */}
         <div>
           <h1 className="text-2xl sm:text-3xl font-bold text-[#1C1C1C] tracking-tight">
-            {isAr ? "مستنداتي" : "My Documents"}
+            {tr("Meine Dokumente", "My Documents", "مستنداتي")}
           </h1>
           <p className="text-sm text-[#6E6B68] mt-1">
-            {isAr
-              ? "اطّلع على تقارير العقارات والعقود والملفات التعريفية الخاصة بك وقم بتحميلها وإدارتها."
-              : "Access, download, and manage your property reports, contracts, and exposés."}
+            {tr(
+              "Greifen Sie auf Ihre Immobilienberichte, Verträge und Exposés zu, laden Sie sie herunter und verwalten Sie sie.",
+              "Access, download, and manage your property reports, contracts, and exposés.",
+              "اطّلع على تقارير العقارات والعقود والملفات التعريفية الخاصة بك وقم بتحميلها وإدارتها."
+            )}
           </p>
         </div>
 
@@ -96,7 +97,7 @@ export default function MyDocumentsPage() {
                       <span>{doc.size}</span>
                       <span>·</span>
                       <span>
-                        {isAr ? `تم الرفع ${doc.date}` : `Uploaded ${doc.date}`}
+                        {tr(`Hochgeladen am ${doc.date}`, `Uploaded ${doc.date}`, `تم الرفع ${doc.date}`)}
                       </span>
                     </div>
                   </div>
@@ -107,7 +108,7 @@ export default function MyDocumentsPage() {
                   download={doc.name}
                   className="px-5 h-10 rounded-full border border-[#E5E3E0] hover:bg-white text-xs font-semibold text-[#1C1C1C] transition-colors flex items-center justify-center gap-2 self-start sm:self-auto shrink-0 shadow-sm"
                 >
-                  <span>{isAr ? "تحميل" : "Download"}</span>
+                  <span>{tr("Herunterladen", "Download", "تحميل")}</span>
                   <Download size={14} />
                 </a>
               </div>

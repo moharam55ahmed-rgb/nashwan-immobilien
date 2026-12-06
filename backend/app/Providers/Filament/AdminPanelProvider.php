@@ -7,6 +7,8 @@ use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
 use App\Filament\Pages\Dashboard;
+use App\Http\Middleware\SetAdminLocale;
+use Filament\Navigation\NavigationGroup;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
@@ -45,11 +47,11 @@ class AdminPanelProvider extends PanelProvider
             ->renderHook(PanelsRenderHook::HEAD_END, fn () => view('filament.custom-theme'))
             ->renderHook(PanelsRenderHook::TOPBAR_LOGO_AFTER, fn () => view('filament.topbar-header'))
             ->navigationGroups([
-                'Overview',
-                'Content Management',
-                'Real Estate',
-                'Client Requests',
-                'Administration',
+                NavigationGroup::make()->label(fn () => __('admin.nav_groups.overview')),
+                NavigationGroup::make()->label(fn () => __('admin.nav_groups.content_management')),
+                NavigationGroup::make()->label(fn () => __('admin.nav_groups.real_estate')),
+                NavigationGroup::make()->label(fn () => __('admin.nav_groups.client_requests')),
+                NavigationGroup::make()->label(fn () => __('admin.nav_groups.administration')),
             ])
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')
@@ -68,6 +70,7 @@ class AdminPanelProvider extends PanelProvider
                 EncryptCookies::class,
                 AddQueuedCookiesToResponse::class,
                 StartSession::class,
+                SetAdminLocale::class,
                 AuthenticateSession::class,
                 ShareErrorsFromSession::class,
                 PreventRequestForgery::class,

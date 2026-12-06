@@ -10,14 +10,50 @@ import { adaptBackendProperty } from "@/lib/propertyAdapter";
 import { useLanguage } from "@/context/LanguageContext";
 
 export function FeaturedProperties({ content }: { content?: Record<string, any> } = {}) {
-  const { lang, t, isRtl } = useLanguage();
+  const { lang, t, tr, isRtl } = useLanguage();
   const [properties, setProperties] = useState<Property[]>(ALL_PROPERTIES);
   const [favorites, setFavorites] = useState<Record<string, boolean>>({});
   const [currentIndex, setCurrentIndex] = useState(0);
-  const badgeText = lang === "ar" ? (content?.__hasArBadge ? content.badge : t("home.featured_badge")) : (content?.badge || "Featured Properties");
-  const headlineText = lang === "ar" ? (content?.__hasArHeadline ? content.headline : t("home.featured_title")) : (content?.headline || "Discover Exceptional Spaces.");
-  const subheadlineText = lang === "ar" ? (content?.__hasArSubheadline ? content.subheadline : t("home.featured_sub")) : (content?.subheadline || "A curated selection of homes for sale and rent across the Rhein-Neckar-Kreis region.");
-  const ctaText = lang === "ar" ? (content?.__hasArPrimaryCta ? content.primary_cta_text : t("common.view_all")) : (content?.primary_cta_text || content?.cta_text || "View All Properties");
+  const badgeText =
+    lang === "ar"
+      ? content?.__hasArBadge
+        ? content.badge
+        : t("home.featured_badge")
+      : lang === "de"
+      ? content?.__hasDeBadge
+        ? content.badge
+        : t("home.featured_badge")
+      : content?.badge || "Featured Properties";
+  const headlineText =
+    lang === "ar"
+      ? content?.__hasArHeadline
+        ? content.headline
+        : t("home.featured_title")
+      : lang === "de"
+      ? content?.__hasDeHeadline
+        ? content.headline
+        : t("home.featured_title")
+      : content?.headline || "Discover Exceptional Spaces.";
+  const subheadlineText =
+    lang === "ar"
+      ? content?.__hasArSubheadline
+        ? content.subheadline
+        : t("home.featured_sub")
+      : lang === "de"
+      ? content?.__hasDeSubheadline
+        ? content.subheadline
+        : t("home.featured_sub")
+      : content?.subheadline || "A curated selection of homes for sale and rent across the Rhein-Neckar-Kreis region.";
+  const ctaText =
+    lang === "ar"
+      ? content?.__hasArPrimaryCta
+        ? content.primary_cta_text
+        : t("common.view_all")
+      : lang === "de"
+      ? content?.__hasDePrimaryCta
+        ? content.primary_cta_text
+        : t("common.view_all")
+      : content?.primary_cta_text || content?.cta_text || "View All Properties";
   const ctaLink = content?.primary_cta_link || content?.cta_link || "/properties";
 
   useEffect(() => {
@@ -128,7 +164,7 @@ export function FeaturedProperties({ content }: { content?: Record<string, any> 
                       ? "bg-[#D10101] text-white shadow-md"
                       : "bg-white/80 hover:bg-white text-[#1C1C1C] backdrop-blur-sm"
                   }`}
-                  aria-label="Add to favorites"
+                  aria-label={tr("Zu Favoriten hinzufügen", "Add to favorites", "إضافة إلى المفضلة")}
                 >
                   <Heart
                     size={18}
@@ -174,30 +210,50 @@ export function FeaturedProperties({ content }: { content?: Record<string, any> 
               {/* Property Details Under Card */}
               <div className="pt-6 flex flex-col gap-2">
                 <span className="text-xs font-semibold tracking-wide uppercase text-[#8E8B85]">
-                  {lang === "ar" && property.ar?.facts ? property.ar.facts : property.facts}
+                  {lang === "ar"
+                    ? property.ar?.facts || property.facts
+                    : lang === "de"
+                    ? property.de?.facts || property.facts
+                    : property.facts}
                 </span>
 
                 <h3
                   className="text-2xl font-semibold text-[#1C1C1C] tracking-tight group-hover:text-[#D10101] transition-colors"
                   style={{ fontFamily: "var(--font-manrope)" }}
                 >
-                  {lang === "ar" && property.ar?.title ? property.ar.title : property.title}
+                  {lang === "ar"
+                    ? property.ar?.title || property.title
+                    : lang === "de"
+                    ? property.de?.title || property.title
+                    : property.title}
                 </h3>
 
                 <p className="text-sm text-[#6E6B68] font-normal">
-                  {lang === "ar" && property.ar?.location ? property.ar.location : property.location}
+                  {lang === "ar"
+                    ? property.ar?.location || property.location
+                    : lang === "de"
+                    ? property.de?.location || property.location
+                    : property.location}
                 </p>
 
                 <div className="pt-2 flex items-baseline justify-between border-t border-[#E5E3E0] mt-2">
                   <span className="text-xs text-[#8E8B85] font-medium">
-                    {lang === "ar" && property.ar?.priceLabel ? property.ar.priceLabel : property.priceLabel}
+                    {lang === "ar"
+                      ? property.ar?.priceLabel || property.priceLabel
+                      : lang === "de"
+                      ? property.de?.priceLabel || property.priceLabel
+                      : property.priceLabel}
                   </span>
                   <span
                     dir="ltr"
                     className="text-2xl font-bold text-[#1C1C1C]"
                     style={{ fontFamily: "var(--font-manrope)" }}
                   >
-                    {lang === "ar" && property.ar?.price ? property.ar.price : property.price}
+                    {lang === "ar"
+                      ? property.ar?.price || property.price
+                      : lang === "de"
+                      ? property.de?.price || property.price
+                      : property.price}
                   </span>
                 </div>
               </div>
@@ -229,7 +285,7 @@ export function FeaturedProperties({ content }: { content?: Record<string, any> 
             onClick={() => setCurrentIndex((prev) => Math.max(0, prev - 1))}
             disabled={safeIndex <= 0}
             className="w-11 h-11 rounded-full border border-[#E5E3E0] bg-white hover:border-[#1C1C1C] disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center transition-colors text-[#1C1C1C]"
-            aria-label={lang === "ar" ? "العقار السابق" : "Previous property"}
+            aria-label={tr("Vorherige Immobilie", "Previous property", "العقار السابق")}
           >
             <ArrowRight size={16} className={isRtl ? "" : "rotate-180"} />
           </button>
@@ -238,7 +294,7 @@ export function FeaturedProperties({ content }: { content?: Record<string, any> 
             onClick={() => setCurrentIndex((prev) => Math.min(maxIndex, prev + 1))}
             disabled={safeIndex >= maxIndex}
             className="w-11 h-11 rounded-full border border-[#1C1C1C] bg-[#1C1C1C] hover:bg-[#D10101] hover:border-[#D10101] disabled:opacity-40 disabled:cursor-not-allowed text-white flex items-center justify-center transition-colors"
-            aria-label={lang === "ar" ? "العقار التالي" : "Next property"}
+            aria-label={tr("Nächste Immobilie", "Next property", "العقار التالي")}
           >
             <ArrowRight size={16} className={isRtl ? "rotate-180" : ""} />
           </button>

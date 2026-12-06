@@ -30,9 +30,27 @@ class ContactInquiryResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedEnvelope;
 
-    protected static string|\UnitEnum|null $navigationGroup = 'Client Requests';
-
     protected static ?int $navigationSort = 4;
+
+    public static function getNavigationGroup(): ?string
+    {
+        return __('admin.nav_groups.client_requests');
+    }
+
+    public static function getNavigationLabel(): string
+    {
+        return __('admin.resources.contact_inquiries.nav');
+    }
+
+    public static function getModelLabel(): string
+    {
+        return __('admin.resources.contact_inquiries.label');
+    }
+
+    public static function getPluralModelLabel(): string
+    {
+        return __('admin.resources.contact_inquiries.plural');
+    }
 
     public static function form(Schema $schema): Schema
     {

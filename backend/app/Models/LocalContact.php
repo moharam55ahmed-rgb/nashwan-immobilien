@@ -2,26 +2,43 @@
 
 namespace App\Models;
 
+use App\Traits\AutoTranslatesFields;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class LocalContact extends Model
 {
-    use HasFactory;
+    use AutoTranslatesFields, HasFactory;
+
+    protected array $translatableTextFields = [
+        'area_name',
+        'agent_role',
+        'address',
+        'description',
+    ];
+
+    protected array $translatableCopyFields = [
+        'agent_name',
+    ];
 
     protected $fillable = [
         'area_name',
+        'area_name_de',
         'area_name_ar',
         'agent_name',
+        'agent_name_de',
         'agent_name_ar',
         'agent_role',
+        'agent_role_de',
         'agent_role_ar',
         'agent_photo',
         'phone',
         'email',
         'address',
+        'address_de',
         'address_ar',
         'description',
+        'description_de',
         'description_ar',
         'sort_order',
         'is_active',

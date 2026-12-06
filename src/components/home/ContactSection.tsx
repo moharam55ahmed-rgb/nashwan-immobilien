@@ -8,10 +8,23 @@ import { useLanguage } from "@/context/LanguageContext";
 
 export function ContactSection({ content }: { content?: Record<string, any> } = {}) {
   const { lang, t, isRtl } = useLanguage();
-  const badge = lang === "ar" ? (content?.__hasArBadge ? content.badge : t("home.contact_badge")) : (content?.badge || "Contact & Location");
+  const badge =
+    lang === "ar"
+      ? content?.__hasArBadge
+        ? content.badge
+        : t("home.contact_badge")
+      : lang === "de"
+      ? content?.__hasDeBadge
+        ? content.badge
+        : t("home.contact_badge")
+      : content?.badge || "Contact & Location";
   const headline =
     lang === "ar"
       ? content?.__hasArHeadline
+        ? content.headline
+        : t("home.contact_title")
+      : lang === "de"
+      ? content?.__hasDeHeadline
         ? content.headline
         : t("home.contact_title")
       : content?.headline || (
@@ -25,10 +38,16 @@ export function ContactSection({ content }: { content?: Record<string, any> } = 
       ? content?.__hasArSubheadline
         ? content.subheadline
         : t("home.contact_sub")
+      : lang === "de"
+      ? content?.__hasDeSubheadline
+        ? content.subheadline
+        : t("home.contact_sub")
       : content?.subheadline || "Get in touch about buying, renting or a free property valuation in the Rhein-Neckar-Kreis region.";
   const address =
     lang === "ar"
       ? "هينتر دين بيرغن 14A، 68766 هوكنهايم، ألمانيا"
+      : lang === "de"
+      ? "Hinter Den Bergen 14A, 68766 Hockenheim, Deutschland"
       : content?.address || "Hinter Den Bergen 14A, 68766 Hockenheim, Germany";
   const phone = content?.phone || "+49 176 63262176";
   const email = content?.email || "info@nashwan-immobilien.de";

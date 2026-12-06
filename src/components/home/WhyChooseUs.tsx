@@ -31,6 +31,33 @@ const benefitsAr = [
   },
 ];
 
+const benefitsDe = [
+  {
+    num: "01",
+    title: "Regionale Expertise",
+    desc: "Ansässig in Hockenheim und spezialisiert auf Immobilien im gesamten Rhein-Neckar-Kreis.",
+    icon: <MapPin size={20} className="text-white" />,
+  },
+  {
+    num: "02",
+    title: "Einfache Terminbuchung",
+    desc: "Buchen Sie kostenlose Beratungen und Besichtigungen online und verschieben Sie Termine bei Bedarf flexibel.",
+    icon: <Calendar size={20} className="text-white" />,
+  },
+  {
+    num: "03",
+    title: "Digitale Prozesse",
+    desc: "Prüfen und unterzeichnen Sie Maklerunterlagen elektronisch und verfolgen Sie alle Anfragen an einem Ort.",
+    icon: <FileText size={20} className="text-white" />,
+  },
+  {
+    num: "04",
+    title: "Sicherer Dokumentenzugang",
+    desc: "Vertrauliche Objektunterlagen werden erst nach der erforderlichen Freigabe zugänglich.",
+    icon: <ShieldCheck size={20} className="text-white" />,
+  },
+];
+
 const benefits = [
   {
     num: "01",
@@ -68,11 +95,24 @@ interface WhyChooseUsProps {
 }
 
 export function WhyChooseUs({ content }: { content?: Record<string, any> } = {}) {
-  const { lang, t } = useLanguage();
-  const badge = lang === "ar" ? (content?.__hasArBadge ? content.badge : t("home.why_badge")) : (content?.badge || "Why Choose Us");
+  const { lang, t, tr } = useLanguage();
+  const badge =
+    lang === "ar"
+      ? content?.__hasArBadge
+        ? content.badge
+        : t("home.why_badge")
+      : lang === "de"
+      ? content?.__hasDeBadge
+        ? content.badge
+        : t("home.why_badge")
+      : content?.badge || "Why Choose Us";
   const headline =
     lang === "ar"
       ? content?.__hasArHeadline
+        ? content.headline
+        : t("home.why_title")
+      : lang === "de"
+      ? content?.__hasDeHeadline
         ? content.headline
         : t("home.why_title")
       : content?.headline || (
@@ -87,10 +127,16 @@ export function WhyChooseUs({ content }: { content?: Record<string, any> } = {})
       ? content?.__hasArSubheadline
         ? content.subheadline
         : "تجربة وساطة عقارية مصممة حول الوضوح والأمان — من أول بحث وحتى استلام المفتاح."
+      : lang === "de"
+      ? content?.__hasDeSubheadline
+        ? content.subheadline
+        : "Eine Immobilienvermittlung, die auf Klarheit und Sicherheit setzt – von der ersten Suche bis zur Besichtigung."
       : content?.subheadline || "A brokerage experience designed around clarity and security — from your first search to the viewing.";
   const items =
     lang === "ar"
       ? benefitsAr
+      : lang === "de"
+      ? benefitsDe
       : Array.isArray(content?.pillars) && content.pillars.length > 0
       ? content.pillars.map((p: any, idx: number) => ({
           num: `0${idx + 1}`,
@@ -128,9 +174,11 @@ export function WhyChooseUs({ content }: { content?: Record<string, any> } = {})
                 <ShieldCheck size={18} className="text-white" />
               </div>
               <span className="text-xs sm:text-sm text-white/90 font-medium">
-                {lang === "ar"
-                  ? "مرخّص بموجب المادة §34c الفقرة 1 من قانون التجارة الألماني · غرفة التجارة IHK راين-نيكار"
-                  : "Licensed under §34c Abs. 1 GewO · IHK Rhein-Neckar-Kreis"}
+                {tr(
+                  "Erlaubnis nach §34c Abs. 1 GewO · IHK Rhein-Neckar",
+                  "Licensed under §34c Abs. 1 GewO · IHK Rhein-Neckar-Kreis",
+                  "مرخّص بموجب المادة §34c الفقرة 1 من قانون التجارة الألماني · غرفة التجارة IHK راين-نيكار"
+                )}
               </span>
             </div>
           </div>

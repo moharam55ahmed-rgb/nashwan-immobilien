@@ -33,9 +33,27 @@ class PropertyRequestResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedBuildingOffice2;
 
-    protected static string|\UnitEnum|null $navigationGroup = 'Client Requests';
-
     protected static ?int $navigationSort = 2;
+
+    public static function getNavigationGroup(): ?string
+    {
+        return __('admin.nav_groups.client_requests');
+    }
+
+    public static function getNavigationLabel(): string
+    {
+        return __('admin.resources.property_requests.nav');
+    }
+
+    public static function getModelLabel(): string
+    {
+        return __('admin.resources.property_requests.label');
+    }
+
+    public static function getPluralModelLabel(): string
+    {
+        return __('admin.resources.property_requests.plural');
+    }
 
     public static function form(Schema $schema): Schema
     {

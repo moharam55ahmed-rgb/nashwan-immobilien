@@ -7,12 +7,25 @@ import { ArrowRight } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
 
 export function ConsultationCTA({ content }: { content?: Record<string, any> } = {}) {
-  const { lang, t, isRtl } = useLanguage();
+  const { lang, t, tr, isRtl } = useLanguage();
   const imgSrc = content?.background_image || content?.image || "/images/cta-consultation.png";
-  const badgeText = lang === "ar" ? (content?.__hasArBadge ? content.badge : t("home.cta_badge")) : (content?.badge || "Free Consultation");
+  const badgeText =
+    lang === "ar"
+      ? content?.__hasArBadge
+        ? content.badge
+        : t("home.cta_badge")
+      : lang === "de"
+      ? content?.__hasDeBadge
+        ? content.badge
+        : t("home.cta_badge")
+      : content?.badge || "Free Consultation";
   const headline =
     lang === "ar"
       ? content?.__hasArHeadline
+        ? content.headline
+        : t("home.cta_title")
+      : lang === "de"
+      ? content?.__hasDeHeadline
         ? content.headline
         : t("home.cta_title")
       : content?.headline || (
@@ -26,10 +39,18 @@ export function ConsultationCTA({ content }: { content?: Record<string, any> } =
       ? content?.__hasArSubheadline
         ? content.subheadline
         : t("home.cta_sub")
+      : lang === "de"
+      ? content?.__hasDeSubheadline
+        ? content.subheadline
+        : t("home.cta_sub")
       : content?.subheadline || "Book a free initial consultation and talk to us about your property plans in the Rhein-Neckar-Kreis region.";
   const ctaText =
     lang === "ar"
       ? content?.__hasArPrimaryCta
+        ? content.primary_cta_text
+        : t("nav.book_consultation")
+      : lang === "de"
+      ? content?.__hasDePrimaryCta
         ? content.primary_cta_text
         : t("nav.book_consultation")
       : content?.primary_cta_text || "Book a Free Consultation";
@@ -78,13 +99,13 @@ export function ConsultationCTA({ content }: { content?: Record<string, any> } =
               className="h-[52px] px-8 rounded-full bg-white hover:bg-neutral-100 text-[#1C1C1C] text-base font-semibold transition-all shadow-[0_1px_2px_rgba(28,28,28,0.04),0_8px_24px_rgba(28,28,28,0.06)] active:scale-95 flex items-center justify-center gap-3"
             >
               <span>{ctaText}</span>
-              <ArrowRight size={20} />
+              <ArrowRight size={20} className={isRtl ? "rotate-180" : ""} />
             </Link>
             <a
               href={`tel:${phone.replace(/\s+/g, "")}`}
               className="text-sm font-medium text-white underline underline-offset-4 hover:text-white/80 transition-colors"
             >
-              or call {phone}
+              {tr("oder telefonisch unter", "or call", "أو اتصل على")} <span dir="ltr">{phone}</span>
             </a>
           </div>
         </div>

@@ -31,8 +31,7 @@ interface PropertyRequest {
 }
 
 export default function MyPropertyRequestsPage() {
-  const { lang } = useLanguage();
-  const isAr = lang === "ar";
+  const { tr, isAr } = useLanguage();
   const [requests, setRequests] = useState<PropertyRequest[]>([]);
   const [metrics, setMetrics] = useState({ total: 0, sell_requests: 0, rent_out_requests: 0 });
   const [filterType, setFilterType] = useState<"All" | "Sell" | "Rent Out">("All");
@@ -44,27 +43,30 @@ export default function MyPropertyRequestsPage() {
   const [cancelError, setCancelError] = useState<string | null>(null);
 
   const translateRequestType = (type: string) => {
-    if (!isAr) return type;
-    if (type === "All") return "الكل";
-    if (type === "Sell") return "بيع";
-    if (type === "Rent Out") return "تأجير";
+    if (type === "All") return tr("Alle", "All", "الكل");
+    if (type === "Sell") return tr("Verkauf", "Sell", "بيع");
+    if (type === "Rent Out") return tr("Vermietung", "Rent Out", "تأجير");
     return type;
   };
 
   const translateUpdate = (text: string) => {
-    if (!isAr) return text;
-    const map: Record<string, string> = {
-      "Request received": "تم استلام الطلب",
-      "Property visit arranged": "تم ترتيب معاينة العقار",
-      "Document shared": "تمت مشاركة المستند",
-      "In review": "قيد المراجعة",
-      "Completed": "مكتمل",
-      "Pending": "قيد الانتظار",
-      "Cancelled by client": "تم الإلغاء من قبل العميل",
-      "Cancelled": "ملغى",
-      "cancelled": "ملغى",
+    const map: Record<string, [string, string, string]> = {
+      "Request received": ["Anfrage eingegangen", "Request received", "تم استلام الطلب"],
+      received: ["Anfrage eingegangen", "Request received", "تم استلام الطلب"],
+      "Property visit arranged": ["Besichtigung vereinbart", "Property visit arranged", "تم ترتيب معاينة العقار"],
+      "Document shared": ["Dokument geteilt", "Document shared", "تمت مشاركة المستند"],
+      "In review": ["In Prüfung", "In review", "قيد المراجعة"],
+      in_review: ["In Prüfung", "In review", "قيد المراجعة"],
+      Completed: ["Abgeschlossen", "Completed", "مكتمل"],
+      completed: ["Abgeschlossen", "Completed", "مكتمل"],
+      Pending: ["Ausstehend", "Pending", "قيد الانتظار"],
+      pending: ["Ausstehend", "Pending", "قيد الانتظار"],
+      "Cancelled by client": ["Vom Kunden storniert", "Cancelled by client", "تم الإلغاء من قبل العميل"],
+      Cancelled: ["Storniert", "Cancelled", "ملغى"],
+      cancelled: ["Storniert", "Cancelled", "ملغى"],
     };
-    return map[text] || text;
+    const entry = map[text];
+    return entry ? tr(entry[0], entry[1], entry[2]) : text;
   };
 
   useEffect(() => {
@@ -135,7 +137,11 @@ export default function MyPropertyRequestsPage() {
     } catch (err: any) {
       setCancelError(
         err?.message ||
-          (isAr ? "تعذّر إلغاء الطلب. يرجى المحاولة مرة أخرى." : "Could not cancel request. Please try again.")
+          tr(
+            "Anfrage konnte nicht storniert werden. Bitte versuchen Sie es erneut.",
+            "Could not cancel request. Please try again.",
+            "تعذّر إلغاء الطلب. يرجى المحاولة مرة أخرى."
+          )
       );
     } finally {
       setCancellingId(null);
@@ -169,19 +175,21 @@ export default function MyPropertyRequestsPage() {
               className="text-3xl font-bold tracking-tight text-[#1C1C1C]"
               style={{ fontFamily: "var(--font-manrope)" }}
             >
-              {isAr ? "طلبات العقارات الخاصة بي" : "My Property Requests"}
+              {tr("Meine Immobilienanfragen", "My Property Requests", "طلبات العقارات الخاصة بي")}
             </h1>
             <p className="text-sm text-[#6E6B68]">
-              {isAr
-                ? "تابع الطلبات التي قدمتها لمكتبنا لبيع أو تأجير عقارك."
-                : "Follow the requests you have submitted to our office to sell or rent out your property."}
+              {tr(
+                "Verfolgen Sie die Anfragen, die Sie für den Verkauf oder die Vermietung Ihrer Immobilie an unser Büro gesendet haben.",
+                "Follow the requests you have submitted to our office to sell or rent out your property.",
+                "تابع الطلبات التي قدمتها لمكتبنا لبيع أو تأجير عقارك."
+              )}
             </p>
             <div className="pt-2">
               <Link
                 href="/services/sell-or-rent"
                 className="inline-flex items-center gap-2 h-11 px-6 rounded-full bg-[#D10101] hover:bg-[#B50000] text-white text-sm font-bold shadow-sm transition-all"
               >
-                <span>{isAr ? "تقديم طلب عقار جديد" : "Submit New Property Request"}</span>
+                <span>{tr("Neue Immobilienanfrage stellen", "Submit New Property Request", "تقديم طلب عقار جديد")}</span>
                 <ArrowRight size={15} />
               </Link>
             </div>
@@ -191,7 +199,7 @@ export default function MyPropertyRequestsPage() {
           <div className="bg-white rounded-2xl border border-[#E5E3E0] p-4 flex items-center divide-x divide-[#E5E3E0] shadow-xs">
             <div className="px-5 text-left space-y-0.5">
               <span className="text-xs text-[#8E8B85]">
-                {isAr ? "إجمالي الطلبات" : "Total Requests"}
+                {tr("Anfragen gesamt", "Total Requests", "إجمالي الطلبات")}
               </span>
               <span className="text-2xl font-bold text-[#1C1C1C] block">
                 {String(metrics.total).padStart(2, "0")}
@@ -199,7 +207,7 @@ export default function MyPropertyRequestsPage() {
             </div>
             <div className="px-5 text-left space-y-0.5">
               <span className="text-xs text-[#8E8B85]">
-                {isAr ? "طلبات البيع" : "Sell Requests"}
+                {tr("Verkaufsanfragen", "Sell Requests", "طلبات البيع")}
               </span>
               <span className="text-2xl font-bold text-[#1C1C1C] block">
                 {String(metrics.sell_requests).padStart(2, "0")}
@@ -207,7 +215,7 @@ export default function MyPropertyRequestsPage() {
             </div>
             <div className="px-5 text-left space-y-0.5">
               <span className="text-xs text-[#8E8B85]">
-                {isAr ? "طلبات التأجير" : "Rent Out Requests"}
+                {tr("Vermietungsanfragen", "Rent Out Requests", "طلبات التأجير")}
               </span>
               <span className="text-2xl font-bold text-[#1C1C1C] block">
                 {String(metrics.rent_out_requests).padStart(2, "0")}
@@ -221,7 +229,7 @@ export default function MyPropertyRequestsPage() {
           {/* Search */}
           <div className="w-full md:w-80 space-y-1">
             <span className="text-xs font-semibold text-[#1C1C1C]">
-              {isAr ? "بحث" : "Search"}
+              {tr("Suche", "Search", "بحث")}
             </span>
             <div className="relative">
               <Search
@@ -232,7 +240,11 @@ export default function MyPropertyRequestsPage() {
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder={isAr ? "ابحث بالعنوان أو الموقع" : "Search by address or location"}
+                placeholder={tr(
+                  "Nach Adresse oder Standort suchen",
+                  "Search by address or location",
+                  "ابحث بالعنوان أو الموقع"
+                )}
                 className="w-full h-10 pl-9 pr-4 rounded-xl border border-[#E5E3E0] text-xs text-[#1C1C1C] placeholder:text-[#8E8B85] focus:outline-none focus:border-[#D10101]"
               />
             </div>
@@ -241,7 +253,7 @@ export default function MyPropertyRequestsPage() {
           {/* Request Filter Tabs */}
           <div className="space-y-1 self-start md:self-auto">
             <span className="text-xs font-semibold text-[#1C1C1C]">
-              {isAr ? "الطلب" : "Request"}
+              {tr("Anfrage", "Request", "الطلب")}
             </span>
             <div className="flex items-center gap-2">
               {(["All", "Sell", "Rent Out"] as const).map((t) => (
@@ -264,15 +276,15 @@ export default function MyPropertyRequestsPage() {
           {/* Sort by */}
           <div className="space-y-1 self-start md:self-auto">
             <span className="text-xs font-semibold text-[#1C1C1C]">
-              {isAr ? "ترتيب حسب" : "Sort by"}
+              {tr("Sortieren nach", "Sort by", "ترتيب حسب")}
             </span>
             <select
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value)}
               className="h-10 px-4 rounded-xl border border-[#E5E3E0] bg-white text-xs text-[#1C1C1C] focus:outline-none focus:border-[#D10101]"
             >
-              <option value="Newest First">{isAr ? "الأحدث أولاً" : "Newest First"}</option>
-              <option value="Oldest First">{isAr ? "الأقدم أولاً" : "Oldest First"}</option>
+              <option value="Newest First">{tr("Neueste zuerst", "Newest First", "الأحدث أولاً")}</option>
+              <option value="Oldest First">{tr("Älteste zuerst", "Oldest First", "الأقدم أولاً")}</option>
             </select>
           </div>
         </div>
@@ -283,19 +295,19 @@ export default function MyPropertyRequestsPage() {
             <table className="w-full text-left text-xs">
               <thead className="bg-[#FAF9F7] border-b border-[#E5E3E0] text-[#8E8B85] font-bold uppercase tracking-wider">
                 <tr>
-                  <th className="py-4 px-6">{isAr ? "العقار" : "PROPERTY"}</th>
-                  <th className="py-4 px-6">{isAr ? "الطلب" : "REQUEST"}</th>
-                  <th className="py-4 px-6">{isAr ? "نوع العقار" : "PROPERTY TYPE"}</th>
-                  <th className="py-4 px-6">{isAr ? "تاريخ التقديم" : "SUBMITTED"}</th>
-                  <th className="py-4 px-6">{isAr ? "آخر تحديث" : "LATEST UPDATE"}</th>
-                  <th className="py-4 px-6 text-right">{isAr ? "الإجراء" : "ACTION"}</th>
+                  <th className="py-4 px-6">{tr("IMMOBILIE", "PROPERTY", "العقار")}</th>
+                  <th className="py-4 px-6">{tr("ANFRAGE", "REQUEST", "الطلب")}</th>
+                  <th className="py-4 px-6">{tr("IMMOBILIENTYP", "PROPERTY TYPE", "نوع العقار")}</th>
+                  <th className="py-4 px-6">{tr("EINGEREICHT", "SUBMITTED", "تاريخ التقديم")}</th>
+                  <th className="py-4 px-6">{tr("LETZTE AKTUALISIERUNG", "LATEST UPDATE", "آخر تحديث")}</th>
+                  <th className="py-4 px-6 text-right">{tr("AKTION", "ACTION", "الإجراء")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#E5E3E0] text-[#1C1C1C]">
                 {filteredRequests.length === 0 ? (
                   <tr>
                     <td colSpan={6} className="py-10 px-6 text-center text-xs text-[#8E8B85]">
-                      {isAr ? "لا توجد طلبات عقارات مطابقة." : "No property requests found."}
+                      {tr("Keine Immobilienanfragen gefunden.", "No property requests found.", "لا توجد طلبات عقارات مطابقة.")}
                     </td>
                   </tr>
                 ) : (
@@ -320,7 +332,7 @@ export default function MyPropertyRequestsPage() {
                             </span>
                             {req.isNew && !isCancelled && (
                               <span className="px-2 py-0.5 rounded-full bg-[#EAE8E4] text-[#1C1C1C] text-[10px] font-bold">
-                                {isAr ? "• جديد" : "• New"}
+                                {tr("• Neu", "• New", "• جديد")}
                               </span>
                             )}
                           </div>
@@ -335,7 +347,7 @@ export default function MyPropertyRequestsPage() {
                             }}
                             className="text-[#D10101] hover:text-[#B50000] font-semibold inline-flex items-center gap-1 cursor-pointer"
                           >
-                            <span>{isAr ? "عرض التفاصيل" : "View Details"}</span>
+                            <span>{tr("Details ansehen", "View Details", "عرض التفاصيل")}</span>
                             <ArrowRight size={13} className={isAr ? "rotate-180" : ""} />
                           </button>
                         </td>
@@ -385,7 +397,7 @@ export default function MyPropertyRequestsPage() {
                   </span>
                 </div>
                 <h2 className="text-xl font-bold text-[#1C1C1C]">
-                  {isAr ? "تفاصيل طلب العقار" : "Property Request Details"}
+                  {tr("Details zur Immobilienanfrage", "Property Request Details", "تفاصيل طلب العقار")}
                 </h2>
               </div>
 
@@ -397,7 +409,7 @@ export default function MyPropertyRequestsPage() {
                   setCancelError(null);
                 }}
                 className="w-9 h-9 rounded-full border border-[#E5E3E0] hover:bg-[#F8F7F5] flex items-center justify-center text-[#6E6B68] cursor-pointer shrink-0"
-                aria-label={isAr ? "إغلاق" : "Close"}
+                aria-label={tr("Schließen", "Close", "إغلاق")}
               >
                 <X size={16} />
               </button>
@@ -410,7 +422,7 @@ export default function MyPropertyRequestsPage() {
                 <div className="space-y-1">
                   <span className="text-[11px] font-semibold uppercase tracking-wider text-[#8E8B85] flex items-center gap-1.5">
                     <MapPin size={12} />
-                    {isAr ? "العنوان / العقار" : "Property Address"}
+                    {tr("Immobilienadresse", "Property Address", "العنوان / العقار")}
                   </span>
                   <p className="font-semibold text-[#1C1C1C]">{selectedRequest.property}</p>
                 </div>
@@ -418,7 +430,7 @@ export default function MyPropertyRequestsPage() {
                 <div className="space-y-1">
                   <span className="text-[11px] font-semibold uppercase tracking-wider text-[#8E8B85] flex items-center gap-1.5">
                     <Home size={12} />
-                    {isAr ? "نوع الطلب والعقار" : "Request & Property Type"}
+                    {tr("Anfrage- & Immobilientyp", "Request & Property Type", "نوع الطلب والعقار")}
                   </span>
                   <p className="font-semibold text-[#1C1C1C]">
                     {translateRequestType(selectedRequest.request)} · {selectedRequest.propertyType}
@@ -428,7 +440,7 @@ export default function MyPropertyRequestsPage() {
                 <div className="space-y-1">
                   <span className="text-[11px] font-semibold uppercase tracking-wider text-[#8E8B85] flex items-center gap-1.5">
                     <Calendar size={12} />
-                    {isAr ? "تاريخ التقديم" : "Submitted On"}
+                    {tr("Eingereicht am", "Submitted On", "تاريخ التقديم")}
                   </span>
                   <p className="font-semibold text-[#1C1C1C]">{selectedRequest.submitted}</p>
                 </div>
@@ -436,7 +448,7 @@ export default function MyPropertyRequestsPage() {
                 {selectedRequest.condition && (
                   <div className="space-y-1">
                     <span className="text-[11px] font-semibold uppercase tracking-wider text-[#8E8B85]">
-                      {isAr ? "الحالة العامة" : "Condition"}
+                      {tr("Zustand", "Condition", "الحالة العامة")}
                     </span>
                     <p className="font-semibold text-[#1C1C1C]">{selectedRequest.condition}</p>
                   </div>
@@ -450,13 +462,13 @@ export default function MyPropertyRequestsPage() {
                 selectedRequest.yearBuilt) && (
                 <div className="space-y-2">
                   <h3 className="text-xs font-bold uppercase tracking-wider text-[#8E8B85]">
-                    {isAr ? "مواصفات العقار" : "Property Specifications"}
+                    {tr("Immobiliendaten", "Property Specifications", "مواصفات العقار")}
                   </h3>
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                     {selectedRequest.livingArea != null && (
                       <div className="p-3 rounded-xl border border-[#E5E3E0] bg-white">
                         <span className="text-[11px] text-[#8E8B85] block">
-                          {isAr ? "مساحة المعيشة" : "Living Area"}
+                          {tr("Wohnfläche", "Living Area", "مساحة المعيشة")}
                         </span>
                         <span className="font-bold text-[#1C1C1C]">
                           {selectedRequest.livingArea} m²
@@ -466,7 +478,7 @@ export default function MyPropertyRequestsPage() {
                     {selectedRequest.plotArea != null && (
                       <div className="p-3 rounded-xl border border-[#E5E3E0] bg-white">
                         <span className="text-[11px] text-[#8E8B85] block">
-                          {isAr ? "مساحة الأرض" : "Plot Area"}
+                          {tr("Grundstücksfläche", "Plot Area", "مساحة الأرض")}
                         </span>
                         <span className="font-bold text-[#1C1C1C]">
                           {selectedRequest.plotArea} m²
@@ -476,7 +488,7 @@ export default function MyPropertyRequestsPage() {
                     {selectedRequest.rooms != null && (
                       <div className="p-3 rounded-xl border border-[#E5E3E0] bg-white">
                         <span className="text-[11px] text-[#8E8B85] block">
-                          {isAr ? "الغرف" : "Rooms"}
+                          {tr("Zimmer", "Rooms", "الغرف")}
                         </span>
                         <span className="font-bold text-[#1C1C1C]">{selectedRequest.rooms}</span>
                       </div>
@@ -484,7 +496,7 @@ export default function MyPropertyRequestsPage() {
                     {selectedRequest.yearBuilt != null && (
                       <div className="p-3 rounded-xl border border-[#E5E3E0] bg-white">
                         <span className="text-[11px] text-[#8E8B85] block">
-                          {isAr ? "سنة البناء" : "Year Built"}
+                          {tr("Baujahr", "Year Built", "سنة البناء")}
                         </span>
                         <span className="font-bold text-[#1C1C1C]">{selectedRequest.yearBuilt}</span>
                       </div>
@@ -498,7 +510,7 @@ export default function MyPropertyRequestsPage() {
                 <div className="space-y-1.5">
                   <span className="text-xs font-bold uppercase tracking-wider text-[#8E8B85] flex items-center gap-1.5">
                     <Info size={13} />
-                    {isAr ? "معلومات إضافية" : "Additional Information"}
+                    {tr("Zusätzliche Informationen", "Additional Information", "معلومات إضافية")}
                   </span>
                   <p className="p-3.5 rounded-xl bg-[#FAF9F7] border border-[#E5E3E0] text-[#1C1C1C] whitespace-pre-line">
                     {selectedRequest.additionalInfo}
@@ -510,7 +522,7 @@ export default function MyPropertyRequestsPage() {
               {(selectedRequest.fullName || selectedRequest.email || selectedRequest.phone) && (
                 <div className="space-y-2">
                   <h3 className="text-xs font-bold uppercase tracking-wider text-[#8E8B85]">
-                    {isAr ? "بيانات التواصل" : "Contact Information"}
+                    {tr("Kontaktinformationen", "Contact Information", "بيانات التواصل")}
                   </h3>
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
                     {selectedRequest.fullName && (
@@ -554,7 +566,11 @@ export default function MyPropertyRequestsPage() {
                 confirmCancelId === selectedRequest.id ? (
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className="text-xs font-semibold text-[#D10101]">
-                      {isAr ? "تأكيد إلغاء هذا الطلب؟" : "Confirm cancelling this request?"}
+                      {tr(
+                        "Stornierung dieser Anfrage bestätigen?",
+                        "Confirm cancelling this request?",
+                        "تأكيد إلغاء هذا الطلب؟"
+                      )}
                     </span>
                     <button
                       type="button"
@@ -563,19 +579,15 @@ export default function MyPropertyRequestsPage() {
                       className="px-4 h-9 rounded-full bg-[#D10101] hover:bg-[#B50000] disabled:opacity-50 text-white text-xs font-bold cursor-pointer"
                     >
                       {cancellingId === selectedRequest.id
-                        ? isAr
-                          ? "جارٍ الإلغاء..."
-                          : "Cancelling..."
-                        : isAr
-                        ? "نعم، إلغاء الطلب"
-                        : "Yes, Cancel"}
+                        ? tr("Wird storniert...", "Cancelling...", "جارٍ الإلغاء...")
+                        : tr("Ja, stornieren", "Yes, Cancel", "نعم، إلغاء الطلب")}
                     </button>
                     <button
                       type="button"
                       onClick={() => setConfirmCancelId(null)}
                       className="px-4 h-9 rounded-full border border-[#E5E3E0] bg-white hover:bg-[#F8F7F5] text-xs font-semibold text-[#1C1C1C] cursor-pointer"
                     >
-                      {isAr ? "تراجع" : "Keep"}
+                      {tr("Behalten", "Keep", "تراجع")}
                     </button>
                   </div>
                 ) : (
@@ -585,7 +597,7 @@ export default function MyPropertyRequestsPage() {
                     className="inline-flex items-center gap-1.5 px-4 h-10 rounded-full border border-red-200 bg-white hover:bg-red-50 text-red-700 text-xs font-semibold transition-colors cursor-pointer"
                   >
                     <XCircle size={14} />
-                    <span>{isAr ? "إلغاء الطلب" : "Cancel Request"}</span>
+                    <span>{tr("Anfrage stornieren", "Cancel Request", "إلغاء الطلب")}</span>
                   </button>
                 )
               ) : (
@@ -601,7 +613,7 @@ export default function MyPropertyRequestsPage() {
                 }}
                 className="px-6 h-10 rounded-full bg-[#1C1C1C] hover:bg-neutral-800 text-white text-xs font-bold cursor-pointer"
               >
-                {isAr ? "إغلاق" : "Close"}
+                {tr("Schließen", "Close", "إغلاق")}
               </button>
             </div>
           </div>

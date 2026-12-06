@@ -26,8 +26,7 @@ interface OverviewCounts {
 }
 
 export default function PortalOverviewPage() {
-  const { lang, isRtl } = useLanguage();
-  const isAr = lang === "ar";
+  const { tr, isRtl } = useLanguage();
   const [loading, setLoading] = useState(true);
   const [counts, setCounts] = useState<OverviewCounts>({
     propertyRequests: 0,
@@ -105,52 +104,52 @@ export default function PortalOverviewPage() {
 
   const kpiCards = [
     {
-      title: isAr ? "طلبات بيع وتأجير العقارات" : "My Property Requests",
+      title: tr("Meine Immobilienanfragen", "My Property Requests", "طلبات بيع وتأجير العقارات"),
       count: counts.propertyRequests,
       href: "/account/property-requests",
       icon: Home,
-      subtitle: isAr ? "طلبات البيع أو التأجير المقدمة" : "Sell or rent out submissions",
+      subtitle: tr("Verkaufs- und Vermietungsanfragen", "Sell or rent out submissions", "طلبات البيع أو التأجير المقدمة"),
     },
     {
-      title: isAr ? "طلبات التقييم العقاري" : "My Valuation Requests",
+      title: tr("Meine Bewertungsanfragen", "My Valuation Requests", "طلبات التقييم العقاري"),
       count: counts.valuationRequests,
       href: "/account/valuation-requests",
       icon: SlidersHorizontal,
-      subtitle: isAr ? "تقييمات السوق وتقارير PDF" : "Market valuations & PDF reports",
+      subtitle: tr("Marktwertermittlungen & PDF-Berichte", "Market valuations & PDF reports", "تقييمات السوق وتقارير PDF"),
     },
     {
-      title: isAr ? "طلبات البحث عن عقار" : "My Search Requests",
+      title: tr("Meine Suchaufträge", "My Search Requests", "طلبات البحث عن عقار"),
       count: counts.searchRequests,
       href: "/account/search-requests",
       icon: Search,
-      subtitle: isAr ? "معايير البحث المحفوظة لدينا" : "Active buyer/tenant criteria",
+      subtitle: tr("Aktive Kauf- und Mietkriterien", "Active buyer/tenant criteria", "معايير البحث المحفوظة لدينا"),
     },
     {
-      title: isAr ? "ملفات العقارات (Exposés)" : "My Property Exposés",
+      title: tr("Meine Exposés", "My Property Exposés", "ملفات العقارات (Exposés)"),
       count: counts.exposes,
       href: "/account/exposes",
       icon: FileText,
-      subtitle: isAr ? "الملفات والكتيبات التفصيلية" : "Property brochures & access status",
+      subtitle: tr("Immobilienbroschüren & Zugriffsstatus", "Property brochures & access status", "الملفات والكتيبات التفصيلية"),
     },
     {
-      title: isAr ? "مواعيد المعاينة" : "My Appointments",
+      title: tr("Meine Termine", "My Appointments", "مواعيد المعاينة"),
       count: counts.appointments,
       href: "/account/appointments",
       icon: Calendar,
-      subtitle: isAr ? "المعاينات القادمة والسابقة" : "Scheduled & past viewings",
+      subtitle: tr("Geplante & vergangene Besichtigungen", "Scheduled & past viewings", "المعاينات القادمة والسابقة"),
     },
     {
-      title: isAr ? "المستندات" : "My Documents",
+      title: tr("Meine Dokumente", "My Documents", "المستندات"),
       count: counts.documents,
       href: "/account/documents",
       icon: Folder,
-      subtitle: isAr ? "التقارير والعقود المرفقة" : "Reports & shared files",
+      subtitle: tr("Berichte & geteilte Dateien", "Reports & shared files", "التقارير والعقود المرفقة"),
     },
   ];
 
   const translateRequestType = (type: string) => {
-    if (!isAr) return type || "Sell";
-    return type === "Rent Out" ? "تأجير" : "بيع";
+    if (type === "Rent Out") return tr("Vermietung", "Rent Out", "تأجير");
+    return tr("Verkauf", type || "Sell", "بيع");
   };
 
   return (
@@ -160,12 +159,14 @@ export default function PortalOverviewPage() {
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           <div>
             <h1 className="text-2xl sm:text-3xl font-bold text-[#1C1C1C] tracking-tight">
-              {isAr ? "نظرة عامة على بوابة العميل" : "Overview"}
+              {tr("Übersicht", "Overview", "نظرة عامة على بوابة العميل")}
             </h1>
             <p className="text-sm text-[#6E6B68] mt-1">
-              {isAr
-                ? "تابع طلباتك وتقييماتك ومواعيد المعاينة وملفات العقارات من مكان واحد."
-                : "Track your property requests, valuations, exposés, and viewing appointments in one place."}
+              {tr(
+                "Verfolgen Sie Ihre Immobilienanfragen, Bewertungen, Exposés und Besichtigungstermine an einem Ort.",
+                "Track your property requests, valuations, exposés, and viewing appointments in one place.",
+                "تابع طلباتك وتقييماتك ومواعيد المعاينة وملفات العقارات من مكان واحد."
+              )}
             </p>
           </div>
 
@@ -175,19 +176,19 @@ export default function PortalOverviewPage() {
               className="h-10 px-4 rounded-full bg-[#D10101] hover:bg-[#B50000] text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition-colors"
             >
               <Plus size={14} />
-              <span>{isAr ? "طلب تقييم مجاني" : "Free Valuation"}</span>
+              <span>{tr("Kostenlose Bewertung", "Free Valuation", "طلب تقييم مجاني")}</span>
             </Link>
             <Link
               href="/services/sell-or-rent"
               className="h-10 px-4 rounded-full border border-[#1C1C1C] text-[#1C1C1C] hover:bg-[#1C1C1C] hover:text-white text-xs font-bold flex items-center gap-1.5 transition-colors"
             >
-              <span>{isAr ? "بيع أو تأجير عقار" : "Sell / Rent Property"}</span>
+              <span>{tr("Immobilie verkaufen / vermieten", "Sell / Rent Property", "بيع أو تأجير عقار")}</span>
             </Link>
             <Link
               href="/properties"
               className="h-10 px-4 rounded-full border border-[#E5E3E0] bg-white text-[#1C1C1C] hover:border-[#1C1C1C] text-xs font-semibold flex items-center gap-1.5 transition-colors"
             >
-              <span>{isAr ? "تصفح العقارات" : "Browse Properties"}</span>
+              <span>{tr("Immobilien durchsuchen", "Browse Properties", "تصفح العقارات")}</span>
             </Link>
           </div>
         </div>
@@ -235,33 +236,35 @@ export default function PortalOverviewPage() {
           <div className="bg-white rounded-2xl border border-[#E5E3E0] p-6 space-y-4 shadow-xs">
             <div className="flex items-center justify-between pb-3 border-b border-[#E5E3E0]/70">
               <h3 className="text-base font-bold text-[#1C1C1C]">
-                {isAr ? "أحدث طلبات العقارات" : "Recent Property Requests"}
+                {tr("Aktuelle Immobilienanfragen", "Recent Property Requests", "أحدث طلبات العقارات")}
               </h3>
               <Link
                 href="/account/property-requests"
                 className="text-xs font-bold text-[#D10101] hover:underline flex items-center gap-1"
               >
-                <span>{isAr ? "عرض الكل" : "View All"}</span>
+                <span>{tr("Alle ansehen", "View All", "عرض الكل")}</span>
                 <ArrowRight size={13} className={isRtl ? "rotate-180" : ""} />
               </Link>
             </div>
 
             {loading ? (
               <p className="text-xs text-[#8E8B85] py-4">
-                {isAr ? "جاري التحميل..." : "Loading..."}
+                {tr("Wird geladen...", "Loading...", "جاري التحميل...")}
               </p>
             ) : recentRequests.length === 0 ? (
               <div className="py-6 text-center space-y-2">
                 <p className="text-xs text-[#6E6B68]">
-                  {isAr
-                    ? "لم تقم بإرسال أي طلبات عقارية حتى الآن."
-                    : "You have not submitted any property requests yet."}
+                  {tr(
+                    "Sie haben noch keine Immobilienanfragen eingereicht.",
+                    "You have not submitted any property requests yet.",
+                    "لم تقم بإرسال أي طلبات عقارية حتى الآن."
+                  )}
                 </p>
                 <Link
                   href="/services/sell-or-rent"
                   className="inline-flex items-center gap-1 text-xs font-bold text-[#D10101] hover:underline"
                 >
-                  <span>{isAr ? "إرسال طلب جديد" : "Submit a request"}</span>
+                  <span>{tr("Anfrage einreichen", "Submit a request", "إرسال طلب جديد")}</span>
                 </Link>
               </div>
             ) : (
@@ -277,7 +280,7 @@ export default function PortalOverviewPage() {
                         {req.address || req.property_type || "—"}
                       </p>
                       <p className="text-[11px] text-[#8E8B85] mt-0.5">
-                        {translateRequestType(req.request_type)} · {req.property_type || "Property"}
+                        {translateRequestType(req.request_type)} · {req.property_type || tr("Immobilie", "Property", "عقار")}
                       </p>
                     </div>
                     <span className="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-[#F8F7F5] text-[#6E6B68] border border-[#E5E3E0] shrink-0">
@@ -295,33 +298,41 @@ export default function PortalOverviewPage() {
           <div className="bg-white rounded-2xl border border-[#E5E3E0] p-6 space-y-4 shadow-xs">
             <div className="flex items-center justify-between pb-3 border-b border-[#E5E3E0]/70">
               <h3 className="text-base font-bold text-[#1C1C1C]">
-                {isAr ? "مواعيد المعاينة القادمة" : "Upcoming Appointments"}
+                {tr("Bevorstehende Termine", "Upcoming Appointments", "مواعيد المعاينة القادمة")}
               </h3>
               <Link
                 href="/account/appointments"
                 className="text-xs font-bold text-[#D10101] hover:underline flex items-center gap-1"
               >
-                <span>{isAr ? "عرض الكل" : "View All"}</span>
+                <span>{tr("Alle ansehen", "View All", "عرض الكل")}</span>
                 <ArrowRight size={13} className={isRtl ? "rotate-180" : ""} />
               </Link>
             </div>
 
             {loading ? (
               <p className="text-xs text-[#8E8B85] py-4">
-                {isAr ? "جاري التحميل..." : "Loading..."}
+                {tr("Wird geladen...", "Loading...", "جاري التحميل...")}
               </p>
             ) : upcomingAppointments.length === 0 ? (
               <div className="py-6 text-center space-y-2">
                 <p className="text-xs text-[#6E6B68]">
-                  {isAr
-                    ? "لا توجد مواعيد معاينة مجدولة حالياً."
-                    : "No upcoming viewing appointments scheduled."}
+                  {tr(
+                    "Keine bevorstehenden Besichtigungstermine geplant.",
+                    "No upcoming viewing appointments scheduled.",
+                    "لا توجد مواعيد معاينة مجدولة حالياً."
+                  )}
                 </p>
                 <Link
                   href="/properties"
                   className="inline-flex items-center gap-1 text-xs font-bold text-[#D10101] hover:underline"
                 >
-                  <span>{isAr ? "تصفح العقارات لحجز معاينة" : "Explore properties to book a viewing"}</span>
+                  <span>
+                    {tr(
+                      "Immobilien entdecken, um eine Besichtigung zu buchen",
+                      "Explore properties to book a viewing",
+                      "تصفح العقارات لحجز معاينة"
+                    )}
+                  </span>
                 </Link>
               </div>
             ) : (
@@ -334,14 +345,17 @@ export default function PortalOverviewPage() {
                   >
                     <div className="min-w-0">
                       <p className="text-xs font-bold text-[#1C1C1C] truncate">
-                        {app.property?.title || app.location || app.appointment_type || "Property Viewing"}
+                        {app.property?.title ||
+                          app.location ||
+                          app.appointment_type ||
+                          tr("Immobilienbesichtigung", "Property Viewing", "معاينة عقار")}
                       </p>
                       <p className="text-[11px] text-[#8E8B85] mt-0.5">
                         {app.appointment_date || "—"} {app.appointment_time ? `· ${app.appointment_time}` : ""}
                       </p>
                     </div>
                     <span className="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-[#FFF1F1] text-[#D10101] shrink-0">
-                      {app.booking_reference || (isAr ? "موعد" : "Viewing")}
+                      {app.booking_reference || tr("Besichtigung", "Viewing", "موعد")}
                     </span>
                   </Link>
                 ))}

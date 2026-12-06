@@ -33,9 +33,27 @@ class SearchRequestResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedMagnifyingGlass;
 
-    protected static string|\UnitEnum|null $navigationGroup = 'Client Requests';
-
     protected static ?int $navigationSort = 3;
+
+    public static function getNavigationGroup(): ?string
+    {
+        return __('admin.nav_groups.client_requests');
+    }
+
+    public static function getNavigationLabel(): string
+    {
+        return __('admin.resources.search_requests.nav');
+    }
+
+    public static function getModelLabel(): string
+    {
+        return __('admin.resources.search_requests.label');
+    }
+
+    public static function getPluralModelLabel(): string
+    {
+        return __('admin.resources.search_requests.plural');
+    }
 
     public static function form(Schema $schema): Schema
     {

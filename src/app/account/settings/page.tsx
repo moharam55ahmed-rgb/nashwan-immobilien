@@ -9,8 +9,7 @@ import { sanitizePhoneInput, isValidPhone, isValidEmail } from "@/lib/validation
 import { CheckCircle2, User, Mail, Phone, Save, AlertCircle } from "lucide-react";
 
 export default function AccountSettingsPage() {
-  const { lang } = useLanguage();
-  const isAr = lang === "ar";
+  const { tr } = useLanguage();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
@@ -46,14 +45,22 @@ export default function AccountSettingsPage() {
     e.preventDefault();
     setError(null);
     if (!isValidEmail(email)) {
-      setError(isAr ? "يرجى إدخال عنوان بريد إلكتروني صحيح." : "Please enter a valid email address.");
+      setError(
+        tr(
+          "Bitte geben Sie eine gültige E-Mail-Adresse ein.",
+          "Please enter a valid email address.",
+          "يرجى إدخال عنوان بريد إلكتروني صحيح."
+        )
+      );
       return;
     }
     if (phone.trim() && !isValidPhone(phone)) {
       setError(
-        isAr
-          ? "يرجى إدخال رقم هاتف صحيح بالأرقام فقط (7 إلى 18 رقماً)."
-          : "Please enter a valid phone number (digits only, 7–18 digits)."
+        tr(
+          "Bitte geben Sie eine gültige Telefonnummer ein (nur Ziffern, 7–18 Stellen).",
+          "Please enter a valid phone number (digits only, 7–18 digits).",
+          "يرجى إدخال رقم هاتف صحيح بالأرقام فقط (7 إلى 18 رقماً)."
+        )
       );
       return;
     }
@@ -77,7 +84,11 @@ export default function AccountSettingsPage() {
     } catch (err: any) {
       setError(
         err?.message ||
-          (isAr ? "تعذّر حفظ تغييرات الملف الشخصي." : "Could not save profile changes.")
+          tr(
+            "Profiländerungen konnten nicht gespeichert werden.",
+            "Could not save profile changes.",
+            "تعذّر حفظ تغييرات الملف الشخصي."
+          )
       );
     } finally {
       setSaving(false);
@@ -90,23 +101,25 @@ export default function AccountSettingsPage() {
         {/* Breadcrumbs */}
         <div className="text-xs font-medium text-[#8E8B85] flex items-center gap-2">
           <Link href="/account/property-requests" className="hover:text-[#1C1C1C]">
-            {isAr ? "بوابة العملاء" : "Client Portal"}
+            {tr("Kundenportal", "Client Portal", "بوابة العملاء")}
           </Link>
           <span>&gt;</span>
           <span className="text-[#1C1C1C] font-semibold">
-            {isAr ? "إعدادات الحساب" : "Account Settings"}
+            {tr("Kontoeinstellungen", "Account Settings", "إعدادات الحساب")}
           </span>
         </div>
 
         {/* Header */}
         <div>
           <h1 className="text-2xl sm:text-3xl font-bold text-[#1C1C1C] tracking-tight">
-            {isAr ? "إعدادات الحساب" : "Account Settings"}
+            {tr("Kontoeinstellungen", "Account Settings", "إعدادات الحساب")}
           </h1>
           <p className="text-sm text-[#6E6B68] mt-1">
-            {isAr
-              ? "إدارة ملفك الشخصي، إشعارات البريد الإلكتروني، وتفضيلات التواصل."
-              : "Manage your personal profile, email notifications, and contact preferences."}
+            {tr(
+              "Verwalten Sie Ihr persönliches Profil, E-Mail-Benachrichtigungen und Kontakteinstellungen.",
+              "Manage your personal profile, email notifications, and contact preferences.",
+              "إدارة ملفك الشخصي، إشعارات البريد الإلكتروني، وتفضيلات التواصل."
+            )}
           </p>
         </div>
 
@@ -114,9 +127,11 @@ export default function AccountSettingsPage() {
           <div className="p-4 rounded-xl bg-[#DCFCE7] border border-[#16A34A]/30 text-[#16A34A] text-xs font-semibold flex items-center gap-2">
             <CheckCircle2 size={16} />
             <span>
-              {isAr
-                ? "تم تحديث إعدادات حسابك بنجاح."
-                : "Your account settings have been updated successfully."}
+              {tr(
+                "Ihre Kontoeinstellungen wurden erfolgreich aktualisiert.",
+                "Your account settings have been updated successfully.",
+                "تم تحديث إعدادات حسابك بنجاح."
+              )}
             </span>
           </div>
         )}
@@ -131,13 +146,13 @@ export default function AccountSettingsPage() {
         <form onSubmit={handleSave} noValidate className="p-6 sm:p-8 rounded-2xl bg-white border border-[#E5E3E0] space-y-6 shadow-sm">
           <div className="space-y-4">
             <h3 className="text-sm font-bold text-[#1C1C1C]">
-              {isAr ? "المعلومات الشخصية" : "Personal Information"}
+              {tr("Persönliche Daten", "Personal Information", "المعلومات الشخصية")}
             </h3>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-1.5">
                 <label className="text-xs font-semibold text-[#1C1C1C]">
-                  {isAr ? "الاسم الكامل" : "Full Name"}
+                  {tr("Vollständiger Name", "Full Name", "الاسم الكامل")}
                 </label>
                 <div className="relative">
                   <User size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#8E8B85]" />
@@ -153,7 +168,7 @@ export default function AccountSettingsPage() {
 
               <div className="space-y-1.5">
                 <label className="text-xs font-semibold text-[#1C1C1C]">
-                  {isAr ? "البريد الإلكتروني" : "Email Address"}
+                  {tr("E-Mail-Adresse", "Email Address", "البريد الإلكتروني")}
                 </label>
                 <div className="relative">
                   <Mail size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#8E8B85]" />
@@ -170,7 +185,7 @@ export default function AccountSettingsPage() {
 
             <div className="space-y-1.5 pt-1">
               <label className="text-xs font-semibold text-[#1C1C1C]">
-                {isAr ? "رقم الهاتف" : "Phone Number"}
+                {tr("Telefonnummer", "Phone Number", "رقم الهاتف")}
               </label>
               <div className="relative sm:w-1/2">
                 <Phone size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#8E8B85]" />
@@ -188,7 +203,11 @@ export default function AccountSettingsPage() {
 
           <div className="pt-4 border-t border-[#E5E3E0]/70 flex items-center justify-between">
             <span className="text-xs text-[#8E8B85]">
-              {isAr ? "يتم حفظ جميع التغييرات في ملفك الشخصي" : "All changes are saved to your profile"}
+              {tr(
+                "Alle Änderungen werden in Ihrem Profil gespeichert",
+                "All changes are saved to your profile",
+                "يتم حفظ جميع التغييرات في ملفك الشخصي"
+              )}
             </span>
             <button
               type="submit"
@@ -198,12 +217,8 @@ export default function AccountSettingsPage() {
               <Save size={14} />
               <span>
                 {saving
-                  ? isAr
-                    ? "جارٍ الحفظ..."
-                    : "Saving..."
-                  : isAr
-                  ? "حفظ التغييرات"
-                  : "Save Changes"}
+                  ? tr("Wird gespeichert...", "Saving...", "جارٍ الحفظ...")
+                  : tr("Änderungen speichern", "Save Changes", "حفظ التغييرات")}
               </span>
             </button>
           </div>

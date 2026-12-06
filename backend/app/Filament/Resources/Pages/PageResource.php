@@ -41,9 +41,27 @@ class PageResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedDocumentText;
 
-    protected static string|\UnitEnum|null $navigationGroup = 'Content Management';
-
     protected static ?int $navigationSort = 1;
+
+    public static function getNavigationGroup(): ?string
+    {
+        return __('admin.nav_groups.content_management');
+    }
+
+    public static function getNavigationLabel(): string
+    {
+        return __('admin.resources.pages.nav');
+    }
+
+    public static function getModelLabel(): string
+    {
+        return __('admin.resources.pages.label');
+    }
+
+    public static function getPluralModelLabel(): string
+    {
+        return __('admin.resources.pages.plural');
+    }
 
     public static function form(Schema $schema): Schema
     {
@@ -56,6 +74,10 @@ class PageResource extends Resource
                             ->components([
                                 Grid::make(2)
                                     ->components([
+                                        TextInput::make('title_de')
+                                            ->label('Seitentitel (Deutsch)')
+                                            ->maxLength(255)
+                                            ->helperText('Deutscher Haupttitel der Webseite.'),
                                         TextInput::make('title')
                                             ->label('Page Title (English)')
                                             ->required()
@@ -113,6 +135,11 @@ class PageResource extends Resource
                             ->components([
                                 Grid::make(2)
                                     ->components([
+                                        TextInput::make('meta_title_de')
+                                            ->label('SEO Meta-Titel (Deutsch)')
+                                            ->maxLength(70)
+                                            ->columnSpanFull()
+                                            ->helperText('Empfohlen: 50–60 Zeichen für Google-Suchergebnisse.'),
                                         TextInput::make('meta_title')
                                             ->label('SEO Meta Title (English)')
                                             ->maxLength(70)
@@ -123,6 +150,12 @@ class PageResource extends Resource
                                             ->maxLength(70)
                                             ->extraInputAttributes(['dir' => 'rtl'])
                                             ->columnSpanFull(),
+                                        Textarea::make('meta_description_de')
+                                            ->label('SEO Meta-Beschreibung (Deutsch)')
+                                            ->maxLength(160)
+                                            ->rows(3)
+                                            ->columnSpanFull()
+                                            ->helperText('Empfohlen: 150–160 Zeichen für Suchmaschinen.'),
                                         Textarea::make('meta_description')
                                             ->label('SEO Meta Description (English)')
                                             ->maxLength(160)

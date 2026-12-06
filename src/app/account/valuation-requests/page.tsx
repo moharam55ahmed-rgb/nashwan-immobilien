@@ -17,8 +17,7 @@ interface ValuationCardItem {
 }
 
 export default function MyValuationRequestsPage() {
-  const { lang } = useLanguage();
-  const isAr = lang === "ar";
+  const { tr, isAr } = useLanguage();
   const [requests, setRequests] = useState<ValuationCardItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [confirmCancelId, setConfirmCancelId] = useState<string | null>(null);
@@ -79,9 +78,11 @@ export default function MyValuationRequestsPage() {
     } catch (err: any) {
       setCancelError(
         err?.message ||
-          (isAr
-            ? "تعذّر إلغاء طلب التقييم. يرجى المحاولة مرة أخرى."
-            : "Could not cancel valuation request. Please try again.")
+          tr(
+            "Bewertungsanfrage konnte nicht storniert werden. Bitte versuchen Sie es erneut.",
+            "Could not cancel valuation request. Please try again.",
+            "تعذّر إلغاء طلب التقييم. يرجى المحاولة مرة أخرى."
+          )
       );
     } finally {
       setCancellingId(null);
@@ -90,15 +91,15 @@ export default function MyValuationRequestsPage() {
 
   const getStatusLabel = (rawStatus: string) => {
     if (rawStatus === "cancelled") {
-      return isAr ? "ملغى" : "Cancelled";
+      return tr("Storniert", "Cancelled", "ملغى");
     }
     if (rawStatus === "result_available") {
-      return isAr ? "النتيجة متاحة" : "Result available";
+      return tr("Ergebnis verfügbar", "Result available", "النتيجة متاحة");
     }
     if (rawStatus === "in_review") {
-      return isAr ? "قيد المراجعة" : "In Review";
+      return tr("In Prüfung", "In Review", "قيد المراجعة");
     }
-    return isAr ? "تم التقديم (قيد المراجعة)" : "Submitted (In Review)";
+    return tr("Eingereicht (in Prüfung)", "Submitted (In Review)", "تم التقديم (قيد المراجعة)");
   };
 
   return (
@@ -107,11 +108,11 @@ export default function MyValuationRequestsPage() {
         {/* Breadcrumbs */}
         <div className="text-xs font-medium text-[#8E8B85] flex items-center gap-2">
           <Link href="/account/property-requests" className="hover:text-[#1C1C1C]">
-            {isAr ? "بوابة العملاء" : "Client Portal"}
+            {tr("Kundenportal", "Client Portal", "بوابة العملاء")}
           </Link>
           <span>&gt;</span>
           <span className="text-[#1C1C1C] font-semibold">
-            {isAr ? "طلبات التقييم الخاصة بي" : "My Valuation Requests"}
+            {tr("Meine Bewertungsanfragen", "My Valuation Requests", "طلبات التقييم الخاصة بي")}
           </span>
         </div>
 
@@ -119,12 +120,14 @@ export default function MyValuationRequestsPage() {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <h1 className="text-2xl sm:text-3xl font-bold text-[#1C1C1C] tracking-tight">
-              {isAr ? "طلبات التقييم الخاصة بي" : "My Valuation Requests"}
+              {tr("Meine Bewertungsanfragen", "My Valuation Requests", "طلبات التقييم الخاصة بي")}
             </h1>
             <p className="text-sm text-[#6E6B68] mt-1">
-              {isAr
-                ? "تابع تقدم ونتائج طلبات التقييم العقاري المجانية الخاصة بك."
-                : "Track the progress and results of your free property valuation requests."}
+              {tr(
+                "Verfolgen Sie den Fortschritt und die Ergebnisse Ihrer kostenlosen Immobilienbewertungen.",
+                "Track the progress and results of your free property valuation requests.",
+                "تابع تقدم ونتائج طلبات التقييم العقاري المجانية الخاصة بك."
+              )}
             </p>
           </div>
 
@@ -132,7 +135,7 @@ export default function MyValuationRequestsPage() {
             href="/services/valuation"
             className="inline-flex items-center gap-2 px-6 h-11 rounded-full bg-[#D10101] hover:bg-[#B50000] text-white text-xs font-bold transition-all shadow-sm active:scale-95 self-start sm:self-auto"
           >
-            <span>{isAr ? "طلب تقييم جديد" : "Request New Valuation"}</span>
+            <span>{tr("Neue Bewertung anfordern", "Request New Valuation", "طلب تقييم جديد")}</span>
             <ArrowRight size={14} />
           </Link>
         </div>
@@ -147,23 +150,29 @@ export default function MyValuationRequestsPage() {
         {/* Requests List */}
         {loading ? (
           <div className="p-8 rounded-2xl bg-white border border-[#E5E3E0] text-center text-sm text-[#8E8B85]">
-            {isAr ? "جارٍ تحميل طلبات التقييم الخاصة بك..." : "Loading your valuation requests..."}
+            {tr(
+              "Ihre Bewertungsanfragen werden geladen...",
+              "Loading your valuation requests...",
+              "جارٍ تحميل طلبات التقييم الخاصة بك..."
+            )}
           </div>
         ) : requests.length === 0 ? (
           <div className="p-10 rounded-2xl bg-white border border-[#E5E3E0] text-center space-y-3">
             <p className="text-sm font-semibold text-[#1C1C1C]">
-              {isAr ? "لا توجد طلبات تقييم بعد" : "No valuation requests yet"}
+              {tr("Noch keine Bewertungsanfragen", "No valuation requests yet", "لا توجد طلبات تقييم بعد")}
             </p>
             <p className="text-xs text-[#6E6B68]">
-              {isAr
-                ? "قدّم طلب تقييم عقاري مجاني وتابع حالته هنا."
-                : "Submit a free property valuation request and track its status here."}
+              {tr(
+                "Fordern Sie eine kostenlose Immobilienbewertung an und verfolgen Sie den Status hier.",
+                "Submit a free property valuation request and track its status here.",
+                "قدّم طلب تقييم عقاري مجاني وتابع حالته هنا."
+              )}
             </p>
             <Link
               href="/services/valuation"
               className="inline-flex items-center gap-2 px-6 h-10 rounded-full bg-[#D10101] hover:bg-[#B50000] text-white text-xs font-bold mt-2"
             >
-              <span>{isAr ? "طلب تقييم مجاني" : "Request Free Valuation"}</span>
+              <span>{tr("Kostenlose Bewertung anfordern", "Request Free Valuation", "طلب تقييم مجاني")}</span>
               <ArrowRight size={14} />
             </Link>
           </div>
@@ -210,22 +219,28 @@ export default function MyValuationRequestsPage() {
                       <span className="flex items-center gap-1">
                         <Calendar size={13} />
                         <span>
-                          {isAr ? `تم التقديم ${req.submitted}` : `Submitted ${req.submitted}`}
+                          {tr(
+                            `Eingereicht am ${req.submitted}`,
+                            `Submitted ${req.submitted}`,
+                            `تم التقديم ${req.submitted}`
+                          )}
                         </span>
                       </span>
                     </div>
 
                     <div className="pt-2">
                       <span className="text-xs text-[#8E8B85] block">
-                        {isAr ? "القيمة السوقية التقديرية:" : "Estimated market value:"}
+                        {tr("Geschätzter Marktwert:", "Estimated market value:", "القيمة السوقية التقديرية:")}
                       </span>
                       <span className="text-base font-bold text-[#D10101]">
                         {isCancelled
-                          ? isAr
-                            ? "تم إلغاء الطلب"
-                            : "Request cancelled"
+                          ? tr("Anfrage storniert", "Request cancelled", "تم إلغاء الطلب")
                           : req.estimatedRangeValue ||
-                            (isAr ? "بانتظار التقييم من فريقنا" : "Pending valuation by our team")}
+                            tr(
+                              "Bewertung durch unser Team ausstehend",
+                              "Pending valuation by our team",
+                              "بانتظار التقييم من فريقنا"
+                            )}
                       </span>
                     </div>
                   </div>
@@ -235,7 +250,7 @@ export default function MyValuationRequestsPage() {
                       href={`/account/valuation-requests/${req.id}`}
                       className="px-6 h-11 rounded-full bg-[#D10101] hover:bg-[#B50000] text-white text-xs font-bold transition-all flex items-center justify-center gap-1.5 shadow-sm active:scale-95"
                     >
-                      <span>{isAr ? "عرض تفاصيل التقييم" : "View Valuation Details"}</span>
+                      <span>{tr("Bewertungsdetails ansehen", "View Valuation Details", "عرض تفاصيل التقييم")}</span>
                       <ArrowRight size={14} className={isAr ? "rotate-180" : ""} />
                     </Link>
 
@@ -244,7 +259,7 @@ export default function MyValuationRequestsPage() {
                         href={`/account/valuation-requests/${req.id}/result`}
                         className="px-5 h-9 rounded-full border border-[#E5E3E0] hover:bg-[#F8F7F5] text-xs font-semibold text-[#1C1C1C] transition-colors flex items-center gap-1.5"
                       >
-                        <span>{isAr ? "عرض نتيجة التقييم" : "View Valuation Result"}</span>
+                        <span>{tr("Bewertungsergebnis ansehen", "View Valuation Result", "عرض نتيجة التقييم")}</span>
                       </Link>
                     )}
 
@@ -258,19 +273,15 @@ export default function MyValuationRequestsPage() {
                             className="px-3.5 h-8 rounded-full bg-[#D10101] hover:bg-[#B50000] disabled:opacity-50 text-white text-[11px] font-bold cursor-pointer"
                           >
                             {cancellingId === req.id
-                              ? isAr
-                                ? "جارٍ الإلغاء..."
-                                : "Cancelling..."
-                              : isAr
-                              ? "تأكيد الإلغاء"
-                              : "Confirm Cancel"}
+                              ? tr("Wird storniert...", "Cancelling...", "جارٍ الإلغاء...")
+                              : tr("Stornierung bestätigen", "Confirm Cancel", "تأكيد الإلغاء")}
                           </button>
                           <button
                             type="button"
                             onClick={() => setConfirmCancelId(null)}
                             className="px-3.5 h-8 rounded-full border border-[#E5E3E0] bg-white hover:bg-[#F8F7F5] text-[11px] font-semibold text-[#1C1C1C] cursor-pointer"
                           >
-                            {isAr ? "تراجع" : "Keep"}
+                            {tr("Behalten", "Keep", "تراجع")}
                           </button>
                         </div>
                       ) : (
@@ -283,7 +294,7 @@ export default function MyValuationRequestsPage() {
                           className="inline-flex items-center gap-1.5 px-4 h-8 rounded-full border border-red-200 hover:bg-red-50 text-red-700 text-[11px] font-semibold transition-colors cursor-pointer"
                         >
                           <XCircle size={13} />
-                          <span>{isAr ? "إلغاء الطلب" : "Cancel Request"}</span>
+                          <span>{tr("Anfrage stornieren", "Cancel Request", "إلغاء الطلب")}</span>
                         </button>
                       ))}
                   </div>

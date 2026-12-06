@@ -42,6 +42,20 @@ const PROPERTY_TYPE_OPTIONS = [
   "Other",
 ];
 
+const PROPERTY_TYPE_DE: Record<string, string> = {
+  "Select property type": "Objektart auswählen",
+  "Single-family house": "Einfamilienhaus",
+  "Two-family house": "Zweifamilienhaus",
+  "Multi-family building": "Mehrfamilienhaus",
+  Condominium: "Eigentumswohnung",
+  "Terraced house": "Reihenhaus",
+  "Semi-detached house": "Doppelhaushälfte",
+  Bungalow: "Bungalow",
+  "Commercial property": "Gewerbeimmobilie",
+  "Land / plot": "Grundstück",
+  Other: "Sonstiges",
+};
+
 const PROPERTY_TYPE_AR: Record<string, string> = {
   "Select property type": "اختر نوع العقار",
   "Single-family house": "منزل عائلي منفرد",
@@ -67,6 +81,16 @@ const PROPERTY_CONDITIONS = [
   "Needs renovation (Renovierungsbedürftig)",
 ];
 
+const CONDITION_DE: Record<string, string> = {
+  "Select condition": "Zustand auswählen",
+  "First occupancy (Erstbezug)": "Erstbezug",
+  "New (Neuwertig)": "Neuwertig",
+  "Like new (Sehr gepflegt)": "Sehr gepflegt",
+  "Well maintained (Gepflegt)": "Gepflegt",
+  "Partially renovated (Teilrenoviert)": "Teilrenoviert",
+  "Needs renovation (Renovierungsbedürftig)": "Renovierungsbedürftig",
+};
+
 const CONDITION_AR: Record<string, string> = {
   "Select condition": "اختر الحالة",
   "First occupancy (Erstbezug)": "سكن أول (Erstbezug)",
@@ -85,8 +109,7 @@ interface UploadedFileItem {
 }
 
 export default function SellOrRentPage() {
-  const { lang } = useLanguage();
-  const isAr = lang === "ar";
+  const { isDe, isAr, tr } = useLanguage();
 
   /**
    * Exact 4-Step Sequence from Official Figma & Reference Screenshots:
@@ -137,36 +160,38 @@ export default function SellOrRentPage() {
     }
   };
 
-  const fPropType = serviceConfig.getField("property_type", { label: isAr ? "نوع العقار" : "Property Type", placeholder: isAr ? "اختر نوع العقار" : "Select property type", required: true, options: PROPERTY_TYPE_OPTIONS.slice(1) });
-  const fAddress = serviceConfig.getField("address", { label: isAr ? "عنوان العقار" : "Property Address", placeholder: isAr ? "الشارع، رقم المنزل، الرمز البريدي، المدينة" : "Street, house number, postcode, city", required: true });
-  const fLivingArea = serviceConfig.getField("living_area", { label: isAr ? "المساحة السكنية" : "Living Area", placeholder: isAr ? "المساحة بالمتر المربع" : "Area in m²", required: true });
-  const fPlotArea = serviceConfig.getField("plot_area", { label: isAr ? "مساحة الأرض" : "Plot Area", placeholder: isAr ? "المساحة بالمتر المربع" : "Area in m²", required: false });
-  const fRooms = serviceConfig.getField("rooms", { label: isAr ? "عدد الغرف" : "Number of Rooms", placeholder: isAr ? "مثال: 4" : "e.g. 4", required: true });
-  const fYearBuilt = serviceConfig.getField("year_built", { label: isAr ? "سنة البناء" : "Year Built", placeholder: isAr ? "مثال: 1998" : "e.g. 1998", required: true });
-  const fCondition = serviceConfig.getField("condition", { label: isAr ? "حالة العقار" : "Property Condition", placeholder: isAr ? "اختر الحالة" : "Select condition", required: true, options: PROPERTY_CONDITIONS.slice(1) });
+  const fPropType = serviceConfig.getField("property_type", { label: tr("Objektart", "Property Type", "نوع العقار"), placeholder: tr("Objektart auswählen", "Select property type", "اختر نوع العقار"), required: true, options: PROPERTY_TYPE_OPTIONS.slice(1) });
+  const fAddress = serviceConfig.getField("address", { label: tr("Adresse der Immobilie", "Property Address", "عنوان العقار"), placeholder: tr("Straße, Hausnummer, PLZ, Ort", "Street, house number, postcode, city", "الشارع، رقم المنزل، الرمز البريدي، المدينة"), required: true });
+  const fLivingArea = serviceConfig.getField("living_area", { label: tr("Wohnfläche", "Living Area", "المساحة السكنية"), placeholder: tr("Fläche in m²", "Area in m²", "المساحة بالمتر المربع"), required: true });
+  const fPlotArea = serviceConfig.getField("plot_area", { label: tr("Grundstücksfläche", "Plot Area", "مساحة الأرض"), placeholder: tr("Fläche in m²", "Area in m²", "المساحة بالمتر المربع"), required: false });
+  const fRooms = serviceConfig.getField("rooms", { label: tr("Anzahl Zimmer", "Number of Rooms", "عدد الغرف"), placeholder: tr("z. B. 4", "e.g. 4", "مثال: 4"), required: true });
+  const fYearBuilt = serviceConfig.getField("year_built", { label: tr("Baujahr", "Year Built", "سنة البناء"), placeholder: tr("z. B. 1998", "e.g. 1998", "مثال: 1998"), required: true });
+  const fCondition = serviceConfig.getField("condition", { label: tr("Zustand der Immobilie", "Property Condition", "حالة العقار"), placeholder: tr("Zustand auswählen", "Select condition", "اختر الحالة"), required: true, options: PROPERTY_CONDITIONS.slice(1) });
   const fAdditional = serviceConfig.getField("additional_info", {
-    label: isAr ? "معلومات إضافية" : "Additional Information",
-    placeholder: isAr
-      ? "أخبرنا بأي تفاصيل أخرى تود مشاركتها، مثل التجديدات الأخيرة أو المزايا الخاصة أو الإطار الزمني المفضل لديك."
-      : "Tell us anything else we should know, such as recent renovations, special features or your preferred timeline.",
-    helperText: isAr ? "اختياري" : "Optional",
+    label: tr("Zusätzliche Informationen", "Additional Information", "معلومات إضافية"),
+    placeholder: tr(
+      "Teilen Sie uns gerne weitere Details mit, z. B. kürzliche Renovierungen, Besonderheiten oder Ihren gewünschten Zeitrahmen.",
+      "Tell us anything else we should know, such as recent renovations, special features or your preferred timeline.",
+      "أخبرنا بأي تفاصيل أخرى تود مشاركتها، مثل التجديدات الأخيرة أو المزايا الخاصة أو الإطار الزمني المفضل لديك."
+    ),
+    helperText: tr("Optional", "Optional", "اختياري"),
     required: false,
   });
 
   // Display helpers (preserve English state & API payload values)
   const displayRequestType = (val: string) => {
-    if (!isAr) return val;
-    if (val === "Sell my property") return "بيع عقاري";
-    if (val === "Rent out my property") return "تأجير عقاري";
+    if (val === "Sell my property") return tr("Meine Immobilie verkaufen", "Sell my property", "بيع عقاري");
+    if (val === "Rent out my property") return tr("Meine Immobilie vermieten", "Rent out my property", "تأجير عقاري");
     return val;
   };
-  const displayPropertyType = (val: string) => (isAr ? (PROPERTY_TYPE_AR[val] ?? val) : val);
-  const displayCondition = (val: string) => (isAr ? (CONDITION_AR[val] ?? val) : val);
+  const displayPropertyType = (val: string) =>
+    isAr ? (PROPERTY_TYPE_AR[val] ?? val) : isDe ? (PROPERTY_TYPE_DE[val] ?? val) : val;
+  const displayCondition = (val: string) =>
+    isAr ? (CONDITION_AR[val] ?? val) : isDe ? (CONDITION_DE[val] ?? val) : val;
   const displayContactMethod = (val: "Phone" | "WhatsApp" | "Email") => {
-    if (!isAr) return val;
-    if (val === "Phone") return "الهاتف";
-    if (val === "WhatsApp") return "واتساب";
-    return "البريد الإلكتروني";
+    if (val === "Phone") return tr("Telefon", "Phone", "الهاتف");
+    if (val === "WhatsApp") return tr("WhatsApp", "WhatsApp", "واتساب");
+    return tr("E-Mail", "Email", "البريد الإلكتروني");
   };
 
   // File input refs
@@ -210,14 +235,14 @@ export default function SellOrRentPage() {
       ...serviceConfig.validateCustomStep(2, customAnswers),
     };
     if (fPropType.visible && fPropType.required && (!propertyType || propertyType === "Select property type")) {
-      errs.propertyType = isAr ? `يرجى اختيار ${fPropType.label}` : `Please select ${fPropType.label}`;
+      errs.propertyType = tr(`Bitte wählen Sie ${fPropType.label}`, `Please select ${fPropType.label}`, `يرجى اختيار ${fPropType.label}`);
     }
-    if (fAddress.visible && fAddress.required && !address.trim()) errs.address = isAr ? `${fAddress.label} مطلوب` : `${fAddress.label} is required`;
-    if (fLivingArea.visible && fLivingArea.required && !livingArea.trim()) errs.livingArea = isAr ? `${fLivingArea.label} مطلوب` : `${fLivingArea.label} is required`;
-    if (fRooms.visible && fRooms.required && !rooms.trim()) errs.rooms = isAr ? `${fRooms.label} مطلوب` : `${fRooms.label} is required`;
-    if (fYearBuilt.visible && fYearBuilt.required && !yearBuilt.trim()) errs.yearBuilt = isAr ? `${fYearBuilt.label} مطلوب` : `${fYearBuilt.label} is required`;
+    if (fAddress.visible && fAddress.required && !address.trim()) errs.address = tr(`${fAddress.label} ist erforderlich`, `${fAddress.label} is required`, `${fAddress.label} مطلوب`);
+    if (fLivingArea.visible && fLivingArea.required && !livingArea.trim()) errs.livingArea = tr(`${fLivingArea.label} ist erforderlich`, `${fLivingArea.label} is required`, `${fLivingArea.label} مطلوب`);
+    if (fRooms.visible && fRooms.required && !rooms.trim()) errs.rooms = tr(`${fRooms.label} ist erforderlich`, `${fRooms.label} is required`, `${fRooms.label} مطلوب`);
+    if (fYearBuilt.visible && fYearBuilt.required && !yearBuilt.trim()) errs.yearBuilt = tr(`${fYearBuilt.label} ist erforderlich`, `${fYearBuilt.label} is required`, `${fYearBuilt.label} مطلوب`);
     if (fCondition.visible && fCondition.required && (!condition || condition === "Select condition")) {
-      errs.condition = isAr ? `يرجى اختيار ${fCondition.label}` : `Please select ${fCondition.label}`;
+      errs.condition = tr(`Bitte wählen Sie ${fCondition.label}`, `Please select ${fCondition.label}`, `يرجى اختيار ${fCondition.label}`);
     }
     setErrors(errs);
     return Object.keys(errs).length === 0;
@@ -228,18 +253,20 @@ export default function SellOrRentPage() {
     const errs: { [key: string]: string } = {
       ...serviceConfig.validateCustomStep(3, customAnswers),
     };
-    if (!fullName.trim()) errs.fullName = isAr ? "الاسم الكامل مطلوب" : "Full name is required";
+    if (!fullName.trim()) errs.fullName = tr("Vollständiger Name ist erforderlich", "Full name is required", "الاسم الكامل مطلوب");
     if (preferredContactMethod === "Email" && !email.trim()) {
-      errs.email = isAr ? "عنوان البريد الإلكتروني مطلوب" : "Email address is required";
+      errs.email = tr("E-Mail-Adresse ist erforderlich", "Email address is required", "عنوان البريد الإلكتروني مطلوب");
     } else if (email.trim() && !isValidEmail(email)) {
-      errs.email = isAr ? "يرجى إدخال عنوان بريد إلكتروني صحيح" : "Please enter a valid email address";
+      errs.email = tr("Bitte geben Sie eine gültige E-Mail-Adresse ein", "Please enter a valid email address", "يرجى إدخال عنوان بريد إلكتروني صحيح");
     }
     if (preferredContactMethod !== "Email" && !phone.trim()) {
-      errs.phone = isAr ? "رقم الهاتف مطلوب" : "Phone number is required";
+      errs.phone = tr("Telefonnummer ist erforderlich", "Phone number is required", "رقم الهاتف مطلوب");
     } else if (phone.trim() && !isValidPhone(phone)) {
-      errs.phone = isAr
-        ? "يرجى إدخال رقم صحيح بالأرقام فقط (7 إلى 18 رقماً)"
-        : "Please enter a valid phone number (digits only, 7–18 digits)";
+      errs.phone = tr(
+        "Bitte geben Sie eine gültige Telefonnummer ein (nur Ziffern, 7–18 Stellen)",
+        "Please enter a valid phone number (digits only, 7–18 digits)",
+        "يرجى إدخال رقم صحيح بالأرقام فقط (7 إلى 18 رقماً)"
+      );
     }
     setErrors(errs);
     return Object.keys(errs).length === 0;
@@ -290,9 +317,11 @@ export default function SellOrRentPage() {
         .catch((err: any) => {
           setSubmitError(
             err?.message ||
-              (isAr
-                ? "تعذر إرسال طلب العقار الخاص بك. يرجى المحاولة مرة أخرى."
-                : "Could not submit your property request. Please try again.")
+              tr(
+                "Ihre Immobilienanfrage konnte nicht gesendet werden. Bitte versuchen Sie es erneut.",
+                "Could not submit your property request. Please try again.",
+                "تعذر إرسال طلب العقار الخاص بك. يرجى المحاولة مرة أخرى."
+              )
           );
         })
         .finally(() => {
@@ -320,35 +349,43 @@ export default function SellOrRentPage() {
     switch (step) {
       case 1:
         return {
-          title: isAr ? "بيع أو تأجير عقارك" : "Sell or Rent Out Your Property",
-          subtitle: isAr
-            ? "هل تخطط لبيع عقارك أو تأجيره؟ شارك تفاصيل عقارك مع فريقنا، وسنرشدك خلال الخطوات التالية."
-            : "Planning to sell or rent out your property? Share your property details with our team, and we’ll guide you through the next steps.",
+          title: tr("Immobilie verkaufen oder vermieten", "Sell or Rent Out Your Property", "بيع أو تأجير عقارك"),
+          subtitle: tr(
+            "Sie planen den Verkauf oder die Vermietung Ihrer Immobilie? Teilen Sie uns die Eckdaten mit, und unser Team begleitet Sie durch die nächsten Schritte.",
+            "Planning to sell or rent out your property? Share your property details with our team, and we’ll guide you through the next steps.",
+            "هل تخطط لبيع عقارك أو تأجيره؟ شارك تفاصيل عقارك مع فريقنا، وسنرشدك خلال الخطوات التالية."
+          ),
         };
       case 2:
         return {
-          title: isAr ? "تفاصيل العقار" : "Property Details",
-          subtitle: isAr
-            ? "الخطوة 2 من 4 · أخبرنا عن العقار الذي ترغب في بيعه أو تأجيره."
-            : "Step 2 of 4 · Tell us about the property you would like to sell or rent out.",
+          title: tr("Immobiliendetails", "Property Details", "تفاصيل العقار"),
+          subtitle: tr(
+            "Schritt 2 von 4 · Erzählen Sie uns mehr über die Immobilie, die Sie verkaufen oder vermieten möchten.",
+            "Step 2 of 4 · Tell us about the property you would like to sell or rent out.",
+            "الخطوة 2 من 4 · أخبرنا عن العقار الذي ترغب في بيعه أو تأجيره."
+          ),
         };
       case 3:
         return {
-          title: isAr ? "الصور والمستندات والتواصل" : "Photos, Documents & Contact",
-          subtitle: isAr
-            ? "الخطوة 3 من 4 · أضف الصور أو المستندات إن توفرت وأخبرنا بكيفية التواصل معك."
-            : "Step 3 of 4 · Add photos or documents if available and tell us how to reach you.",
+          title: tr("Fotos, Unterlagen & Kontakt", "Photos, Documents & Contact", "الصور والمستندات والتواصل"),
+          subtitle: tr(
+            "Schritt 3 von 4 · Fügen Sie Fotos oder Unterlagen hinzu, sofern vorhanden, und teilen Sie uns mit, wie wir Sie erreichen können.",
+            "Step 3 of 4 · Add photos or documents if available and tell us how to reach you.",
+            "الخطوة 3 من 4 · أضف الصور أو المستندات إن توفرت وأخبرنا بكيفية التواصل معك."
+          ),
         };
       case 4:
         return {
-          title: isAr ? "مراجعة طلبك" : "Review Your Request",
-          subtitle: isAr
-            ? "الخطوة 4 من 4 · يرجى مراجعة بياناتك قبل إرسال الطلب."
-            : "Step 4 of 4 · Please check your details before sending your request.",
+          title: tr("Ihre Anfrage prüfen", "Review Your Request", "مراجعة طلبك"),
+          subtitle: tr(
+            "Schritt 4 von 4 · Bitte überprüfen Sie Ihre Angaben vor dem Absenden.",
+            "Step 4 of 4 · Please check your details before sending your request.",
+            "الخطوة 4 من 4 · يرجى مراجعة بياناتك قبل إرسال الطلب."
+          ),
         };
       default:
         return {
-          title: isAr ? "بيع أو تأجير عقارك" : "Sell or Rent Out Your Property",
+          title: tr("Immobilie verkaufen oder vermieten", "Sell or Rent Out Your Property", "بيع أو تأجير عقارك"),
           subtitle: "",
         };
     }
@@ -364,13 +401,13 @@ export default function SellOrRentPage() {
         {/* Breadcrumb */}
         <div className="flex items-center gap-2 text-sm text-[#8E8B85] mb-6">
           <Link href="/" className="hover:text-[#1C1C1C] transition-colors">
-            {isAr ? "الرئيسية" : "Home"}
+            {tr("Startseite", "Home", "الرئيسية")}
           </Link>
           <span>/</span>
-          <span className="text-[#8E8B85]">{isAr ? "الخدمات" : "Services"}</span>
+          <span className="text-[#8E8B85]">{tr("Leistungen", "Services", "الخدمات")}</span>
           <span>/</span>
           <span className="text-[#1C1C1C] font-medium">
-            {isAr ? "بيع أو تأجير عقارك" : "Sell or Rent Out Your Property"}
+            {tr("Immobilie verkaufen oder vermieten", "Sell or Rent Out Your Property", "بيع أو تأجير عقارك")}
           </span>
         </div>
 
@@ -384,44 +421,46 @@ export default function SellOrRentPage() {
                   <Check size={20} strokeWidth={2.5} />
                 </div>
                 <div className="px-3.5 py-1 rounded-full border border-[#16A34A] text-[#16A34A] text-xs font-semibold bg-[#DCFCE7]/20">
-                  {isAr ? `تم إرسال الطلب · ${submissionReference}` : `Request sent · ${submissionReference}`}
+                  {tr(`Anfrage gesendet · ${submissionReference}`, `Request sent · ${submissionReference}`, `تم إرسال الطلب · ${submissionReference}`)}
                 </div>
               </div>
 
               {/* Heading Group */}
               <div className="space-y-3">
                 <span className="text-xs font-bold uppercase tracking-wider text-[#D10101] block">
-                  {isAr ? "بيع أو تأجير عقارك" : "SELL OR RENT OUT YOUR PROPERTY"}
+                  {tr("IMMOBILIE VERKAUFEN ODER VERMIETEN", "SELL OR RENT OUT YOUR PROPERTY", "بيع أو تأجير عقارك")}
                 </span>
                 <h1
                   className="text-3xl sm:text-4xl md:text-[38px] font-bold text-[#1C1C1C] tracking-tight leading-[1.2]"
                   style={{ fontFamily: "var(--font-manrope)" }}
                 >
-                  {isAr ? "شكراً لك — تم إرسال طلب العقار الخاص بك" : "Thank You — Your Property Request Has Been Sent"}
+                  {tr("Vielen Dank — Ihre Immobilienanfrage wurde gesendet", "Thank You — Your Property Request Has Been Sent", "شكراً لك — تم إرسال طلب العقار الخاص بك")}
                 </h1>
                 <p className="text-base text-[#6E6B68] leading-relaxed max-w-2xl">
-                  {isAr
-                    ? "سيقوم فريقنا بمراجعة تفاصيل عقارك والتواصل معك عبر وسيلة التواصل المفضلة لديك. يمكنك متابعة طلبك في بوابة العملاء ضمن «طلبات عقاراتي»."
-                    : "Our team will review your details and contact you via your preferred contact method. You can follow your request in your client portal under My Property Requests."}
+                  {tr(
+                    "Unser Team prüft Ihre Angaben und meldet sich über Ihren bevorzugten Kontaktweg bei Ihnen. Sie können Ihre Anfrage im Kundenportal unter «Meine Immobilienanfragen» verfolgen.",
+                    "Our team will review your details and contact you via your preferred contact method. You can follow your request in your client portal under My Property Requests.",
+                    "سيقوم فريقنا بمراجعة تفاصيل عقارك والتواصل معك عبر وسيلة التواصل المفضلة لديك. يمكنك متابعة طلبك في بوابة العملاء ضمن «طلبات عقاراتي»."
+                  )}
                 </p>
               </div>
 
               {/* Summary Table */}
               <div className="border-t border-b border-[#E5E3E0] divide-y divide-[#E5E3E0] py-1 text-sm">
                 <div className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-1">
-                  <span className="text-[#8E8B85]">{isAr ? "نوع الطلب" : "Request type"}</span>
+                  <span className="text-[#8E8B85]">{tr("Anfrageart", "Request type", "نوع الطلب")}</span>
                   <span className="font-semibold text-[#1C1C1C]">{displayRequestType(requestType)}</span>
                 </div>
                 <div className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-1">
-                  <span className="text-[#8E8B85]">{isAr ? "نوع العقار" : "Property type"}</span>
+                  <span className="text-[#8E8B85]">{tr("Objektart", "Property type", "نوع العقار")}</span>
                   <span className="font-semibold text-[#1C1C1C]">{displayPropertyType(propertyType)}</span>
                 </div>
                 <div className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-1">
-                  <span className="text-[#8E8B85]">{isAr ? "عنوان العقار" : "Property address"}</span>
+                  <span className="text-[#8E8B85]">{tr("Adresse der Immobilie", "Property address", "عنوان العقار")}</span>
                   <span className="font-semibold text-[#1C1C1C]">{address || "—"}</span>
                 </div>
                 <div className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-1">
-                  <span className="text-[#8E8B85]">{isAr ? "وسيلة التواصل المفضلة" : "Preferred contact method"}</span>
+                  <span className="text-[#8E8B85]">{tr("Bevorzugter Kontaktweg", "Preferred contact method", "وسيلة التواصل المفضلة")}</span>
                   <span className="font-semibold text-[#1C1C1C]">
                     {displayContactMethod(preferredContactMethod)} {email ? `· ${email}` : ""}
                   </span>
@@ -432,9 +471,11 @@ export default function SellOrRentPage() {
               <div className="p-4 rounded-xl border border-[#E5E3E0] bg-[#F8F7F5] flex items-start gap-3 text-xs text-[#6E6B68] leading-relaxed">
                 <Info size={16} className="text-[#3B82F6] shrink-0 mt-0.5" />
                 <span>
-                  {isAr
-                    ? "لا يتم نشر عقارك تلقائياً. يقوم مكتبنا بترتيب الإعلان فقط بعد إتمام جميع الاتفاقات اللازمة."
-                    : "Your property is not published automatically. Our office arranges the listing only after all agreements are in place."}
+                  {tr(
+                    "Ihre Immobilie wird nicht automatisch veröffentlicht. Unser Büro bereitet das Exposé erst vor, nachdem alle Vereinbarungen getroffen wurden.",
+                    "Your property is not published automatically. Our office arranges the listing only after all agreements are in place.",
+                    "لا يتم نشر عقارك تلقائياً. يقوم مكتبنا بترتيب الإعلان فقط بعد إتمام جميع الاتفاقات اللازمة."
+                  )}
                 </span>
               </div>
 
@@ -444,14 +485,14 @@ export default function SellOrRentPage() {
                   href="/account/property-requests"
                   className="w-full sm:w-auto h-[52px] px-8 rounded-full bg-[#D10101] hover:bg-[#B50000] text-white text-sm font-bold flex items-center justify-center gap-2.5 shadow-sm transition-all cursor-pointer"
                 >
-                  <span>{isAr ? "عرض طلبات عقاراتي" : "View My Property Requests"}</span>
+                  <span>{tr("Meine Immobilienanfragen ansehen", "View My Property Requests", "عرض طلبات عقاراتي")}</span>
                   <ArrowRight size={16} className={isAr ? "rotate-180" : ""} />
                 </Link>
                 <Link
                   href="/"
                   className="w-full sm:w-auto h-[52px] px-8 rounded-full bg-white hover:bg-[#F8F7F5] border border-[#1C1C1C] text-[#1C1C1C] text-sm font-semibold flex items-center justify-center transition-colors cursor-pointer"
                 >
-                  {isAr ? "العودة إلى الرئيسية" : "Back to Homepage"}
+                  {tr("Zurück zur Startseite", "Back to Homepage", "العودة إلى الرئيسية")}
                 </Link>
               </div>
             </div>
@@ -462,7 +503,7 @@ export default function SellOrRentPage() {
             {/* Step Header */}
             <div className="pb-8 border-b border-[#E5E3E0] mb-10">
               <span className="text-xs font-bold uppercase tracking-wider text-[#D10101] block mb-2">
-                {isAr ? "بيع أو تأجير عقارك" : "SELL OR RENT OUT YOUR PROPERTY"}
+                {tr("IMMOBILIE VERKAUFEN ODER VERMIETEN", "SELL OR RENT OUT YOUR PROPERTY", "بيع أو تأجير عقارك")}
               </span>
               <h1
                 className="text-3xl sm:text-5xl font-bold tracking-tight text-[#1C1C1C]"
@@ -488,10 +529,10 @@ export default function SellOrRentPage() {
                           className="text-2xl font-semibold text-[#1C1C1C] tracking-tight"
                           style={{ fontFamily: "var(--font-manrope)" }}
                         >
-                          {isAr ? "ماذا تود أن تفعل؟" : "What would you like to do?"}
+                          {tr("Was möchten Sie tun?", "What would you like to do?", "ماذا تود أن تفعل؟")}
                         </h3>
                         <label className="text-sm font-medium text-[#6E6B68] block">
-                          {isAr ? "اختر خياراً واحداً *" : "Choose one option *"}
+                          {tr("Wählen Sie eine Option *", "Choose one option *", "اختر خياراً واحداً *")}
                         </label>
                       </div>
 
@@ -525,12 +566,14 @@ export default function SellOrRentPage() {
                           </div>
                           <div className="space-y-1.5">
                             <span className="font-semibold text-base text-[#1C1C1C] block">
-                              {isAr ? "بيع عقاري" : "Sell my property"}
+                              {tr("Meine Immobilie verkaufen", "Sell my property", "بيع عقاري")}
                             </span>
                             <p className="text-xs text-[#6E6B68] leading-relaxed">
-                              {isAr
-                                ? "اعثر على المشتري المناسب لمنزلك أو شقتك أو أرضك بدعم من فريقنا."
-                                : "Find the right buyer for your house, apartment or plot with the support of our team."}
+                              {tr(
+                                "Finden Sie mit Unterstützung unseres Teams den passenden Käufer für Ihr Haus, Ihre Wohnung oder Ihr Grundstück.",
+                                "Find the right buyer for your house, apartment or plot with the support of our team.",
+                                "اعثر على المشتري المناسب لمنزلك أو شقتك أو أرضك بدعم من فريقنا."
+                              )}
                             </p>
                           </div>
                         </button>
@@ -563,12 +606,14 @@ export default function SellOrRentPage() {
                           </div>
                           <div className="space-y-1.5">
                             <span className="font-semibold text-base text-[#1C1C1C] block">
-                              {isAr ? "تأجير عقاري" : "Rent out my property"}
+                              {tr("Meine Immobilie vermieten", "Rent out my property", "تأجير عقاري")}
                             </span>
                             <p className="text-xs text-[#6E6B68] leading-relaxed">
-                              {isAr
-                                ? "اعثر على مستأجرين مناسبين لعقارك بدعم من فريقنا."
-                                : "Find suitable tenants for your property with the support of our team."}
+                              {tr(
+                                "Finden Sie mit Unterstützung unseres Teams geeignete Mieter für Ihre Immobilie.",
+                                "Find suitable tenants for your property with the support of our team.",
+                                "اعثر على مستأجرين مناسبين لعقارك بدعم من فريقنا."
+                              )}
                             </p>
                           </div>
                         </button>
@@ -581,7 +626,7 @@ export default function SellOrRentPage() {
                         className="text-2xl font-semibold text-[#1C1C1C] tracking-tight"
                         style={{ fontFamily: "var(--font-manrope)" }}
                       >
-                        {isAr ? "كيف تعمل الخدمة" : "How it works"}
+                        {tr("So funktioniert es", "How it works", "كيف تعمل الخدمة")}
                       </h3>
                       <div className="space-y-6">
                         <div className="flex items-start gap-4">
@@ -590,12 +635,14 @@ export default function SellOrRentPage() {
                           </div>
                           <div>
                             <h4 className="font-semibold text-base text-[#1C1C1C]">
-                              {isAr ? "شارك تفاصيل عقارك" : "Share your property details"}
+                              {tr("Immobiliendetails teilen", "Share your property details", "شارك تفاصيل عقارك")}
                             </h4>
                             <p className="text-sm text-[#6E6B68] leading-relaxed mt-0.5">
-                              {isAr
-                                ? "أخبرنا عن عقارك وما إذا كنت ترغب في بيعه أو تأجيره."
-                                : "Tell us about your property and whether you would like to sell it or rent it out."}
+                              {tr(
+                                "Teilen Sie uns die Eckdaten Ihrer Immobilie mit und ob Sie diese verkaufen oder vermieten möchten.",
+                                "Tell us about your property and whether you would like to sell it or rent it out.",
+                                "أخبرنا عن عقارك وما إذا كنت ترغب في بيعه أو تأجيره."
+                              )}
                             </p>
                           </div>
                         </div>
@@ -606,12 +653,14 @@ export default function SellOrRentPage() {
                           </div>
                           <div>
                             <h4 className="font-semibold text-base text-[#1C1C1C]">
-                              {isAr ? "نراجع طلبك" : "We review your request"}
+                              {tr("Wir prüfen Ihre Anfrage", "We review your request", "نراجع طلبك")}
                             </h4>
                             <p className="text-sm text-[#6E6B68] leading-relaxed mt-0.5">
-                              {isAr
-                                ? "يقوم فريقنا بمراجعة بياناتك والتواصل معك لمناقشة الخطوات التالية."
-                                : "Our team reviews your details and contacts you to discuss the next steps."}
+                              {tr(
+                                "Unser Team prüft Ihre Angaben und kontaktiert Sie, um die nächsten Schritte zu besprechen.",
+                                "Our team reviews your details and contacts you to discuss the next steps.",
+                                "يقوم فريقنا بمراجعة بياناتك والتواصل معك لمناقشة الخطوات التالية."
+                              )}
                             </p>
                           </div>
                         </div>
@@ -622,12 +671,14 @@ export default function SellOrRentPage() {
                           </div>
                           <div>
                             <h4 className="font-semibold text-base text-[#1C1C1C]">
-                              {isAr ? "الاتفاقيات والمستندات" : "Agreements and documents"}
+                              {tr("Vereinbarungen & Unterlagen", "Agreements and documents", "الاتفاقيات والمستندات")}
                             </h4>
                             <p className="text-sm text-[#6E6B68] leading-relaxed mt-0.5">
-                              {isAr
-                                ? "تتم الاتفاقيات ومراجعة مستنداتك مباشرة مع مكتبنا."
-                                : "Agreements and the review of your documents are handled directly with our office."}
+                              {tr(
+                                "Vereinbarungen sowie die Prüfung Ihrer Unterlagen erfolgen direkt mit unserem Büro.",
+                                "Agreements and the review of your documents are handled directly with our office.",
+                                "تتم الاتفاقيات ومراجعة مستنداتك مباشرة مع مكتبنا."
+                              )}
                             </p>
                           </div>
                         </div>
@@ -638,12 +689,14 @@ export default function SellOrRentPage() {
                           </div>
                           <div>
                             <h4 className="font-semibold text-base text-[#1C1C1C]">
-                              {isAr ? "طرح عقارك في السوق" : "Your property goes to market"}
+                              {tr("Ihre Immobilie geht auf den Markt", "Your property goes to market", "طرح عقارك في السوق")}
                             </h4>
                             <p className="text-sm text-[#6E6B68] leading-relaxed mt-0.5">
-                              {isAr
-                                ? "بمجرد الاتفاق على كافة التفاصيل، يقوم مكتبنا بإعداد ونشر إعلان عقارك."
-                                : "Once everything has been agreed, our office prepares and publishes your property listing."}
+                              {tr(
+                                "Sobald alles vereinbart ist, erstellt und veröffentlicht unser Büro das Exposé Ihrer Immobilie.",
+                                "Once everything has been agreed, our office prepares and publishes your property listing.",
+                                "بمجرد الاتفاق على كافة التفاصيل، يقوم مكتبنا بإعداد ونشر إعلان عقارك."
+                              )}
                             </p>
                           </div>
                         </div>
@@ -653,14 +706,14 @@ export default function SellOrRentPage() {
                     {/* Navigation: Image 4 (Text on left, Red Continue button on right) */}
                     <div className="flex items-center justify-between pt-2">
                       <p className="text-xs text-[#8E8B85]">
-                        {isAr ? "جميع الحقول المميزة بـ * مطلوبة." : "All fields marked * are required."}
+                        {tr("Alle mit * markierten Felder sind Pflichtfelder.", "All fields marked * are required.", "جميع الحقول المميزة بـ * مطلوبة.")}
                       </p>
                       <button
                         type="button"
                         onClick={handleContinue}
                         className="h-12 px-8 rounded-full bg-[#D10101] hover:bg-[#B50000] text-white text-sm font-semibold flex items-center gap-2 shadow-sm transition-all cursor-pointer"
                       >
-                        <span>{isAr ? "متابعة" : "Continue"}</span>
+                        <span>{tr("Weiter", "Continue", "متابعة")}</span>
                         <ArrowRight size={16} className={isAr ? "rotate-180" : ""} />
                       </button>
                     </div>
@@ -676,7 +729,7 @@ export default function SellOrRentPage() {
                         className="text-2xl font-semibold text-[#1C1C1C] tracking-tight"
                         style={{ fontFamily: "var(--font-manrope)" }}
                       >
-                        {isAr ? "تفاصيل العقار" : "Property details"}
+                        {tr("Immobiliendetails", "Property details", "تفاصيل العقار")}
                       </h3>
 
                       {/* Property Type Dropdown */}
@@ -700,7 +753,7 @@ export default function SellOrRentPage() {
                             }`}
                           >
                             <option value="Select property type" disabled>
-                              {fPropType.placeholder || (isAr ? "اختر نوع العقار" : "Select property type")}
+                              {fPropType.placeholder || tr("Objektart auswählen", "Select property type", "اختر نوع العقار")}
                             </option>
                             {fPropType.options.map((opt, i) => (
                               <option key={i} value={opt}>
@@ -859,7 +912,7 @@ export default function SellOrRentPage() {
                               }`}
                             >
                               <option value="Select condition" disabled>
-                                {fCondition.placeholder || (isAr ? "اختر الحالة" : "Select condition")}
+                                {fCondition.placeholder || tr("Zustand auswählen", "Select condition", "اختر الحالة")}
                               </option>
                               {fCondition.options.map((cond, idx) => (
                                 <option key={idx} value={cond}>
@@ -882,7 +935,7 @@ export default function SellOrRentPage() {
                           className="text-2xl font-semibold text-[#1C1C1C] tracking-tight"
                           style={{ fontFamily: "var(--font-manrope)" }}
                         >
-                          {isAr ? "معلومات إضافية" : "Additional information"}
+                          {tr("Zusätzliche Informationen", "Additional information", "معلومات إضافية")}
                         </h3>
 
                         <div className="space-y-1.5">
@@ -897,7 +950,7 @@ export default function SellOrRentPage() {
                             className="w-full p-4 rounded-xl border border-[#E5E3E0] bg-white text-sm text-[#1C1C1C] placeholder:text-[#8E8B85] focus:outline-none focus:border-[#D10101] resize-y"
                           />
                           <p className="text-xs text-[#8E8B85]">
-                            {fAdditional.helperText || (isAr ? "اختياري" : "Optional")}
+                            {fAdditional.helperText || tr("Optional", "Optional", "اختياري")}
                           </p>
                         </div>
                       </div>
@@ -919,19 +972,19 @@ export default function SellOrRentPage() {
                           className="h-12 px-8 rounded-full border border-[#1C1C1C] bg-white hover:bg-[#F8F7F5] text-[#1C1C1C] text-sm font-semibold flex items-center gap-2 transition-colors cursor-pointer"
                         >
                           <ArrowLeft size={16} className={isAr ? "rotate-180" : ""} />
-                          <span>{isAr ? "الخطوة السابقة" : "Previous Step"}</span>
+                          <span>{tr("Vorheriger Schritt", "Previous Step", "الخطوة السابقة")}</span>
                         </button>
                         <button
                           type="button"
                           onClick={handleContinue}
                           className="h-12 px-8 rounded-full bg-[#D10101] hover:bg-[#B50000] text-white text-sm font-semibold flex items-center gap-2 shadow-sm transition-all cursor-pointer"
                         >
-                          <span>{isAr ? "متابعة" : "Continue"}</span>
+                          <span>{tr("Weiter", "Continue", "متابعة")}</span>
                           <ArrowRight size={16} className={isAr ? "rotate-180" : ""} />
                         </button>
                       </div>
                       <p className="text-xs text-[#8E8B85]">
-                        {isAr ? "جميع الحقول المميزة بـ * مطلوبة." : "All fields marked * are required."}
+                        {tr("Alle mit * markierten Felder sind Pflichtfelder.", "All fields marked * are required.", "جميع الحقول المميزة بـ * مطلوبة.")}
                       </p>
                     </div>
                   </div>
@@ -946,19 +999,21 @@ export default function SellOrRentPage() {
                         className="text-2xl font-semibold text-[#1C1C1C] tracking-tight"
                         style={{ fontFamily: "var(--font-manrope)" }}
                       >
-                        {isAr ? "الصور والمستندات" : "Photos & documents"}
+                        {tr("Fotos & Unterlagen", "Photos & documents", "الصور والمستندات")}
                       </h3>
 
                       {/* Upload 1: Property Photos */}
                       <div className="space-y-2">
                         <div className="space-y-0.5">
                           <label className="text-sm font-medium text-[#1C1C1C] block">
-                            {isAr ? "صور العقار" : "Property Photos"}
+                            {tr("Immobilienfotos", "Property Photos", "صور العقار")}
                           </label>
                           <p className="text-xs text-[#8E8B85]">
-                            {isAr
-                              ? "اختياري · تساعد الصور فريقنا على تكوين انطباع أولي عن عقارك."
-                              : "Optional · Photos help our team get a first impression of your property."}
+                            {tr(
+                              "Optional · Fotos helfen unserem Team, einen ersten Eindruck von Ihrer Immobilie zu gewinnen.",
+                              "Optional · Photos help our team get a first impression of your property.",
+                              "اختياري · تساعد الصور فريقنا على تكوين انطباع أولي عن عقارك."
+                            )}
                           </p>
                         </div>
                         <div className="border-2 border-dashed border-[#E5E3E0] hover:border-[#1C1C1C] rounded-2xl p-6 bg-white flex flex-col sm:flex-row items-center justify-between gap-4 transition-colors">
@@ -976,16 +1031,12 @@ export default function SellOrRentPage() {
                             </div>
                             <div className="space-y-0.5 text-start">
                               <p className="text-sm font-medium text-[#1C1C1C]">
-                                {isAr ? "اسحب ملفاً هنا أو اختر ملفاً للرفع." : "Drag a file here or choose a file to upload."}
+                                {tr("Datei hierher ziehen oder zum Hochladen auswählen.", "Drag a file here or choose a file to upload.", "اسحب ملفاً هنا أو اختر ملفاً للرفع.")}
                               </p>
                               <p className="text-xs text-[#8E8B85]">
                                 {photos.length === 0
-                                  ? isAr
-                                    ? "لم يتم اختيار أي ملف."
-                                    : "No file selected."
-                                  : isAr
-                                  ? `تم اختيار ${photos.length} ملف`
-                                  : `${photos.length} file(s) selected`}
+                                  ? tr("Keine Datei ausgewählt.", "No file selected.", "لم يتم اختيار أي ملف.")
+                                  : tr(`${photos.length} Datei(en) ausgewählt`, `${photos.length} file(s) selected`, `تم اختيار ${photos.length} ملف`)}
                               </p>
                             </div>
                           </div>
@@ -994,7 +1045,7 @@ export default function SellOrRentPage() {
                             onClick={() => photoInputRef.current?.click()}
                             className="h-10 px-5 rounded-full border border-[#1C1C1C] bg-white hover:bg-[#F8F7F5] text-xs font-semibold text-[#1C1C1C] transition-colors cursor-pointer shrink-0"
                           >
-                            {isAr ? "اختيار ملف" : "Choose File"}
+                            {tr("Datei auswählen", "Choose File", "اختيار ملف")}
                           </button>
                         </div>
                         {photos.length > 0 && (
@@ -1026,12 +1077,14 @@ export default function SellOrRentPage() {
                       <div className="space-y-2 pt-2">
                         <div className="space-y-0.5">
                           <label className="text-sm font-medium text-[#1C1C1C] block">
-                            {isAr ? "المخططات الطابقية والمستندات الأخرى" : "Floor Plans & Other Documents"}
+                            {tr("Grundrisse & weitere Unterlagen", "Floor Plans & Other Documents", "المخططات الطابقية والمستندات الأخرى")}
                           </label>
                           <p className="text-xs text-[#8E8B85]">
-                            {isAr
-                              ? "اختياري · على سبيل المثال المخططات الطابقية أو شهادة الطاقة."
-                              : "Optional · For example floor plans or an energy certificate."}
+                            {tr(
+                              "Optional · Zum Beispiel Grundrisse oder ein Energieausweis.",
+                              "Optional · For example floor plans or an energy certificate.",
+                              "اختياري · على سبيل المثال المخططات الطابقية أو شهادة الطاقة."
+                            )}
                           </p>
                         </div>
                         <div className="border-2 border-dashed border-[#E5E3E0] hover:border-[#1C1C1C] rounded-2xl p-6 bg-white flex flex-col sm:flex-row items-center justify-between gap-4 transition-colors">
@@ -1049,16 +1102,12 @@ export default function SellOrRentPage() {
                             </div>
                             <div className="space-y-0.5 text-start">
                               <p className="text-sm font-medium text-[#1C1C1C]">
-                                {isAr ? "اسحب ملفاً هنا أو اختر ملفاً للرفع." : "Drag a file here or choose a file to upload."}
+                                {tr("Datei hierher ziehen oder zum Hochladen auswählen.", "Drag a file here or choose a file to upload.", "اسحب ملفاً هنا أو اختر ملفاً للرفع.")}
                               </p>
                               <p className="text-xs text-[#8E8B85]">
                                 {documents.length === 0
-                                  ? isAr
-                                    ? "لم يتم اختيار أي ملف."
-                                    : "No file selected."
-                                  : isAr
-                                  ? `تم اختيار ${documents.length} ملف`
-                                  : `${documents.length} file(s) selected`}
+                                  ? tr("Keine Datei ausgewählt.", "No file selected.", "لم يتم اختيار أي ملف.")
+                                  : tr(`${documents.length} Datei(en) ausgewählt`, `${documents.length} file(s) selected`, `تم اختيار ${documents.length} ملف`)}
                               </p>
                             </div>
                           </div>
@@ -1067,7 +1116,7 @@ export default function SellOrRentPage() {
                             onClick={() => docInputRef.current?.click()}
                             className="h-10 px-5 rounded-full border border-[#1C1C1C] bg-white hover:bg-[#F8F7F5] text-xs font-semibold text-[#1C1C1C] transition-colors cursor-pointer shrink-0"
                           >
-                            {isAr ? "اختيار ملف" : "Choose File"}
+                            {tr("Datei auswählen", "Choose File", "اختيار ملف")}
                           </button>
                         </div>
                         {documents.length > 0 && (
@@ -1102,13 +1151,13 @@ export default function SellOrRentPage() {
                         className="text-2xl font-semibold text-[#1C1C1C] tracking-tight"
                         style={{ fontFamily: "var(--font-manrope)" }}
                       >
-                        {isAr ? "بيانات التواصل الخاصة بك" : "Your contact details"}
+                        {tr("Ihre Kontaktdaten", "Your contact details", "بيانات التواصل الخاصة بك")}
                       </h3>
 
                       {/* Full Name */}
                       <div className="space-y-2">
                         <label className="text-sm font-medium text-[#1C1C1C] block">
-                          {isAr ? "الاسم الكامل *" : "Full Name *"}
+                          {tr("Vollständiger Name *", "Full Name *", "الاسم الكامل *")}
                         </label>
                         <div className="relative">
                           <span className="absolute start-4 top-1/2 -translate-y-1/2 text-[#8E8B85]">
@@ -1123,7 +1172,7 @@ export default function SellOrRentPage() {
                               setFullName(e.target.value);
                               if (errors.fullName) setErrors((prev) => ({ ...prev, fullName: "" }));
                             }}
-                            placeholder={isAr ? "الاسم الأول واسم العائلة" : "First and last name"}
+                            placeholder={tr("Vor- und Nachname", "First and last name", "الاسم الأول واسم العائلة")}
                             className={`w-full h-12 ps-11 pe-4 rounded-xl border bg-white text-sm text-[#1C1C1C] placeholder:text-[#8E8B85] focus:outline-none transition-colors ${
                               errors.fullName
                                 ? "border-[#D10101] bg-[#FFF1F1]"
@@ -1140,7 +1189,7 @@ export default function SellOrRentPage() {
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                         <div className="space-y-2">
                           <label className="text-sm font-medium text-[#1C1C1C] block">
-                            {isAr ? "عنوان البريد الإلكتروني *" : "Email Address *"}
+                            {tr("E-Mail-Adresse *", "Email Address *", "عنوان البريد الإلكتروني *")}
                           </label>
                           <div className="relative">
                             <Mail
@@ -1169,7 +1218,7 @@ export default function SellOrRentPage() {
 
                         <div className="space-y-2">
                           <label className="text-sm font-medium text-[#1C1C1C] block">
-                            {isAr ? "رقم الهاتف *" : "Phone Number *"}
+                            {tr("Telefonnummer *", "Phone Number *", "رقم الهاتف *")}
                           </label>
                           <div className="relative">
                             <Phone
@@ -1202,7 +1251,7 @@ export default function SellOrRentPage() {
                       {/* Preferred Contact Method */}
                       <div className="space-y-2 pt-2">
                         <label className="text-sm font-medium text-[#1C1C1C] block">
-                          {isAr ? "وسيلة التواصل المفضلة *" : "Preferred Contact Method *"}
+                          {tr("Bevorzugter Kontaktweg *", "Preferred Contact Method *", "وسيلة التواصل المفضلة *")}
                         </label>
                         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
                           {/* Phone */}
@@ -1299,9 +1348,11 @@ export default function SellOrRentPage() {
                           </button>
                         </div>
                         <p className="text-xs text-[#8E8B85]">
-                          {isAr
-                            ? "اختر الطريقة التي تفضل أن يتواصل بها فريقنا معك."
-                            : "Choose how you would like our team to contact you."}
+                          {tr(
+                            "Wählen Sie, wie unser Team Sie kontaktieren soll.",
+                            "Choose how you would like our team to contact you.",
+                            "اختر الطريقة التي تفضل أن يتواصل بها فريقنا معك."
+                          )}
                         </p>
                       </div>
                     </div>
@@ -1322,19 +1373,19 @@ export default function SellOrRentPage() {
                           className="h-12 px-8 rounded-full border border-[#1C1C1C] bg-white hover:bg-[#F8F7F5] text-[#1C1C1C] text-sm font-semibold flex items-center gap-2 transition-colors cursor-pointer"
                         >
                           <ArrowLeft size={16} className={isAr ? "rotate-180" : ""} />
-                          <span>{isAr ? "الخطوة السابقة" : "Previous Step"}</span>
+                          <span>{tr("Vorheriger Schritt", "Previous Step", "الخطوة السابقة")}</span>
                         </button>
                         <button
                           type="button"
                           onClick={handleContinue}
                           className="h-12 px-8 rounded-full bg-[#D10101] hover:bg-[#B50000] text-white text-sm font-semibold flex items-center gap-2 shadow-sm transition-all cursor-pointer"
                         >
-                          <span>{isAr ? "المتابعة للمراجعة" : "Continue to Review"}</span>
+                          <span>{tr("Weiter zur Übersicht", "Continue to Review", "المتابعة للمراجعة")}</span>
                           <ArrowRight size={16} className={isAr ? "rotate-180" : ""} />
                         </button>
                       </div>
                       <p className="text-xs text-[#8E8B85]">
-                        {isAr ? "جميع الحقول المميزة بـ * مطلوبة." : "All fields marked * are required."}
+                        {tr("Alle mit * markierten Felder sind Pflichtfelder.", "All fields marked * are required.", "جميع الحقول المميزة بـ * مطلوبة.")}
                       </p>
                     </div>
                   </div>
@@ -1349,9 +1400,11 @@ export default function SellOrRentPage() {
                         i
                       </div>
                       <span>
-                        {isAr
-                          ? "بعد إرسال طلبك، سيقوم فريقنا بمراجعة بياناتك والتواصل معك لمناقشة الخطوات التالية."
-                          : "After you send your request, our team will review your details and contact you to discuss the next steps."}
+                        {tr(
+                          "Nach dem Absenden Ihrer Anfrage prüft unser Team Ihre Angaben und kontaktiert Sie, um die nächsten Schritte zu besprechen.",
+                          "After you send your request, our team will review your details and contact you to discuss the next steps.",
+                          "بعد إرسال طلبك، سيقوم فريقنا بمراجعة بياناتك والتواصل معك لمناقشة الخطوات التالية."
+                        )}
                       </span>
                     </div>
 
@@ -1359,7 +1412,7 @@ export default function SellOrRentPage() {
                     <div className="bg-white rounded-2xl p-6 border border-[#E5E3E0] shadow-xs space-y-3">
                       <div className="flex items-center justify-between">
                         <h4 className="font-semibold text-lg text-[#1C1C1C]">
-                          {isAr ? "نوع الطلب" : "Request type"}
+                          {tr("Anfrageart", "Request type", "نوع الطلب")}
                         </h4>
                         <button
                           type="button"
@@ -1367,11 +1420,11 @@ export default function SellOrRentPage() {
                           className="text-[#D10101] hover:text-[#B50000] text-sm font-semibold flex items-center gap-1 cursor-pointer"
                         >
                           <Edit3 size={15} />
-                          <span>{isAr ? "تعديل" : "Edit"}</span>
+                          <span>{tr("Bearbeiten", "Edit", "تعديل")}</span>
                         </button>
                       </div>
                       <div className="border-t border-[#F0EEEB] pt-3 flex items-center justify-between text-sm">
-                        <span className="text-[#8E8B85]">{isAr ? "نوع الطلب" : "Request type"}</span>
+                        <span className="text-[#8E8B85]">{tr("Anfrageart", "Request type", "نوع الطلب")}</span>
                         <span className="font-semibold text-[#1C1C1C]">{displayRequestType(requestType)}</span>
                       </div>
                     </div>
@@ -1380,7 +1433,7 @@ export default function SellOrRentPage() {
                     <div className="bg-white rounded-2xl p-6 border border-[#E5E3E0] shadow-xs space-y-3">
                       <div className="flex items-center justify-between">
                         <h4 className="font-semibold text-lg text-[#1C1C1C]">
-                          {isAr ? "تفاصيل العقار" : "Property details"}
+                          {tr("Immobiliendetails", "Property details", "تفاصيل العقار")}
                         </h4>
                         <button
                           type="button"
@@ -1388,40 +1441,40 @@ export default function SellOrRentPage() {
                           className="text-[#D10101] hover:text-[#B50000] text-sm font-semibold flex items-center gap-1 cursor-pointer"
                         >
                           <Edit3 size={15} />
-                          <span>{isAr ? "تعديل" : "Edit"}</span>
+                          <span>{tr("Bearbeiten", "Edit", "تعديل")}</span>
                         </button>
                       </div>
                       <div className="border-t border-[#F0EEEB] divide-y divide-[#F0EEEB] text-sm">
                         <div className="py-2.5 flex items-center justify-between">
-                          <span className="text-[#8E8B85]">{isAr ? "نوع العقار" : "Property Type"}</span>
+                          <span className="text-[#8E8B85]">{tr("Objektart", "Property Type", "نوع العقار")}</span>
                           <span className="font-semibold text-[#1C1C1C]">{displayPropertyType(propertyType)}</span>
                         </div>
                         <div className="py-2.5 flex items-center justify-between">
-                          <span className="text-[#8E8B85]">{isAr ? "عنوان العقار" : "Property Address"}</span>
+                          <span className="text-[#8E8B85]">{tr("Adresse der Immobilie", "Property Address", "عنوان العقار")}</span>
                           <span className="font-semibold text-[#1C1C1C]">{address || "—"}</span>
                         </div>
                         <div className="py-2.5 flex items-center justify-between">
-                          <span className="text-[#8E8B85]">{isAr ? "المساحة السكنية" : "Living Area"}</span>
+                          <span className="text-[#8E8B85]">{tr("Wohnfläche", "Living Area", "المساحة السكنية")}</span>
                           <span className="font-semibold text-[#1C1C1C]">
                             {livingArea ? `${livingArea} ${isAr ? "م²" : "m²"}` : "—"}
                           </span>
                         </div>
                         <div className="py-2.5 flex items-center justify-between">
-                          <span className="text-[#8E8B85]">{isAr ? "مساحة الأرض" : "Plot Area"}</span>
+                          <span className="text-[#8E8B85]">{tr("Grundstücksfläche", "Plot Area", "مساحة الأرض")}</span>
                           <span className="font-semibold text-[#1C1C1C]">
                             {plotArea ? `${plotArea} ${isAr ? "م²" : "m²"}` : "—"}
                           </span>
                         </div>
                         <div className="py-2.5 flex items-center justify-between">
-                          <span className="text-[#8E8B85]">{isAr ? "عدد الغرف" : "Number of Rooms"}</span>
+                          <span className="text-[#8E8B85]">{tr("Anzahl Zimmer", "Number of Rooms", "عدد الغرف")}</span>
                           <span className="font-semibold text-[#1C1C1C]">{rooms || "—"}</span>
                         </div>
                         <div className="py-2.5 flex items-center justify-between">
-                          <span className="text-[#8E8B85]">{isAr ? "سنة البناء" : "Year Built"}</span>
+                          <span className="text-[#8E8B85]">{tr("Baujahr", "Year Built", "سنة البناء")}</span>
                           <span className="font-semibold text-[#1C1C1C]">{yearBuilt || "—"}</span>
                         </div>
                         <div className="py-2.5 flex items-center justify-between">
-                          <span className="text-[#8E8B85]">{isAr ? "حالة العقار" : "Property Condition"}</span>
+                          <span className="text-[#8E8B85]">{tr("Zustand der Immobilie", "Property Condition", "حالة العقار")}</span>
                           <span className="font-semibold text-[#1C1C1C]">{displayCondition(condition)}</span>
                         </div>
                       </div>
@@ -1431,7 +1484,7 @@ export default function SellOrRentPage() {
                     <div className="bg-white rounded-2xl p-6 border border-[#E5E3E0] shadow-xs space-y-3">
                       <div className="flex items-center justify-between">
                         <h4 className="font-semibold text-lg text-[#1C1C1C]">
-                          {isAr ? "معلومات إضافية" : "Additional information"}
+                          {tr("Zusätzliche Informationen", "Additional information", "معلومات إضافية")}
                         </h4>
                         <button
                           type="button"
@@ -1439,13 +1492,13 @@ export default function SellOrRentPage() {
                           className="text-[#D10101] hover:text-[#B50000] text-sm font-semibold flex items-center gap-1 cursor-pointer"
                         >
                           <Edit3 size={15} />
-                          <span>{isAr ? "تعديل" : "Edit"}</span>
+                          <span>{tr("Bearbeiten", "Edit", "تعديل")}</span>
                         </button>
                       </div>
                       <div className="border-t border-[#F0EEEB] pt-3 flex flex-col sm:flex-row sm:items-center justify-between text-sm gap-1">
-                        <span className="text-[#8E8B85]">{isAr ? "معلومات إضافية" : "Additional Information"}</span>
+                        <span className="text-[#8E8B85]">{tr("Zusätzliche Informationen", "Additional Information", "معلومات إضافية")}</span>
                         <span className="font-semibold text-[#1C1C1C] text-end max-w-md">
-                          {additionalInfo || (isAr ? "لا يوجد" : "None")}
+                          {additionalInfo || tr("Keine", "None", "لا يوجد")}
                         </span>
                       </div>
                     </div>
@@ -1454,7 +1507,7 @@ export default function SellOrRentPage() {
                     <div className="bg-white rounded-2xl p-6 border border-[#E5E3E0] shadow-xs space-y-3">
                       <div className="flex items-center justify-between">
                         <h4 className="font-semibold text-lg text-[#1C1C1C]">
-                          {isAr ? "الصور والمستندات" : "Photos & documents"}
+                          {tr("Fotos & Unterlagen", "Photos & documents", "الصور والمستندات")}
                         </h4>
                         <button
                           type="button"
@@ -1462,22 +1515,22 @@ export default function SellOrRentPage() {
                           className="text-[#D10101] hover:text-[#B50000] text-sm font-semibold flex items-center gap-1 cursor-pointer"
                         >
                           <Edit3 size={15} />
-                          <span>{isAr ? "تعديل" : "Edit"}</span>
+                          <span>{tr("Bearbeiten", "Edit", "تعديل")}</span>
                         </button>
                       </div>
                       <div className="border-t border-[#F0EEEB] divide-y divide-[#F0EEEB] text-sm">
                         <div className="py-2.5 flex items-center justify-between">
-                          <span className="text-[#8E8B85]">{isAr ? "صور العقار" : "Property Photos"}</span>
+                          <span className="text-[#8E8B85]">{tr("Immobilienfotos", "Property Photos", "صور العقار")}</span>
                           <span className="font-semibold text-[#1C1C1C] truncate max-w-xs">
-                            {photos.length > 0 ? photos.map((p) => p.name).join(", ") : isAr ? "لم يتم رفع ملفات" : "None uploaded"}
+                            {photos.length > 0 ? photos.map((p) => p.name).join(", ") : tr("Keine hochgeladen", "None uploaded", "لم يتم رفع ملفات")}
                           </span>
                         </div>
                         <div className="py-2.5 flex items-center justify-between">
                           <span className="text-[#8E8B85]">
-                            {isAr ? "المخططات الطابقية والمستندات الأخرى" : "Floor Plans & Other Documents"}
+                            {tr("Grundrisse & weitere Unterlagen", "Floor Plans & Other Documents", "المخططات الطابقية والمستندات الأخرى")}
                           </span>
                           <span className="font-semibold text-[#1C1C1C] truncate max-w-xs">
-                            {documents.length > 0 ? documents.map((d) => d.name).join(", ") : isAr ? "لم يتم رفع ملفات" : "None uploaded"}
+                            {documents.length > 0 ? documents.map((d) => d.name).join(", ") : tr("Keine hochgeladen", "None uploaded", "لم يتم رفع ملفات")}
                           </span>
                         </div>
                       </div>
@@ -1487,7 +1540,7 @@ export default function SellOrRentPage() {
                     <div className="bg-white rounded-2xl p-6 border border-[#E5E3E0] shadow-xs space-y-3">
                       <div className="flex items-center justify-between">
                         <h4 className="font-semibold text-lg text-[#1C1C1C]">
-                          {isAr ? "بيانات التواصل" : "Contact details"}
+                          {tr("Kontaktdaten", "Contact details", "بيانات التواصل")}
                         </h4>
                         <button
                           type="button"
@@ -1495,24 +1548,24 @@ export default function SellOrRentPage() {
                           className="text-[#D10101] hover:text-[#B50000] text-sm font-semibold flex items-center gap-1 cursor-pointer"
                         >
                           <Edit3 size={15} />
-                          <span>{isAr ? "تعديل" : "Edit"}</span>
+                          <span>{tr("Bearbeiten", "Edit", "تعديل")}</span>
                         </button>
                       </div>
                       <div className="border-t border-[#F0EEEB] divide-y divide-[#F0EEEB] text-sm">
                         <div className="py-2.5 flex items-center justify-between">
-                          <span className="text-[#8E8B85]">{isAr ? "الاسم الكامل" : "Full Name"}</span>
+                          <span className="text-[#8E8B85]">{tr("Vollständiger Name", "Full Name", "الاسم الكامل")}</span>
                           <span className="font-semibold text-[#1C1C1C]">{fullName || "—"}</span>
                         </div>
                         <div className="py-2.5 flex items-center justify-between">
-                          <span className="text-[#8E8B85]">{isAr ? "عنوان البريد الإلكتروني" : "Email Address"}</span>
+                          <span className="text-[#8E8B85]">{tr("E-Mail-Adresse", "Email Address", "عنوان البريد الإلكتروني")}</span>
                           <span className="font-semibold text-[#1C1C1C]">{email || "—"}</span>
                         </div>
                         <div className="py-2.5 flex items-center justify-between">
-                          <span className="text-[#8E8B85]">{isAr ? "رقم الهاتف" : "Phone Number"}</span>
+                          <span className="text-[#8E8B85]">{tr("Telefonnummer", "Phone Number", "رقم الهاتف")}</span>
                           <span className="font-semibold text-[#1C1C1C]">{phone || "—"}</span>
                         </div>
                         <div className="py-2.5 flex items-center justify-between">
-                          <span className="text-[#8E8B85]">{isAr ? "وسيلة التواصل المفضلة" : "Preferred Contact Method"}</span>
+                          <span className="text-[#8E8B85]">{tr("Bevorzugter Kontaktweg", "Preferred Contact Method", "وسيلة التواصل المفضلة")}</span>
                           <span className="font-semibold text-[#1C1C1C]">{displayContactMethod(preferredContactMethod)}</span>
                         </div>
                       </div>
@@ -1521,7 +1574,7 @@ export default function SellOrRentPage() {
                     {serviceConfig.getAllVisibleCustomFields().some((cf) => (customAnswers[cf.field_key] ?? "").trim() !== "") && (
                       <div className="bg-white rounded-2xl p-6 border border-[#E5E3E0] shadow-xs space-y-3">
                         <h4 className="font-semibold text-lg text-[#1C1C1C]">
-                          {isAr ? "أسئلة إضافية" : "Additional Questions"}
+                          {tr("Zusätzliche Fragen", "Additional Questions", "أسئلة إضافية")}
                         </h4>
                         <div className="border-t border-[#F0EEEB] divide-y divide-[#F0EEEB] text-sm">
                           {serviceConfig.getAllVisibleCustomFields().map((cf) => {
@@ -1547,21 +1600,23 @@ export default function SellOrRentPage() {
                           className="h-12 px-8 rounded-full border border-[#1C1C1C] bg-white hover:bg-[#F8F7F5] text-[#1C1C1C] text-sm font-semibold flex items-center gap-2 transition-colors cursor-pointer"
                         >
                           <ArrowLeft size={16} className={isAr ? "rotate-180" : ""} />
-                          <span>{isAr ? "الخطوة السابقة" : "Previous Step"}</span>
+                          <span>{tr("Vorheriger Schritt", "Previous Step", "الخطوة السابقة")}</span>
                         </button>
                         <button
                           type="button"
                           onClick={handleContinue}
                           className="h-12 px-8 rounded-full bg-[#D10101] hover:bg-[#B50000] text-white text-sm font-semibold flex items-center gap-2 shadow-sm transition-all cursor-pointer"
                         >
-                          <span>{isAr ? "إرسال طلب العقار" : "Submit Property Request"}</span>
+                          <span>{tr("Immobilienanfrage absenden", "Submit Property Request", "إرسال طلب العقار")}</span>
                           <ArrowRight size={16} className={isAr ? "rotate-180" : ""} />
                         </button>
                       </div>
                       <p className="text-xs text-[#8E8B85]">
-                        {isAr
-                          ? "لا يتم نشر عقارك تلقائياً. يقوم مكتبنا بترتيب الإعلان فقط بعد إتمام جميع الاتفاقات اللازمة."
-                          : "Your property is not published automatically. Our office arranges the listing only after all agreements are in place."}
+                        {tr(
+                          "Ihre Immobilie wird nicht automatisch veröffentlicht. Unser Büro bereitet das Exposé erst vor, nachdem alle Vereinbarungen getroffen wurden.",
+                          "Your property is not published automatically. Our office arranges the listing only after all agreements are in place.",
+                          "لا يتم نشر عقارك تلقائياً. يقوم مكتبنا بترتيب الإعلان فقط بعد إتمام جميع الاتفاقات اللازمة."
+                        )}
                       </p>
                     </div>
                   </div>
@@ -1576,20 +1631,20 @@ export default function SellOrRentPage() {
                       className="text-lg font-bold text-[#1C1C1C]"
                       style={{ fontFamily: "var(--font-manrope)" }}
                     >
-                      {isAr ? "طلبك" : "Your Request"}
+                      {tr("Ihre Anfrage", "Your Request", "طلبك")}
                     </h3>
                     <span className="px-3 py-1 rounded-full text-xs font-semibold bg-[#1C1C1C] text-white">
-                      {isAr ? "بيع أو تأجير" : "Sell or Rent Out"}
+                      {tr("Verkaufen / Vermieten", "Sell or Rent Out", "بيع أو تأجير")}
                     </span>
                   </div>
 
                   {/* 4 Steps Indicator */}
                   <div className="space-y-4">
                     {[
-                      { num: 1, label: isAr ? "نوع الطلب" : "Request type" },
-                      { num: 2, label: isAr ? "تفاصيل العقار" : "Property details" },
-                      { num: 3, label: isAr ? "المستندات والتواصل" : "Documents & contact" },
-                      { num: 4, label: isAr ? "المراجعة والإرسال" : "Review & submit" },
+                      { num: 1, label: tr("Anfrageart", "Request type", "نوع الطلب") },
+                      { num: 2, label: tr("Immobiliendetails", "Property details", "تفاصيل العقار") },
+                      { num: 3, label: tr("Unterlagen & Kontakt", "Documents & contact", "المستندات والتواصل") },
+                      { num: 4, label: tr("Prüfen & absenden", "Review & submit", "المراجعة والإرسال") },
                     ].map((s) => {
                       const isCurrent = step === s.num;
                       const isPassed = step > s.num;
@@ -1626,7 +1681,7 @@ export default function SellOrRentPage() {
                   {step >= 2 && (
                     <div className="pt-4 border-t border-[#E5E3E0] space-y-2">
                       <div className="p-4 rounded-2xl bg-[#F8F7F5] space-y-1">
-                        <span className="text-xs text-[#8E8B85]">{isAr ? "نوع الطلب" : "Request type"}</span>
+                        <span className="text-xs text-[#8E8B85]">{tr("Anfrageart", "Request type", "نوع الطلب")}</span>
                         <p className="text-sm font-semibold text-[#1C1C1C]">{displayRequestType(requestType)}</p>
                       </div>
                     </div>
@@ -1637,25 +1692,31 @@ export default function SellOrRentPage() {
                     <div className="flex items-start gap-2.5">
                       <Info size={15} className="text-[#8E8B85] shrink-0 mt-0.5" />
                       <span>
-                        {isAr
-                          ? "لا يتم نشر عقارك تلقائياً — يقوم مكتبنا بمراجعة كل طلب شخصياً."
-                          : "Your property is not published automatically — our office reviews every request personally."}
+                        {tr(
+                          "Ihre Immobilie wird nicht automatisch veröffentlicht — unser Büro prüft jede Anfrage persönlich.",
+                          "Your property is not published automatically — our office reviews every request personally.",
+                          "لا يتم نشر عقارك تلقائياً — يقوم مكتبنا بمراجعة كل طلب شخصياً."
+                        )}
                       </span>
                     </div>
                     <div className="flex items-start gap-2.5">
                       <Info size={15} className="text-[#8E8B85] shrink-0 mt-0.5" />
                       <span>
-                        {isAr
-                          ? "تتم الاتفاقيات ومراجعة مستنداتك مباشرة مع مكتبنا."
-                          : "Agreements and the review of your documents are handled directly with our office."}
+                        {tr(
+                          "Vereinbarungen und die Prüfung Ihrer Unterlagen erfolgen direkt mit unserem Büro.",
+                          "Agreements and the review of your documents are handled directly with our office.",
+                          "تتم الاتفاقيات ومراجعة مستنداتك مباشرة مع مكتبنا."
+                        )}
                       </span>
                     </div>
                     <div className="flex items-start gap-2.5">
                       <Info size={15} className="text-[#8E8B85] shrink-0 mt-0.5" />
                       <span>
-                        {isAr
-                          ? "يتم ترتيب عملية البيع أو التأجير مع مكتبنا وإتمامها خارج هذا الموقع."
-                          : "The sale or rental itself is arranged with our office and completed outside this website."}
+                        {tr(
+                          "Der Verkauf oder die Vermietung selbst wird über unser Büro vereinbart und außerhalb dieser Website abgeschlossen.",
+                          "The sale or rental itself is arranged with our office and completed outside this website.",
+                          "يتم ترتيب عملية البيع أو التأجير مع مكتبنا وإتمامها خارج هذا الموقع."
+                        )}
                       </span>
                     </div>
                   </div>

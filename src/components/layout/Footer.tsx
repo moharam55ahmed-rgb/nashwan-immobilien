@@ -34,7 +34,7 @@ const socialLinks = [
 ];
 
 export function Footer() {
-  const { t, lang } = useLanguage();
+  const { t, lang, tr } = useLanguage();
   return (
     <footer className="w-full bg-[#1C1C1C] text-white pt-16 sm:pt-20 lg:pt-28 pb-10 sm:pb-12 border-t border-neutral-800">
       <div className="w-full max-w-[1392px] mx-auto px-5 sm:px-6 md:px-8">
@@ -49,9 +49,11 @@ export function Footer() {
             <span className="text-[#D10101]">Immobilien</span>
           </h2>
           <p className="text-[11px] sm:text-sm font-semibold tracking-[0.06em] text-white/70 uppercase pt-1">
-            {lang === "ar"
-              ? "وساطة عقارية مرخصة · هوكنهايم · راين-نيكار-كرايس"
-              : "Real estate brokerage · Hockenheim · Rhein-Neckar-Kreis"}
+            {tr(
+              "Immobilienvermittlung · Hockenheim · Rhein-Neckar-Kreis",
+              "Real estate brokerage · Hockenheim · Rhein-Neckar-Kreis",
+              "وساطة عقارية مرخصة · هوكنهايم · راين-نيكار-كرايس"
+            )}
           </p>
         </div>
 
@@ -176,7 +178,7 @@ export function Footer() {
             <p>© 2026 Nashwan Immobilien — {t("footer.rights")}</p>
             <span className="hidden sm:inline text-neutral-700">·</span>
             <p>
-              {lang === "ar" ? "تصميم وتطوير " : "Designed by "}
+              {tr("Entwickelt von ", "Designed by ", "تصميم وتطوير ")}
               <a
                 href="https://qeematech.net"
                 target="_blank"
@@ -188,9 +190,11 @@ export function Footer() {
             </p>
           </div>
           <p className="text-center lg:text-end text-[11px] max-w-xl leading-relaxed">
-            {lang === "ar"
-              ? "مرخّص وفق المادة §34c Abs. 1 GewO · الجهة الرقابية: IHK Rhein-Neckar-Kreis، مانهايم"
-              : "Licensed under §34c Abs. 1 GewO · Supervisory authority: IHK Rhein-Neckar-Kreis, L 1, 2, 68161 Mannheim"}
+            {tr(
+              "Erlaubnis nach §34c Abs. 1 GewO · Aufsichtsbehörde: IHK Rhein-Neckar, L 1, 2, 68161 Mannheim",
+              "Licensed under §34c Abs. 1 GewO · Supervisory authority: IHK Rhein-Neckar-Kreis, L 1, 2, 68161 Mannheim",
+              "مرخّص وفق المادة §34c Abs. 1 GewO · الجهة الرقابية: IHK Rhein-Neckar-Kreis، مانهايم"
+            )}
           </p>
         </div>
       </div>

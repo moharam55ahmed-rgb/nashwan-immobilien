@@ -26,9 +26,27 @@ class SiteSettingResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCog6Tooth;
 
-    protected static string|\UnitEnum|null $navigationGroup = 'Content Management';
-
     protected static ?int $navigationSort = 3;
+
+    public static function getNavigationGroup(): ?string
+    {
+        return __('admin.nav_groups.content_management');
+    }
+
+    public static function getNavigationLabel(): string
+    {
+        return __('admin.resources.site_settings.nav');
+    }
+
+    public static function getModelLabel(): string
+    {
+        return __('admin.resources.site_settings.label');
+    }
+
+    public static function getPluralModelLabel(): string
+    {
+        return __('admin.resources.site_settings.plural');
+    }
 
     public static function form(Schema $schema): Schema
     {
@@ -63,6 +81,11 @@ class SiteSettingResource extends Resource
                 \App\Filament\Forms\Components\MediaPicker::make('value')
                     ->label('Asset Value (Media Library)')
                     ->visible(fn ($get) => $get('type') === 'image')
+                    ->columnSpanFull(),
+                Textarea::make('value_de')
+                    ->label('Wert (Deutsch)')
+                    ->visible(fn ($get) => $get('type') !== 'image')
+                    ->rows(4)
                     ->columnSpanFull(),
                 Textarea::make('value')
                     ->label('Setting Value (English)')

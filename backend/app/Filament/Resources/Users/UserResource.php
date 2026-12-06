@@ -33,9 +33,27 @@ class UserResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedUsers;
 
-    protected static string|\UnitEnum|null $navigationGroup = 'Administration';
-
     protected static ?int $navigationSort = 1;
+
+    public static function getNavigationGroup(): ?string
+    {
+        return __('admin.nav_groups.administration');
+    }
+
+    public static function getNavigationLabel(): string
+    {
+        return __('admin.resources.users.nav');
+    }
+
+    public static function getModelLabel(): string
+    {
+        return __('admin.resources.users.label');
+    }
+
+    public static function getPluralModelLabel(): string
+    {
+        return __('admin.resources.users.plural');
+    }
 
     public static function form(Schema $schema): Schema
     {

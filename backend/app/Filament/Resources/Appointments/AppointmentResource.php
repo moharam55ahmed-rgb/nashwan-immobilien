@@ -31,9 +31,27 @@ class AppointmentResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCalendarDays;
 
-    protected static string|\UnitEnum|null $navigationGroup = 'Real Estate';
-
     protected static ?int $navigationSort = 3;
+
+    public static function getNavigationGroup(): ?string
+    {
+        return __('admin.nav_groups.real_estate');
+    }
+
+    public static function getNavigationLabel(): string
+    {
+        return __('admin.resources.appointments.nav');
+    }
+
+    public static function getModelLabel(): string
+    {
+        return __('admin.resources.appointments.label');
+    }
+
+    public static function getPluralModelLabel(): string
+    {
+        return __('admin.resources.appointments.plural');
+    }
 
     public static function form(Schema $schema): Schema
     {

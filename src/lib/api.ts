@@ -343,8 +343,10 @@ export interface CmsSection {
   id: number;
   section_type: string;
   title?: string;
+  title_de?: string | null;
   title_ar?: string | null;
   content: Record<string, any>;
+  content_de?: Record<string, any> | null;
   content_ar?: Record<string, any> | null;
   settings?: Record<string, any>;
   sort_order: number;
@@ -354,14 +356,17 @@ export interface CmsSection {
 export interface CmsPageData {
   id: number;
   title: string;
+  title_de?: string | null;
   title_ar?: string | null;
   slug: string;
   template: string;
   status: string;
   seo: {
     meta_title: string;
+    meta_title_de?: string | null;
     meta_title_ar?: string | null;
     meta_description?: string;
+    meta_description_de?: string | null;
     meta_description_ar?: string | null;
     canonical_url?: string;
     og_image?: string;
@@ -434,10 +439,13 @@ export const cmsApi = {
 export interface LocalContactItem {
   id: number;
   area_name: string;
+  area_name_de?: string | null;
   area_name_ar?: string | null;
   agent_name: string;
+  agent_name_de?: string | null;
   agent_name_ar?: string | null;
   agent_role: string;
+  agent_role_de?: string | null;
   agent_role_ar?: string | null;
   agent_photo?: string | null;
   agent_photo_url?: string | null;
@@ -445,8 +453,10 @@ export interface LocalContactItem {
   phone: string;
   email: string;
   address?: string | null;
+  address_de?: string | null;
   address_ar?: string | null;
   description?: string | null;
+  description_de?: string | null;
   description_ar?: string | null;
   sort_order: number;
   is_active: boolean;
@@ -457,16 +467,21 @@ export interface ServiceFormFieldItem {
   service_key: string;
   step_number: number;
   section_title?: string | null;
+  section_title_de?: string | null;
   section_title_ar?: string | null;
   field_key: string;
   label: string;
+  label_de?: string | null;
   label_ar?: string | null;
   placeholder?: string | null;
+  placeholder_de?: string | null;
   placeholder_ar?: string | null;
   helper_text?: string | null;
+  helper_text_de?: string | null;
   helper_text_ar?: string | null;
   field_type: "text" | "number" | "textarea" | "select" | "yes_no" | "date";
   options?: string[] | null;
+  options_de?: string[] | null;
   options_ar?: string[] | null;
   is_required: boolean;
   is_visible: boolean;

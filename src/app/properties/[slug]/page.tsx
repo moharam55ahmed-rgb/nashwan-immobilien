@@ -33,7 +33,7 @@ import { adaptBackendProperty } from "@/lib/propertyAdapter";
 import { useLanguage } from "@/context/LanguageContext";
 
 export default function SinglePropertyPage() {
-  const { lang, t } = useLanguage();
+  const { lang, t, tr } = useLanguage();
   const params = useParams();
   const slug = params?.slug as string;
   const initialProp = getPropertyBySlug(slug) || ALL_PROPERTIES[0];
@@ -118,6 +118,43 @@ export default function SinglePropertyPage() {
 
   const otherProperties = ALL_PROPERTIES.filter((p) => p.slug !== property.slug).slice(0, 3);
 
+  const propTitle =
+    lang === "ar"
+      ? property.ar?.title || property.title
+      : lang === "de"
+      ? property.de?.title || property.title
+      : property.title;
+  const propCategory =
+    lang === "ar"
+      ? property.ar?.category || property.specs.propertyType
+      : lang === "de"
+      ? property.de?.category || property.specs.propertyType
+      : property.specs.propertyType;
+  const propLocation =
+    lang === "ar"
+      ? property.ar?.location || property.location
+      : lang === "de"
+      ? property.de?.location || property.location
+      : property.location;
+  const propPriceLabel =
+    lang === "ar"
+      ? property.ar?.priceLabel || property.priceLabel
+      : lang === "de"
+      ? property.de?.priceLabel || property.priceLabel
+      : property.priceLabel;
+  const propPrice =
+    lang === "ar"
+      ? property.ar?.price || property.price
+      : lang === "de"
+      ? property.de?.price || property.price
+      : property.price;
+  const propFeatures =
+    lang === "ar" && property.ar?.features && property.ar.features.length > 0
+      ? property.ar.features
+      : lang === "de" && property.de?.features && property.de.features.length > 0
+      ? property.de.features
+      : property.features;
+
   return (
     <div className="min-h-screen bg-[#F8F7F5] text-[#1C1C1C] flex flex-col justify-between selection:bg-[#D10101] selection:text-white">
       <Navbar />
@@ -134,7 +171,7 @@ export default function SinglePropertyPage() {
           </Link>
           <span>/</span>
           <span className="text-[#1C1C1C] font-medium">
-            {lang === "ar" && property.ar?.title ? property.ar.title : property.title}
+            {propTitle}
           </span>
         </div>
 
@@ -148,7 +185,7 @@ export default function SinglePropertyPage() {
               </span>
               {property.isVerified && (
                 <span className="px-3 py-1 rounded-full text-xs font-semibold bg-white border border-[#E5E3E0] text-[#1C1C1C]">
-                  {lang === "ar" ? "موثّق" : "Verified"}
+                  {tr("Geprüft", "Verified", "موثّق")}
                 </span>
               )}
             </div>
@@ -157,19 +194,19 @@ export default function SinglePropertyPage() {
               className="text-3xl sm:text-5xl font-bold tracking-tight text-[#1C1C1C]"
               style={{ fontFamily: "var(--font-manrope)" }}
             >
-              {lang === "ar" && property.ar?.title ? property.ar.title : property.title}
+              {propTitle}
             </h1>
 
             {/* Meta Row: Type & Location */}
             <div className="flex flex-wrap items-center gap-4 text-sm text-[#6E6B68]">
               <div className="flex items-center gap-1.5 font-medium">
                 <Home size={16} className="text-[#D10101]" />
-                <span>{lang === "ar" && property.ar?.category ? property.ar.category : property.specs.propertyType}</span>
+                <span>{propCategory}</span>
               </div>
               <span className="text-[#8E8B85]">·</span>
               <div className="flex items-center gap-1.5 font-medium">
                 <MapPin size={16} className="text-[#D10101]" />
-                <span>{lang === "ar" && property.ar?.location ? property.ar.location : property.location}</span>
+                <span>{propLocation}</span>
               </div>
             </div>
           </div>
@@ -177,14 +214,14 @@ export default function SinglePropertyPage() {
           {/* Price Block & Action CTAs */}
           <div className="flex flex-col items-start lg:items-end gap-3 shrink-0">
             <span className="text-xs font-bold uppercase tracking-wider text-[#8E8B85]">
-              {lang === "ar" && property.ar?.priceLabel ? property.ar.priceLabel : property.priceLabel}
+              {propPriceLabel}
             </span>
             <span
               dir="ltr"
               className="text-4xl sm:text-5xl font-bold text-[#1C1C1C]"
               style={{ fontFamily: "var(--font-manrope)" }}
             >
-              {lang === "ar" && property.ar?.price ? property.ar.price : property.price}
+              {propPrice}
             </span>
 
             <div className="flex items-center gap-3 pt-1">
@@ -195,10 +232,14 @@ export default function SinglePropertyPage() {
                     ? "bg-[#D10101] border-[#D10101] text-white"
                     : "bg-white text-[#1C1C1C] hover:bg-[#F8F7F5]"
                 }`}
-                aria-label="Save to favourites"
+                aria-label={tr("Zu Favoriten speichern", "Save to favourites", "حفظ في المفضلة")}
               >
                 <Heart size={16} className={isFavorite ? "fill-white" : ""} />
-                <span>{isFavorite ? (lang === "ar" ? "محفوظ" : "Saved") : (lang === "ar" ? "حفظ" : "Save")}</span>
+                <span>
+                  {isFavorite
+                    ? tr("Gespeichert", "Saved", "محفوظ")
+                    : tr("Merken", "Save", "حفظ")}
+                </span>
               </button>
 
               <button
@@ -293,9 +334,11 @@ export default function SinglePropertyPage() {
                 >
                   <Maximize2 size={14} />
                   <span>
-                    {lang === "ar"
-                      ? `عرض جميع الصور (${property.gallery.length})`
-                      : `View all ${property.gallery.length} photos`}
+                    {tr(
+                      `Alle ${property.gallery.length} Fotos ansehen`,
+                      `View all ${property.gallery.length} photos`,
+                      `عرض جميع الصور (${property.gallery.length})`
+                    )}
                   </span>
                 </button>
               </div>
@@ -303,9 +346,11 @@ export default function SinglePropertyPage() {
           </div>
 
           <p className="text-xs text-[#8E8B85] mt-3">
-            {lang === "ar"
-              ? "صور توضيحية للعرض — يمكن استبدالها بصور العقار الفعلية من لوحة التحكم."
-              : "Sample images — placeholder photography from different sample properties, not a single real listing."}
+            {tr(
+              "Beispielbilder – Platzhalterfotos zur Darstellung, keine Aufnahmen eines konkreten Einzelobjekts.",
+              "Sample images — placeholder photography from different sample properties, not a single real listing.",
+              "صور توضيحية للعرض — يمكن استبدالها بصور العقار الفعلية من لوحة التحكم."
+            )}
           </p>
         </div>
 
@@ -316,21 +361,21 @@ export default function SinglePropertyPage() {
             <section className="space-y-6">
               <div className="flex items-center gap-2">
                 <span className="text-xs font-bold uppercase tracking-wider text-[#D10101]">
-                  {lang === "ar" ? "01 — نظرة عامة" : "01 — Overview"}
+                  {tr("01 — Übersicht", "01 — Overview", "01 — نظرة عامة")}
                 </span>
                 <span className="text-[#8E8B85]">·</span>
                 <h2
                   className="text-2xl font-bold text-[#1C1C1C]"
                   style={{ fontFamily: "var(--font-manrope)" }}
                 >
-                  {lang === "ar" ? "المواصفات الأساسية" : "Key Facts"}
+                  {tr("Eckdaten", "Key Facts", "المواصفات الأساسية")}
                 </h2>
               </div>
 
               <div className="bg-white rounded-3xl p-8 border border-[#E5E3E0] shadow-sm divide-y divide-[#E5E3E0]">
                 {[
-                  { label: lang === "ar" ? "نوع العقار" : "Property type", value: lang === "ar" ? (property.ar?.category || property.specs.propertyType) : property.specs.propertyType, icon: Home },
-                  { label: lang === "ar" ? "السعر" : "Purchase price", value: lang === "ar" ? (property.ar?.price || property.specs.price) : property.specs.price, icon: Euro },
+                  { label: tr("Immobilienart", "Property type", "نوع العقار"), value: propCategory, icon: Home },
+                  { label: propPriceLabel, value: propPrice, icon: Euro, ltr: true },
                   { label: t("props.living_area"), value: property.specs.livingArea, icon: Layers },
                   { label: t("common.rooms"), value: property.specs.rooms, icon: Building2 },
                   { label: t("props.bedrooms"), value: property.specs.bedrooms, icon: Home },
@@ -351,7 +396,7 @@ export default function SinglePropertyPage() {
                         {spec.label}
                       </span>
                     </div>
-                    <span className="text-xs sm:text-sm font-bold text-[#1C1C1C]">
+                    <span dir={spec.ltr ? "ltr" : undefined} className="text-xs sm:text-sm font-bold text-[#1C1C1C]">
                       {spec.value}
                     </span>
                   </div>
@@ -363,7 +408,7 @@ export default function SinglePropertyPage() {
             <section className="space-y-6">
               <div className="flex items-center gap-2">
                 <span className="text-xs font-bold uppercase tracking-wider text-[#D10101]">
-                  {lang === "ar" ? "02 — الوصف" : "02 — Description"}
+                  {tr("02 — Beschreibung", "02 — Description", "02 — الوصف")}
                 </span>
                 <span className="text-[#8E8B85]">·</span>
                 <h2
@@ -378,6 +423,10 @@ export default function SinglePropertyPage() {
                 {lang === "ar" && property.ar?.description ? (
                   <p className="text-base sm:text-lg font-medium text-[#1C1C1C] leading-relaxed whitespace-pre-line">
                     {property.ar.description}
+                  </p>
+                ) : lang === "de" && property.de?.description ? (
+                  <p className="text-base sm:text-lg font-medium text-[#1C1C1C] leading-relaxed whitespace-pre-line">
+                    {property.de.description}
                   </p>
                 ) : (
                   <>
@@ -399,7 +448,7 @@ export default function SinglePropertyPage() {
             <section className="space-y-6">
               <div className="flex items-center gap-2">
                 <span className="text-xs font-bold uppercase tracking-wider text-[#D10101]">
-                  {lang === "ar" ? "03 — المميزات" : "03 — Features"}
+                  {tr("03 — Ausstattung", "03 — Features", "03 — المميزات")}
                 </span>
                 <span className="text-[#8E8B85]">·</span>
                 <h2
@@ -411,10 +460,7 @@ export default function SinglePropertyPage() {
               </div>
 
               <div className="bg-white rounded-3xl p-8 border border-[#E5E3E0] shadow-sm grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
-                {(lang === "ar" && property.ar?.features && property.ar.features.length > 0
-                  ? property.ar.features
-                  : property.features
-                ).map((feature, i) => (
+                {propFeatures.map((feature, i) => (
                   <div
                     key={i}
                     className="flex items-center gap-3 p-3.5 rounded-2xl bg-[#F8F7F5] border border-[#E5E3E0]"
@@ -430,26 +476,28 @@ export default function SinglePropertyPage() {
             <section className="space-y-6">
               <div className="flex items-center gap-2">
                 <span className="text-xs font-bold uppercase tracking-wider text-[#D10101]">
-                  {lang === "ar" ? "04 — الموقع" : "04 — Location"}
+                  {tr("04 — Lage", "04 — Location", "04 — الموقع")}
                 </span>
                 <span className="text-[#8E8B85]">·</span>
                 <h2
                   className="text-2xl font-bold text-[#1C1C1C]"
                   style={{ fontFamily: "var(--font-manrope)" }}
                 >
-                  {lang === "ar" ? "الموقع" : "Location"}
+                  {tr("Lage", "Location", "الموقع")}
                 </h2>
               </div>
 
               <div className="bg-white rounded-3xl p-8 border border-[#E5E3E0] shadow-sm space-y-4">
                 <div className="flex items-center gap-2 text-base font-bold text-[#1C1C1C]">
                   <MapPin size={18} className="text-[#D10101]" />
-                  <span>{lang === "ar" ? (property.ar?.location || property.location) : property.location}</span>
+                  <span>{propLocation}</span>
                 </div>
                 <p className="text-xs text-[#8E8B85]">
-                  {lang === "ar"
-                    ? "موقع تقريبي فقط. تعرض الخريطة المنطقة العامة وليس العنوان الدقيق."
-                    : "General location only. The map shows an approximate area, not the exact address."}
+                  {tr(
+                    "Nur ungefähre Lage. Die Karte zeigt die allgemeine Umgebung, nicht die genaue Adresse.",
+                    "General location only. The map shows an approximate area, not the exact address.",
+                    "موقع تقريبي فقط. تعرض الخريطة المنطقة العامة وليس العنوان الدقيق."
+                  )}
                 </p>
 
                 <div className="relative w-full h-[320px] rounded-2xl overflow-hidden bg-[#EAE8E4]">
@@ -479,8 +527,8 @@ export default function SinglePropertyPage() {
                 </div>
                 <span className="px-3 py-1 rounded-full text-xs font-semibold bg-[#F8F7F5] text-[#8E8B85] border border-[#E5E3E0]">
                   {exposeUnlocked
-                    ? lang === "ar" ? "تم منح الصلاحية" : "Access Granted"
-                    : lang === "ar" ? "محمي" : "Protected"}
+                    ? tr("Zugang freigegeben", "Access Granted", "تم منح الصلاحية")
+                    : tr("Geschützt", "Protected", "محمي")}
                 </span>
               </div>
 
@@ -489,12 +537,14 @@ export default function SinglePropertyPage() {
                   className="text-xl font-bold text-[#1C1C1C]"
                   style={{ fontFamily: "var(--font-manrope)" }}
                 >
-                  {lang === "ar" ? "ملف العقار الكامل (Exposé)" : "Full Property Exposé"}
+                  {tr("Vollständiges Exposé", "Full Property Exposé", "ملف العقار الكامل (Exposé)")}
                 </h3>
                 <p className="text-xs text-[#6E6B68] leading-relaxed">
-                  {lang === "ar"
-                    ? "احصل على المخططات الهندسية الموثقة وشهادات الطاقة وكامل المستندات القانونية."
-                    : "Access verified floor plans, energy certificates, and full legal documentation."}
+                  {tr(
+                    "Erhalten Sie geprüfte Grundrisse, Energieausweise und vollständige Objektunterlagen.",
+                    "Access verified floor plans, energy certificates, and full legal documentation.",
+                    "احصل على المخططات الهندسية الموثقة وشهادات الطاقة وكامل المستندات القانونية."
+                  )}
                 </p>
               </div>
 
@@ -502,19 +552,21 @@ export default function SinglePropertyPage() {
                 <div className="p-4 rounded-2xl bg-[#FFF1F1] border border-[#D10101]/20 space-y-3">
                   <div className="flex items-center gap-2 text-xs font-bold text-[#D10101]">
                     <CheckCircle2 size={16} />
-                    <span>{lang === "ar" ? "الملف جاهز للتحميل" : "Exposé Ready for Download"}</span>
+                    <span>{tr("Exposé zum Download bereit", "Exposé Ready for Download", "الملف جاهز للتحميل")}</span>
                   </div>
                   <p className="text-xs text-[#6E6B68]">
-                    {lang === "ar"
-                      ? `حزمة المستندات الكاملة لـ ${property.ar?.title || property.title}`
-                      : `Full documentation package for ${property.title} (PDF, 4.2 MB).`}
+                    {tr(
+                      `Vollständiges Dokumentenpaket für ${propTitle} (PDF, 4,2 MB).`,
+                      `Full documentation package for ${propTitle} (PDF, 4.2 MB).`,
+                      `حزمة المستندات الكاملة لـ ${propTitle}`
+                    )}
                   </p>
                   <Link
                     href="/account/exposes"
                     className="w-full h-10 rounded-full bg-[#D10101] hover:bg-[#B50000] text-white text-xs font-bold flex items-center justify-center gap-1.5 transition-colors"
                   >
                     <FileText size={14} />
-                    <span>{lang === "ar" ? "فتح في ملفات العقارات" : "Open in My Exposés"}</span>
+                    <span>{tr("In Meine Exposés öffnen", "Open in My Exposés", "فتح في ملفات العقارات")}</span>
                   </Link>
                 </div>
               ) : (
@@ -524,19 +576,19 @@ export default function SinglePropertyPage() {
                       <span className="w-5 h-5 rounded-full bg-[#EAE8E4] text-[#1C1C1C] font-bold text-[10px] flex items-center justify-center">
                         1
                       </span>
-                      <span>{lang === "ar" ? "حساب عميل موثّق" : "Verified client profile"}</span>
+                      <span>{tr("Verifiziertes Kundenprofil", "Verified client profile", "حساب عميل موثّق")}</span>
                     </div>
                     <div className="flex items-center gap-2.5">
                       <span className="w-5 h-5 rounded-full bg-[#EAE8E4] text-[#1C1C1C] font-bold text-[10px] flex items-center justify-center">
                         2
                       </span>
-                      <span>{lang === "ar" ? "موافقة المكتب والتحقق" : "Identity confirmation"}</span>
+                      <span>{tr("Identitätsbestätigung", "Identity confirmation", "موافقة المكتب والتحقق")}</span>
                     </div>
                     <div className="flex items-center gap-2.5">
                       <span className="w-5 h-5 rounded-full bg-[#EAE8E4] text-[#1C1C1C] font-bold text-[10px] flex items-center justify-center">
                         3
                       </span>
-                      <span>{lang === "ar" ? "وصول رقمي مباشر للملف" : "Instant digital access"}</span>
+                      <span>{tr("Sofortiger digitaler Zugang", "Instant digital access", "وصول رقمي مباشر للملف")}</span>
                     </div>
                   </div>
 
@@ -554,18 +606,20 @@ export default function SinglePropertyPage() {
             {/* Quick Consultation CTA */}
             <div className="bg-[#1C1C1C] text-white rounded-3xl p-8 space-y-4 shadow-xl">
               <span className="text-xs font-bold uppercase tracking-wider text-[#D10101]">
-                {lang === "ar" ? "هل لديك استفسار عن هذا العقار؟" : "Questions about this listing?"}
+                {tr("Fragen zu diesem Objekt?", "Questions about this listing?", "هل لديك استفسار عن هذا العقار؟")}
               </span>
               <h4
                 className="text-2xl font-bold leading-tight"
                 style={{ fontFamily: "var(--font-manrope)" }}
               >
-                {lang === "ar" ? "تحدث مباشرة مع فريقنا." : "Speak Directly with Our Team."}
+                {tr("Sprechen Sie direkt mit unserem Team.", "Speak Directly with Our Team.", "تحدث مباشرة مع فريقنا.")}
               </h4>
               <p className="text-xs text-neutral-400 leading-relaxed">
-                {lang === "ar"
-                  ? "تواصل مع مكتبنا في هوكنهايم للحصول على استشارة شخصية أو طلب مستندات إضافية."
-                  : "Contact our Hockenheim office for personal advice or to request additional documents."}
+                {tr(
+                  "Kontaktieren Sie unser Büro in Hockenheim für eine persönliche Beratung oder weitere Unterlagen.",
+                  "Contact our Hockenheim office for personal advice or to request additional documents.",
+                  "تواصل مع مكتبنا في هوكنهايم للحصول على استشارة شخصية أو طلب مستندات إضافية."
+                )}
               </p>
               <div className="pt-2 flex flex-col gap-2.5">
                 <a
@@ -573,13 +627,13 @@ export default function SinglePropertyPage() {
                   dir="ltr"
                   className="w-full h-11 rounded-full bg-[#D10101] hover:bg-[#B50000] text-white text-xs font-bold flex items-center justify-center gap-2 transition-colors"
                 >
-                  <span>{lang === "ar" ? "+49 176 63262176" : "Call +49 176 63262176"}</span>
+                  <span>{tr("Anrufen: +49 176 63262176", "Call +49 176 63262176", "+49 176 63262176")}</span>
                 </a>
                 <Link
                   href="/contact"
                   className="w-full h-11 rounded-full border border-white/20 hover:bg-white/10 text-white text-xs font-semibold flex items-center justify-center transition-colors"
                 >
-                  {lang === "ar" ? "نموذج التواصل" : "Contact Form"}
+                  {tr("Kontaktformular", "Contact Form", "نموذج التواصل")}
                 </Link>
               </div>
             </div>
@@ -590,7 +644,7 @@ export default function SinglePropertyPage() {
         <section className="bg-[#1C1C1C] text-white rounded-[32px] p-8 sm:p-14 lg:p-16 mb-24 shadow-2xl relative overflow-hidden">
           <div className="max-w-2xl space-y-4 relative z-10">
             <span className="text-xs font-bold uppercase tracking-wider text-[#D10101]">
-              {lang === "ar" ? "مجاناً بالكامل" : "Free of charge"}
+              {tr("Kostenfrei", "Free of charge", "مجاناً بالكامل")}
             </span>
             <h2
               className="text-3xl sm:text-5xl font-bold text-white tracking-tight"
@@ -599,9 +653,11 @@ export default function SinglePropertyPage() {
               {t("props.book_viewing")}
             </h2>
             <p className="text-neutral-400 text-sm sm:text-base leading-relaxed">
-              {lang === "ar"
-                ? "اطلب معاينة مجانية لهذا العقار. ستختار التاريخ والوقت المناسبين في الخطوة التالية."
-                : "Request a free viewing of this property. You will choose an available date and time in the next step. Sign-in with a verified email address is required."}
+              {tr(
+                "Vereinbaren Sie eine kostenlose Besichtigung dieser Immobilie. Im nächsten Schritt wählen Sie Ihr Wunschdatum und Ihre Uhrzeit.",
+                "Request a free viewing of this property. You will choose an available date and time in the next step. Sign-in with a verified email address is required.",
+                "اطلب معاينة مجانية لهذا العقار. ستختار التاريخ والوقت المناسبين في الخطوة التالية."
+              )}
             </p>
             <div className="pt-4 flex flex-col sm:flex-row items-center gap-4">
               <button
@@ -627,20 +683,20 @@ export default function SinglePropertyPage() {
           <div className="flex items-center justify-between">
             <div>
               <span className="text-xs font-bold uppercase tracking-wider text-[#D10101] block mb-1">
-                {lang === "ar" ? "مزيد من الوحدات المتاحة" : "More Available Spaces"}
+                {tr("Weitere verfügbare Immobilien", "More Available Spaces", "مزيد من الوحدات المتاحة")}
               </span>
               <h2
                 className="text-2xl sm:text-3xl font-bold text-[#1C1C1C]"
                 style={{ fontFamily: "var(--font-manrope)" }}
               >
-                {lang === "ar" ? "عقارات أخرى قد تعجبك" : "Other Properties You May Like"}
+                {tr("Weitere passende Objekte", "Other Properties You May Like", "عقارات أخرى قد تعجبك")}
               </h2>
             </div>
             <Link
               href="/properties"
               className="text-xs font-bold text-[#D10101] hover:underline flex items-center gap-1"
             >
-              <span>{lang === "ar" ? "عرض الكل" : "View all"}</span>
+              <span>{tr("Alle ansehen", "View all", "عرض الكل")}</span>
               <ArrowRight size={14} className={lang === "ar" ? "rotate-180" : ""} />
             </Link>
           </div>
@@ -655,7 +711,7 @@ export default function SinglePropertyPage() {
                 <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#EAE8E4]">
                   <Image
                     src={p.image}
-                    alt={lang === "ar" ? (p.ar?.title || p.title) : p.title}
+                    alt={lang === "ar" ? (p.ar?.title || p.title) : lang === "de" ? (p.de?.title || p.title) : p.title}
                     fill
                     className="object-cover group-hover:scale-105 transition-transform duration-500"
                   />
@@ -669,24 +725,24 @@ export default function SinglePropertyPage() {
                 <div className="p-6 flex flex-col justify-between flex-1 gap-4">
                   <div className="space-y-1">
                     <span className="text-xs font-semibold text-[#8E8B85]">
-                      {lang === "ar" ? (p.ar?.facts || p.facts) : p.facts}
+                      {lang === "ar" ? (p.ar?.facts || p.facts) : lang === "de" ? (p.de?.facts || p.facts) : p.facts}
                     </span>
                     <h4
                       className="text-lg font-bold text-[#1C1C1C] group-hover:text-[#D10101] transition-colors"
                       style={{ fontFamily: "var(--font-manrope)" }}
                     >
-                      {lang === "ar" ? (p.ar?.title || p.title) : p.title}
+                      {lang === "ar" ? (p.ar?.title || p.title) : lang === "de" ? (p.de?.title || p.title) : p.title}
                     </h4>
                     <p className="text-xs text-[#6E6B68]">
-                      {lang === "ar" ? (p.ar?.location || p.location) : p.location}
+                      {lang === "ar" ? (p.ar?.location || p.location) : lang === "de" ? (p.de?.location || p.location) : p.location}
                     </p>
                   </div>
                   <div className="pt-3 border-t border-[#E5E3E0] flex items-center justify-between">
-                    <span className="text-lg font-bold text-[#1C1C1C]">
-                      {lang === "ar" ? (p.ar?.price || p.price) : p.price}
+                    <span dir="ltr" className="text-lg font-bold text-[#1C1C1C]">
+                      {lang === "ar" ? (p.ar?.price || p.price) : lang === "de" ? (p.de?.price || p.price) : p.price}
                     </span>
                     <span className="text-xs font-bold text-[#D10101] group-hover:translate-x-0.5 transition-transform">
-                      {lang === "ar" ? "التفاصيل ←" : "Details →"}
+                      {tr("Details →", "Details →", "التفاصيل ←")}
                     </span>
                   </div>
                 </div>
@@ -709,7 +765,7 @@ export default function SinglePropertyPage() {
                 {currentImageIdx + 1} / {property.gallery.length}
               </span>
               <span className="text-sm font-medium text-white/80 hidden sm:inline">
-                {property.title} — gallery preview
+                {propTitle} — {tr("Galerievorschau", "gallery preview", "معاينة الصور")}
               </span>
             </div>
 
@@ -792,11 +848,26 @@ export default function SinglePropertyPage() {
             {viewingSuccess ? (
               <div className="text-center py-6 space-y-4">
                 <CheckCircle2 size={54} className="text-[#D10101] mx-auto" />
-                <h3 className="text-2xl font-bold text-[#1C1C1C]">Viewing Requested!</h3>
+                <h3 className="text-2xl font-bold text-[#1C1C1C]">
+                  {tr("Besichtigung angefragt!", "Viewing Requested!", "تم إرسال طلب المعاينة!")}
+                </h3>
                 <p className="text-sm text-[#6E6B68]">
-                  Thank you, {viewingName}. Your viewing request for <strong>{property.title}</strong> on{" "}
-                  <strong>{viewingDate}</strong> at <strong>{viewingTime}</strong> has been submitted.
-                  Our team will confirm your appointment shortly.
+                  {lang === "ar" ? (
+                    <>
+                      شكراً لك، {viewingName}. تم إرسال طلب معاينة <strong>{propTitle}</strong> بتاريخ{" "}
+                      <strong>{viewingDate}</strong> الساعة <strong>{viewingTime}</strong>. سيتواصل معك فريقنا لتأكيد الموعد قريباً.
+                    </>
+                  ) : lang === "de" ? (
+                    <>
+                      Vielen Dank, {viewingName}. Ihre Besichtigungsanfrage für <strong>{propTitle}</strong> am{" "}
+                      <strong>{viewingDate}</strong> um <strong>{viewingTime}</strong> Uhr wurde übermittelt. Unser Team bestätigt Ihren Termin in Kürze.
+                    </>
+                  ) : (
+                    <>
+                      Thank you, {viewingName}. Your viewing request for <strong>{propTitle}</strong> on{" "}
+                      <strong>{viewingDate}</strong> at <strong>{viewingTime}</strong> has been submitted. Our team will confirm your appointment shortly.
+                    </>
+                  )}
                 </p>
                 <button
                   onClick={() => {
@@ -805,38 +876,42 @@ export default function SinglePropertyPage() {
                   }}
                   className="mt-4 px-6 py-2.5 rounded-full bg-[#1C1C1C] text-white text-xs font-bold hover:bg-[#D10101] transition-colors"
                 >
-                  Done
+                  {tr("Fertig", "Done", "تم")}
                 </button>
               </div>
             ) : (
               <form onSubmit={handleBookingSubmit} className="space-y-5">
                 <div>
                   <span className="text-xs font-bold uppercase tracking-wider text-[#D10101]">
-                    Appointment Scheduling
+                    {tr("Terminvereinbarung", "Appointment Scheduling", "تحديد موعد")}
                   </span>
                   <h3
                     className="text-2xl font-bold text-[#1C1C1C] mt-1"
                     style={{ fontFamily: "var(--font-manrope)" }}
                   >
-                    Book a Viewing
+                    {t("props.book_viewing")}
                   </h3>
-                  <p className="text-xs text-[#8E8B85] mt-1">{property.title}</p>
+                  <p className="text-xs text-[#8E8B85] mt-1">{propTitle}</p>
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="text-xs font-bold text-[#6E6B68] uppercase">Full Name *</label>
+                  <label className="text-xs font-bold text-[#6E6B68] uppercase">
+                    {tr("Vollständiger Name *", "Full Name *", "الاسم الكامل *")}
+                  </label>
                   <input
                     type="text"
                     required
                     value={viewingName}
                     onChange={(e) => setViewingName(e.target.value)}
-                    placeholder="Your name"
+                    placeholder={tr("Ihr Name", "Your name", "اسمك الكامل")}
                     className="w-full h-11 px-3.5 rounded-xl border border-[#E5E3E0] bg-[#F8F7F5] text-sm focus:outline-none focus:border-[#D10101]"
                   />
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="text-xs font-bold text-[#6E6B68] uppercase">Email *</label>
+                  <label className="text-xs font-bold text-[#6E6B68] uppercase">
+                    {tr("E-Mail-Adresse *", "Email *", "البريد الإلكتروني *")}
+                  </label>
                   <input
                     type="email"
                     required
@@ -849,7 +924,9 @@ export default function SinglePropertyPage() {
 
                 <div className="grid grid-cols-2 gap-3">
                   <div className="space-y-1.5">
-                    <label className="text-xs font-bold text-[#6E6B68] uppercase">Date *</label>
+                    <label className="text-xs font-bold text-[#6E6B68] uppercase">
+                      {tr("Datum *", "Date *", "التاريخ *")}
+                    </label>
                     <input
                       type="date"
                       required
@@ -859,7 +936,9 @@ export default function SinglePropertyPage() {
                     />
                   </div>
                   <div className="space-y-1.5">
-                    <label className="text-xs font-bold text-[#6E6B68] uppercase">Time *</label>
+                    <label className="text-xs font-bold text-[#6E6B68] uppercase">
+                      {tr("Uhrzeit *", "Time *", "الوقت *")}
+                    </label>
                     <select
                       value={viewingTime}
                       onChange={(e) => setViewingTime(e.target.value)}
@@ -880,7 +959,7 @@ export default function SinglePropertyPage() {
                   className="w-full h-12 rounded-full bg-[#D10101] hover:bg-[#B50000] text-white text-sm font-bold flex items-center justify-center gap-2 shadow-sm transition-all"
                 >
                   <Calendar size={16} />
-                  <span>Confirm Viewing Request</span>
+                  <span>{tr("Besichtigungsanfrage absenden", "Confirm Viewing Request", "تأكيد طلب المعاينة")}</span>
                 </button>
               </form>
             )}
