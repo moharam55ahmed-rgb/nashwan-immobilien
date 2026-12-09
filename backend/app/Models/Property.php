@@ -73,6 +73,7 @@ class Property extends Model
         'description',
         'description_de',
         'description_ar',
+        'custom_fields',
         'status',
         'is_featured',
     ];
@@ -90,6 +91,7 @@ class Property extends Model
             'has_terrace' => 'boolean',
             'has_elevator' => 'boolean',
             'is_featured' => 'boolean',
+            'custom_fields' => 'array',
         ];
     }
 

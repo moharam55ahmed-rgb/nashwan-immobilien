@@ -19,9 +19,11 @@ class User extends Authenticatable implements FilamentUser
         'email',
         'password',
         'role',
+        'permissions',
         'is_active',
         'phone',
         'avatar_initials',
+        'email_verified_at',
         'notification_preferences',
     ];
 
@@ -36,6 +38,7 @@ class User extends Authenticatable implements FilamentUser
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'is_active' => 'boolean',
+            'permissions' => 'array',
             'notification_preferences' => 'array',
         ];
     }
@@ -63,6 +66,44 @@ class User extends Authenticatable implements FilamentUser
     public function isAgent(): bool
     {
         return in_array($this->role, ['super_admin', 'admin', 'agent']);
+    }
+
+    public function hasPermission(string $permission): bool
+    {
+        if ($this->role === 'super_admin') {
+            return true;
+        }
+
+        if (! ($this->is_active ?? true)) {
+            return false;
+        }
+
+        $perms = $this->permissions;
+        if (is_array($perms) && ! empty($perms)) {
+            return in_array($permission, $perms, true);
+        }
+
+        return match ($this->role) {
+            'admin' => true,
+            'editor' => in_array($permission, ['properties', 'exposes', 'cms', 'contacts'], true),
+            'agent' => in_array($permission, ['properties', 'exposes', 'requests', 'appointments', 'calendar', 'contacts'], true),
+            default => false,
+        };
+    }
+
+    public function savedProperties()
+    {
+        return $this->hasMany(SavedProperty::class);
+    }
+
+    public function clientMessages()
+    {
+        return $this->hasMany(ClientMessage::class);
+    }
+
+    public function signatureDocuments()
+    {
+        return $this->hasMany(SignatureDocument::class);
     }
 
     public function propertyRequests()

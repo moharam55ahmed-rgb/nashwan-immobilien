@@ -82,7 +82,7 @@
             position: fixed;
             top: 0;
             bottom: 0;
-            left: 0;
+            inset-inline-start: 0;
             width: 4.5rem;
             height: 100vh;
             z-index: 30;
@@ -111,14 +111,14 @@
             overflow-y: auto;
         }
         .fi-main-ctn {
-            margin-left: 4.5rem;
+            margin-inline-start: 4.5rem;
             width: calc(100% - 4.5rem);
             max-width: calc(100% - 4.5rem);
             min-width: 0;
-            transition: margin-left 200ms ease, width 200ms ease, max-width 200ms ease;
+            transition: margin-inline-start 200ms ease, width 200ms ease, max-width 200ms ease;
         }
         .fi-main-ctn.fi-main-ctn-sidebar-open {
-            margin-left: var(--nw-sidebar-w);
+            margin-inline-start: var(--nw-sidebar-w);
             width: calc(100% - var(--nw-sidebar-w));
             max-width: calc(100% - var(--nw-sidebar-w));
         }
@@ -138,7 +138,7 @@
     /* ---------- Sidebar ---------- */
     .fi-sidebar {
         background-color: var(--nw-chrome);
-        border-right: 1px solid var(--nw-border);
+        border-inline-end: 1px solid var(--nw-border);
         box-shadow: none;
     }
     .fi-sidebar-header {
@@ -211,16 +211,18 @@
     }
     @media (min-width: 1024px) {
         .fi-topbar {
-            margin-left: var(--nw-sidebar-w);
+            margin-inline-start: var(--nw-sidebar-w);
             width: calc(100% - var(--nw-sidebar-w));
-            transition: margin-left 200ms ease, width 200ms ease;
+            transition: margin-inline-start 200ms ease, width 200ms ease;
         }
         body:has(.fi-sidebar:not(.fi-sidebar-open)) .fi-topbar {
-            margin-left: 4.5rem;
+            margin-inline-start: 4.5rem;
             width: calc(100% - 4.5rem);
         }
     }
-    .topbar-header-container { border-left-color: var(--nw-border) !important; }
+    .topbar-header-container { border-inline-start-color: var(--nw-border) !important; }
+    .nw-ltr-num, [dir="ltr"] { unicode-bidi: isolate; }
+    html[dir="rtl"] body, html[dir="rtl"] .fi-layout { overflow-x: clip; }
     .topbar-role-badge {
         background-color: var(--nw-accent-soft) !important;
         color: var(--nw-accent);

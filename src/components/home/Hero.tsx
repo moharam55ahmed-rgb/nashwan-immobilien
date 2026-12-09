@@ -83,7 +83,7 @@ export function Hero({ content }: HeroProps = {}) {
         <div className="absolute inset-0 z-0">
           <Image
             src={content?.background_image || "/images/hero-main.png"}
-            alt="Nashwan & Partner Luxury Real Estate"
+            alt="Nashwan Immobilien Luxury Real Estate"
             fill
             priority
             className="object-cover object-center"

@@ -41,16 +41,34 @@ class PropertyTypeChart extends ChartWidget
             ->pluck('count', 'property_category')
             ->toArray();
 
+        $locale = app()->getLocale();
+        $otherLabel = match ($locale) {
+            'ar' => 'أخرى',
+            'en' => 'Other',
+            default => 'Sonstige',
+        };
+        $categoryMap = match ($locale) {
+            'ar' => ['House' => 'منزل', 'Apartment' => 'شقة', 'Villa' => 'فيلا', 'Commercial' => 'تجاري', 'Land' => 'أرض'],
+            'en' => ['House' => 'House', 'Apartment' => 'Apartment', 'Villa' => 'Villa', 'Commercial' => 'Commercial', 'Land' => 'Land'],
+            default => ['House' => 'Haus', 'Apartment' => 'Wohnung', 'Villa' => 'Villa', 'Commercial' => 'Gewerbe', 'Land' => 'Grundstück'],
+        };
+
         $labels = [];
         $data = [];
         foreach ($categories as $category => $count) {
-            $name = trim((string) $category) !== '' ? $category : 'Other';
+            $raw = trim((string) $category);
+            $name = $raw !== '' ? ($categoryMap[$raw] ?? $raw) : $otherLabel;
             $labels[] = "{$name} ({$count})";
             $data[] = (int) $count;
         }
 
         if (empty($labels)) {
-            $labels = ['House (0)', 'Apartment (0)', 'Villa (0)', 'Commercial (0)'];
+            $labels = [
+                "{$categoryMap['House']} (0)",
+                "{$categoryMap['Apartment']} (0)",
+                "{$categoryMap['Villa']} (0)",
+                "{$categoryMap['Commercial']} (0)",
+            ];
             $data = [0, 0, 0, 0];
         }
 

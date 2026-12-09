@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { useParams, notFound } from "next/navigation";
+import { useParams, useRouter, usePathname } from "next/navigation";
 import {
   Home,
   MapPin,
@@ -24,20 +24,25 @@ import {
   Building2,
   Layers,
   Sparkles,
+  AlertCircle,
 } from "lucide-react";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { ALL_PROPERTIES, getPropertyBySlug, Property } from "@/data/properties";
-import { propertyApi, formApi } from "@/lib/api";
+import { propertyApi, formApi, portalApi } from "@/lib/api";
 import { adaptBackendProperty } from "@/lib/propertyAdapter";
 import { useLanguage } from "@/context/LanguageContext";
+import { isValidEmail } from "@/lib/validation";
 
 export default function SinglePropertyPage() {
+  const router = useRouter();
+  const pathname = usePathname();
   const { lang, t, tr } = useLanguage();
   const params = useParams();
   const slug = params?.slug as string;
   const initialProp = getPropertyBySlug(slug) || ALL_PROPERTIES[0];
   const [property, setProperty] = useState<Property>(initialProp);
+  const [savedIds, setSavedIds] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
     let isMounted = true;
@@ -54,12 +59,25 @@ export default function SinglePropertyPage() {
           console.warn("[SinglePropertyPage] Fetch error, using initial property:", err);
         });
     }
+    if (typeof window !== "undefined" && localStorage.getItem("nashwan_token")) {
+      portalApi
+        .getSavedProperties()
+        .then((res) => {
+          if (!isMounted) return;
+          const map: Record<string, boolean> = {};
+          (res?.ids || []).forEach((id) => {
+            map[String(id)] = true;
+          });
+          setSavedIds(map);
+        })
+        .catch(() => {});
+    }
     return () => {
       isMounted = false;
     };
   }, [slug]);
 
-  const [isFavorite, setIsFavorite] = useState(false);
+  const isFavorite = Boolean(savedIds[String(property.id)]);
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [currentImageIdx, setCurrentImageIdx] = useState(0);
   const [viewingModalOpen, setViewingModalOpen] = useState(false);
@@ -67,7 +85,11 @@ export default function SinglePropertyPage() {
   const [viewingTime, setViewingTime] = useState("10:00");
   const [viewingName, setViewingName] = useState("");
   const [viewingEmail, setViewingEmail] = useState("");
+  const [viewingSubmitting, setViewingSubmitting] = useState(false);
+  const [viewingError, setViewingError] = useState<string | null>(null);
   const [viewingSuccess, setViewingSuccess] = useState(false);
+  const [exposeLoading, setExposeLoading] = useState(false);
+  const [exposeError, setExposeError] = useState<string | null>(null);
   const [exposeUnlocked, setExposeUnlocked] = useState(false);
 
   // Keyboard navigation for lightbox
@@ -90,30 +112,131 @@ export default function SinglePropertyPage() {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [lightboxOpen, property.gallery.length]);
 
+  const redirectToSignIn = () => {
+    const target = pathname || `/properties/${slug || ""}`;
+    router.push(`/auth/signin?redirect=${encodeURIComponent(target)}`);
+  };
+
+  const handleToggleFavorite = async () => {
+    const token = typeof window !== "undefined" ? localStorage.getItem("nashwan_token") : null;
+    if (!token) {
+      redirectToSignIn();
+      return;
+    }
+    try {
+      const res = await portalApi.toggleSavedProperty(property.id);
+      if (Array.isArray(res?.ids)) {
+        const map: Record<string, boolean> = {};
+        res.ids.forEach((pid) => {
+          map[String(pid)] = true;
+        });
+        setSavedIds(map);
+      } else {
+        setSavedIds((prev) => ({ ...prev, [String(property.id)]: Boolean(res?.saved) }));
+      }
+    } catch {
+      redirectToSignIn();
+    }
+  };
+
+  const handleOpenViewingModal = () => {
+    const token = typeof window !== "undefined" ? localStorage.getItem("nashwan_token") : null;
+    if (!token) {
+      redirectToSignIn();
+      return;
+    }
+    setViewingError(null);
+    setViewingSuccess(false);
+    try {
+      const rawUser = localStorage.getItem("nashwan_user");
+      if (rawUser) {
+        const user = JSON.parse(rawUser);
+        if (!viewingName && user?.name) setViewingName(user.name);
+        if (!viewingEmail && user?.email) setViewingEmail(user.email);
+      }
+    } catch {
+      // ignore invalid stored user JSON
+    }
+    setViewingModalOpen(true);
+  };
+
   const handleBookingSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!viewingName || !viewingEmail || !viewingDate) return;
+    const token = typeof window !== "undefined" ? localStorage.getItem("nashwan_token") : null;
+    if (!token) {
+      redirectToSignIn();
+      return;
+    }
+    setViewingError(null);
+    if (!viewingName.trim()) {
+      setViewingError(tr("Bitte geben Sie Ihren Namen ein.", "Please enter your name.", "يرجى إدخال الاسم الكامل."));
+      return;
+    }
+    if (!isValidEmail(viewingEmail)) {
+      setViewingError(tr("Bitte geben Sie eine gültige E-Mail-Adresse ein.", "Please enter a valid email address.", "يرجى إدخال بريد إلكتروني صحيح."));
+      return;
+    }
+    if (!viewingDate) {
+      setViewingError(tr("Bitte wählen Sie ein Datum aus.", "Please select a date.", "يرجى اختيار التاريخ."));
+      return;
+    }
+    setViewingSubmitting(true);
     try {
       await formApi.submitAppointment({
         property_id: Number(property.id) || 1,
         appointment_date: viewingDate,
         appointment_time: viewingTime,
         location: property.location || "Hockenheim",
-        notes: `Booked by ${viewingName} (${viewingEmail})`,
+        notes: `Booked by ${viewingName.trim()} (${viewingEmail.trim()})`,
       });
-    } catch (err) {
-      console.warn("Appointment booking fallback:", err);
+      setViewingSuccess(true);
+    } catch (err: any) {
+      const msg = err?.message || "";
+      if (/unauthenticated|unauthorized|401/i.test(msg)) {
+        redirectToSignIn();
+        return;
+      }
+      setViewingError(
+        msg ||
+          tr(
+            "Der Termin konnte nicht angefragt werden. Bitte versuchen Sie es erneut.",
+            "Could not submit viewing request. Please try again.",
+            "تعذّر إرسال طلب المعاينة. يرجى المحاولة مرة أخرى."
+          )
+      );
+    } finally {
+      setViewingSubmitting(false);
     }
-    setViewingSuccess(true);
   };
 
   const handleRequestExpose = async () => {
+    const token = typeof window !== "undefined" ? localStorage.getItem("nashwan_token") : null;
+    if (!token) {
+      redirectToSignIn();
+      return;
+    }
+    setExposeError(null);
+    setExposeLoading(true);
     try {
       await formApi.requestExposeAccess(Number(property.id) || 1);
-    } catch (err) {
-      console.warn("Expose request fallback:", err);
+      setExposeUnlocked(true);
+    } catch (err: any) {
+      const msg = err?.message || "";
+      if (/unauthenticated|unauthorized|401/i.test(msg)) {
+        redirectToSignIn();
+        return;
+      }
+      setExposeError(
+        msg ||
+          tr(
+            "Exposé-Anfrage konnte nicht gesendet werden. Bitte versuchen Sie es erneut.",
+            "Could not request exposé access. Please try again.",
+            "تعذّر إرسال طلب ملف العقار. يرجى المحاولة مرة أخرى."
+          )
+      );
+    } finally {
+      setExposeLoading(false);
     }
-    setExposeUnlocked(true);
   };
 
   const otherProperties = ALL_PROPERTIES.filter((p) => p.slug !== property.slug).slice(0, 3);
@@ -155,8 +278,58 @@ export default function SinglePropertyPage() {
       ? property.de.features
       : property.features;
 
+  const customFieldRows: Array<{ label: string; value: string }> = (() => {
+    const cf = property.custom_fields;
+    if (!cf) return [];
+    if (Array.isArray(cf)) {
+      return cf
+        .map((item) => {
+          if (!item || typeof item !== "object") return null;
+          const label =
+            (lang === "ar" ? item.label_ar : lang === "de" ? item.label_de : item.label) ||
+            item.label ||
+            item.key ||
+            "";
+          const rawVal =
+            (lang === "ar" ? item.value_ar : lang === "de" ? item.value_de : item.value) ??
+            item.value;
+          if (!label || rawVal === null || rawVal === undefined || rawVal === "") return null;
+          return {
+            label: String(label),
+            value: typeof rawVal === "boolean" ? (rawVal ? t("common.yes") : t("common.no")) : String(rawVal),
+          };
+        })
+        .filter((x): x is { label: string; value: string } => Boolean(x));
+    }
+    if (typeof cf === "object") {
+      return Object.entries(cf)
+        .map(([k, v]) => {
+          if (v === null || v === undefined || v === "") return null;
+          if (typeof v === "object" && !Array.isArray(v)) {
+            const label =
+              (lang === "ar" ? v.label_ar : lang === "de" ? v.label_de : v.label) ||
+              v.label ||
+              k.replace(/_/g, " ");
+            const rawVal =
+              (lang === "ar" ? v.value_ar : lang === "de" ? v.value_de : v.value) ?? v.value;
+            if (rawVal === null || rawVal === undefined || rawVal === "") return null;
+            return {
+              label: String(label),
+              value: typeof rawVal === "boolean" ? (rawVal ? t("common.yes") : t("common.no")) : String(rawVal),
+            };
+          }
+          return {
+            label: k.replace(/_/g, " "),
+            value: typeof v === "boolean" ? (v ? t("common.yes") : t("common.no")) : String(v),
+          };
+        })
+        .filter((x): x is { label: string; value: string } => Boolean(x));
+    }
+    return [];
+  })();
+
   return (
-    <div className="min-h-screen bg-[#F8F7F5] text-[#1C1C1C] flex flex-col justify-between selection:bg-[#D10101] selection:text-white">
+    <div className="min-h-screen bg-[#F8F7F5] text-[#1C1C1C] flex flex-col justify-between selection:bg-[#D10101] selection:text-white overflow-x-clip">
       <Navbar />
 
       <main className="pt-32 sm:pt-36 pb-24 max-w-[1392px] w-full mx-auto px-6 md:px-8 flex-1">
@@ -226,8 +399,9 @@ export default function SinglePropertyPage() {
 
             <div className="flex items-center gap-3 pt-1">
               <button
-                onClick={() => setIsFavorite(!isFavorite)}
-                className={`h-11 px-4 rounded-full border border-[#E5E3E0] flex items-center gap-2 text-xs font-semibold transition-all ${
+                type="button"
+                onClick={handleToggleFavorite}
+                className={`h-11 px-4 rounded-full border border-[#E5E3E0] flex items-center gap-2 text-xs font-semibold transition-all cursor-pointer ${
                   isFavorite
                     ? "bg-[#D10101] border-[#D10101] text-white"
                     : "bg-white text-[#1C1C1C] hover:bg-[#F8F7F5]"
@@ -243,8 +417,9 @@ export default function SinglePropertyPage() {
               </button>
 
               <button
-                onClick={() => setViewingModalOpen(true)}
-                className="h-11 px-6 rounded-full bg-[#D10101] hover:bg-[#B50000] text-white text-xs font-bold flex items-center gap-2 shadow-sm transition-all active:scale-95"
+                type="button"
+                onClick={handleOpenViewingModal}
+                className="h-11 px-6 rounded-full bg-[#D10101] hover:bg-[#B50000] text-white text-xs font-bold flex items-center gap-2 shadow-sm transition-all active:scale-95 cursor-pointer"
               >
                 <Calendar size={15} />
                 <span>{t("props.book_viewing")}</span>
@@ -383,6 +558,11 @@ export default function SinglePropertyPage() {
                   { label: t("props.plot_area"), value: property.specs.plotArea, icon: Layers },
                   { label: t("props.year_built"), value: property.specs.yearBuilt, icon: Clock },
                   { label: t("props.energy_class"), value: property.specs.energyCertificate, icon: ShieldCheck },
+                  ...customFieldRows.map((cf) => ({
+                    label: cf.label,
+                    value: cf.value,
+                    icon: Sparkles,
+                  })),
                 ].map((spec, i) => (
                   <div
                     key={i}
@@ -592,12 +772,25 @@ export default function SinglePropertyPage() {
                     </div>
                   </div>
 
+                  {exposeError && (
+                    <div className="p-3 rounded-xl bg-[#FFF1F1] border border-[#D10101]/30 text-xs text-[#D10101] flex items-start gap-2 font-medium">
+                      <AlertCircle size={15} className="shrink-0 mt-0.5" />
+                      <span>{exposeError}</span>
+                    </div>
+                  )}
+
                   <button
+                    type="button"
+                    disabled={exposeLoading}
                     onClick={handleRequestExpose}
-                    className="w-full h-11 rounded-full bg-[#1C1C1C] hover:bg-black text-white text-xs font-bold flex items-center justify-center gap-2 transition-all active:scale-98 shadow-sm cursor-pointer"
+                    className="w-full h-11 rounded-full bg-[#1C1C1C] hover:bg-black disabled:opacity-60 text-white text-xs font-bold flex items-center justify-center gap-2 transition-all active:scale-98 shadow-sm cursor-pointer"
                   >
                     <Lock size={14} />
-                    <span>{t("props.request_expose")}</span>
+                    <span>
+                      {exposeLoading
+                        ? tr("Wird angefordert...", "Requesting...", "جاري إرسال الطلب...")
+                        : t("props.request_expose")}
+                    </span>
                   </button>
                 </div>
               )}
@@ -624,10 +817,10 @@ export default function SinglePropertyPage() {
               <div className="pt-2 flex flex-col gap-2.5">
                 <a
                   href="tel:+4917663262176"
-                  dir="ltr"
                   className="w-full h-11 rounded-full bg-[#D10101] hover:bg-[#B50000] text-white text-xs font-bold flex items-center justify-center gap-2 transition-colors"
                 >
-                  <span>{tr("Anrufen: +49 176 63262176", "Call +49 176 63262176", "+49 176 63262176")}</span>
+                  <span>{tr("Anrufen:", "Call", "اتصل على")}</span>
+                  <span dir="ltr" className="inline-block">+49 176 63262176</span>
                 </a>
                 <Link
                   href="/contact"
@@ -661,8 +854,9 @@ export default function SinglePropertyPage() {
             </p>
             <div className="pt-4 flex flex-col sm:flex-row items-center gap-4">
               <button
-                onClick={() => setViewingModalOpen(true)}
-                className="w-full sm:w-auto h-13 px-8 rounded-full bg-[#D10101] hover:bg-[#B50000] text-white text-sm font-bold flex items-center justify-center gap-2 shadow-lg transition-transform active:scale-95"
+                type="button"
+                onClick={handleOpenViewingModal}
+                className="w-full sm:w-auto h-13 px-8 rounded-full bg-[#D10101] hover:bg-[#B50000] text-white text-sm font-bold flex items-center justify-center gap-2 shadow-lg transition-transform active:scale-95 cursor-pointer"
               >
                 <Calendar size={16} />
                 <span>{t("props.book_viewing")}</span>
@@ -956,11 +1150,22 @@ export default function SinglePropertyPage() {
 
                 <button
                   type="submit"
-                  className="w-full h-12 rounded-full bg-[#D10101] hover:bg-[#B50000] text-white text-sm font-bold flex items-center justify-center gap-2 shadow-sm transition-all"
+                  disabled={viewingSubmitting}
+                  className="w-full h-12 rounded-full bg-[#D10101] hover:bg-[#B50000] disabled:opacity-60 text-white text-sm font-bold flex items-center justify-center gap-2 shadow-sm transition-all cursor-pointer"
                 >
                   <Calendar size={16} />
-                  <span>{tr("Besichtigungsanfrage absenden", "Confirm Viewing Request", "تأكيد طلب المعاينة")}</span>
+                  <span>
+                    {viewingSubmitting
+                      ? tr("Wird gesendet...", "Submitting...", "جاري الإرسال...")
+                      : tr("Besichtigungsanfrage absenden", "Confirm Viewing Request", "تأكيد طلب المعاينة")}
+                  </span>
                 </button>
+                {viewingError && (
+                  <div className="p-3 rounded-xl bg-[#FFF1F1] border border-[#D10101]/30 text-xs text-[#D10101] flex items-start gap-2 font-medium">
+                    <AlertCircle size={15} className="shrink-0 mt-0.5" />
+                    <span>{viewingError}</span>
+                  </div>
+                )}
               </form>
             )}
           </div>

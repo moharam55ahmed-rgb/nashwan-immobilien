@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
 use App\Models\PropertyExpose;
+use App\Services\NotificationMailer;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -85,23 +86,68 @@ class PropertyExposeController extends Controller
     public function signAgreement(Request $request, string $id): JsonResponse
     {
         $user = $request->user('sanctum');
-        $query = PropertyExpose::query();
-        if ($user) {
-            $query->where('user_id', $user->id);
+        if (! $user) {
+            return response()->json(['message' => 'Please sign in first to digitally sign the brokerage agreement.'], 401);
         }
-        $expose = $query->where(function ($q) use ($id) {
-                $q->where('id', is_numeric($id) ? (int)$id : null)
-                  ->orWhere('reference_no', $id);
-            })->firstOrFail();
 
-        $expose->update([
-            'status' => 'signature_pending',
-            'agreement_signed_at' => now(),
+        $validated = $request->validate([
+            'terms_accepted' => ['accepted'],
+            'commission_confirmed' => ['accepted'],
+            'signature_name' => ['required', 'string', 'min:2', 'max:255'],
+            'signature_data' => ['nullable', 'string'],
         ]);
 
+        $expose = PropertyExpose::with('property')
+            ->where('user_id', $user->id)
+            ->where(function ($q) use ($id) {
+                $q->where('id', is_numeric($id) ? (int) $id : null)
+                    ->orWhere('reference_no', $id);
+            })
+            ->firstOrFail();
+
+        $expose->update([
+            'status' => 'available',
+            'terms_accepted_at' => now(),
+            'commission_confirmed_at' => now(),
+            'agreement_signed_at' => now(),
+            'unlocked_at' => now(),
+            'signature_name' => trim($validated['signature_name']),
+            'signature_data' => $validated['signature_data'] ?? null,
+        ]);
+
+        $mailer = app(NotificationMailer::class);
+        $propTitle = $expose->property?->title_de ?: ($expose->property?->title ?? $expose->reference_no);
+
+        $mailer->sendSafe(
+            toEmail: $user->email,
+            subject: 'Exposé freigeschaltet: ' . $propTitle . ' — Nashwan Immobilien',
+            heading: 'Ihr Exposé steht jetzt zum Download bereit',
+            body: "Hallo {$user->name},\n\nvielen Dank für Ihre Bestätigung und digitale Unterschrift. Das vollständige Exposé für \"{$propTitle}\" wurde freigeschaltet.",
+            actionLabel: 'Exposé ansehen',
+            actionUrl: $mailer->frontendUrl('/account/exposes/ready?id=' . $expose->id),
+            details: [
+                'Referenz' => $expose->reference_no,
+                'Immobilie' => $propTitle,
+                'Signatur' => $expose->signature_name,
+            ],
+        );
+
+        $mailer->sendSafe(
+            toEmail: $mailer->adminEmail(),
+            subject: 'Exposé freigeschaltet & Provisionsvereinbarung signiert (' . $expose->reference_no . ')',
+            heading: 'Provisionsvereinbarung digital bestätigt',
+            body: "Ein Kunde hat die Bedingungen und Provisionsvereinbarung digital signiert.",
+            details: [
+                'Referenz' => $expose->reference_no,
+                'Kunde' => $user->name . ' (' . $user->email . ')',
+                'Immobilie' => $propTitle,
+                'Signatur' => $expose->signature_name,
+            ],
+        );
+
         return response()->json([
-            'message' => 'Brokerage agreement signed. Waiting for office approval to unlock the exposé.',
-            'data' => $expose,
+            'message' => 'Commission agreement signed and full exposé unlocked.',
+            'data' => $expose->fresh(),
         ]);
     }
 
@@ -118,24 +164,41 @@ class PropertyExposeController extends Controller
         })->firstOrFail();
 
         $prop = $expose->property;
-        $rawPath = $expose->document_path;
+        $rawFiles = [];
+        if (is_array($expose->files) && ! empty($expose->files)) {
+            $rawFiles = array_values(array_filter($expose->files));
+        }
+        if ($expose->document_path && ! in_array($expose->document_path, $rawFiles, true)) {
+            array_unshift($rawFiles, $expose->document_path);
+        }
+
+        $attachments = [];
+        foreach ($rawFiles as $idx => $pathItem) {
+            $rel = ltrim(str_replace(['/storage/', 'storage/'], '', (string) $pathItem), '/');
+            $full = storage_path('app/public/' . $rel);
+            $exists = is_file($full);
+            $bytes = $exists ? filesize($full) : 0;
+            $sizeLabel = $exists
+                ? ($bytes >= 1048576 ? round($bytes / 1048576, 2) . ' MB' : ($bytes >= 1024 ? round($bytes / 1024, 1) . ' KB' : $bytes . ' B'))
+                : 'Generated PDF';
+            $attachments[] = [
+                'index' => $idx,
+                'name' => basename((string) $pathItem),
+                'format' => strtoupper(pathinfo((string) $pathItem, PATHINFO_EXTENSION) ?: 'PDF'),
+                'size' => $sizeLabel,
+                'url' => '/storage/' . $rel,
+                'exists' => $exists,
+            ];
+        }
+
+        $rawPath = $rawFiles[0] ?? $expose->document_path;
         $relPath = $rawPath ? ltrim(str_replace(['/storage/', 'storage/'], '', $rawPath), '/') : null;
         $fullPath = $relPath ? storage_path('app/public/' . $relPath) : null;
         $fileExists = $fullPath && file_exists($fullPath) && is_file($fullPath);
 
         $fileName = $rawPath ? basename($rawPath) : ('Expose-' . $expose->reference_no . '.pdf');
         $fileExt = strtoupper(pathinfo($fileName, PATHINFO_EXTENSION) ?: 'PDF');
-        $fileSize = 'Generated PDF';
-        if ($fileExists) {
-            $bytes = filesize($fullPath);
-            if ($bytes >= 1048576) {
-                $fileSize = round($bytes / 1048576, 2) . ' MB';
-            } elseif ($bytes >= 1024) {
-                $fileSize = round($bytes / 1024, 1) . ' KB';
-            } else {
-                $fileSize = $bytes . ' B';
-            }
-        }
+        $fileSize = $attachments[0]['size'] ?? 'Generated PDF';
 
         return response()->json([
             'data' => [
@@ -143,12 +206,17 @@ class PropertyExposeController extends Controller
                 'ref' => $expose->reference_no,
                 'status' => $expose->status,
                 'title' => $prop?->title ?? 'Property',
+                'title_de' => $prop?->title_de ?? $prop?->title ?? 'Immobilie',
+                'title_ar' => $prop?->title_ar ?? $prop?->title ?? 'عقار',
                 'propertyType' => $prop?->property_category ?? 'Property',
                 'location' => $prop ? trim(($prop->city ?? '') . ', ' . ($prop->region ?? 'Rhein-Neckar-Kreis'), ', ') : 'Rhein-Neckar-Kreis',
                 'file_name' => $fileName,
                 'file_format' => $fileExt,
                 'file_size' => $fileSize,
                 'has_uploaded_file' => $fileExists,
+                'files' => $attachments,
+                'signature_name' => $expose->signature_name,
+                'commission_confirmed_at' => $expose->commission_confirmed_at?->format('d.m.Y H:i'),
                 'unlocked_on' => $expose->unlocked_at
                     ? $expose->unlocked_at->format('d.m.Y')
                     : ($expose->updated_at ? $expose->updated_at->format('d.m.Y') : '—'),
@@ -160,11 +228,18 @@ class PropertyExposeController extends Controller
 
     public function requestAccess(Request $request): JsonResponse
     {
+        $user = $request->user('sanctum');
+        if (! $user) {
+            return response()->json([
+                'message' => 'Authentication required to request a full property exposé.',
+            ], 401);
+        }
+
         $validated = $request->validate([
             'property_id' => ['required', 'exists:properties,id'],
         ]);
 
-        $userId = $request->user('sanctum')?->id ?? 2;
+        $userId = $user->id;
         $existing = PropertyExpose::where('user_id', $userId)
             ->where('property_id', $validated['property_id'])
             ->first();
@@ -180,13 +255,25 @@ class PropertyExposeController extends Controller
         $nextNum = $last ? ($last->id + 101) : 101;
         $ref = 'REF-' . str_pad((string) $nextNum, 4, '0', STR_PAD_LEFT);
 
-        $expose = PropertyExpose::create([
+        $expose = PropertyExpose::with('property')->create([
             'reference_no' => $ref,
             'user_id' => $userId,
             'property_id' => $validated['property_id'],
             'status' => 'signature_pending',
             'requested_at' => now(),
         ]);
+
+        $mailer = app(NotificationMailer::class);
+        $mailer->sendSafe(
+            toEmail: $mailer->adminEmail(),
+            subject: 'Neue Exposé-Anfrage (' . $ref . ') — Nashwan Immobilien',
+            heading: 'Neue Exposé-Anfrage eingegangen',
+            body: "Der Kunde {$user->name} ({$user->email}) hat das vollständige Exposé angefordert.",
+            details: [
+                'Referenz' => $ref,
+                'Kunde' => $user->name . ' (' . $user->email . ')',
+            ],
+        );
 
         return response()->json([
             'message' => 'Exposé access requested',
@@ -218,12 +305,18 @@ class PropertyExposeController extends Controller
 
         if ($expose->status !== 'available') {
             return response()->json([
-                'message' => 'This exposé is locked until approved by Nashwan & Partner.',
+                'message' => 'This exposé is locked until the commission agreement is signed.',
             ], 403);
         }
 
         $inline = $request->boolean('inline');
-        $rawPath = $expose->document_path;
+        $rawFiles = is_array($expose->files) ? array_values(array_filter($expose->files)) : [];
+        if ($expose->document_path && ! in_array($expose->document_path, $rawFiles, true)) {
+            array_unshift($rawFiles, $expose->document_path);
+        }
+        $fileIndex = max(0, (int) $request->query('file_index', 0));
+        $rawPath = $rawFiles[$fileIndex] ?? $expose->document_path;
+
         if ($rawPath) {
             $relPath = ltrim(str_replace(['/storage/', 'storage/'], '', $rawPath), '/');
             $fullPath = storage_path('app/public/' . $relPath);
@@ -242,9 +335,9 @@ class PropertyExposeController extends Controller
         }
 
         $prop = $expose->property;
-        $title = $prop?->title ?? 'Property';
+        $title = $prop?->title_de ?: ($prop?->title ?? 'Property');
         $pdfBytes = $this->buildSimplePdf([
-            'NASHWAN & PARTNER IMMOBILIEN',
+            'NASHWAN IMMOBILIEN',
             'OFFICIAL PROPERTY EXPOSE',
             '------------------------------------------------------------',
             'Reference No.: ' . $expose->reference_no,

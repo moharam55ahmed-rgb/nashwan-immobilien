@@ -21,7 +21,7 @@ export function Logo({
     <div className={`inline-flex items-center select-none ${className}`}>
       <Image
         src={src}
-        alt="Nashwan & Partner Immobilien"
+        alt="Nashwan Immobilien"
         width={width}
         height={height}
         priority

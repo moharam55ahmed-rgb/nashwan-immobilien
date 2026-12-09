@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { authApi, UserProfile } from "@/lib/api";
+import { authApi, portalApi, UserProfile } from "@/lib/api";
 import {
   Bell,
   CheckCircle2,
@@ -15,6 +15,8 @@ import {
   FileText,
   Calendar,
   Folder,
+  Heart,
+  MessageSquare,
   Settings,
   LogOut,
   Phone,
@@ -37,6 +39,8 @@ interface PortalLayoutProps {
     | "exposes"
     | "appointments"
     | "documents"
+    | "saved-properties"
+    | "messages"
     | "settings";
 }
 
@@ -52,6 +56,32 @@ export function PortalLayout({ children, activeTab }: PortalLayoutProps) {
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [user, setUser] = useState<UserProfile | null>(cachedPortalUser);
+  const [notifications, setNotifications] = useState<any[]>([]);
+  const [recentMessages, setRecentMessages] = useState<any[]>([]);
+  const [unreadMessagesCount, setUnreadMessagesCount] = useState(0);
+  const [notificationsLoading, setNotificationsLoading] = useState(false);
+  const [markingRead, setMarkingRead] = useState(false);
+
+  const loadNotificationsAndMessages = React.useCallback(() => {
+    if (typeof window === "undefined" || !localStorage.getItem("nashwan_token")) return;
+    setNotificationsLoading(true);
+    Promise.allSettled([portalApi.getNotifications(), portalApi.getMessages()])
+      .then(([notifRes, msgRes]) => {
+        if (notifRes.status === "fulfilled" && Array.isArray(notifRes.value?.data)) {
+          setNotifications(notifRes.value.data);
+        }
+        if (msgRes.status === "fulfilled") {
+          const msgData = Array.isArray(msgRes.value?.data) ? msgRes.value.data : [];
+          setRecentMessages(msgData.filter((m: any) => !m.read_at && !m.is_read).slice(0, 3));
+          setUnreadMessagesCount(
+            typeof msgRes.value?.unread_count === "number"
+              ? msgRes.value.unread_count
+              : msgData.filter((m: any) => !m.read_at && !m.is_read).length
+          );
+        }
+      })
+      .finally(() => setNotificationsLoading(false));
+  }, []);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -99,7 +129,26 @@ export function PortalLayout({ children, activeTab }: PortalLayoutProps) {
           }
         });
     }
-  }, [router]);
+    loadNotificationsAndMessages();
+  }, [router, loadNotificationsAndMessages]);
+
+  const handleMarkAllNotificationsRead = async () => {
+    if (markingRead) return;
+    setMarkingRead(true);
+    try {
+      await portalApi.markNotificationsRead();
+      setNotifications((prev) =>
+        prev.map((n) => ({ ...n, is_read: true, read_at: n.read_at || new Date().toISOString() }))
+      );
+    } catch {
+      // ignore error
+    } finally {
+      setMarkingRead(false);
+    }
+  };
+
+  const unreadNotificationsCount = notifications.filter((n) => !n.read_at && !n.is_read).length;
+  const hasUnreadBell = unreadNotificationsCount > 0 || unreadMessagesCount > 0;
 
   const handleSignOut = async () => {
     cachedPortalUser = null;
@@ -143,6 +192,10 @@ export function PortalLayout({ children, activeTab }: PortalLayoutProps) {
       ? "appointments"
       : pathname.includes("/search-requests")
       ? "search-requests"
+      : pathname.includes("/saved-properties")
+      ? "saved-properties"
+      : pathname.includes("/messages")
+      ? "messages"
       : pathname.includes("/documents")
       ? "documents"
       : pathname.includes("/settings")
@@ -157,42 +210,63 @@ export function PortalLayout({ children, activeTab }: PortalLayoutProps) {
       label: t("portal.overview"),
       href: "/account/overview",
       icon: LayoutGrid,
+      badge: 0,
+    },
+    {
+      id: "saved-properties",
+      label: tr("Merkliste", "Saved Properties", "العقارات المحفوظة"),
+      href: "/account/saved-properties",
+      icon: Heart,
+      badge: 0,
+    },
+    {
+      id: "messages",
+      label: tr("Nachrichten", "Messages", "رسائل المكتب"),
+      href: "/account/messages",
+      icon: MessageSquare,
+      badge: unreadMessagesCount,
     },
     {
       id: "search-requests",
       label: t("portal.search_requests"),
       href: "/account/search-requests",
       icon: Search,
+      badge: 0,
     },
     {
       id: "property-requests",
       label: t("portal.property_requests"),
       href: "/account/property-requests",
       icon: Home,
+      badge: 0,
     },
     {
       id: "valuation-requests",
       label: t("portal.valuations"),
       href: "/account/valuation-requests",
       icon: SlidersHorizontal,
+      badge: 0,
     },
     {
       id: "exposes",
       label: t("portal.exposes"),
       href: "/account/exposes",
       icon: FileText,
+      badge: 0,
     },
     {
       id: "appointments",
       label: t("portal.appointments"),
       href: "/account/appointments",
       icon: Calendar,
+      badge: 0,
     },
     {
       id: "documents",
       label: t("portal.documents"),
       href: "/account/documents",
       icon: Folder,
+      badge: 0,
     },
   ];
 
@@ -207,7 +281,7 @@ export function PortalLayout({ children, activeTab }: PortalLayoutProps) {
           </Link>
           <div className="hidden md:block ps-6 border-s border-[#E5E3E0]">
             <span className="text-[11px] font-bold uppercase tracking-wider text-[#8E8B85] block">
-              {tr("KUNDENPORTAL", "CLIENT PORTAL", "بوابة العملاء")}
+              {tr("NASHWAN IMMOBILIEN · KUNDENPORTAL", "NASHWAN IMMOBILIEN · CLIENT PORTAL", "Nashwan Immobilien · بوابة العملاء")}
             </span>
             <h2 className="text-base lg:text-lg font-bold text-[#1C1C1C]">
               {tr(`Willkommen zurück, ${displayName}`, `Welcome back, ${displayName}`, `أهلاً بك، ${displayName}`)}
@@ -259,50 +333,127 @@ export function PortalLayout({ children, activeTab }: PortalLayoutProps) {
             <button
               type="button"
               onClick={() => {
-                setIsNotificationsOpen(!isNotificationsOpen);
+                const next = !isNotificationsOpen;
+                setIsNotificationsOpen(next);
                 setIsProfileOpen(false);
+                if (next) loadNotificationsAndMessages();
               }}
               className="w-10 h-10 rounded-full border border-[#E5E3E0] hover:bg-[#F8F7F5] flex items-center justify-center relative text-[#6E6B68] transition-colors cursor-pointer"
-              aria-label="Notifications"
+              aria-label={tr("Benachrichtigungen", "Notifications", "الإشعارات")}
             >
               <Bell size={18} />
-              <span className="w-2.5 h-2.5 rounded-full bg-[#D10101] absolute top-2 right-2 ring-2 ring-white" />
+              {hasUnreadBell && (
+                <span className="w-2.5 h-2.5 rounded-full bg-[#D10101] absolute top-2 end-2 ring-2 ring-white" />
+              )}
             </button>
 
             {/* Notifications Dropdown */}
             {isNotificationsOpen && (
-              <div className="absolute end-0 mt-2 w-80 bg-white border border-[#E5E3E0] rounded-2xl shadow-xl p-4 z-50 text-xs">
+              <div className="absolute end-0 mt-2 w-80 max-w-[calc(100vw-2rem)] bg-white border border-[#E5E3E0] rounded-2xl shadow-xl p-4 z-50 text-xs">
                 <div className="flex items-center justify-between pb-3 border-b border-[#E5E3E0]">
                   <span className="font-bold text-sm text-[#1C1C1C]">
                     {tr("Benachrichtigungen", "Notifications", "الإشعارات")}
                   </span>
-                  <span className="text-[11px] text-[#D10101] font-semibold cursor-pointer">
-                    {tr("Alle als gelesen markieren", "Mark all read", "تحديد الكل كمقروء")}
-                  </span>
+                  {unreadNotificationsCount > 0 && (
+                    <button
+                      type="button"
+                      disabled={markingRead}
+                      onClick={handleMarkAllNotificationsRead}
+                      className="text-[11px] text-[#D10101] hover:underline font-semibold cursor-pointer disabled:opacity-50"
+                    >
+                      {tr("Alle als gelesen markieren", "Mark all read", "تحديد الكل كمقروء")}
+                    </button>
+                  )}
                 </div>
-                <div className="divide-y divide-[#E5E3E0]/60 max-h-64 overflow-y-auto pt-2">
-                  <div className="py-2.5 flex flex-col gap-1">
-                    <span className="font-semibold text-[#1C1C1C]">
-                      {tr("Bewertungsbericht bereit", "Valuation Report Ready", "تقرير التقييم جاهز")}
-                    </span>
-                    <span className="text-neutral-500 text-[11px]">
-                      {tr("Der Bericht für REF-0003 steht zum Download bereit.", "Report for REF-0003 is available to download.", "التقرير الخاص بـ REF-0003 متاح للتحميل.")}
-                    </span>
-                    <span className="text-neutral-400 text-[10px]">
-                      {tr("Vor 2 Stunden", "2 hours ago", "منذ ساعتين")}
-                    </span>
-                  </div>
-                  <div className="py-2.5 flex flex-col gap-1">
-                    <span className="font-semibold text-[#1C1C1C]">
-                      {tr("Exposé freigeschaltet", "Exposé Unlocked", "تم فتح ملف العقار")}
-                    </span>
-                    <span className="text-neutral-500 text-[11px]">
-                      {tr("Das Exposé ist jetzt verfügbar.", "Property Title B exposé is now available.", "ملف العقار متاح الآن للعرض والتحميل.")}
-                    </span>
-                    <span className="text-neutral-400 text-[10px]">
-                      {tr("Gestern", "Yesterday", "أمس")}
-                    </span>
-                  </div>
+                <div className="divide-y divide-[#E5E3E0]/60 max-h-72 overflow-y-auto pt-2">
+                  {notificationsLoading && notifications.length === 0 && recentMessages.length === 0 ? (
+                    <div className="py-5 text-center text-[#8E8B85]">
+                      {tr("Wird geladen...", "Loading...", "جارٍ التحميل...")}
+                    </div>
+                  ) : notifications.length === 0 && recentMessages.length === 0 ? (
+                    <div className="py-5 text-center text-[#8E8B85]">
+                      {tr(
+                        "Keine neuen Benachrichtigungen.",
+                        "No new notifications.",
+                        "لا توجد إشعارات جديدة."
+                      )}
+                    </div>
+                  ) : (
+                    <>
+                      {recentMessages.map((msg: any) => (
+                        <Link
+                          key={`msg-${msg.id}`}
+                          href="/account/messages"
+                          onClick={() => setIsNotificationsOpen(false)}
+                          className="py-2.5 flex flex-col gap-1 hover:bg-[#F8F7F5] -mx-2 px-2 rounded-xl transition-colors"
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="font-semibold text-[#1C1C1C] truncate">
+                              {msg.subject || tr("Neue Büronachricht", "New Office Message", "رسالة جديدة من المكتب")}
+                            </span>
+                            <span className="px-1.5 py-0.5 rounded-full bg-[#FFF1F1] text-[#D10101] text-[10px] font-bold shrink-0">
+                              {tr("Neu", "New", "جديد")}
+                            </span>
+                          </div>
+                          <span className="text-neutral-500 text-[11px] line-clamp-2">
+                            {msg.sender_name || "Nashwan Immobilien"}
+                            {msg.body ? ` — ${String(msg.body).slice(0, 70)}` : ""}
+                          </span>
+                          {(msg.sent_at || msg.created_at) && (
+                            <span className="text-neutral-400 text-[10px]" dir="ltr">
+                              {new Date(msg.sent_at || msg.created_at).toLocaleDateString(
+                                lang === "ar" ? "ar-EG" : lang === "en" ? "en-GB" : "de-DE"
+                              )}
+                            </span>
+                          )}
+                        </Link>
+                      ))}
+                      {notifications.map((notif: any, idx: number) => {
+                        const isUnread = !notif.read_at && !notif.is_read;
+                        const title =
+                          lang === "ar"
+                            ? notif.title_ar || notif.title || tr("Mitteilung", "Notification", "إشعار")
+                            : lang === "de"
+                            ? notif.title_de || notif.title || "Mitteilung"
+                            : notif.title_en || notif.title || "Notification";
+                        const body =
+                          lang === "ar"
+                            ? notif.message_ar || notif.body_ar || notif.message || notif.body || ""
+                            : lang === "de"
+                            ? notif.message_de || notif.body_de || notif.message || notif.body || ""
+                            : notif.message_en || notif.body_en || notif.message || notif.body || "";
+                        const dateVal = notif.created_at || notif.sent_at;
+                        return (
+                          <div
+                            key={notif.id || idx}
+                            className={`py-2.5 flex flex-col gap-1 ${isUnread ? "bg-[#FFF9F9] -mx-2 px-2 rounded-xl" : ""}`}
+                          >
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="font-semibold text-[#1C1C1C]">{title}</span>
+                              {isUnread && <span className="w-2 h-2 rounded-full bg-[#D10101] shrink-0" />}
+                            </div>
+                            {body && <span className="text-neutral-500 text-[11px]">{body}</span>}
+                            {dateVal && (
+                              <span className="text-neutral-400 text-[10px]" dir="ltr">
+                                {new Date(dateVal).toLocaleDateString(
+                                  lang === "ar" ? "ar-EG" : lang === "en" ? "en-GB" : "de-DE"
+                                )}
+                              </span>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </>
+                  )}
+                </div>
+                <div className="pt-2 mt-2 border-t border-[#E5E3E0]/70 flex justify-end">
+                  <Link
+                    href="/account/messages"
+                    onClick={() => setIsNotificationsOpen(false)}
+                    className="text-[11px] font-bold text-[#1C1C1C] hover:text-[#D10101]"
+                  >
+                    {tr("Alle Nachrichten öffnen", "Open all messages", "فتح جميع الرسائل")}
+                  </Link>
                 </div>
               </div>
             )}
@@ -316,14 +467,14 @@ export function PortalLayout({ children, activeTab }: PortalLayoutProps) {
                 setIsProfileOpen(!isProfileOpen);
                 setIsNotificationsOpen(false);
               }}
-              className="flex items-center gap-2.5 sm:gap-3 pl-1 sm:pl-2 sm:border-l sm:border-[#E5E3E0] cursor-pointer"
+              className="flex items-center gap-2.5 sm:gap-3 ps-1 sm:ps-2 sm:border-s sm:border-[#E5E3E0] cursor-pointer"
             >
               <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-[#FEE2E2] text-[#B91C1C] font-bold text-xs sm:text-sm flex items-center justify-center">
                 {displayInitials}
               </div>
-              <div className="hidden sm:block text-left text-xs">
+              <div className="hidden sm:block text-start text-xs">
                 <span className="font-bold text-[#1C1C1C] block">{displayName}</span>
-                <span className="text-[#8E8B85]">{displayEmail}</span>
+                <span className="text-[#8E8B85]" dir="ltr">{displayEmail}</span>
               </div>
               <ChevronDown size={14} className="text-[#8E8B85]" />
             </button>
@@ -333,7 +484,7 @@ export function PortalLayout({ children, activeTab }: PortalLayoutProps) {
               <div className="absolute end-0 mt-2 w-56 bg-white border border-[#E5E3E0] rounded-2xl shadow-xl p-2 z-50 text-xs flex flex-col gap-1">
                 <div className="px-3 py-2 border-b border-[#E5E3E0]/60">
                   <span className="font-bold text-[#1C1C1C] block">{displayName}</span>
-                  <span className="text-neutral-400 text-[11px]">{displayEmail}</span>
+                  <span className="text-neutral-400 text-[11px] block truncate" dir="ltr">{displayEmail}</span>
                 </div>
                 <Link
                   href="/account/settings"
@@ -405,7 +556,12 @@ export function PortalLayout({ children, activeTab }: PortalLayoutProps) {
                     }`}
                   >
                     <Icon size={18} className={isActive ? "text-[#D10101]" : "text-[#8E8B85]"} />
-                    <span>{item.label}</span>
+                    <span className="flex-1 truncate">{item.label}</span>
+                    {item.badge > 0 && (
+                      <span className="px-2 py-0.5 rounded-full bg-[#D10101] text-white text-[10px] font-bold tabular-nums">
+                        {item.badge}
+                      </span>
+                    )}
                   </Link>
                 );
               })}

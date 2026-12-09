@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
 use App\Models\ContactInquiry;
+use App\Services\NotificationMailer;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -49,7 +50,7 @@ class InquiryController extends Controller
 
         $inquiry = ContactInquiry::create([
             'name' => $validated['name'],
-            'email' => $validated['email'],
+            'email' => strtolower(trim($validated['email'])),
             'phone' => $validated['phone'] ?? null,
             'subject' => $validated['subject'] ?? 'Website Inquiry',
             'message' => $validated['message'],
@@ -57,6 +58,30 @@ class InquiryController extends Controller
             'property_id' => $validated['property_id'] ?? null,
             'status' => 'new',
         ]);
+
+        $mailer = app(NotificationMailer::class);
+        $mailer->sendSafe(
+            toEmail: $inquiry->email,
+            subject: 'Anfrage erhalten — Nashwan Immobilien',
+            heading: 'Vielen Dank für Ihre Nachricht',
+            body: "Hallo {$inquiry->name},\n\nwir haben Ihre Nachricht erhalten und melden uns schnellstmöglich bei Ihnen.",
+            details: [
+                'Betreff' => $inquiry->subject,
+                'Nachricht' => $inquiry->message,
+            ],
+        );
+        $mailer->sendSafe(
+            toEmail: $mailer->adminEmail(),
+            subject: 'Neue Kontaktanfrage: ' . $inquiry->subject . ' — Nashwan Immobilien',
+            heading: 'Neue Kontaktanfrage eingegangen',
+            body: $inquiry->message,
+            details: [
+                'Name' => $inquiry->name,
+                'E-Mail' => $inquiry->email,
+                'Telefon' => $inquiry->phone ?: '—',
+                'Typ' => $inquiry->type,
+            ],
+        );
 
         return response()->json([
             'message' => 'Thank you for your message. Our team will contact you shortly.',

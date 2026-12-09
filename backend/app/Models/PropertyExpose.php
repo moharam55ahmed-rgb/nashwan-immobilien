@@ -17,8 +17,13 @@ class PropertyExpose extends Model
         'status',
         'requested_at',
         'agreement_signed_at',
+        'terms_accepted_at',
+        'commission_confirmed_at',
+        'signature_name',
+        'signature_data',
         'unlocked_at',
         'document_path',
+        'files',
     ];
 
     protected function casts(): array
@@ -26,7 +31,10 @@ class PropertyExpose extends Model
         return [
             'requested_at' => 'datetime',
             'agreement_signed_at' => 'datetime',
+            'terms_accepted_at' => 'datetime',
+            'commission_confirmed_at' => 'datetime',
             'unlocked_at' => 'datetime',
+            'files' => 'array',
         ];
     }
 

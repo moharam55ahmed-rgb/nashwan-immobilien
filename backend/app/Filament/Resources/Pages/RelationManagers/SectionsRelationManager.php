@@ -26,12 +26,25 @@ use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Columns\ToggleColumn;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Model;
 
 class SectionsRelationManager extends RelationManager
 {
     protected static string $relationship = 'sections';
 
-    protected static ?string $title = 'Page Content Sections';
+    public static function getTitle(Model $ownerRecord, string $pageClass): string
+    {
+        return __('admin.fields.sections_count');
+    }
+
+    protected static function t(string $de, string $en, string $ar): string
+    {
+        return match (app()->getLocale()) {
+            'ar' => $ar,
+            'en' => $en,
+            default => $de,
+        };
+    }
 
     public function form(Schema $schema): Schema
     {
@@ -49,7 +62,7 @@ class SectionsRelationManager extends RelationManager
                                         'hero' => 'Homepage: Hero Banner with Search Box',
                                         'featured_properties' => 'Homepage: Featured Properties Showcase',
                                         'property_types' => 'Homepage: Explore by Property Type',
-                                        'about_us' => 'Homepage: About Nashwan & Partner (Story & Mission)',
+                                        'about_us' => 'Homepage: Über Nashwan Immobilien (Story & Mission)',
                                         'services' => 'Homepage: Our Core Brokerage Services',
                                         'how_it_works' => 'Homepage: Our 4-Step Process',
                                         'why_choose_us' => 'Homepage: Why Discerning Clients Choose Us (Dark Section)',
@@ -314,43 +327,52 @@ class SectionsRelationManager extends RelationManager
                     ->sortable()
                     ->width('50px'),
                 TextColumn::make('title')
-                    ->label('Section Title')
+                    ->label(fn () => __('admin.fields.title'))
+                    ->formatStateUsing(fn ($state, PageSection $record): string => match (app()->getLocale()) {
+                        'ar' => $record->title_ar ?: ($record->title_de ?: (string) $state),
+                        'en' => (string) ($state ?: $record->title_de ?: ''),
+                        default => $record->title_de ?: (string) $state,
+                    })
                     ->searchable()
                     ->weight('bold')
-                    ->description(fn (PageSection $record): string => $record->content['headline'] ?? ''),
+                    ->description(fn (PageSection $record): string => $record->content_de['headline'] ?? ($record->content['headline'] ?? '')),
                 TextColumn::make('section_type')
-                    ->label('Type')
+                    ->label(fn () => __('admin.fields.type'))
                     ->badge()
                     ->color('danger')
                     ->searchable(),
                 ToggleColumn::make('is_active')
-                    ->label('Active on Web'),
+                    ->label(fn () => __('admin.fields.active')),
                 TextColumn::make('updated_at')
-                    ->label('Last Modified')
+                    ->label(fn () => __('admin.fields.updated_at'))
                     ->dateTime('d.m.Y H:i')
                     ->sortable(),
             ])
             ->defaultSort('sort_order', 'asc')
             ->headerActions([
                 CreateAction::make()
-                    ->label('Add New Section')
+                    ->label(fn () => static::t('Neuen Bereich hinzufügen', 'Add New Section', 'إضافة قسم جديد'))
                     ->icon('heroicon-o-plus-circle'),
             ])
             ->recordActions([
                 Action::make('preview')
-                    ->label('Preview')
+                    ->label(fn () => __('admin.actions.view_live'))
                     ->icon('heroicon-o-arrow-top-right-on-square')
                     ->color('gray')
-                    ->tooltip('Preview this page on Next.js frontend')
+                    ->tooltip(fn () => static::t('Seite live auf der Website ansehen', 'Preview this page on frontend', 'معاينة الصفحة مباشرة'))
                     ->url(fn (PageSection $record): string => \App\Filament\Resources\Pages\PageResource::frontendUrl($record->page ?? new \App\Models\Page(['slug' => 'home']), true), shouldOpenInNewTab: true),
 
                 Action::make('duplicate')
-                    ->label('Duplicate')
+                    ->label(fn () => static::t('Duplizieren', 'Duplicate', 'نسخ'))
                     ->icon('heroicon-o-document-duplicate')
                     ->color('info')
                     ->requiresConfirmation()
-                    ->modalHeading('Duplicate Section')
-                    ->modalDescription('Are you sure you want to duplicate this section? A copy will be added to this page.')
+                    ->modalHeading(fn () => static::t('Bereich duplizieren', 'Duplicate Section', 'نسخ القسم'))
+                    ->modalDescription(fn () => static::t(
+                        'Möchten Sie diesen Bereich wirklich duplizieren?',
+                        'Are you sure you want to duplicate this section? A copy will be added to this page.',
+                        'هل أنت متأكد من نسخ هذا القسم؟'
+                    ))
                     ->action(function (PageSection $record): void {
                         $replica = $record->replicate();
                         $replica->title = $record->title . ' (Copy)';
@@ -358,8 +380,7 @@ class SectionsRelationManager extends RelationManager
                         $replica->save();
 
                         Notification::make()
-                            ->title('Section Duplicated')
-                            ->body('A duplicate copy of "' . $record->title . '" has been created.')
+                            ->title(static::t('Bereich dupliziert', 'Section Duplicated', 'تم نسخ القسم'))
                             ->success()
                             ->send();
                     }),
@@ -367,9 +388,7 @@ class SectionsRelationManager extends RelationManager
                 EditAction::make(),
 
                 DeleteAction::make()
-                    ->requiresConfirmation()
-                    ->modalHeading('Delete Page Section')
-                    ->modalDescription('Are you sure you want to permanently remove this section from the page? This action cannot be undone.'),
+                    ->requiresConfirmation(),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([

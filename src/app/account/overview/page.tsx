@@ -12,6 +12,9 @@ import {
   FileText,
   Calendar,
   Folder,
+  Heart,
+  Mail,
+  PenTool,
   ArrowRight,
   Plus,
 } from "lucide-react";
@@ -23,6 +26,9 @@ interface OverviewCounts {
   exposes: number;
   appointments: number;
   documents: number;
+  savedProperties: number;
+  unreadMessages: number;
+  pendingSignatures: number;
 }
 
 export default function PortalOverviewPage() {
@@ -35,6 +41,9 @@ export default function PortalOverviewPage() {
     exposes: 0,
     appointments: 0,
     documents: 0,
+    savedProperties: 0,
+    unreadMessages: 0,
+    pendingSignatures: 0,
   });
   const [recentRequests, setRecentRequests] = useState<any[]>([]);
   const [upcomingAppointments, setUpcomingAppointments] = useState<any[]>([]);
@@ -48,10 +57,23 @@ export default function PortalOverviewPage() {
       portalApi.getMyExposes(),
       portalApi.getMyAppointments(),
       portalApi.getMyDocuments(),
+      portalApi.getSavedProperties(),
+      portalApi.getMessages(),
+      portalApi.getSignatureDocuments(),
     ])
       .then((results) => {
         if (!active) return;
-        const [propRes, valRes, searchRes, expRes, appRes, docRes] = results;
+        const [
+          propRes,
+          valRes,
+          searchRes,
+          expRes,
+          appRes,
+          docRes,
+          savedRes,
+          msgRes,
+          sigRes,
+        ] = results;
 
         const propList =
           propRes.status === "fulfilled" && Array.isArray(propRes.value?.data)
@@ -77,6 +99,25 @@ export default function PortalOverviewPage() {
           docRes.status === "fulfilled" && Array.isArray(docRes.value?.data)
             ? docRes.value.data
             : [];
+        const savedList =
+          savedRes.status === "fulfilled" && Array.isArray(savedRes.value?.data)
+            ? savedRes.value.data
+            : [];
+        const msgList =
+          msgRes.status === "fulfilled" && Array.isArray(msgRes.value?.data)
+            ? msgRes.value.data
+            : [];
+        const unreadMsgs =
+          msgRes.status === "fulfilled" && typeof msgRes.value?.unread_count === "number"
+            ? msgRes.value.unread_count
+            : msgList.filter((m: any) => !m.read_at && !m.is_read).length;
+        const sigList =
+          sigRes.status === "fulfilled" && Array.isArray(sigRes.value?.data)
+            ? sigRes.value.data
+            : [];
+        const pendingSigs = sigList.filter(
+          (d: any) => String(d?.status || "").toLowerCase() === "pending_signature"
+        ).length;
 
         setCounts({
           propertyRequests: propList.length,
@@ -85,6 +126,9 @@ export default function PortalOverviewPage() {
           exposes: expList.length,
           appointments: appList.length,
           documents: docList.length,
+          savedProperties: savedList.length,
+          unreadMessages: unreadMsgs,
+          pendingSignatures: pendingSigs,
         });
 
         setRecentRequests(propList.slice(0, 3));
@@ -144,6 +188,27 @@ export default function PortalOverviewPage() {
       href: "/account/documents",
       icon: Folder,
       subtitle: tr("Berichte & geteilte Dateien", "Reports & shared files", "التقارير والعقود المرفقة"),
+    },
+    {
+      title: tr("Merkliste", "Saved Properties", "العقارات المحفوظة"),
+      count: counts.savedProperties,
+      href: "/account/saved-properties",
+      icon: Heart,
+      subtitle: tr("Gespeicherte Kauf- & Mietobjekte", "Saved properties for sale & rent", "العقارات المحفوظة في المفضلة"),
+    },
+    {
+      title: tr("Ungelesene Nachrichten", "Unread Messages", "رسائل المكتب غير المقروءة"),
+      count: counts.unreadMessages,
+      href: "/account/messages",
+      icon: Mail,
+      subtitle: tr("Direkte Post von Nashwan Immobilien", "Direct messages from Nashwan Immobilien", "رسائل مباشرة من Nashwan Immobilien"),
+    },
+    {
+      title: tr("Dokumente zur Unterschrift", "Pending Signatures", "مستندات بانتظار التوقيع"),
+      count: counts.pendingSignatures,
+      href: "/account/documents",
+      icon: PenTool,
+      subtitle: tr("PDFs prüfen, unterschreiben & senden", "Review, sign & return PDFs", "مراجعة وتوقيع وإعادة ملفات PDF"),
     },
   ];
 

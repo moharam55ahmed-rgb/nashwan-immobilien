@@ -54,17 +54,44 @@ class LocalContact extends Model
         ];
     }
 
+    protected static function booted(): void
+    {
+        static::saving(function (LocalContact $contact) {
+            if (! filled($contact->area_name) && filled($contact->area_name_de)) {
+                $contact->area_name = $contact->area_name_de;
+            }
+            if (! filled($contact->agent_name)) {
+                $contact->agent_name = $contact->agent_name_de ?: 'Nashwan Darman';
+            }
+            if (! filled($contact->agent_role)) {
+                $contact->agent_role = $contact->agent_role_de ?: 'Immobilienberater, Nashwan Immobilien';
+            }
+            if (! filled($contact->phone)) {
+                $contact->phone = '+49 176 63262176';
+            }
+            if (! filled($contact->email)) {
+                $contact->email = 'info@nashwan-immobilien.de';
+            }
+        });
+    }
+
     public function getAgentPhotoUrlAttribute(): ?string
     {
         if (! $this->agent_photo) {
             return null;
         }
 
-        if (str_starts_with($this->agent_photo, 'http') || str_starts_with($this->agent_photo, '/')) {
-            return $this->agent_photo;
+        $photo = trim((string) $this->agent_photo);
+
+        if (preg_match('#^https?://(127\.0\.0\.1|localhost)(:\d+)?(/.*)$#i', $photo, $m)) {
+            return $m[3];
         }
 
-        return '/storage/' . ltrim($this->agent_photo, '/');
+        if (str_starts_with($photo, 'http') || str_starts_with($photo, '/')) {
+            return $photo;
+        }
+
+        return '/storage/' . ltrim($photo, '/');
     }
 
     public function getInitialsAttribute(): string

@@ -21,12 +21,12 @@ export async function generateMetadata({ params }: DynamicPageProps): Promise<Me
 
   if (!page) {
     return {
-      title: "Page Not Found | Nashwan & Partner Immobilien",
+      title: "Page Not Found | Nashwan Immobilien",
     };
   }
 
   return {
-    title: page.seo?.meta_title || `${page.title} | Nashwan & Partner Immobilien`,
+    title: page.seo?.meta_title || `${page.title} | Nashwan Immobilien`,
     description: page.seo?.meta_description || "Exceptional Properties across the Rhein-Neckar-Kreis region.",
     robots: page.seo?.no_index ? "noindex, nofollow" : "index, follow",
     alternates: {
@@ -49,7 +49,7 @@ export default async function DynamicCmsPage({ params }: DynamicPageProps) {
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F8F7F5] selection:bg-[#D10101] selection:text-white">
+    <div className="min-h-screen flex flex-col bg-[#F8F7F5] selection:bg-[#D10101] selection:text-white overflow-x-clip">
       <Navbar />
 
       <main className="flex-1 flex flex-col pt-32 pb-16">

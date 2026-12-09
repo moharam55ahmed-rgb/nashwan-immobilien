@@ -27,6 +27,11 @@ class RedirectResource extends Resource
 
     protected static ?int $navigationSort = 4;
 
+    public static function canAccess(): bool
+    {
+        return auth()->user()?->hasPermission('settings') ?? false;
+    }
+
     public static function getNavigationGroup(): ?string
     {
         return __('admin.nav_groups.content_management');
@@ -52,14 +57,18 @@ class RedirectResource extends Resource
         return $schema
             ->components([
                 TextInput::make('from_path')
+                    ->label(fn () => __('admin.fields.source_url'))
                     ->required(),
                 TextInput::make('to_path')
+                    ->label(fn () => __('admin.fields.target_url'))
                     ->required(),
                 TextInput::make('status_code')
+                    ->label(fn () => __('admin.fields.http_code'))
                     ->required()
                     ->numeric()
                     ->default(301),
                 Toggle::make('is_active')
+                    ->label(fn () => __('admin.fields.active'))
                     ->required(),
             ]);
     }
@@ -69,20 +78,26 @@ class RedirectResource extends Resource
         return $table
             ->columns([
                 TextColumn::make('from_path')
+                    ->label(fn () => __('admin.fields.source_url'))
                     ->searchable(),
                 TextColumn::make('to_path')
+                    ->label(fn () => __('admin.fields.target_url'))
                     ->searchable(),
                 TextColumn::make('status_code')
+                    ->label(fn () => __('admin.fields.http_code'))
                     ->numeric()
                     ->sortable(),
                 IconColumn::make('is_active')
+                    ->label(fn () => __('admin.fields.active'))
                     ->boolean(),
                 TextColumn::make('created_at')
-                    ->dateTime()
+                    ->label(fn () => __('admin.fields.created_at'))
+                    ->dateTime('d.m.Y H:i')
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('updated_at')
-                    ->dateTime()
+                    ->label(fn () => __('admin.fields.updated_at'))
+                    ->dateTime('d.m.Y H:i')
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
             ])

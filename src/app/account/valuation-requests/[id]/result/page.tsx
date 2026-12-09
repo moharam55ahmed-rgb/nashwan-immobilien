@@ -261,10 +261,10 @@ export default function ValuationResultSheetPage() {
             </div>
           </div>
 
-          {/* Notes from Nashwan & Partner */}
+          {/* Notes from Nashwan Immobilien */}
           <div className="space-y-2">
             <h3 className="text-sm font-bold text-[#1C1C1C]">
-              {tr("Hinweise von Nashwan & Partner", "Notes from Nashwan & Partner", "ملاحظات من نشوان وشركاؤه")}
+              {tr("Hinweise von Nashwan Immobilien", "Notes from Nashwan Immobilien", "ملاحظات من Nashwan Immobilien")}
             </h3>
             <p className="text-xs sm:text-sm text-neutral-600 leading-relaxed">
               {brokerNotes}
@@ -273,8 +273,8 @@ export default function ValuationResultSheetPage() {
 
           {/* Document Sheet Footer */}
           <div className="pt-8 border-t border-[#E5E3E0]/70 flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] text-[#8E8B85]">
-            <span>Nashwan &amp; Partner Immobilien · Hinter Den Bergen 14A, 68766 Hockenheim</span>
-            <span>+49 176 63262176 · info@nashwan-immobilien.de</span>
+            <span>Nashwan Immobilien · Hinter Den Bergen 14A, 68766 Hockenheim</span>
+            <span dir="ltr">+49 176 63262176 · info@nashwan-immobilien.de</span>
           </div>
         </div>
       </div>

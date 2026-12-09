@@ -33,6 +33,11 @@ class LocalContactResource extends Resource
 
     protected static ?int $navigationSort = 4;
 
+    public static function canAccess(): bool
+    {
+        return auth()->user()?->hasPermission('contacts') ?? false;
+    }
+
     public static function getNavigationGroup(): ?string
     {
         return __('admin.nav_groups.content_management');
@@ -53,10 +58,39 @@ class LocalContactResource extends Resource
         return __('admin.resources.local_contacts.plural');
     }
 
+    protected static function t(string $de, string $en, string $ar): string
+    {
+        return match (app()->getLocale()) {
+            'ar' => $ar,
+            'en' => $en,
+            default => $de,
+        };
+    }
+
     public static function form(Schema $schema): Schema
     {
         return $schema
             ->components([
+                Grid::make(3)
+                    ->columnSpanFull()
+                    ->schema([
+                        TextInput::make('phone')
+                            ->label(fn () => __('admin.fields.phone'))
+                            ->tel()
+                            ->extraInputAttributes(['dir' => 'ltr'])
+                            ->default('+49 176 63262176')
+                            ->required(),
+                        TextInput::make('email')
+                            ->label(fn () => __('admin.fields.email'))
+                            ->email()
+                            ->default('info@nashwan-immobilien.de')
+                            ->required(),
+                        TextInput::make('sort_order')
+                            ->label(fn () => __('admin.fields.sort_order'))
+                            ->numeric()
+                            ->default(0),
+                    ]),
+
                 Tabs::make('Local Contact Languages')
                     ->columnSpanFull()
                     ->tabs([
@@ -69,13 +103,16 @@ class LocalContactResource extends Resource
                                     ->schema([
                                         TextInput::make('area_name_de')
                                             ->label('Region / Gemeinde (DE)')
-                                            ->placeholder('z.B. Hockenheim, Schwetzingen, Heidelberg'),
+                                            ->placeholder('z.B. Hockenheim, Schwetzingen, Heidelberg')
+                                            ->required(),
                                         TextInput::make('agent_name_de')
                                             ->label('Ansprechpartner (DE)')
-                                            ->placeholder('z.B. Nashwan Darman'),
+                                            ->placeholder('z.B. Nashwan Darman')
+                                            ->required(),
                                         TextInput::make('agent_role_de')
                                             ->label('Position / Rolle (DE)')
-                                            ->placeholder('z.B. Immobilienberater, Nashwan & Partner Immobilien'),
+                                            ->default('Immobilienberater, Nashwan Immobilien')
+                                            ->placeholder('z.B. Immobilienberater, Nashwan Immobilien'),
                                         TextInput::make('address_de')
                                             ->label('Büroadresse (DE)')
                                             ->placeholder('z.B. Hinter Den Bergen 14A, 68766 Hockenheim'),
@@ -92,36 +129,20 @@ class LocalContactResource extends Resource
                                     ->schema([
                                         TextInput::make('area_name')
                                             ->label('Area / Municipality Name (EN)')
-                                            ->placeholder('e.g. Hockenheim, Schwetzingen, Heidelberg...')
-                                            ->required(),
+                                            ->placeholder('e.g. Hockenheim, Schwetzingen, Heidelberg...'),
                                         TextInput::make('agent_name')
                                             ->label('Representative Name (EN)')
-                                            ->placeholder('e.g. Nashwan Darman')
-                                            ->required(),
+                                            ->placeholder('e.g. Nashwan Darman'),
                                         TextInput::make('agent_role')
                                             ->label('Representative Title / Role (EN)')
-                                            ->default('Real Estate Advisor, Nashwan & Partner Immobilien')
-                                            ->required(),
-                                        TextInput::make('phone')
-                                            ->label('Office / Direct Phone')
-                                            ->tel()
-                                            ->default('+49 176 63262176')
-                                            ->required(),
-                                        TextInput::make('email')
-                                            ->label('Office / Direct Email')
-                                            ->email()
-                                            ->default('info@nashwan-immobilien.de')
-                                            ->required(),
-                                        TextInput::make('sort_order')
-                                            ->label('Display Order')
-                                            ->numeric()
-                                            ->default(0),
+                                            ->placeholder('Real Estate Advisor, Nashwan Immobilien'),
                                         TextInput::make('address')
                                             ->label('Office / Territory Address (EN)')
                                             ->placeholder('e.g. Hinter Den Bergen 14A, 68766 Hockenheim'),
                                         TextInput::make('description')
                                             ->label('Territory Coverage Note (EN)')
-                                            ->placeholder('e.g. Residential & Investment Properties'),
+                                            ->placeholder('e.g. Residential & Investment Properties')
+                                            ->columnSpanFull(),
                                     ]),
                             ]),
                         Tab::make(__('admin.tabs.arabic'))
@@ -141,7 +162,7 @@ class LocalContactResource extends Resource
                                             ->extraInputAttributes(['dir' => 'rtl']),
                                         TextInput::make('agent_role_ar')
                                             ->label('المسمى الوظيفي بالعربية (Role AR)')
-                                            ->placeholder('مثال: المالك، نشوان وشركاه للعقارات')
+                                            ->placeholder('مثال: مستشار عقاري، نشوان للعقارات')
                                             ->extraInputAttributes(['dir' => 'rtl']),
                                         TextInput::make('address_ar')
                                             ->label('العنوان بالعربية (Address AR)')
@@ -153,14 +174,21 @@ class LocalContactResource extends Resource
                                     ]),
                             ]),
                     ]),
-                \App\Filament\Forms\Components\MediaPicker::make('agent_photo')
-                    ->label('Representative Photo (Media Library or Upload)')
-                    ->imagesOnly()
-                    ->defaultFolder('general')
-                    ->helperText('Click "Media Library" to choose an existing image from your library OR upload a new portrait photo from your device. If left empty, their initials (e.g. ND) will be shown.')
+                FileUpload::make('agent_photo')
+                    ->label(fn () => __('admin.fields.photo'))
+                    ->disk('public')
+                    ->directory('contacts')
+                    ->image()
+                    ->imageEditor()
+                    ->nullable()
+                    ->helperText(fn () => static::t(
+                        'Porträtfoto hochladen. Wenn leer, werden die Initialen angezeigt.',
+                        'Upload a portrait photo. If left empty, initials will be displayed.',
+                        'ارفع صورة شخصية. إذا تُرك فارغاً سيتم عرض الأحرف الأولى.'
+                    ))
                     ->columnSpanFull(),
                 Toggle::make('is_active')
-                    ->label('Visible on Website')
+                    ->label(fn () => __('admin.fields.active'))
                     ->default(true),
             ]);
     }
@@ -170,27 +198,42 @@ class LocalContactResource extends Resource
         return $table
             ->columns([
                 ImageColumn::make('agent_photo_url')
-                    ->label('Photo')
+                    ->label(fn () => __('admin.fields.photo'))
                     ->circular()
-                    ->defaultImageUrl(fn (LocalContact $record) => 'https://ui-avatars.com/api/?name=' . urlencode($record->agent_name) . '&background=FFF1F1&color=D10101&bold=true'),
+                    ->defaultImageUrl(fn (LocalContact $record) => 'https://ui-avatars.com/api/?name=' . urlencode($record->agent_name_de ?: $record->agent_name) . '&background=FFF1F1&color=D10101&bold=true'),
                 TextColumn::make('area_name')
-                    ->label('Area')
-                    ->searchable()
+                    ->label(fn () => __('admin.fields.region'))
+                    ->formatStateUsing(fn ($state, LocalContact $record): string => match (app()->getLocale()) {
+                        'ar' => $record->area_name_ar ?: ($record->area_name_de ?: (string) $state),
+                        'en' => (string) ($state ?: $record->area_name_de ?: ''),
+                        default => $record->area_name_de ?: (string) $state,
+                    })
+                    ->searchable(['area_name', 'area_name_de', 'area_name_ar'])
                     ->sortable()
                     ->weight('bold')
                     ->description(fn (LocalContact $record): ?string => $record->area_name_ar),
                 TextColumn::make('agent_name')
-                    ->label('Representative')
-                    ->searchable()
-                    ->description(fn (LocalContact $record): string => $record->agent_role ?? ''),
+                    ->label(fn () => __('admin.fields.representative'))
+                    ->formatStateUsing(fn ($state, LocalContact $record): string => match (app()->getLocale()) {
+                        'ar' => $record->agent_name_ar ?: ($record->agent_name_de ?: (string) $state),
+                        'en' => (string) ($state ?: $record->agent_name_de ?: ''),
+                        default => $record->agent_name_de ?: (string) $state,
+                    })
+                    ->searchable(['agent_name', 'agent_name_de', 'agent_name_ar'])
+                    ->description(fn (LocalContact $record): string => match (app()->getLocale()) {
+                        'ar' => $record->agent_role_ar ?: ($record->agent_role_de ?: ($record->agent_role ?? '')),
+                        'en' => $record->agent_role ?: ($record->agent_role_de ?? ''),
+                        default => $record->agent_role_de ?: ($record->agent_role ?? ''),
+                    }),
                 TextColumn::make('phone')
-                    ->label('Contact')
+                    ->label(fn () => __('admin.fields.contact'))
+                    ->extraAttributes(['dir' => 'ltr'])
                     ->description(fn (LocalContact $record): string => $record->email ?? ''),
                 IconColumn::make('is_active')
-                    ->label('Active')
+                    ->label(fn () => __('admin.fields.active'))
                     ->boolean(),
                 TextColumn::make('sort_order')
-                    ->label('Order')
+                    ->label(fn () => __('admin.fields.sort_order'))
                     ->numeric()
                     ->sortable(),
             ])

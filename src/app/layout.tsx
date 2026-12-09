@@ -3,7 +3,7 @@ import "./globals.css";
 import { LanguageProvider } from "@/context/LanguageContext";
 
 export const metadata: Metadata = {
-  title: "Nashwan & Partner Immobilien | Immobilien im Rhein-Neckar-Kreis",
+  title: "Nashwan Immobilien | Immobilien im Rhein-Neckar-Kreis",
   description: "Entdecken Sie ausgewählte Immobilien zum Kauf und zur Miete im Rhein-Neckar-Kreis. Persönliche Beratung mit klaren digitalen Prozessen.",
   icons: {
     icon: "/icon.svg",

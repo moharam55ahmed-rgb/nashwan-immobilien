@@ -7,7 +7,7 @@
     };
 @endphp
 <x-filament-widgets::widget>
-    <div class="recent-activity-card" style="border-radius: 20px; border: 1px solid var(--nw-border); background-color: var(--nw-card); padding: 1.35rem 1.5rem; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.025);">
+    <div wire:poll.15s class="recent-activity-card" style="border-radius: 20px; border: 1px solid var(--nw-border); background-color: var(--nw-card); padding: 1.35rem 1.5rem; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.025);">
     <div style="display: flex; align-items: center; justify-content: space-between; padding-bottom: 0.875rem; border-bottom: 1px solid var(--nw-border);">
         <div style="display: flex; align-items: center; gap: 0.625rem;">
             <span style="width: 9px; height: 9px; min-width: 9px; min-height: 9px; border-radius: 9999px; background-color: #16A34A; box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.18); display: inline-block;"></span>
@@ -47,7 +47,7 @@
                         <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
                             <span style="font-size: 13px; font-weight: 700; color: var(--nw-text);">{{ $act['title'] }}</span>
                             <span style="padding: 1px 8px; border-radius: 9999px; font-size: 10px; font-weight: 700; background-color: {{ $act['bg'] ?? 'var(--nw-bg)' }}; color: {{ $act['fg'] ?? 'var(--nw-text-2)' }}; text-transform: uppercase; letter-spacing: 0.04em;">
-                                {{ str_replace('_', ' ', $act['status']) }}
+                                {{ $act['status_label'] ?? (__("admin.statuses.{$act['status']}") !== "admin.statuses.{$act['status']}" ? __("admin.statuses.{$act['status']}") : str_replace('_', ' ', $act['status'])) }}
                             </span>
                         </div>
                         <span style="font-size: 11.5px; color: var(--nw-text-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{ $act['subtitle'] }}</span>

@@ -29,6 +29,18 @@ export interface Property {
     body2: string;
   };
   features: string[];
+  custom_fields?:
+    | Record<string, any>
+    | Array<{
+        key?: string;
+        label?: string;
+        label_de?: string;
+        label_ar?: string;
+        value?: any;
+        value_de?: any;
+        value_ar?: any;
+      }>
+    | null;
   de?: {
     title?: string;
     category?: string;

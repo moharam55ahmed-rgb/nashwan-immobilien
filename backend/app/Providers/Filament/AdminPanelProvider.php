@@ -6,6 +6,7 @@ use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
+use App\Filament\Pages\Calendar;
 use App\Filament\Pages\Dashboard;
 use App\Http\Middleware\SetAdminLocale;
 use Filament\Navigation\NavigationGroup;
@@ -34,7 +35,7 @@ class AdminPanelProvider extends PanelProvider
             ->profile()
             ->darkMode(true)
             ->defaultThemeMode(\Filament\Enums\ThemeMode::Light)
-            ->brandName('Nashwan & Partner Immobilien')
+            ->brandName('Nashwan Immobilien')
             ->brandLogo(fn () => view('filament.brand-logo'))
             ->brandLogoHeight('2.5rem')
             ->favicon(asset('favicon.svg'))
@@ -57,6 +58,7 @@ class AdminPanelProvider extends PanelProvider
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')
             ->pages([
                 Dashboard::class,
+                Calendar::class,
             ])
             ->widgets([
                 \App\Filament\Widgets\StatsOverview::class,

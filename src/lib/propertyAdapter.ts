@@ -1,4 +1,5 @@
 import { Property } from "@/data/properties";
+import { normalizeMediaUrl } from "@/lib/media";
 
 /**
  * Adapts a backend Laravel Property API item into the Next.js Property interface
@@ -7,13 +8,15 @@ import { Property } from "@/data/properties";
 export function adaptBackendProperty(p: any): Property {
   // Normalize images
   const images: string[] = Array.isArray(p.images) && p.images.length > 0
-    ? p.images.map((img: any) => (typeof img === "string" ? img : img.url || "/images/hero-main.png"))
-    : [p.image || p.image_url || "/images/hero-main.png"];
+    ? p.images.map((img: any) =>
+        normalizeMediaUrl(typeof img === "string" ? img : img.url) || "/images/hero-main.png"
+      )
+    : [normalizeMediaUrl(p.image || p.image_url) || "/images/hero-main.png"];
 
+  const primaryRaw =
+    Array.isArray(p.images) ? p.images.find((img: any) => img.is_primary)?.url : null;
   const primaryImage: string =
-    (Array.isArray(p.images) && p.images.find((img: any) => img.is_primary)?.url) ||
-    images[0] ||
-    "/images/hero-main.png";
+    normalizeMediaUrl(primaryRaw) || images[0] || "/images/hero-main.png";
 
   const isRent = String(p.type || "").toLowerCase() === "rent";
   const type: "Buy" | "Rent" = isRent ? "Rent" : "Buy";
@@ -75,8 +78,9 @@ export function adaptBackendProperty(p: any): Property {
         `This exceptional ${category.toLowerCase()} combines high-quality fittings with thoughtful space planning and convenient access to the Rhein-Neckar metropolitan area.`,
       body2:
         p.description?.body2 ||
-        `For further inquiries or to arrange a personal viewing appointment, please contact our team at Nashwan & Partner Immobilien.`,
+        `For further inquiries or to arrange a personal viewing appointment, please contact our team at Nashwan Immobilien.`,
     },
+    custom_fields: p.custom_fields || null,
     features: [
       p.has_balcony ? "Balcony" : null,
       p.has_terrace ? "Terrace" : null,

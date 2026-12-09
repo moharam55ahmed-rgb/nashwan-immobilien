@@ -43,6 +43,48 @@ class PageResource extends Resource
 
     protected static ?int $navigationSort = 1;
 
+    public static function canAccess(): bool
+    {
+        return auth()->user()?->hasPermission('cms') ?? false;
+    }
+
+    protected static function t(string $de, string $en, string $ar): string
+    {
+        return match (app()->getLocale()) {
+            'ar' => $ar,
+            'en' => $en,
+            default => $de,
+        };
+    }
+
+    protected static function templateLabel(?string $state): string
+    {
+        return match ($state) {
+            'homepage', 'home' => __('admin.templates.home'),
+            'default' => __('admin.templates.default'),
+            'about' => __('admin.templates.about'),
+            'contact' => __('admin.templates.contact'),
+            'services' => __('admin.templates.services'),
+            'legal' => __('admin.templates.legal'),
+            'landing' => static::t('Landingpage', 'Landing Page', 'صفحة هبوط'),
+            default => (string) ($state ?: '—'),
+        };
+    }
+
+    protected static function statusLabel(?string $state): string
+    {
+        if (! $state) {
+            return '—';
+        }
+        if ($state === 'scheduled') {
+            return static::t('Geplant', 'Scheduled', 'مجدول');
+        }
+        $key = "admin.statuses.{$state}";
+        $translated = __($key);
+
+        return $translated !== $key ? $translated : $state;
+    }
+
     public static function getNavigationGroup(): ?string
     {
         return __('admin.nav_groups.content_management');
@@ -69,7 +111,7 @@ class PageResource extends Resource
             ->components([
                 Tabs::make('Page Editor')
                     ->tabs([
-                        Tab::make('Page Details & Publishing')
+                        Tab::make(fn () => static::t('Seitendetails & Veröffentlichung', 'Page Details & Publishing', 'تفاصيل الصفحة والنشر'))
                             ->icon('heroicon-o-document-text')
                             ->components([
                                 Grid::make(2)
@@ -80,7 +122,6 @@ class PageResource extends Resource
                                             ->helperText('Deutscher Haupttitel der Webseite.'),
                                         TextInput::make('title')
                                             ->label('Page Title (English)')
-                                            ->required()
                                             ->maxLength(255)
                                             ->helperText('Main display title of the webpage.'),
                                         TextInput::make('title_ar')
@@ -89,48 +130,47 @@ class PageResource extends Resource
                                             ->extraInputAttributes(['dir' => 'rtl'])
                                             ->helperText('Arabic display title shown when visitors switch to Arabic.'),
                                         TextInput::make('slug')
-                                            ->label('URL Slug')
+                                            ->label(fn () => __('admin.fields.slug'))
                                             ->required()
                                             ->unique(ignoreRecord: true)
-                                            ->helperText('URL path, e.g. "home", "about", "contact", or custom slug.'),
+                                            ->helperText(fn () => static::t('URL-Pfad, z. B. "home", "about", "contact".', 'URL path, e.g. "home", "about", "contact", or custom slug.', 'مسار الرابط، مثل "home" أو "about" أو "contact".')),
                                         Select::make('template')
-                                            ->label('Page Layout Template')
-                                            ->options([
-                                                'homepage' => 'Homepage Layout',
-                                                'default' => 'Default Modular CMS Page',
-                                                'landing' => 'Marketing Landing Page',
-                                                'legal' => 'Legal Disclosure (Impressum/Datenschutz)',
-                                                'contact' => 'Contact Page',
+                                            ->label(fn () => __('admin.fields.template'))
+                                            ->options(fn () => [
+                                                'homepage' => __('admin.templates.home'),
+                                                'default' => __('admin.templates.default'),
+                                                'landing' => static::t('Landingpage', 'Marketing Landing Page', 'صفحة هبوط تسويقية'),
+                                                'legal' => __('admin.templates.legal'),
+                                                'contact' => __('admin.templates.contact'),
                                             ])
                                             ->required()
                                             ->default('default'),
                                         Select::make('status')
-                                            ->label('Publication Status')
-                                            ->options([
-                                                'published' => 'Published (Live on Website)',
-                                                'draft' => 'Draft (Internal Preview Only)',
-                                                'scheduled' => 'Scheduled for Later Date',
-                                                'archived' => 'Archived (Hidden from Search)',
+                                            ->label(fn () => __('admin.fields.status'))
+                                            ->options(fn () => [
+                                                'published' => __('admin.statuses.published'),
+                                                'draft' => __('admin.statuses.draft'),
+                                                'scheduled' => static::t('Geplant', 'Scheduled', 'مجدول'),
+                                                'archived' => __('admin.statuses.archived'),
                                             ])
                                             ->required()
                                             ->default('published'),
                                         Select::make('parent_id')
-                                            ->label('Parent Page (Hierarchy)')
+                                            ->label(fn () => static::t('Übergeordnete Seite', 'Parent Page (Hierarchy)', 'الصفحة الأب'))
                                             ->relationship('parent', 'title')
                                             ->searchable()
-                                            ->placeholder('None (Root Level)'),
+                                            ->placeholder(fn () => static::t('Keine (Hauptebene)', 'None (Root Level)', 'بدون (مستوى رئيسي)')),
                                         DateTimePicker::make('published_at')
-                                            ->label('Publication Date / Schedule')
+                                            ->label(fn () => __('admin.fields.published_at'))
                                             ->default(now()),
                                         TextInput::make('sort_order')
-                                            ->label('Menu Sort Order')
+                                            ->label(fn () => __('admin.fields.sort_order'))
                                             ->numeric()
-                                            ->default(0)
-                                            ->helperText('Lower numbers appear first in automated page listings.'),
+                                            ->default(0),
                                     ]),
                             ]),
 
-                        Tab::make('SEO & Social Sharing')
+                        Tab::make(fn () => static::t('SEO & Social Sharing', 'SEO & Social Sharing', 'تحسين محركات البحث والمشاركة'))
                             ->icon('heroicon-o-globe-alt')
                             ->components([
                                 Grid::make(2)
@@ -174,14 +214,13 @@ class PageResource extends Resource
                                             ->columnSpanFull()
                                             ->placeholder('https://nashwan-immobilien.de/about'),
                                         MediaPicker::make('og_image')
-                                            ->label('Social Share Image (OpenGraph / Twitter)')
+                                            ->label(fn () => static::t('Vorschaubild (OpenGraph / Social)', 'Social Share Image (OpenGraph / Twitter)', 'صورة المشاركة الاجتماعية'))
                                             ->columnSpanFull(),
                                         Toggle::make('no_index')
-                                            ->label('Disallow Search Indexing (noindex, nofollow)')
-                                            ->helperText('Enable only for private landing pages or temporary drafts.')
+                                            ->label(fn () => __('admin.fields.no_index'))
                                             ->default(false),
                                         Textarea::make('schema_markup')
-                                            ->label('Custom JSON-LD Structured Data')
+                                            ->label(fn () => static::t('Benutzerdefinierte JSON-LD Daten', 'Custom JSON-LD Structured Data', 'بيانات JSON-LD المنظمة'))
                                             ->rows(4)
                                             ->columnSpanFull()
                                             ->placeholder('{"@context": "https://schema.org", "@type": "WebPage"}'),
@@ -211,61 +250,75 @@ class PageResource extends Resource
         return $table
             ->columns([
                 TextColumn::make('title')
-                    ->label('Page Title')
-                    ->searchable()
+                    ->label(fn () => __('admin.fields.page_title'))
+                    ->formatStateUsing(fn ($state, Page $record): string => match (app()->getLocale()) {
+                        'ar' => $record->title_ar ?: ($record->title_de ?: (string) $state),
+                        'en' => $state ?: ($record->title_de ?: ''),
+                        default => $record->title_de ?: (string) $state,
+                    })
+                    ->searchable(['title', 'title_de', 'title_ar', 'slug'])
                     ->weight('bold')
                     ->description(fn (Page $record): string => '/' . ($record->slug === 'home' ? '' : $record->slug)),
                 TextColumn::make('slug')
-                    ->label('Slug')
+                    ->label(fn () => __('admin.fields.slug'))
                     ->badge()
                     ->color('gray')
                     ->searchable(),
                 TextColumn::make('template')
-                    ->label('Template')
+                    ->label(fn () => __('admin.fields.template'))
                     ->badge()
+                    ->formatStateUsing(fn (?string $state): string => static::templateLabel($state))
                     ->color('info'),
                 TextColumn::make('status')
-                    ->label('Status')
+                    ->label(fn () => __('admin.fields.status'))
                     ->badge()
-                    ->color(fn (string $state): string => match ($state) {
+                    ->formatStateUsing(fn (?string $state): string => static::statusLabel($state))
+                    ->color(fn (?string $state): string => match ($state) {
                         'published' => 'success',
                         'draft' => 'warning',
                         'scheduled' => 'info',
                         'archived' => 'danger',
                         default => 'gray',
                     }),
+                TextColumn::make('sections_count')
+                    ->counts('sections')
+                    ->label(fn () => __('admin.fields.sections_count'))
+                    ->badge()
+                    ->color('gray')
+                    ->sortable(),
                 TextColumn::make('sort_order')
-                    ->label('Sort')
+                    ->label(fn () => __('admin.fields.sort_order'))
                     ->numeric()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('updated_at')
-                    ->label('Last Updated')
+                    ->label(fn () => __('admin.fields.updated_at'))
                     ->dateTime('d.m.Y H:i')
-                    ->sortable()
-                    ->toggleable(isToggledHiddenByDefault: true),
+                    ->sortable(),
             ])
             ->defaultSort('sort_order', 'asc')
             ->filters([
                 SelectFilter::make('status')
-                    ->options([
-                        'published' => 'Published',
-                        'draft' => 'Draft',
-                        'scheduled' => 'Scheduled',
-                        'archived' => 'Archived',
+                    ->label(fn () => __('admin.fields.status'))
+                    ->options(fn () => [
+                        'published' => __('admin.statuses.published'),
+                        'draft' => __('admin.statuses.draft'),
+                        'scheduled' => static::t('Geplant', 'Scheduled', 'مجدول'),
+                        'archived' => __('admin.statuses.archived'),
                     ]),
                 SelectFilter::make('template')
-                    ->options([
-                        'homepage' => 'Homepage Layout',
-                        'default' => 'Default Modular CMS Page',
-                        'legal' => 'Legal Disclosure',
-                        'contact' => 'Contact Page',
+                    ->label(fn () => __('admin.fields.template'))
+                    ->options(fn () => [
+                        'homepage' => __('admin.templates.home'),
+                        'default' => __('admin.templates.default'),
+                        'legal' => __('admin.templates.legal'),
+                        'contact' => __('admin.templates.contact'),
                     ]),
                 TrashedFilter::make(),
             ])
             ->recordActions([
                 Action::make('preview')
-                    ->label('View Live')
+                    ->label(fn () => __('admin.actions.view_live'))
                     ->icon('heroicon-o-arrow-top-right-on-square')
                     ->color('gray')
                     ->url(fn (Page $record): string => static::frontendUrl($record), shouldOpenInNewTab: true),

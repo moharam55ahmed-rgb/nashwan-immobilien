@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\ContactInquiries;
 
+use App\Filament\Actions\SendClientEmailAction;
 use App\Filament\Resources\ContactInquiries\Pages\CreateContactInquiry;
 use App\Filament\Resources\ContactInquiries\Pages\EditContactInquiry;
 use App\Filament\Resources\ContactInquiries\Pages\ListContactInquiries;
@@ -32,6 +33,22 @@ class ContactInquiryResource extends Resource
 
     protected static ?int $navigationSort = 4;
 
+    public static function canAccess(): bool
+    {
+        return auth()->user()?->hasPermission('requests') ?? false;
+    }
+
+    protected static function statusLabel(?string $state): string
+    {
+        if (! $state) {
+            return '—';
+        }
+        $key = "admin.statuses.{$state}";
+        $translated = __($key);
+
+        return $translated !== $key ? $translated : $state;
+    }
+
     public static function getNavigationGroup(): ?string
     {
         return __('admin.nav_groups.client_requests');
@@ -57,28 +74,36 @@ class ContactInquiryResource extends Resource
         return $schema
             ->components([
                 TextInput::make('name')
+                    ->label(fn () => __('admin.fields.name'))
                     ->required(),
                 TextInput::make('email')
-                    ->label('Email address')
+                    ->label(fn () => __('admin.fields.email'))
                     ->email()
                     ->required(),
                 TextInput::make('phone')
+                    ->label(fn () => __('admin.fields.phone'))
+                    ->extraInputAttributes(['dir' => 'ltr'])
                     ->tel(),
-                TextInput::make('subject'),
+                TextInput::make('subject')
+                    ->label(fn () => __('admin.fields.subject')),
                 Textarea::make('message')
+                    ->label(fn () => __('admin.fields.message'))
                     ->required()
                     ->columnSpanFull(),
                 TextInput::make('type')
+                    ->label(fn () => __('admin.fields.type'))
                     ->required()
                     ->default('general'),
                 TextInput::make('property_id')
+                    ->label(fn () => __('admin.fields.property'))
                     ->numeric(),
                 Select::make('status')
-                    ->options([
-                        'new' => 'New',
-                        'in_progress' => 'In Progress',
-                        'replied' => 'Replied',
-                        'closed' => 'Closed',
+                    ->label(fn () => __('admin.fields.status'))
+                    ->options(fn () => [
+                        'new' => __('admin.statuses.new'),
+                        'in_progress' => __('admin.statuses.in_progress'),
+                        'replied' => __('admin.statuses.replied'),
+                        'closed' => __('admin.statuses.closed'),
                     ])
                     ->required()
                     ->default('new'),
@@ -88,40 +113,48 @@ class ContactInquiryResource extends Resource
     public static function table(Table $table): Table
     {
         return $table
+            ->poll('15s')
             ->columns([
                 TextColumn::make('name')
-                    ->label('Sender')
+                    ->label(fn () => __('admin.fields.client'))
                     ->searchable()
                     ->weight('bold')
                     ->description(fn ($record) => $record->email),
                 TextColumn::make('phone')
+                    ->label(fn () => __('admin.fields.phone'))
+                    ->extraAttributes(['dir' => 'ltr'])
                     ->searchable(),
                 TextColumn::make('subject')
+                    ->label(fn () => __('admin.fields.subject'))
                     ->searchable()
                     ->limit(32),
                 TextColumn::make('type')
+                    ->label(fn () => __('admin.fields.type'))
                     ->badge()
                     ->color('info')
                     ->searchable(),
                 TextColumn::make('status')
+                    ->label(fn () => __('admin.fields.status'))
                     ->badge()
-                    ->color(fn (string $state): string => $state === 'new' ? 'danger' : 'success')
+                    ->formatStateUsing(fn (?string $state): string => static::statusLabel($state))
+                    ->color(fn (?string $state): string => $state === 'new' ? 'danger' : 'success')
                     ->searchable(),
                 TextColumn::make('created_at')
-                    ->label('Received')
+                    ->label(fn () => __('admin.fields.created_at'))
                     ->dateTime('d.m.Y H:i')
                     ->sortable(),
 
                 // Secondary technical columns (hidden by default)
-                TextColumn::make('email')->label('Email address')->searchable()->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('email')->label(fn () => __('admin.fields.email'))->searchable()->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('property_id')->numeric()->sortable()->toggleable(isToggledHiddenByDefault: true),
-                TextColumn::make('updated_at')->dateTime()->sortable()->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('updated_at')->label(fn () => __('admin.fields.updated_at'))->dateTime('d.m.Y H:i')->sortable()->toggleable(isToggledHiddenByDefault: true),
             ])
             ->defaultSort('id', 'desc')
             ->filters([
                 TrashedFilter::make(),
             ])
             ->recordActions([
+                SendClientEmailAction::make('contact_inquiry'),
                 EditAction::make(),
             ])
             ->toolbarActions([

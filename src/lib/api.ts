@@ -296,14 +296,70 @@ export const portalApi = {
     return fetchApi<{ data: any }>(`/user/exposes/${id}`);
   },
 
-  signExposeAgreement: async (id: string | number) => {
-    return fetchApi<{ message: string }>(`/user/exposes/${id}/sign-agreement`, {
+  signExposeAgreement: async (
+    id: string | number,
+    payload: {
+      terms_accepted: boolean;
+      commission_confirmed: boolean;
+      signature_name: string;
+      signature_data?: string;
+    }
+  ) => {
+    return fetchApi<{ message: string; data?: any }>(`/user/exposes/${id}/sign-agreement`, {
       method: "POST",
+      body: JSON.stringify(payload),
     });
   },
 
-  downloadExposeUrl: (id: string | number) => {
-    return `${getApiBaseUrl()}/user/exposes/${id}/download`;
+  downloadExposeUrl: (id: string | number, fileIndex?: number) => {
+    const base = `${getApiBaseUrl()}/user/exposes/${id}/download`;
+    return typeof fileIndex === "number" ? `${base}?file_index=${fileIndex}` : base;
+  },
+
+  getSavedProperties: async () => {
+    return fetchApi<{ ids: string[]; data: any[] }>("/user/saved-properties");
+  },
+
+  toggleSavedProperty: async (propertyId: string | number) => {
+    return fetchApi<{ saved: boolean; property_id: string; ids: string[] }>(
+      `/user/saved-properties/${propertyId}/toggle`,
+      { method: "POST" }
+    );
+  },
+
+  getMessages: async () => {
+    return fetchApi<{ unread_count: number; data: any[] }>("/user/messages");
+  },
+
+  markMessageRead: async (id: string | number) => {
+    return fetchApi<{ message: string }>(`/user/messages/${id}/read`, { method: "POST" });
+  },
+
+  getSignatureDocuments: async () => {
+    return fetchApi<{ data: any[] }>("/user/signature-documents");
+  },
+
+  signSignatureDocument: async (
+    id: string | number,
+    payload: { signature_name: string; signature_data?: string; signed_pdf?: File | null }
+  ) => {
+    const formData = new FormData();
+    formData.append("signature_name", payload.signature_name);
+    if (payload.signature_data) {
+      formData.append("signature_data", payload.signature_data);
+    }
+    if (payload.signed_pdf) {
+      formData.append("signed_pdf", payload.signed_pdf);
+    }
+    return fetchApi<{ message: string; data: any }>(`/user/signature-documents/${id}/sign`, {
+      method: "POST",
+      body: formData,
+    });
+  },
+
+  downloadSignatureDocumentUrl: (id: string | number, signed?: boolean) => {
+    const base = `${getApiBaseUrl()}/user/signature-documents/${id}/download`;
+    return signed ? `${base}?signed=1` : base;
   },
 
   getMyAppointments: async (filter?: string) => {

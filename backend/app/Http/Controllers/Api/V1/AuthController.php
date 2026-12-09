@@ -4,10 +4,10 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Services\NotificationMailer;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Password;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -45,11 +45,18 @@ class AuthController extends Controller
             'password' => ['required', 'string'],
         ]);
 
-        $user = User::where('email', $credentials['email'])->first();
+        $normalizedEmail = strtolower(trim($credentials['email']));
+        $user = User::whereRaw('LOWER(email) = ?', [$normalizedEmail])->first();
 
         if (! $user || ! Hash::check($credentials['password'], $user->password)) {
             throw ValidationException::withMessages([
                 'email' => [__('auth.failed')],
+            ]);
+        }
+
+        if ($user->is_active === false) {
+            throw ValidationException::withMessages([
+                'email' => ['This account is deactivated. Please contact Nashwan Immobilien.'],
             ]);
         }
 
@@ -106,16 +113,38 @@ class AuthController extends Controller
             : mb_strtoupper(mb_substr($validated['name'], 0, 2));
 
         $user = User::create([
-            'name' => $validated['name'],
-            'email' => $validated['email'],
-            'password' => Hash::make($validated['password']),
+            'name' => trim($validated['name']),
+            'email' => strtolower(trim($validated['email'])),
+            'password' => $validated['password'],
             'phone' => $validated['phone'] ?? null,
             'role' => 'client',
+            'is_active' => true,
             'avatar_initials' => $initials,
             'email_verified_at' => now(),
         ]);
 
         $token = $user->createToken('auth-token')->plainTextToken;
+
+        $mailer = app(NotificationMailer::class);
+        $mailer->sendSafe(
+            toEmail: $user->email,
+            subject: 'Willkommen bei Nashwan Immobilien',
+            heading: 'Ihr Kundenkonto wurde erstellt',
+            body: "Hallo {$user->name},\n\nvielen Dank für Ihre Registrierung bei Nashwan Immobilien. Ihr persönliches Kundenkonto ist jetzt aktiv.",
+            actionLabel: 'Zum Kundenportal',
+            actionUrl: $mailer->frontendUrl('/account/overview'),
+        );
+        $mailer->sendSafe(
+            toEmail: $mailer->adminEmail(),
+            subject: 'Neue Kundenregistrierung — Nashwan Immobilien',
+            heading: 'Neuer Benutzer registriert',
+            body: "Ein neuer Kunde hat sich im Portal registriert.",
+            details: [
+                'Name' => $user->name,
+                'E-Mail' => $user->email,
+                'Telefon' => $user->phone ?: '—',
+            ],
+        );
 
         return response()->json([
             'message' => 'Account created successfully',

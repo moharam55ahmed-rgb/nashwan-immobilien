@@ -18,6 +18,8 @@ class StatsOverview extends StatsOverviewWidget
 {
     protected static ?int $sort = 1;
 
+    protected ?string $pollingInterval = '15s';
+
     protected static bool $isLazy = false;
 
     protected int|string|array $columnSpan = 'full';

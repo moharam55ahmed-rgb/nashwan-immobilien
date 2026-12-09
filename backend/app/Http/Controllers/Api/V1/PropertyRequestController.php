@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
 use App\Models\PropertyRequest;
+use App\Models\User;
+use App\Services\NotificationMailer;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -101,9 +103,15 @@ class PropertyRequestController extends Controller
         $nextNumber = $lastRequest ? ($lastRequest->id + 1) : 1;
         $referenceNo = 'PR-' . str_pad((string) $nextNumber, 4, '0', STR_PAD_LEFT);
 
+        $user = $request->user('sanctum');
+        if (! $user && ! empty($validated['email'])) {
+            $user = User::whereRaw('LOWER(email) = ?', [strtolower(trim((string) $validated['email']))])->first();
+        }
+        $clientEmail = ! empty($validated['email']) ? strtolower(trim($validated['email'])) : ($user?->email ?? 'client@nashwan-immobilien.de');
+
         $propertyRequest = PropertyRequest::create([
             'reference_no' => $referenceNo,
-            'user_id' => $request->user('sanctum')?->id ?? 2,
+            'user_id' => $user?->id ?? 2,
             'request_type' => $normalizedType,
             'property_type' => $validated['property_type'],
             'address' => $validated['address'],
@@ -114,14 +122,40 @@ class PropertyRequestController extends Controller
             'condition' => $validated['condition'] ?? 'Well maintained',
             'additional_info' => $validated['additional_info'] ?? null,
             'full_name' => $validated['full_name'],
-            'email' => !empty($validated['email']) ? $validated['email'] : 'client@nashwan-immobilien.de',
-            'phone' => !empty($validated['phone']) ? $validated['phone'] : '+49 176 63262176',
+            'email' => $clientEmail,
+            'phone' => ! empty($validated['phone']) ? $validated['phone'] : '+49 176 63262176',
             'preferred_contact_method' => $validated['preferred_contact_method'] ?? 'Email',
             'status' => 'received',
             'latest_update_text' => 'Request received',
             'is_new' => true,
             'custom_answers' => $validated['custom_answers'] ?? null,
         ]);
+
+        $mailer = app(NotificationMailer::class);
+        $mailer->sendSafe(
+            toEmail: $clientEmail,
+            subject: 'Eigentümeranfrage eingegangen (' . $referenceNo . ') — Nashwan Immobilien',
+            heading: 'Ihre Immobilienanfrage wurde übermittelt',
+            body: "Hallo {$validated['full_name']},\n\nvielen Dank für Ihre Anfrage bei Nashwan Immobilien. Wir melden uns kurzfristig zur Besprechung der nächsten Schritte.",
+            actionLabel: 'Anfragen im Portal verfolgen',
+            actionUrl: $mailer->frontendUrl('/account/property-requests'),
+            details: [
+                'Referenz' => $referenceNo,
+                'Art' => $normalizedType,
+                'Adresse' => $validated['address'],
+            ],
+        );
+        $mailer->sendSafe(
+            toEmail: $mailer->adminEmail(),
+            subject: 'Neue Eigentümeranfrage (' . $referenceNo . ') — Nashwan Immobilien',
+            heading: 'Neue Verkaufs-/Vermietungsanfrage',
+            body: 'Eine neue Eigentümeranfrage wurde über die Webseite eingereicht.',
+            details: [
+                'Referenz' => $referenceNo,
+                'Kunde' => $validated['full_name'] . ' (' . $clientEmail . ')',
+                'Adresse' => $validated['address'],
+            ],
+        );
 
         return response()->json([
             'message' => 'Property request submitted successfully',

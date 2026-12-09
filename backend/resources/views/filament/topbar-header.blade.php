@@ -1,7 +1,7 @@
 @php
     $currentLocale = app()->getLocale();
 @endphp
-<div style="display: flex; align-items: center; gap: 0.75rem; padding-left: 1rem; border-left: 1px solid var(--nw-border); height: 42px; margin-top: auto; margin-bottom: auto;" class="topbar-header-container">
+<div style="display: flex; align-items: center; gap: 0.75rem; padding-inline-start: 1rem; border-inline-start: 1px solid var(--nw-border); height: 42px; margin-top: auto; margin-bottom: auto;" class="topbar-header-container">
     <div style="display: flex; flex-direction: column; line-height: 1.2;">
         <span style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--nw-muted);" class="topbar-portal-label">
             {{ __('admin.topbar.portal_label') }}

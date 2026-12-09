@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -21,9 +21,12 @@ import { LocalContactSection } from "@/components/contact/LocalContactSection";
 import { cmsApi, formApi, CmsPageData } from "@/lib/api";
 import { useLanguage } from "@/context/LanguageContext";
 import { sanitizePhoneInput, isValidPhone, isValidEmail } from "@/lib/validation";
+import { resolveOpeningHours } from "@/lib/openingHours";
 
 export default function ContactPage() {
   const { lang, t, tr } = useLanguage();
+  const nameInputRef = useRef<HTMLInputElement>(null);
+  const [inquiryTopic, setInquiryTopic] = useState<"general" | "consultation">("general");
   const [formData, setFormData] = useState({
     fullName: "",
     email: "",
@@ -34,12 +37,38 @@ export default function ContactPage() {
   const [formError, setFormError] = useState<string | null>(null);
   const [selectedArea, setSelectedArea] = useState("Hockenheim");
   const [cmsPage, setCmsPage] = useState<CmsPageData | null>(null);
+  const [settings, setSettings] = useState<Record<string, any> | null>(null);
 
   useEffect(() => {
     cmsApi.getPage("contact").then((p) => {
       if (p) setCmsPage(p);
     });
+    cmsApi.getSettings().then((s) => {
+      if (s) setSettings(s);
+    });
+    if (typeof window !== "undefined") {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("topic") === "consultation" || window.location.hash === "#contact-form") {
+        if (params.get("topic") === "consultation") {
+          setInquiryTopic("consultation");
+        }
+        setTimeout(() => {
+          document.getElementById("contact-form")?.scrollIntoView({ behavior: "smooth", block: "start" });
+        }, 150);
+      }
+    }
   }, []);
+
+  const handleBookConsultationClick = () => {
+    setInquiryTopic("consultation");
+    setIsSubmitted(false);
+    setFormError(null);
+    const el = document.getElementById("contact-form");
+    if (el) {
+      el.scrollIntoView({ behavior: "smooth", block: "start" });
+      setTimeout(() => nameInputRef.current?.focus(), 350);
+    }
+  };
 
   const activeSections = (cmsPage?.sections || []).filter((s) => s.is_active !== false);
   const heroSec = activeSections.find((s) => s.section_type === "contact_hero" || s.section_type === "hero");
@@ -67,7 +96,7 @@ export default function ContactPage() {
       ? heroSec?.content_de?.subheadline || cmsPage?.seo?.meta_description_de || t("contact.subtitle")
       : heroSec?.content?.subheadline ||
         cmsPage?.seo?.meta_description ||
-        "Contact Nashwan & Partner Immobilien for property inquiries, available listings, and consultation requests.";
+        "Contact Nashwan Immobilien for property inquiries, available listings, and consultation requests.";
   const officeAddress =
     lang === "ar"
       ? "هينتر دين بيرغن 14A، 68766 هوكنهايم، ألمانيا"
@@ -76,12 +105,13 @@ export default function ContactPage() {
       : locSec?.content?.address || "Hinter Den Bergen 14A, 68766 Hockenheim, Germany";
   const officePhone = locSec?.content?.phone || "+49 176 63262176";
   const officeEmail = locSec?.content?.email || "info@nashwan-immobilien.de";
+  const openingHours = resolveOpeningHours(settings, lang);
   const officeHours =
     lang === "ar"
-      ? "الإثنين – الجمعة: 09:00 – 18:00"
+      ? openingHours.weekdays
       : lang === "de"
-      ? locSec?.content_de?.hours || "Mo – Fr: 09:00 – 18:00 Uhr"
-      : locSec?.content?.hours || "Mon – Fri: 09:00 – 18:00";
+      ? locSec?.content_de?.hours || openingHours.weekdays
+      : locSec?.content?.hours || openingHours.weekdays;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -115,11 +145,16 @@ export default function ContactPage() {
       return;
     }
     try {
+      const rawMessage = formData.message.trim();
+      const messagePayload =
+        inquiryTopic === "consultation"
+          ? `[${tr("Beratungsanfrage", "Consultation Request", "طلب استشارة")}] ${rawMessage}`
+          : rawMessage;
       await formApi.submitInquiry({
         name: formData.fullName.trim(),
         email: formData.email.trim(),
         phone: formData.phone.trim(),
-        message: formData.message.trim(),
+        message: messagePayload,
         type: "general",
       });
       setIsSubmitted(true);
@@ -146,7 +181,7 @@ export default function ContactPage() {
   const currentAreaInfo = areas.find((a) => a.name === selectedArea) || areas[0];
 
   return (
-    <div className="min-h-screen bg-[#F8F7F5] text-[#1C1C1C] flex flex-col justify-between selection:bg-[#D10101] selection:text-white">
+    <div className="min-h-screen bg-[#F8F7F5] text-[#1C1C1C] flex flex-col justify-between selection:bg-[#D10101] selection:text-white overflow-x-clip">
       <Navbar />
 
       <main className="pt-32 sm:pt-36 pb-24 max-w-[1392px] w-full mx-auto px-6 md:px-8 flex-1">
@@ -263,11 +298,28 @@ export default function ContactPage() {
                   </p>
                 </div>
               </div>
+
+              {/* Opening Hours */}
+              <div className="bg-white rounded-2xl p-6 border border-[#E5E3E0] flex items-start gap-4 shadow-sm">
+                <div className="w-11 h-11 rounded-full bg-[#FFF1F1] text-[#D10101] flex items-center justify-center shrink-0">
+                  <Clock size={20} />
+                </div>
+                <div>
+                  <span className="text-xs font-bold uppercase tracking-wider text-[#8E8B85] block mb-1">
+                    {t("contact.office_hours")}
+                  </span>
+                  <div className="text-sm font-semibold text-[#1C1C1C] space-y-1">
+                    <p>{openingHours.weekdays}</p>
+                    <p className="text-xs text-[#6E6B68] font-medium">{openingHours.saturday}</p>
+                    <p className="text-xs text-[#6E6B68] font-medium">{openingHours.sunday}</p>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
 
           {/* Right Column: Interactive Contact Form (lg:col-span-7) */}
-          <div className="lg:col-span-7">
+          <div id="contact-form" className="lg:col-span-7 scroll-mt-28">
             <div className="bg-white rounded-[32px] p-8 sm:p-12 border border-[#E5E3E0] shadow-sm">
               <div className="mb-8">
                 <h3
@@ -304,6 +356,37 @@ export default function ContactPage() {
                 </div>
               ) : (
                 <form onSubmit={handleSubmit} noValidate className="space-y-6">
+                  {/* Inquiry Topic Switcher */}
+                  <div className="space-y-2">
+                    <span className="text-xs font-bold uppercase tracking-wider text-[#6E6B68] block">
+                      {tr("Anliegen", "Inquiry Topic", "موضوع التواصل")}
+                    </span>
+                    <div className="inline-flex flex-wrap gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setInquiryTopic("general")}
+                        className={`px-4 py-2 rounded-full text-xs font-bold transition-colors cursor-pointer ${
+                          inquiryTopic === "general"
+                            ? "bg-[#1C1C1C] text-white"
+                            : "bg-[#F8F7F5] text-[#6E6B68] border border-[#E5E3E0] hover:text-[#1C1C1C]"
+                        }`}
+                      >
+                        {tr("Allgemeine Anfrage", "General Inquiry", "استفسار عام")}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setInquiryTopic("consultation")}
+                        className={`px-4 py-2 rounded-full text-xs font-bold transition-colors cursor-pointer ${
+                          inquiryTopic === "consultation"
+                            ? "bg-[#D10101] text-white"
+                            : "bg-[#F8F7F5] text-[#6E6B68] border border-[#E5E3E0] hover:text-[#1C1C1C]"
+                        }`}
+                      >
+                        {t("nav.book_consultation")}
+                      </button>
+                    </div>
+                  </div>
+
                   {/* Full Name & Email Row */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                     <div className="space-y-2">
@@ -311,6 +394,7 @@ export default function ContactPage() {
                         {t("contact.full_name")}
                       </label>
                       <input
+                        ref={nameInputRef}
                         type="text"
                         required
                         value={formData.fullName}
@@ -457,7 +541,7 @@ export default function ContactPage() {
           <div className="relative w-full h-[440px] sm:h-[500px] rounded-[32px] overflow-hidden bg-[#EAE8E4] border border-[#E5E3E0] shadow-md">
             <Image
               src="/images/map-placeholder.png"
-              alt="Location map of Nashwan & Partner in Hockenheim"
+              alt="Location map of Nashwan Immobilien in Hockenheim"
               fill
               className="object-cover"
             />
@@ -469,7 +553,7 @@ export default function ContactPage() {
               </div>
               <div className="bg-white/95 backdrop-blur-md rounded-2xl px-5 py-3 shadow-xl border border-[#E5E3E0] text-center">
                 <h4 className="text-sm font-bold text-[#1C1C1C]">
-                  Nashwan & Partner Immobilien
+                  Nashwan Immobilien
                 </h4>
                 <p className="text-xs text-[#8E8B85]">
                   Hinter Den Bergen 14A, Hockenheim
@@ -501,13 +585,14 @@ export default function ContactPage() {
             </p>
           </div>
 
-          <a
-            href="tel:+4917663262176"
-            className="h-12 px-8 rounded-full bg-white hover:bg-neutral-100 text-[#1C1C1C] text-sm font-bold flex items-center justify-center gap-2 shadow-lg transition-transform active:scale-95 shrink-0"
+          <button
+            type="button"
+            onClick={handleBookConsultationClick}
+            className="h-12 px-8 rounded-full bg-white hover:bg-neutral-100 text-[#1C1C1C] text-sm font-bold flex items-center justify-center gap-2 shadow-lg transition-transform active:scale-95 shrink-0 cursor-pointer"
           >
             <span>{t("nav.book_consultation")}</span>
             <ArrowRight size={16} className={`text-[#D10101] ${lang === "ar" ? "rotate-180" : ""}`} />
-          </a>
+          </button>
         </section>
       </main>
 

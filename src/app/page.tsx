@@ -29,7 +29,7 @@ export default async function HomePage() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F8F7F5] selection:bg-[#D10101] selection:text-white">
+    <div className="min-h-screen flex flex-col bg-[#F8F7F5] selection:bg-[#D10101] selection:text-white overflow-x-clip">
       {/* 01: Floating Pill Navbar */}
       <Navbar />
 
@@ -50,7 +50,7 @@ export default async function HomePage() {
             {/* 04: Explore by Property Type */}
             <PropertyTypes />
 
-            {/* 05: About Nashwan & Partner */}
+            {/* 05: About Nashwan Immobilien */}
             <AboutSection />
 
             {/* 06: Our Real Estate Services */}

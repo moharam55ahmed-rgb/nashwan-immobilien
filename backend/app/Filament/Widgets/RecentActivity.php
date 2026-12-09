@@ -13,6 +13,8 @@ class RecentActivity extends Widget
 {
     protected static ?int $sort = 6;
 
+    protected ?string $pollingInterval = '15s';
+
     protected static bool $isLazy = false;
 
     protected int|string|array $columnSpan = 'full';
@@ -29,6 +31,15 @@ class RecentActivity extends Widget
             'en' => $en,
             default => $de,
         };
+        $statusLabel = function (?string $status): string {
+            if (! $status) {
+                return '—';
+            }
+            $key = "admin.statuses.{$status}";
+            $translated = __($key);
+
+            return $translated !== $key ? $translated : str_replace('_', ' ', $status);
+        };
 
         // 1. Recent Valuations
         foreach (ValuationRequest::latest()->take(3)->get() as $item) {
@@ -39,6 +50,7 @@ class RecentActivity extends Widget
                 'title' => $t("Bewertung #{$item->reference_no}", "Valuation #{$item->reference_no}", "تقييم #{$item->reference_no}") . " — {$item->property_type}",
                 'subtitle' => $t("Eingereicht von {$item->full_name}", "Submitted by {$item->full_name}", "مقدم من {$item->full_name}") . ($loc ? " ({$loc})" : ''),
                 'status' => $item->status,
+                'status_label' => $statusLabel($item->status),
                 'created_at' => $item->created_at,
                 'time' => $item->created_at->diffForHumans(),
                 'bg' => 'rgba(245, 158, 11, 0.14)',
@@ -49,12 +61,18 @@ class RecentActivity extends Widget
 
         // 2. Recent Property Requests
         foreach (PropertyRequest::latest()->take(3)->get() as $item) {
+            $reqLabel = match (strtolower((string) $item->request_type)) {
+                'sell' => $t('Verkauf', 'Sell', 'بيع'),
+                'rent' => $t('Vermietung', 'Rent', 'تأجير'),
+                default => $item->request_type,
+            };
             $activities->push([
                 'kind' => 'property_request',
                 'type' => __('admin.resources.property_requests.label'),
-                'title' => "{$item->request_type} #{$item->reference_no}",
+                'title' => "{$reqLabel} #{$item->reference_no}",
                 'subtitle' => "{$item->property_type} · {$item->address} · {$item->full_name}",
                 'status' => $item->status,
+                'status_label' => $statusLabel($item->status),
                 'created_at' => $item->created_at,
                 'time' => $item->created_at->diffForHumans(),
                 'bg' => 'rgba(209, 1, 1, 0.12)',
@@ -66,12 +84,18 @@ class RecentActivity extends Widget
         // 3. Recent Search Requests
         foreach (SearchRequest::latest()->take(2)->get() as $item) {
             $cities = is_array($item->preferred_cities) ? implode(', ', $item->preferred_cities) : $item->preferred_cities;
+            $reqLabel = match (strtolower((string) $item->request_type)) {
+                'buy' => $t('Kauf', 'Buy', 'شراء'),
+                'rent' => $t('Miete', 'Rent', 'إيجار'),
+                default => $item->request_type,
+            };
             $activities->push([
                 'kind' => 'search',
                 'type' => __('admin.resources.search_requests.label'),
-                'title' => $t("Suchauftrag #{$item->reference_no}", "Search #{$item->reference_no}", "طلب بحث #{$item->reference_no}") . " ({$item->request_type})",
+                'title' => $t("Suchauftrag #{$item->reference_no}", "Search #{$item->reference_no}", "طلب بحث #{$item->reference_no}") . " ({$reqLabel})",
                 'subtitle' => $t("Ziel: {$cities} · Max. €", "Target: {$cities} · Max €", "الهدف: {$cities} · الحد الأقصى €") . number_format((float) $item->max_budget, 0, ',', '.'),
                 'status' => $item->status,
+                'status_label' => $statusLabel($item->status),
                 'created_at' => $item->created_at,
                 'time' => $item->created_at->diffForHumans(),
                 'bg' => 'rgba(22, 163, 74, 0.14)',
@@ -89,6 +113,7 @@ class RecentActivity extends Widget
                 'title' => $t("Termin #{$item->booking_reference}", "Booking #{$item->booking_reference}", "موعد #{$item->booking_reference}") . " ({$dateStr} {$item->appointment_time})",
                 'subtitle' => $item->location,
                 'status' => $item->status,
+                'status_label' => $statusLabel($item->status),
                 'created_at' => $item->created_at,
                 'time' => $item->created_at->diffForHumans(),
                 'bg' => 'rgba(2, 132, 199, 0.14)',
@@ -105,6 +130,7 @@ class RecentActivity extends Widget
                 'title' => $t("Nachricht von {$item->name}", "Message from {$item->name}", "رسالة من {$item->name}"),
                 'subtitle' => $item->subject ?: \Illuminate\Support\Str::limit($item->message, 60),
                 'status' => $item->status,
+                'status_label' => $statusLabel($item->status),
                 'created_at' => $item->created_at,
                 'time' => $item->created_at->diffForHumans(),
                 'bg' => 'rgba(139, 92, 246, 0.14)',

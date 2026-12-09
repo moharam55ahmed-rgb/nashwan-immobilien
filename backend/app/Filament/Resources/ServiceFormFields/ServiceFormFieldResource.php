@@ -36,6 +36,20 @@ class ServiceFormFieldResource extends Resource
 
     protected static ?int $navigationSort = 5;
 
+    public static function canAccess(): bool
+    {
+        return auth()->user()?->hasPermission('contacts') ?? false;
+    }
+
+    protected static function t(string $de, string $en, string $ar): string
+    {
+        return match (app()->getLocale()) {
+            'ar' => $ar,
+            'en' => $en,
+            default => $de,
+        };
+    }
+
     public static function getNavigationGroup(): ?string
     {
         return __('admin.nav_groups.content_management');
@@ -207,12 +221,12 @@ class ServiceFormFieldResource extends Resource
         return $table
             ->columns([
                 TextColumn::make('service_key')
-                    ->label('Service')
+                    ->label(fn () => __('admin.fields.category'))
                     ->badge()
                     ->formatStateUsing(fn (string $state): string => match ($state) {
-                        'valuation' => 'Valuation',
-                        'sell_or_rent' => 'Sell / Rent',
-                        'search_request' => 'Search Request',
+                        'valuation' => static::t('Bewertung', 'Valuation', 'تقييم'),
+                        'sell_or_rent' => static::t('Verkauf / Miete', 'Sell / Rent', 'بيع / إيجار'),
+                        'search_request' => static::t('Suchauftrag', 'Search Request', 'طلب بحث'),
                         default => $state,
                     })
                     ->color(fn (string $state): string => match ($state) {
@@ -223,41 +237,48 @@ class ServiceFormFieldResource extends Resource
                     })
                     ->sortable(),
                 TextColumn::make('label')
-                    ->label('Field / Question')
-                    ->searchable()
+                    ->label(fn () => __('admin.fields.label'))
+                    ->formatStateUsing(fn ($state, ServiceFormField $record): string => match (app()->getLocale()) {
+                        'ar' => $record->label_ar ?: ($record->label_de ?: (string) $state),
+                        'en' => (string) ($state ?: $record->label_de ?: ''),
+                        default => $record->label_de ?: (string) $state,
+                    })
+                    ->searchable(['label', 'label_de', 'label_ar'])
                     ->weight('bold')
                     ->limit(36)
-                    ->description(fn (ServiceFormField $record): string => $record->label_ar ?: ('Step ' . $record->step_number . ' · ' . ($record->section_title ?: 'Form Section'))),
+                    ->description(fn (ServiceFormField $record): string => $record->label_ar ?: ($record->section_title_de ?: ($record->section_title ?: ''))),
                 TextColumn::make('field_type')
-                    ->label('Type')
+                    ->label(fn () => __('admin.fields.type'))
                     ->badge()
                     ->color('gray'),
                 TextColumn::make('is_custom')
-                    ->label('Kind')
+                    ->label(fn () => static::t('Herkunft', 'Kind', 'النوع'))
                     ->badge()
-                    ->formatStateUsing(fn (bool $state): string => $state ? 'Custom Question' : 'Core Field')
+                    ->formatStateUsing(fn (bool $state): string => $state
+                        ? static::t('Eigene Frage', 'Custom Question', 'سؤال مخصص')
+                        : static::t('Standardfeld', 'Core Field', 'حقل أساسي'))
                     ->color(fn (bool $state): string => $state ? 'info' : 'gray'),
                 IconColumn::make('is_required')
-                    ->label('Req.')
+                    ->label(fn () => static::t('Pflicht', 'Required', 'إلزامي'))
                     ->boolean(),
                 IconColumn::make('is_visible')
-                    ->label('Visible')
+                    ->label(fn () => __('admin.fields.active'))
                     ->boolean(),
             ])
             ->defaultSort('id', 'desc')
             ->filters([
                 SelectFilter::make('service_key')
-                    ->label('Service')
-                    ->options([
-                        'valuation' => 'Free Property Valuation',
-                        'sell_or_rent' => 'Sell or Rent Out Property',
-                        'search_request' => 'Property Search Request',
+                    ->label(fn () => __('admin.fields.category'))
+                    ->options(fn () => [
+                        'valuation' => static::t('Kostenlose Immobilienbewertung', 'Free Property Valuation', 'تقييم عقاري مجاني'),
+                        'sell_or_rent' => static::t('Immobilie verkaufen / vermieten', 'Sell or Rent Out Property', 'بيع أو تأجير عقار'),
+                        'search_request' => static::t('Suchauftrag aufgeben', 'Property Search Request', 'طلب بحث عن عقار'),
                     ]),
                 SelectFilter::make('is_custom')
-                    ->label('Field Kind')
-                    ->options([
-                        '1' => 'Custom Questions Only',
-                        '0' => 'Core Fields Only',
+                    ->label(fn () => static::t('Feldart', 'Field Kind', 'نوع الحقل'))
+                    ->options(fn () => [
+                        '1' => static::t('Nur eigene Fragen', 'Custom Questions Only', 'الأسئلة المخصصة فقط'),
+                        '0' => static::t('Nur Standardfelder', 'Core Fields Only', 'الحقول الأساسية فقط'),
                     ]),
             ])
             ->recordActions([

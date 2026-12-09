@@ -29,9 +29,18 @@ export default function SignInPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const getSafeRedirect = (): string => {
+    if (typeof window === "undefined") return "/account/overview";
+    const param = new URLSearchParams(window.location.search).get("redirect");
+    if (param && param.startsWith("/") && !param.startsWith("//")) {
+      return param;
+    }
+    return "/account/overview";
+  };
+
   useEffect(() => {
     if (typeof window !== "undefined" && localStorage.getItem("nashwan_token")) {
-      router.replace("/account/overview");
+      router.replace(getSafeRedirect());
     }
   }, [router]);
 
@@ -47,12 +56,13 @@ export default function SignInPage() {
     setLoading(true);
     try {
       await authApi.login(email.trim(), password);
+      const target = getSafeRedirect();
       if (typeof window !== "undefined") {
         window.dispatchEvent(new Event("nashwan-auth-change"));
-        window.location.href = "/account/overview";
+        window.location.href = target;
         return;
       }
-      router.push("/account/overview");
+      router.push(target);
     } catch (err: any) {
       setError(
         err?.message ||
@@ -107,12 +117,13 @@ export default function SignInPage() {
         password: regPassword,
         password_confirmation: regPasswordConfirm,
       });
+      const target = getSafeRedirect();
       if (typeof window !== "undefined") {
         window.dispatchEvent(new Event("nashwan-auth-change"));
-        window.location.href = "/account/overview";
+        window.location.href = target;
         return;
       }
-      router.push("/account/overview");
+      router.push(target);
     } catch (err: any) {
       setError(
         err?.message ||

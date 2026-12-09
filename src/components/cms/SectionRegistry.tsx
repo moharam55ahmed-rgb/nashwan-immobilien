@@ -21,7 +21,7 @@ interface SectionProps {
 }
 
 export function SectionRegistry({ section }: SectionProps) {
-  const { lang, tr } = useLanguage();
+  const { lang, tr, isRtl } = useLanguage();
   const { section_type } = section;
   const baseContent = section.content || {};
   const arOverrides = section.content_ar || {};
@@ -126,7 +126,7 @@ export function SectionRegistry({ section }: SectionProps) {
           <div className="relative w-full h-[360px] sm:h-[480px] lg:h-[560px] rounded-[32px] overflow-hidden bg-[#EAE8E4] shadow-md">
             <Image
               src={content.image || content.background_image || "/images/about-office.png"}
-              alt={content.headline || "Nashwan & Partner office in Hockenheim"}
+              alt={content.headline || "Nashwan Immobilien office in Hockenheim"}
               fill
               priority
               className="object-cover object-center"
@@ -251,7 +251,7 @@ export function SectionRegistry({ section }: SectionProps) {
                   <span>{svc.action || "Explore"}</span>
                   <ArrowRight
                     size={16}
-                    className="group-hover:translate-x-1 transition-transform"
+                    className={isRtl ? "rotate-180 group-hover:-translate-x-1 transition-transform" : "group-hover:translate-x-1 transition-transform"}
                   />
                 </div>
               </Link>
@@ -265,12 +265,12 @@ export function SectionRegistry({ section }: SectionProps) {
       const detailsList = Array.isArray(content.details) && content.details.length > 0
         ? content.details
         : [
-            { label: "Company", value: "Nashwan & Partner Immobilien" },
-            { label: "Owner", value: "Nashwan Darman" },
-            { label: "Office", value: "Hinter Den Bergen 14A, 68766 Hockenheim, Germany" },
-            { label: "Phone", value: "+49 176 63262176" },
-            { label: "Email", value: "info@nashwan-immobilien.de" },
-            { label: "Licence (§ 34c GewO)", value: "Supervisory Authority: IHK Rhein-Neckar" },
+            { label: tr("Unternehmen", "Company", "الشركة"), value: "Nashwan Immobilien" },
+            { label: tr("Inhaber", "Owner", "المالك"), value: tr("Nashwan Darman", "Nashwan Darman", "نشوان درمان") },
+            { label: tr("Büro", "Office", "المكتب"), value: tr("Hinter Den Bergen 14A, 68766 Hockenheim, Deutschland", "Hinter Den Bergen 14A, 68766 Hockenheim, Germany", "هينتر دين بيرغن 14A، 68766 هوكنهايم، ألمانيا") },
+            { label: tr("Telefon", "Phone", "الهاتف"), value: "+49 176 63262176", ltr: true },
+            { label: tr("E-Mail", "Email", "البريد الإلكتروني"), value: "info@nashwan-immobilien.de", ltr: true },
+            { label: tr("Erlaubnis (§ 34c GewO)", "Licence (§ 34c GewO)", "الترخيص (§ 34c GewO)"), value: tr("Aufsichtsbehörde: IHK Rhein-Neckar", "Supervisory Authority: IHK Rhein-Neckar", "الجهة الرقابية: غرفة التجارة والصناعة IHK راين-نيكار") },
           ];
 
       return (
@@ -307,7 +307,10 @@ export function SectionRegistry({ section }: SectionProps) {
                   <span className="text-xs font-bold uppercase tracking-wider text-[#8E8B85]">
                     {item.label}
                   </span>
-                  <span className="text-sm font-semibold text-[#1C1C1C]">
+                  <span
+                    dir={item.ltr || /^\+?\d[\d\s\-()]{5,}$/.test(String(item.value || "")) || String(item.value || "").includes("@") ? "ltr" : undefined}
+                    className="text-sm font-semibold text-[#1C1C1C] inline-block"
+                  >
                     {item.value}
                   </span>
                 </div>
@@ -344,7 +347,7 @@ export function SectionRegistry({ section }: SectionProps) {
                 className="h-[52px] px-8 rounded-full bg-[#D10101] hover:bg-[#B50000] text-white text-base font-semibold transition-all shadow-md active:scale-95 flex items-center justify-center gap-3"
               >
                 <span>{content.primary_cta_text || tr("Kontakt aufnehmen", "Contact Us", "تواصل معنا")}</span>
-                <ArrowRight size={18} />
+                <ArrowRight size={18} className={isRtl ? "rotate-180" : ""} />
               </Link>
               {content.secondary_cta_link && (
                 <Link

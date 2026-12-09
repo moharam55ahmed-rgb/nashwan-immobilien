@@ -19,7 +19,7 @@ import {
 } from "lucide-react";
 
 export default function AppointmentDetailPage() {
-  const { tr } = useLanguage();
+  const { tr, isRtl } = useLanguage();
   const params = useParams();
   const id = (params?.id as string) || "BK-0001";
   const [record, setRecord] = useState<any>(null);
@@ -106,8 +106,8 @@ export default function AppointmentDetailPage() {
             href="/account/appointments"
             className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-[#1C1C1C] hover:bg-[#F8F7F5] text-xs font-semibold text-[#1C1C1C] transition-colors self-start sm:self-auto shrink-0"
           >
+            <ArrowLeft size={14} className={isRtl ? "rotate-180" : ""} />
             <span>{tr("Zurück zu meinen Terminen", "Back to My Appointments", "العودة إلى مواعيدي")}</span>
-            <ArrowLeft size={14} className="rotate-180" />
           </Link>
         </div>
 
@@ -219,7 +219,7 @@ export default function AppointmentDetailPage() {
                   <Info size={14} />
                 </div>
                 <h3 className="text-sm font-bold text-[#1C1C1C]">
-                  {tr("Hinweise von Nashwan & Partner", "Notes from Nashwan & Partner", "ملاحظات من نشوان وشركاؤه")}
+                  {tr("Hinweise von Nashwan Immobilien", "Notes from Nashwan Immobilien", "ملاحظات من Nashwan Immobilien")}
                 </h3>
               </div>
               <p className="text-xs text-neutral-600 leading-relaxed">
@@ -267,10 +267,10 @@ export default function AppointmentDetailPage() {
               </div>
             </div>
 
-            {/* Contact Nashwan & Partner Card */}
+            {/* Contact Nashwan Immobilien Card */}
             <div className="rounded-2xl bg-white border border-[#E5E3E0] p-6 space-y-4 shadow-sm">
               <h3 className="text-sm font-bold text-[#1C1C1C]">
-                {tr("Kontakt zu Nashwan & Partner", "Contact Nashwan & Partner", "تواصل مع نشوان وشركاؤه")}
+                {tr("Kontakt zu Nashwan Immobilien", "Contact Nashwan Immobilien", "تواصل مع Nashwan Immobilien")}
               </h3>
               <p className="text-xs text-[#6E6B68]">
                 {tr(
@@ -283,6 +283,7 @@ export default function AppointmentDetailPage() {
               <div className="space-y-3 pt-2 text-xs">
                 <a
                   href="tel:+4917663262176"
+                  dir="ltr"
                   className="flex items-center gap-3 text-neutral-700 hover:text-[#D10101] transition-colors"
                 >
                   <Phone size={15} className="text-[#8E8B85]" />
@@ -290,6 +291,7 @@ export default function AppointmentDetailPage() {
                 </a>
                 <a
                   href="mailto:info@nashwan-immobilien.de"
+                  dir="ltr"
                   className="flex items-center gap-3 text-neutral-700 hover:text-[#D10101] transition-colors break-all"
                 >
                   <Mail size={15} className="text-[#8E8B85]" />

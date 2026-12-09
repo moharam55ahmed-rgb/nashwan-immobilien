@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter, usePathname } from "next/navigation";
 import {
   Search,
   MapPin,
@@ -18,11 +19,13 @@ import {
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { ALL_PROPERTIES, Property } from "@/data/properties";
-import { propertyApi } from "@/lib/api";
+import { propertyApi, portalApi } from "@/lib/api";
 import { adaptBackendProperty } from "@/lib/propertyAdapter";
 import { useLanguage } from "@/context/LanguageContext";
 
 export default function PropertiesPage() {
+  const router = useRouter();
+  const pathname = usePathname();
   const { lang, t, tr } = useLanguage();
   const [properties, setProperties] = useState<Property[]>(ALL_PROPERTIES);
   const [isLoading, setIsLoading] = useState(true);
@@ -36,6 +39,30 @@ export default function PropertiesPage() {
 
   useEffect(() => {
     let isMounted = true;
+    if (typeof window !== "undefined") {
+      const sp = new URLSearchParams(window.location.search);
+      const tParam = (sp.get("type") || "").toLowerCase();
+      if (tParam === "buy") setActiveTab("Buy");
+      else if (tParam === "rent") setActiveTab("Rent");
+      const locParam = sp.get("location");
+      if (locParam) setLocationSearch(locParam);
+      const typeParam = sp.get("propertyType");
+      if (typeParam) setSelectedType(typeParam);
+
+      if (localStorage.getItem("nashwan_token")) {
+        portalApi
+          .getSavedProperties()
+          .then((res) => {
+            if (!isMounted) return;
+            const map: Record<string, boolean> = {};
+            (res?.ids || []).forEach((id) => {
+              map[String(id)] = true;
+            });
+            setFavorites(map);
+          })
+          .catch(() => {});
+      }
+    }
     async function fetchProperties() {
       try {
         const res = await propertyApi.getAll();
@@ -56,10 +83,35 @@ export default function PropertiesPage() {
     };
   }, []);
 
-  const toggleFavorite = (id: string, e: React.MouseEvent) => {
+  const getCurrentRedirectTarget = () => {
+    if (typeof window !== "undefined" && window.location.search) {
+      return `${pathname || "/properties"}${window.location.search}`;
+    }
+    return pathname || "/properties";
+  };
+
+  const toggleFavorite = async (id: string, e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    setFavorites((prev) => ({ ...prev, [id]: !prev[id] }));
+    const token = typeof window !== "undefined" ? localStorage.getItem("nashwan_token") : null;
+    if (!token) {
+      router.push(`/auth/signin?redirect=${encodeURIComponent(getCurrentRedirectTarget())}`);
+      return;
+    }
+    try {
+      const res = await portalApi.toggleSavedProperty(id);
+      if (Array.isArray(res?.ids)) {
+        const map: Record<string, boolean> = {};
+        res.ids.forEach((pid) => {
+          map[String(pid)] = true;
+        });
+        setFavorites(map);
+      } else {
+        setFavorites((prev) => ({ ...prev, [id]: Boolean(res?.saved) }));
+      }
+    } catch {
+      router.push(`/auth/signin?redirect=${encodeURIComponent(getCurrentRedirectTarget())}`);
+    }
   };
 
   const filteredProperties = properties.filter((p) => {
@@ -81,7 +133,7 @@ export default function PropertiesPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F8F7F5] text-[#1C1C1C] flex flex-col justify-between selection:bg-[#D10101] selection:text-white">
+    <div className="min-h-screen bg-[#F8F7F5] text-[#1C1C1C] flex flex-col justify-between selection:bg-[#D10101] selection:text-white overflow-x-clip">
       <Navbar />
 
       <main className="pt-32 sm:pt-36 pb-24 max-w-[1392px] w-full mx-auto px-6 md:px-8 flex-1">

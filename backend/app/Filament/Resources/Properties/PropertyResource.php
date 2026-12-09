@@ -16,6 +16,7 @@ use Filament\Actions\EditAction;
 use Filament\Actions\ForceDeleteBulkAction;
 use Filament\Actions\RestoreBulkAction;
 use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\KeyValue;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Textarea;
@@ -46,6 +47,31 @@ class PropertyResource extends Resource
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedHomeModern;
 
     protected static ?int $navigationSort = 1;
+
+    public static function canAccess(): bool
+    {
+        return auth()->user()?->hasPermission('properties') ?? false;
+    }
+
+    protected static function t(string $de, string $en, string $ar): string
+    {
+        return match (app()->getLocale()) {
+            'ar' => $ar,
+            'en' => $en,
+            default => $de,
+        };
+    }
+
+    protected static function statusLabel(?string $state): string
+    {
+        if (! $state) {
+            return '—';
+        }
+        $key = 'admin.statuses.' . strtolower($state);
+        $translated = __($key);
+
+        return $translated !== $key ? $translated : ucfirst($state);
+    }
 
     public static function getNavigationGroup(): ?string
     {
@@ -222,43 +248,58 @@ class PropertyResource extends Resource
                                 Grid::make(3)
                                     ->schema([
                                         TextInput::make('living_area')
-                                            ->label('Living Area (m²)')
+                                            ->label(fn () => static::t('Wohnfläche (m²)', 'Living Area (m²)', 'مساحة المعيشة (م²)'))
                                             ->numeric()
                                             ->default(0)
                                             ->dehydrateStateUsing(fn ($state) => filled($state) ? $state : 0)
                                             ->suffix('m²'),
                                         TextInput::make('plot_area')
-                                            ->label('Plot Area (m²)')
+                                            ->label(fn () => static::t('Grundstücksfläche (m²)', 'Plot Area (m²)', 'مساحة الأرض (م²)'))
                                             ->numeric()
                                             ->suffix('m²'),
                                         TextInput::make('rooms')
+                                            ->label(fn () => __('admin.fields.rooms'))
                                             ->numeric()
                                             ->default(0)
                                             ->dehydrateStateUsing(fn ($state) => filled($state) ? $state : 0),
                                         TextInput::make('bedrooms')
+                                            ->label(fn () => static::t('Schlafzimmer', 'Bedrooms', 'غرف النوم'))
                                             ->numeric(),
                                         TextInput::make('bathrooms')
+                                            ->label(fn () => static::t('Badezimmer', 'Bathrooms', 'الحمامات'))
                                             ->numeric(),
                                         TextInput::make('year_built')
+                                            ->label(fn () => static::t('Baujahr', 'Year Built', 'سنة البناء'))
                                             ->numeric(),
                                         Select::make('status')
-                                            ->options([
-                                                'active' => 'Active',
-                                                'reserved' => 'Reserved',
-                                                'sold' => 'Sold',
-                                                'rented' => 'Rented',
+                                            ->label(fn () => __('admin.fields.status'))
+                                            ->options(fn () => [
+                                                'active' => __('admin.statuses.active'),
+                                                'reserved' => static::t('Reserviert', 'Reserved', 'محجوز'),
+                                                'sold' => __('admin.statuses.sold'),
+                                                'rented' => __('admin.statuses.rented'),
                                             ])
                                             ->default('active')
                                             ->required(),
                                         Toggle::make('is_featured')
-                                            ->label('Featured on Homepage')
+                                            ->label(fn () => static::t('Auf Startseite hervorheben', 'Featured on Homepage', 'مميز في الصفحة الرئيسية'))
                                             ->default(false),
-                                        Toggle::make('has_balcony'),
-                                        Toggle::make('has_terrace'),
-                                        Toggle::make('has_elevator'),
-                                        Toggle::make('has_garage'),
-                                        Toggle::make('has_basement'),
+                                        Toggle::make('has_balcony')
+                                            ->label(fn () => static::t('Balkon', 'Balcony', 'شرفة')),
+                                        Toggle::make('has_terrace')
+                                            ->label(fn () => static::t('Terrasse', 'Terrace', 'تراس')),
+                                        Toggle::make('has_elevator')
+                                            ->label(fn () => static::t('Aufzug', 'Elevator', 'مصعد')),
+                                        Toggle::make('has_garage')
+                                            ->label(fn () => static::t('Garage', 'Garage', 'مرآب')),
+                                        Toggle::make('has_basement')
+                                            ->label(fn () => static::t('Keller', 'Basement', 'قبو')),
                                     ]),
+                                KeyValue::make('custom_fields')
+                                    ->label(fn () => __('admin.fields.custom_fields'))
+                                    ->keyLabel(fn () => __('admin.fields.label'))
+                                    ->valueLabel(fn () => __('admin.fields.value'))
+                                    ->columnSpanFull(),
                             ]),
 
                         Tab::make(__('admin.tabs.photos'))
@@ -373,46 +414,59 @@ class PropertyResource extends Resource
     public static function table(Table $table): Table
     {
         return $table
+            ->poll('20s')
             ->columns([
                 ImageColumn::make('cover_preview')
-                    ->label('Photo')
+                    ->label(fn () => __('admin.fields.photo'))
                     ->getStateUsing(fn (Property $record): ?string => $record->images()->orderByDesc('is_primary')->orderBy('sort_order')->value('url'))
                     ->width(64)
                     ->height(48)
                     ->extraImgAttributes(['class' => 'rounded-lg object-cover']),
                 TextColumn::make('title')
-                    ->label('Property')
-                    ->searchable()
+                    ->label(fn () => __('admin.fields.property'))
+                    ->formatStateUsing(fn ($state, Property $record): string => match (app()->getLocale()) {
+                        'ar' => $record->title_ar ?: ($record->title_de ?: (string) $state),
+                        'en' => $state ?: ($record->title_de ?: ''),
+                        default => $record->title_de ?: (string) $state,
+                    })
+                    ->searchable(['title', 'title_de', 'title_ar', 'city', 'city_de', 'address'])
                     ->sortable()
                     ->weight('bold')
-                    ->description(fn (Property $record): string => $record->city . ' · ' . $record->address),
+                    ->description(fn (Property $record): string => ($record->city_de ?: $record->city) . ' · ' . ($record->address_de ?: $record->address)),
                 TextColumn::make('type')
-                    ->label('Type')
+                    ->label(fn () => __('admin.fields.type'))
                     ->badge()
-                    ->color(fn (string $state): string => strtolower($state) === 'rent' ? 'info' : 'danger')
+                    ->formatStateUsing(fn (?string $state): string => match (strtolower((string) $state)) {
+                        'buy' => static::t('Kauf', 'Buy', 'بيع'),
+                        'rent' => static::t('Miete', 'Rent', 'إيجار'),
+                        default => (string) $state,
+                    })
+                    ->color(fn (?string $state): string => strtolower((string) $state) === 'rent' ? 'info' : 'danger')
                     ->searchable(),
                 TextColumn::make('property_category')
-                    ->label('Category')
+                    ->label(fn () => __('admin.fields.category'))
                     ->badge()
                     ->color('gray')
                     ->searchable(),
                 TextColumn::make('price')
-                    ->label('Price')
+                    ->label(fn () => __('admin.fields.price'))
                     ->money('EUR')
                     ->sortable()
                     ->weight('bold'),
                 TextColumn::make('living_area')
-                    ->label('Area')
+                    ->label(fn () => __('admin.fields.area'))
                     ->numeric()
                     ->suffix(' m²')
                     ->sortable(),
                 TextColumn::make('rooms')
-                    ->label('Rooms')
+                    ->label(fn () => __('admin.fields.rooms'))
                     ->numeric()
                     ->sortable(),
                 TextColumn::make('status')
+                    ->label(fn () => __('admin.fields.status'))
                     ->badge()
-                    ->color(fn (string $state): string => match (strtolower($state)) {
+                    ->formatStateUsing(fn (?string $state): string => static::statusLabel($state))
+                    ->color(fn (?string $state): string => match (strtolower((string) $state)) {
                         'active', 'published' => 'success',
                         'reserved' => 'warning',
                         'sold', 'rented' => 'danger',
@@ -420,100 +474,124 @@ class PropertyResource extends Resource
                     })
                     ->searchable(),
                 IconColumn::make('is_featured')
-                    ->label('Featured')
+                    ->label(fn () => __('admin.fields.featured'))
                     ->boolean(),
                 TextColumn::make('title_de')
                     ->label('Deutsch (DE)')
                     ->badge()
-                    ->formatStateUsing(fn (?string $state) => filled($state) ? '✓ DE' : 'Offen')
+                    ->formatStateUsing(fn (?string $state) => filled($state) ? '✓ DE' : static::t('Offen', 'Pending', 'ناقص'))
                     ->color(fn (?string $state) => filled($state) ? 'success' : 'warning')
-                    ->tooltip(fn (Property $record) => $record->title_de ?: 'Im Tab „Deutsch“ übersetzen'),
+                    ->tooltip(fn (Property $record) => $record->title_de ?: static::t('Im Tab „Deutsch“ übersetzen', 'Translate in Deutsch tab', 'ترجم في تبويب الألمانية')),
                 TextColumn::make('title_ar')
                     ->label('العربية (AR)')
                     ->badge()
-                    ->formatStateUsing(fn (?string $state) => filled($state) ? '✓ مترجم' : 'ناقص')
+                    ->formatStateUsing(fn (?string $state) => filled($state) ? '✓ مترجم' : static::t('Offen', 'Missing', 'ناقص'))
                     ->color(fn (?string $state) => filled($state) ? 'success' : 'warning')
-                    ->tooltip(fn (Property $record) => $record->title_ar ?: 'Click Edit → العربية (Arabic) tab to translate'),
+                    ->tooltip(fn (Property $record) => $record->title_ar ?: static::t('Im Tab „Arabisch“ übersetzen', 'Click Edit → Arabic tab to translate', 'اضغط تعديل → تبويب العربية للترجمة')),
 
                 // Secondary columns (hidden by default to prevent horizontal scroll, accessible via Column Toggler)
                 TextColumn::make('slug')
+                    ->label(fn () => __('admin.fields.slug'))
                     ->searchable()
                     ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('formatted_price')
+                    ->label(fn () => __('admin.fields.price'))
                     ->searchable()
                     ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('address')
+                    ->label(fn () => __('admin.fields.address'))
                     ->searchable()
                     ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('city')
+                    ->label(fn () => __('admin.fields.city'))
                     ->searchable()
                     ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('postal_code')
+                    ->label(fn () => __('admin.fields.postal_code'))
                     ->searchable()
                     ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('region')
+                    ->label(fn () => __('admin.fields.region'))
                     ->searchable()
                     ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('plot_area')
+                    ->label(fn () => static::t('Grundstücksfläche', 'Plot Area', 'مساحة الأرض'))
                     ->numeric()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('bedrooms')
+                    ->label(fn () => static::t('Schlafzimmer', 'Bedrooms', 'غرف النوم'))
                     ->numeric()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('bathrooms')
+                    ->label(fn () => static::t('Badezimmer', 'Bathrooms', 'الحمامات'))
                     ->numeric()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('floors')
+                    ->label(fn () => static::t('Etagen', 'Floors', 'الطوابق'))
                     ->numeric()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('year_built')
+                    ->label(fn () => static::t('Baujahr', 'Year Built', 'سنة البناء'))
                     ->numeric()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('condition')
+                    ->label(fn () => static::t('Zustand', 'Condition', 'الحالة الفنية'))
                     ->searchable()
                     ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('energy_certificate_type')
+                    ->label(fn () => static::t('Energieausweis', 'Energy Certificate', 'شهادة الطاقة'))
                     ->searchable()
                     ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('energy_value')
+                    ->label(fn () => static::t('Energiewert', 'Energy Value', 'قيمة الطاقة'))
                     ->searchable()
                     ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('energy_class')
+                    ->label(fn () => static::t('Energieklasse', 'Energy Class', 'فئة الطاقة'))
                     ->searchable()
                     ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('heating_type')
+                    ->label(fn () => static::t('Heizungsart', 'Heating Type', 'نوع التدفئة'))
                     ->searchable()
                     ->toggleable(isToggledHiddenByDefault: true),
                 IconColumn::make('has_basement')
+                    ->label(fn () => static::t('Keller', 'Basement', 'قبو'))
                     ->boolean()
                     ->toggleable(isToggledHiddenByDefault: true),
                 IconColumn::make('has_garage')
+                    ->label(fn () => static::t('Garage', 'Garage', 'مرآب'))
                     ->boolean()
                     ->toggleable(isToggledHiddenByDefault: true),
                 IconColumn::make('has_balcony')
+                    ->label(fn () => static::t('Balkon', 'Balcony', 'شرفة'))
                     ->boolean()
                     ->toggleable(isToggledHiddenByDefault: true),
                 IconColumn::make('has_terrace')
+                    ->label(fn () => static::t('Terrasse', 'Terrace', 'تراس'))
                     ->boolean()
                     ->toggleable(isToggledHiddenByDefault: true),
                 IconColumn::make('has_elevator')
+                    ->label(fn () => static::t('Aufzug', 'Elevator', 'مصعد'))
                     ->boolean()
                     ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('created_at')
-                    ->dateTime()
+                    ->label(fn () => __('admin.fields.created_at'))
+                    ->dateTime('d.m.Y H:i')
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('updated_at')
-                    ->dateTime()
+                    ->label(fn () => __('admin.fields.updated_at'))
+                    ->dateTime('d.m.Y H:i')
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('deleted_at')
-                    ->dateTime()
+                    ->label(fn () => __('admin.fields.deleted_at'))
+                    ->dateTime('d.m.Y H:i')
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
             ])

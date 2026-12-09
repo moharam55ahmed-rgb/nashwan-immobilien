@@ -54,7 +54,7 @@ export function ConsultationCTA({ content }: { content?: Record<string, any> } =
         ? content.primary_cta_text
         : t("nav.book_consultation")
       : content?.primary_cta_text || "Book a Free Consultation";
-  const ctaLink = content?.primary_cta_link || "/contact";
+  const ctaLink = content?.primary_cta_link || "/contact?topic=consultation#contact-form";
   const phone = content?.phone || "+49 176 63262176";
 
   return (
@@ -68,7 +68,7 @@ export function ConsultationCTA({ content }: { content?: Record<string, any> } =
         <div className="w-full lg:w-[840px] h-[340px] sm:h-[440px] md:h-[500px] lg:h-[640px] lg:absolute lg:right-0 lg:top-0 rounded-[32px] overflow-hidden shadow-xl bg-[#EFECE6] relative order-1 lg:order-none">
           <Image
             src={imgSrc}
-            alt="Nashwan & Partner Luxury Villa Consultation"
+            alt="Nashwan Immobilien Luxury Villa Consultation"
             fill
             priority
             className="object-cover object-center"
@@ -105,7 +105,7 @@ export function ConsultationCTA({ content }: { content?: Record<string, any> } =
               href={`tel:${phone.replace(/\s+/g, "")}`}
               className="text-sm font-medium text-white underline underline-offset-4 hover:text-white/80 transition-colors"
             >
-              {tr("oder telefonisch unter", "or call", "أو اتصل على")} <span dir="ltr">{phone}</span>
+              {tr("oder telefonisch unter", "or call", "أو اتصل على")} <span dir="ltr" className="inline-block">{phone}</span>
             </a>
           </div>
         </div>

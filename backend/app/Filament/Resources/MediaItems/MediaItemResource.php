@@ -27,6 +27,7 @@ use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Filters\TrashedFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\SoftDeletingScope;
 use Illuminate\Support\HtmlString;
 
 class MediaItemResource extends Resource
@@ -36,6 +37,20 @@ class MediaItemResource extends Resource
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedPhoto;
 
     protected static ?int $navigationSort = 2;
+
+    public static function canAccess(): bool
+    {
+        return auth()->user()?->hasPermission('cms') ?? false;
+    }
+
+    protected static function t(string $de, string $en, string $ar): string
+    {
+        return match (app()->getLocale()) {
+            'ar' => $ar,
+            'en' => $en,
+            default => $de,
+        };
+    }
 
     public static function getNavigationGroup(): ?string
     {
@@ -62,19 +77,23 @@ class MediaItemResource extends Resource
         return $schema
             ->components([
                 FileUpload::make('path')
-                    ->label('Media File (Drag & Drop or Browse)')
+                    ->label(fn () => static::t('Mediendatei (Drag & Drop oder Durchsuchen)', 'Media File (Drag & Drop or Browse)', 'ملف الوسائط (سحب وإفلات أو تصفح)'))
                     ->disk('public')
                     ->directory('media')
                     ->openable()
                     ->downloadable()
                     ->columnSpanFull()
-                    ->helperText('Upload any image, PDF document, or video file. Metadata is calculated automatically.'),
+                    ->helperText(fn () => static::t(
+                        'Bild, PDF-Dokument oder Videodatei hochladen. Metadaten werden automatisch berechnet.',
+                        'Upload any image, PDF document, or video file. Metadata is calculated automatically.',
+                        'ارفع أي صورة أو ملف PDF أو فيديو. يتم حساب البيانات تلقائياً.'
+                    )),
                 Placeholder::make('file_preview')
-                    ->label('Media Preview')
+                    ->label(fn () => static::t('Medienvorschau', 'Media Preview', 'معاينة الوسائط'))
                     ->visible(fn ($record) => $record !== null)
                     ->content(fn ($record) => $record?->is_image ? new HtmlString("<img src='{$record->url}' alt='{$record->alt_text}' class='max-h-56 rounded-xl border border-gray-200 object-contain shadow-xs bg-white p-1' onerror=\"this.onerror=null; this.src='/images/properties/prop-1.png';\" />") : null),
                 Placeholder::make('file_meta')
-                    ->label('WordPress-Style Asset Metadata')
+                    ->label(fn () => static::t('Datei-Metadaten', 'Asset Metadata', 'بيانات الملف'))
                     ->visible(fn ($record) => $record !== null)
                     ->content(fn ($record) => $record ? new HtmlString("
                         <div style='border-radius: 14px; background-color: var(--nw-bg); padding: 0.875rem; font-size: 12px; color: var(--nw-text); border: 1px solid var(--nw-border); display: flex; flex-direction: column; gap: 0.5rem;'>
@@ -95,31 +114,30 @@ class MediaItemResource extends Resource
                     ") : null)
                     ->columnSpanFull(),
                 TextInput::make('title')
-                    ->label('Media Title')
-                    ->placeholder('Descriptive title or caption')
+                    ->label(fn () => __('admin.fields.title'))
+                    ->placeholder(fn () => static::t('Aussagekräftiger Titel oder Bildunterschrift', 'Descriptive title or caption', 'عنوان وصفي أو تعليق'))
                     ->columnSpanFull(),
                 TextInput::make('alt_text')
-                    ->label('Alternative Text (Alt Text)')
-                    ->placeholder('Essential for SEO and screen readers')
-                    ->helperText('Describe the image content concisely for search engines.')
+                    ->label(fn () => static::t('Alternativtext (Alt-Text / SEO)', 'Alternative Text (Alt Text)', 'النص البديل (Alt Text)'))
+                    ->placeholder(fn () => static::t('Wichtig für SEO und Barrierefreiheit', 'Essential for SEO and screen readers', 'ضروري لمحركات البحث وإمكانية الوصول'))
                     ->columnSpanFull(),
                 Textarea::make('caption')
-                    ->label('Caption / Internal Notes')
+                    ->label(fn () => __('admin.fields.notes'))
                     ->rows(2)
                     ->columnSpanFull(),
                 Select::make('folder')
-                    ->label('Folder / Category')
-                    ->options([
-                        'general' => 'General Assets',
-                        'properties' => 'Property Listings',
-                        'pages' => 'CMS Page Visuals',
-                        'documents' => 'Client Documents',
-                        'branding' => 'Logos & Brand Identity',
+                    ->label(fn () => static::t('Ordner / Kategorie', 'Folder / Category', 'المجلد / الفئة'))
+                    ->options(fn () => [
+                        'general' => static::t('Allgemein', 'General Assets', 'ملفات عامة'),
+                        'properties' => __('admin.resources.properties.plural'),
+                        'pages' => __('admin.resources.pages.plural'),
+                        'documents' => static::t('Kundendokumente', 'Client Documents', 'مستندات العملاء'),
+                        'branding' => static::t('Logos & Marke', 'Logos & Brand Identity', 'الشعارات والهوية'),
                     ])
                     ->default('general')
                     ->required(),
                 Toggle::make('is_public')
-                    ->label('Publicly Accessible Asset')
+                    ->label(fn () => static::t('Öffentlich zugänglich', 'Publicly Accessible Asset', 'متاح للعموم'))
                     ->default(true),
             ]);
     }
@@ -137,24 +155,24 @@ class MediaItemResource extends Resource
             ->columns([
                 ViewColumn::make('card')
                     ->view('filament.resources.media-items.card')
-                    ->label('Media Assets'),
+                    ->label(fn () => __('admin.resources.media_items.plural')),
             ])
             ->filters([
                 SelectFilter::make('folder')
-                    ->label('Folder')
-                    ->options([
-                        'general' => 'General Assets',
-                        'properties' => 'Property Listings',
-                        'pages' => 'CMS Page Visuals',
-                        'documents' => 'Client Documents',
-                        'branding' => 'Logos & Brand Identity',
+                    ->label(fn () => __('admin.fields.category'))
+                    ->options(fn () => [
+                        'general' => static::t('Allgemein', 'General Assets', 'ملفات عامة'),
+                        'properties' => __('admin.resources.properties.plural'),
+                        'pages' => __('admin.resources.pages.plural'),
+                        'documents' => static::t('Kundendokumente', 'Client Documents', 'مستندات العملاء'),
+                        'branding' => static::t('Logos & Marke', 'Logos & Brand Identity', 'الشعارات والهوية'),
                     ]),
                 TrashedFilter::make(),
             ])
             ->recordActions([
                 EditAction::make('edit')
-                    ->label('Details & Edit')
-                    ->modalHeading('Media Asset Details')
+                    ->label(fn () => __('admin.actions.edit'))
+                    ->modalHeading(fn () => static::t('Mediendetails', 'Media Asset Details', 'تفاصيل ملف الوسائط'))
                     ->slideOver(),
                 DeleteAction::make('delete'),
             ])

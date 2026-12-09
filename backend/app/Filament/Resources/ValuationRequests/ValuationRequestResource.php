@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\ValuationRequests;
 
+use App\Filament\Actions\SendClientEmailAction;
 use App\Filament\Resources\ValuationRequests\Pages\CreateValuationRequest;
 use App\Filament\Resources\ValuationRequests\Pages\EditValuationRequest;
 use App\Filament\Resources\ValuationRequests\Pages\ListValuationRequests;
@@ -36,6 +37,31 @@ class ValuationRequestResource extends Resource
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCalculator;
 
     protected static ?int $navigationSort = 1;
+
+    public static function canAccess(): bool
+    {
+        return auth()->user()?->hasPermission('requests') ?? false;
+    }
+
+    protected static function t(string $de, string $en, string $ar): string
+    {
+        return match (app()->getLocale()) {
+            'ar' => $ar,
+            'en' => $en,
+            default => $de,
+        };
+    }
+
+    protected static function statusLabel(?string $state): string
+    {
+        if (! $state) {
+            return '—';
+        }
+        $key = "admin.statuses.{$state}";
+        $translated = __($key);
+
+        return $translated !== $key ? $translated : $state;
+    }
 
     public static function getNavigationGroup(): ?string
     {
@@ -117,23 +143,28 @@ class ValuationRequestResource extends Resource
                 TextInput::make('valuation_reason')
                     ->required(),
                 TextInput::make('full_name')
+                    ->label(fn () => __('admin.fields.full_name'))
                     ->required(),
                 TextInput::make('email')
-                    ->label('Email address')
+                    ->label(fn () => __('admin.fields.email'))
                     ->email()
                     ->required(),
                 TextInput::make('phone')
+                    ->label(fn () => __('admin.fields.phone'))
+                    ->extraInputAttributes(['dir' => 'ltr'])
                     ->tel(),
                 TextInput::make('preferred_contact_method')
+                    ->label(fn () => static::t('Bevorzugter Kontaktweg', 'Preferred Contact Method', 'طريقة التواصل المفضلة'))
                     ->required()
                     ->default('Email'),
                 Select::make('status')
-                    ->options([
-                        'received' => 'Received (New)',
-                        'in_review' => 'In Review by Agent',
-                        'result_ready' => 'Result Ready',
-                        'completed' => 'Completed',
-                        'cancelled' => 'Cancelled',
+                    ->label(fn () => __('admin.fields.status'))
+                    ->options(fn () => [
+                        'received' => __('admin.statuses.received'),
+                        'in_review' => __('admin.statuses.in_review'),
+                        'result_ready' => __('admin.statuses.result_ready'),
+                        'completed' => __('admin.statuses.completed'),
+                        'cancelled' => __('admin.statuses.cancelled'),
                     ])
                     ->required()
                     ->default('received'),
@@ -163,35 +194,42 @@ class ValuationRequestResource extends Resource
     public static function table(Table $table): Table
     {
         return $table
+            ->poll('15s')
             ->columns([
                 TextColumn::make('reference_no')
-                    ->label('Reference')
+                    ->label(fn () => __('admin.fields.reference'))
                     ->searchable()
                     ->weight('bold'),
                 TextColumn::make('full_name')
-                    ->label('Client')
+                    ->label(fn () => __('admin.fields.client'))
                     ->searchable()
-                    ->description(fn ($record) => $record->phone ?: $record->email),
+                    ->description(fn ($record) => $record->email),
+                TextColumn::make('phone')
+                    ->label(fn () => __('admin.fields.phone'))
+                    ->extraAttributes(['dir' => 'ltr'])
+                    ->searchable(),
                 TextColumn::make('property_type')
-                    ->label('Type')
+                    ->label(fn () => __('admin.fields.type'))
                     ->searchable()
                     ->limit(18),
                 TextColumn::make('address')
-                    ->label('Address / City')
+                    ->label(fn () => __('admin.fields.address'))
                     ->searchable()
                     ->limit(22),
                 TextColumn::make('living_area')
-                    ->label('Area')
+                    ->label(fn () => __('admin.fields.area'))
                     ->numeric()
                     ->suffix(' m²')
                     ->sortable(),
                 TextColumn::make('estimated_max_value')
-                    ->label('Est. Value')
+                    ->label(fn () => static::t('Schätzwert (max.)', 'Est. Value', 'القيمة المقدرة'))
                     ->money('EUR')
                     ->sortable(),
                 TextColumn::make('status')
+                    ->label(fn () => __('admin.fields.status'))
                     ->badge()
-                    ->color(fn (string $state): string => match ($state) {
+                    ->formatStateUsing(fn (?string $state): string => static::statusLabel($state))
+                    ->color(fn (?string $state): string => match ($state) {
                         'result_ready', 'result_available', 'completed' => 'success',
                         'in_review' => 'warning',
                         'cancelled' => 'gray',
@@ -201,11 +239,11 @@ class ValuationRequestResource extends Resource
 
                 // Secondary technical columns (hidden by default, toggleable)
                 TextColumn::make('user_id')->numeric()->sortable()->toggleable(isToggledHiddenByDefault: true),
-                TextColumn::make('city')->searchable()->toggleable(isToggledHiddenByDefault: true),
-                TextColumn::make('postal_code')->searchable()->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('city')->label(fn () => __('admin.fields.city'))->searchable()->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('postal_code')->label(fn () => __('admin.fields.postal_code'))->searchable()->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('year_built')->numeric()->sortable()->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('plot_area')->numeric()->sortable()->toggleable(isToggledHiddenByDefault: true),
-                TextColumn::make('rooms')->numeric()->sortable()->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('rooms')->label(fn () => __('admin.fields.rooms'))->numeric()->sortable()->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('bathrooms')->numeric()->sortable()->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('floors')->numeric()->sortable()->toggleable(isToggledHiddenByDefault: true),
                 IconColumn::make('has_basement')->boolean()->toggleable(isToggledHiddenByDefault: true),
@@ -226,20 +264,20 @@ class ValuationRequestResource extends Resource
                 TextColumn::make('maintenance_reserve')->numeric()->sortable()->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('building_units')->numeric()->sortable()->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('valuation_reason')->searchable()->toggleable(isToggledHiddenByDefault: true),
-                TextColumn::make('email')->label('Email address')->searchable()->toggleable(isToggledHiddenByDefault: true),
-                TextColumn::make('phone')->searchable()->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('email')->label(fn () => __('admin.fields.email'))->searchable()->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('preferred_contact_method')->searchable()->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('estimated_min_value')->numeric()->sortable()->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('valuation_date')->date()->sortable()->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('pdf_report_path')->searchable()->toggleable(isToggledHiddenByDefault: true),
-                TextColumn::make('created_at')->dateTime()->sortable()->toggleable(isToggledHiddenByDefault: true),
-                TextColumn::make('updated_at')->dateTime()->sortable()->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('created_at')->label(fn () => __('admin.fields.created_at'))->dateTime('d.m.Y H:i')->sortable()->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('updated_at')->label(fn () => __('admin.fields.updated_at'))->dateTime('d.m.Y H:i')->sortable()->toggleable(isToggledHiddenByDefault: true),
             ])
             ->defaultSort('id', 'desc')
             ->filters([
                 TrashedFilter::make(),
             ])
             ->recordActions([
+                SendClientEmailAction::make('valuation_request'),
                 EditAction::make(),
             ])
             ->toolbarActions([

@@ -18,34 +18,61 @@ import {
   AlertCircle,
   ExternalLink,
   Eye,
+  ShieldCheck,
 } from "lucide-react";
+
+interface ExposeAttachedFile {
+  index: number;
+  name: string;
+  format?: string;
+  size?: string;
+  url?: string;
+  exists?: boolean;
+}
 
 interface ExposeDetail {
   id: string;
   ref: string;
   status: "locked" | "signature_pending" | "available";
   title: string;
+  title_de?: string | null;
+  title_ar?: string | null;
   propertyType: string;
   location: string;
+  location_de?: string | null;
+  location_ar?: string | null;
   file_name: string;
   file_format: string;
   file_size: string;
   has_uploaded_file: boolean;
   unlocked_on: string;
+  signature_name?: string | null;
+  commission_confirmed_at?: string | null;
+  files?: ExposeAttachedFile[];
 }
 
 function ExposeReadyContent() {
-  const { tr } = useLanguage();
+  const { lang, tr, isRtl } = useLanguage();
   const searchParams = useSearchParams();
   const exposeId = searchParams.get("id");
   const [expose, setExpose] = useState<ExposeDetail | null>(null);
   const [loading, setLoading] = useState(true);
-  const [downloading, setDownloading] = useState(false);
-  const [downloaded, setDownloaded] = useState(false);
+  const [downloadingIndex, setDownloadingIndex] = useState<number | "single" | null>(null);
+  const [downloadedIndex, setDownloadedIndex] = useState<number | "single" | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [activeFileIndex, setActiveFileIndex] = useState<number | undefined>(undefined);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [previewMime, setPreviewMime] = useState<string>("application/pdf");
   const [previewLoading, setPreviewLoading] = useState(false);
+
+  const attachedFiles: ExposeAttachedFile[] =
+    expose && Array.isArray(expose.files) && expose.files.length > 0 ? expose.files : [];
+
+  useEffect(() => {
+    if (attachedFiles.length > 0 && activeFileIndex === undefined) {
+      setActiveFileIndex(attachedFiles[0].index);
+    }
+  }, [attachedFiles.length]);
 
   useEffect(() => {
     let active = true;
@@ -59,10 +86,18 @@ function ExposeReadyContent() {
       setPreviewLoading(true);
       try {
         const token = typeof window !== "undefined" ? localStorage.getItem("nashwan_token") : null;
-        const res = await fetch(`${portalApi.downloadExposeUrl(expose.id)}?inline=1`, {
+        const baseDownloadUrl = portalApi.downloadExposeUrl(
+          expose.id,
+          attachedFiles.length > 0 ? activeFileIndex ?? attachedFiles[0].index : undefined
+        );
+        const separator = baseDownloadUrl.includes("?") ? "&" : "?";
+        const res = await fetch(`${baseDownloadUrl}${separator}inline=1`, {
           headers: token ? { Authorization: `Bearer ${token}` } : {},
         });
-        if (!res.ok) return;
+        if (!res.ok) {
+          setPreviewUrl(null);
+          return;
+        }
         const mime = res.headers.get("Content-Type") || "application/pdf";
         const blob = await res.blob();
         if (!active) return;
@@ -70,7 +105,7 @@ function ExposeReadyContent() {
         setPreviewMime(mime);
         setPreviewUrl(objectUrl);
       } catch {
-        // Preview is best-effort; download button remains available
+        setPreviewUrl(null);
       } finally {
         if (active) setPreviewLoading(false);
       }
@@ -82,7 +117,7 @@ function ExposeReadyContent() {
       active = false;
       if (objectUrl) URL.revokeObjectURL(objectUrl);
     };
-  }, [expose?.id, expose?.status]);
+  }, [expose?.id, expose?.status, activeFileIndex, attachedFiles.length]);
 
   useEffect(() => {
     async function load() {
@@ -119,13 +154,14 @@ function ExposeReadyContent() {
     load();
   }, [exposeId]);
 
-  const handleDownload = async () => {
+  const handleDownload = async (fileIndex?: number, defaultFilename?: string) => {
     if (!expose || expose.status !== "available") return;
-    setDownloading(true);
+    const key = typeof fileIndex === "number" ? fileIndex : "single";
+    setDownloadingIndex(key);
     setError(null);
     try {
       const token = typeof window !== "undefined" ? localStorage.getItem("nashwan_token") : null;
-      const res = await fetch(portalApi.downloadExposeUrl(expose.id), {
+      const res = await fetch(portalApi.downloadExposeUrl(expose.id, fileIndex), {
         headers: token ? { Authorization: `Bearer ${token}` } : {},
       });
       if (!res.ok) {
@@ -142,7 +178,8 @@ function ExposeReadyContent() {
       const blob = await res.blob();
       const disp = res.headers.get("Content-Disposition") || "";
       const match = disp.match(/filename="?([^"]+)"?/i);
-      const filename = match ? match[1] : expose.file_name || `Expose-${expose.ref}.pdf`;
+      const filename =
+        match?.[1] || defaultFilename || expose.file_name || `Expose-${expose.ref}.pdf`;
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
@@ -151,23 +188,43 @@ function ExposeReadyContent() {
       a.click();
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
-      setDownloaded(true);
+      setDownloadedIndex(key);
     } catch (err: any) {
       setError(
         err?.message ||
           tr("Exposé konnte nicht heruntergeladen werden.", "Failed to download exposé.", "فشل تحميل الملف التعريفي.")
       );
     } finally {
-      setDownloading(false);
+      setDownloadingIndex(null);
     }
   };
+
+  const localizedTitle = expose
+    ? lang === "ar"
+      ? expose.title_ar || expose.title
+      : lang === "de"
+      ? expose.title_de || expose.title
+      : expose.title
+    : "";
+
+  const localizedLocation = expose
+    ? lang === "ar"
+      ? expose.location_ar || expose.location
+      : lang === "de"
+      ? expose.location_de || expose.location
+      : expose.location
+    : "";
+
+  const activeFile =
+    attachedFiles.find((f) => f.index === activeFileIndex) || attachedFiles[0] || null;
+  const activeFileName = activeFile?.name || expose?.file_name || "";
 
   return (
     <PortalLayout activeTab="exposes">
       <div className="space-y-8 max-w-5xl">
         {/* Breadcrumbs */}
         <div className="text-xs font-medium text-[#8E8B85] flex items-center gap-2">
-          <Link href="/account/property-requests" className="hover:text-[#1C1C1C]">
+          <Link href="/account/overview" className="hover:text-[#1C1C1C]">
             {tr("Kundenportal", "Client Portal", "بوابة العملاء")}
           </Link>
           <span>&gt;</span>
@@ -185,7 +242,7 @@ function ExposeReadyContent() {
           <div>
             <h1 className="text-2xl sm:text-3xl font-bold text-[#1C1C1C] tracking-tight">
               {expose?.status === "available"
-                ? tr("Exposé-Datei bereit", "Exposé File Ready", "الملف التعريفي جاهز")
+                ? tr("Exposé-Unterlagen bereit", "Exposé Files Ready", "ملفات العقار جاهزة")
                 : tr("Zugriff auf Immobilien-Exposé", "Property Exposé Access", "الوصول إلى الملف التعريفي للعقار")}
             </h1>
             <p className="text-sm text-[#6E6B68] mt-1">
@@ -196,9 +253,9 @@ function ExposeReadyContent() {
                     "تمت الموافقة على الملف التعريفي للعقار المحدد وهو جاهز للتحميل."
                   )
                 : tr(
-                    "Der Download von Exposés erfordert eine ausdrückliche Freigabe durch Nashwan & Partner Immobilien.",
-                    "Exposé downloads require explicit approval from Nashwan & Partner Immobilien.",
-                    "يتطلب تحميل الملفات التعريفية موافقة صريحة من نشوان وشركاؤه للعقارات."
+                    "Der Download von Exposés erfordert eine ausdrückliche Freigabe durch Nashwan Immobilien.",
+                    "Exposé downloads require explicit approval from Nashwan Immobilien.",
+                    "يتطلب تحميل الملفات التعريفية موافقة صريحة من Nashwan Immobilien."
                   )}
             </p>
           </div>
@@ -207,8 +264,8 @@ function ExposeReadyContent() {
             href="/account/exposes"
             className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-[#1C1C1C] hover:bg-[#F8F7F5] text-xs font-semibold text-[#1C1C1C] transition-colors self-start sm:self-auto shrink-0"
           >
+            <ArrowLeft size={14} className={isRtl ? "rotate-180" : ""} />
             <span>{tr("Zurück zu meinen Exposés", "Back to My Property Exposés", "العودة إلى ملفات العقارات")}</span>
-            <ArrowLeft size={14} className="rotate-180" />
           </Link>
         </div>
 
@@ -238,29 +295,29 @@ function ExposeReadyContent() {
             {/* Main Card */}
             <div className="lg:col-span-2 rounded-2xl bg-white border border-[#E5E3E0] p-6 sm:p-8 space-y-6 shadow-sm">
               {/* Selected Property Header */}
-              <div className="flex items-start justify-between pb-6 border-b border-[#E5E3E0]/70">
-                <div className="flex items-center gap-3.5">
-                  <div className="w-11 h-11 rounded-xl bg-[#FFF1F1] text-[#D10101] flex items-center justify-center">
+              <div className="flex items-start justify-between pb-6 border-b border-[#E5E3E0]/70 gap-4">
+                <div className="flex items-center gap-3.5 min-w-0">
+                  <div className="w-11 h-11 rounded-xl bg-[#FFF1F1] text-[#D10101] flex items-center justify-center shrink-0">
                     <Home size={22} />
                   </div>
-                  <div>
+                  <div className="min-w-0">
                     <span className="text-[11px] font-bold uppercase tracking-wider text-[#D10101] block">
                       {tr("AUSGEWÄHLTE IMMOBILIE", "SELECTED PROPERTY", "العقار المحدد")}
                     </span>
-                    <h3 className="text-lg font-bold text-[#1C1C1C]">{expose.title}</h3>
-                    <span className="text-xs text-[#8E8B85]">
-                      {expose.ref} · {expose.propertyType} · {expose.location}
+                    <h3 className="text-lg font-bold text-[#1C1C1C] truncate">{localizedTitle}</h3>
+                    <span className="text-xs text-[#8E8B85] block truncate">
+                      {expose.ref} · {expose.propertyType} · {localizedLocation}
                     </span>
                   </div>
                 </div>
 
                 {expose.status === "available" ? (
-                  <div className="flex items-center gap-1.5 px-3 py-1 rounded-full border border-[#16A34A]/30 bg-[#DCFCE7]/50 text-[#16A34A] text-xs font-semibold">
+                  <div className="flex items-center gap-1.5 px-3 py-1 rounded-full border border-[#16A34A]/30 bg-[#DCFCE7]/50 text-[#16A34A] text-xs font-semibold shrink-0">
                     <Unlock size={13} />
                     <span>{tr("Verfügbar", "Available", "متاح")}</span>
                   </div>
                 ) : (
-                  <div className="flex items-center gap-1.5 px-3 py-1 rounded-full border border-amber-300 bg-amber-50 text-amber-800 text-xs font-semibold">
+                  <div className="flex items-center gap-1.5 px-3 py-1 rounded-full border border-amber-300 bg-amber-50 text-amber-800 text-xs font-semibold shrink-0">
                     <Lock size={13} />
                     <span>{tr("Freigabe ausstehend", "Awaiting Approval", "بانتظار الموافقة")}</span>
                   </div>
@@ -290,107 +347,210 @@ function ExposeReadyContent() {
                 </div>
               ) : (
                 <>
-                  {/* File Highlight Container */}
-                  <div className="p-4 rounded-xl bg-[#F8F7F5] border border-[#E5E3E0]/60 flex items-center gap-3.5">
-                    <div className="w-10 h-10 rounded-lg bg-[#FFF1F1] text-[#D10101] flex items-center justify-center shrink-0">
-                      <FileText size={20} />
-                    </div>
-                    <div className="min-w-0">
-                      <span className="font-bold text-sm text-[#1C1C1C] block truncate">
-                        {tr(
-                          `Vollständiges Immobilien-Exposé — ${expose.title}`,
-                          `Full Property Exposé — ${expose.title}`,
-                          `الملف التعريفي الكامل للعقار — ${expose.title}`
-                        )}
-                      </span>
-                      <span className="text-xs text-[#8E8B85] block truncate">
-                        {expose.file_name} · {expose.file_format} · {expose.file_size}
-                      </span>
-                    </div>
-                  </div>
-
-                  {/* Real File Information */}
-                  <div className="space-y-4 pt-2">
-                    <h4 className="text-sm font-bold text-[#1C1C1C]">
-                      {tr("Dateiinformationen", "File Information", "معلومات الملف")}
-                    </h4>
-
-                    <div className="divide-y divide-[#E5E3E0]/60 text-xs">
-                      <div className="py-3 flex justify-between gap-4">
-                        <span className="text-[#8E8B85]">{tr("Dateiname", "File name", "اسم الملف")}</span>
-                        <span className="font-medium text-[#1C1C1C] truncate">{expose.file_name}</span>
-                      </div>
-                      <div className="py-3 flex justify-between">
-                        <span className="text-[#8E8B85]">{tr("Dateiformat", "File format", "صيغة الملف")}</span>
-                        <span className="font-medium text-[#1C1C1C]">{expose.file_format}</span>
-                      </div>
-                      <div className="py-3 flex justify-between">
-                        <span className="text-[#8E8B85]">{tr("Dateigröße", "File size", "حجم الملف")}</span>
-                        <span className="font-medium text-[#1C1C1C]">{expose.file_size}</span>
-                      </div>
-                      <div className="py-3 flex justify-between">
-                        <span className="text-[#8E8B85]">
-                          {tr("Freigeschaltet am", "Made available on", "تاريخ الإتاحة")}
-                        </span>
-                        <span className="font-medium text-[#1C1C1C]">{expose.unlocked_on}</span>
-                      </div>
-                      <div className="py-3 flex justify-between">
-                        <span className="text-[#8E8B85]">{tr("Zugriff", "Access", "صلاحية الوصول")}</span>
-                        <span className="font-medium text-[#1C1C1C]">
+                  {/* Attached Files List (Point 25: Multi-file support) */}
+                  {attachedFiles.length > 0 ? (
+                    <div className="space-y-3">
+                      <div className="flex items-center justify-between">
+                        <h4 className="text-sm font-bold text-[#1C1C1C]">
                           {tr(
-                            "Nur für diese Immobilie freigegeben",
-                            "Approved for this property only",
-                            "معتمد لهذا العقار فقط"
+                            `Verfügbare Exposé-Dateien (${attachedFiles.length})`,
+                            `Available Exposé Files (${attachedFiles.length})`,
+                            `ملفات العرض المتاحة (${attachedFiles.length})`
                           )}
+                        </h4>
+                        <span className="text-[11px] text-[#8E8B85]">
+                          {tr("Freigeschaltet am", "Unlocked on", "تاريخ الإتاحة")}:{" "}
+                          <span dir="ltr">{expose.unlocked_on}</span>
                         </span>
                       </div>
+
+                      <div className="space-y-2.5">
+                        {attachedFiles.map((file) => {
+                          const isPreviewActive = activeFile?.index === file.index;
+                          const isDownloading = downloadingIndex === file.index;
+                          const isDone = downloadedIndex === file.index;
+
+                          return (
+                            <div
+                              key={file.index}
+                              className={`p-4 rounded-xl border transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
+                                isPreviewActive
+                                  ? "bg-[#FFF9F9] border-[#D10101]/40"
+                                  : "bg-[#F8F7F5] border-[#E5E3E0]/80"
+                              }`}
+                            >
+                              <div className="flex items-center gap-3 min-w-0">
+                                <div className="w-10 h-10 rounded-lg bg-[#FFF1F1] text-[#D10101] flex items-center justify-center shrink-0">
+                                  <FileText size={19} />
+                                </div>
+                                <div className="min-w-0">
+                                  <span className="font-bold text-xs sm:text-sm text-[#1C1C1C] block truncate">
+                                    {file.name}
+                                  </span>
+                                  <span className="text-[11px] text-[#8E8B85] block">
+                                    {file.format || "PDF"}
+                                    {file.size ? ` · ${file.size}` : ""}
+                                  </span>
+                                </div>
+                              </div>
+
+                              <div className="flex flex-wrap items-center gap-2 shrink-0">
+                                <button
+                                  type="button"
+                                  onClick={() => setActiveFileIndex(file.index)}
+                                  className={`px-3.5 h-9 rounded-full text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer ${
+                                    isPreviewActive
+                                      ? "bg-[#1C1C1C] text-white"
+                                      : "bg-white border border-[#E5E3E0] text-[#1C1C1C] hover:border-[#1C1C1C]"
+                                  }`}
+                                >
+                                  <Eye size={13} />
+                                  <span>{tr("Vorschau", "Preview", "معاينة")}</span>
+                                </button>
+
+                                <button
+                                  type="button"
+                                  disabled={isDownloading || file.exists === false}
+                                  onClick={() => handleDownload(file.index, file.name)}
+                                  className="px-4 h-9 rounded-full bg-[#D10101] hover:bg-[#B50000] disabled:opacity-60 text-white text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer"
+                                >
+                                  <Download size={13} />
+                                  <span>
+                                    {isDownloading
+                                      ? tr("Lädt...", "Downloading...", "جارٍ التحميل...")
+                                      : isDone
+                                      ? tr("Heruntergeladen", "Downloaded", "تم التحميل")
+                                      : tr("Herunterladen", "Download", "تحميل")}
+                                  </span>
+                                </button>
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
                     </div>
-                  </div>
+                  ) : (
+                    <>
+                      {/* Single File Highlight Container (Fallback) */}
+                      <div className="p-4 rounded-xl bg-[#F8F7F5] border border-[#E5E3E0]/60 flex items-center gap-3.5">
+                        <div className="w-10 h-10 rounded-lg bg-[#FFF1F1] text-[#D10101] flex items-center justify-center shrink-0">
+                          <FileText size={20} />
+                        </div>
+                        <div className="min-w-0">
+                          <span className="font-bold text-sm text-[#1C1C1C] block truncate">
+                            {tr(
+                              `Vollständiges Immobilien-Exposé — ${localizedTitle}`,
+                              `Full Property Exposé — ${localizedTitle}`,
+                              `الملف التعريفي الكامل للعقار — ${localizedTitle}`
+                            )}
+                          </span>
+                          <span className="text-xs text-[#8E8B85] block truncate">
+                            {expose.file_name} · {expose.file_format} · {expose.file_size}
+                          </span>
+                        </div>
+                      </div>
 
-                  {/* Download & Open Actions */}
-                  <div className="pt-4 flex flex-wrap items-center gap-3">
-                    <button
-                      type="button"
-                      disabled={downloading}
-                      onClick={handleDownload}
-                      className="w-full sm:w-auto px-8 h-12 rounded-full bg-[#D10101] hover:bg-[#B50000] disabled:opacity-60 text-white text-sm font-bold transition-all shadow-md active:scale-95 cursor-pointer flex items-center justify-center gap-2"
-                    >
-                      <span>
-                        {downloading
-                          ? tr("Wird heruntergeladen...", "Downloading...", "جارٍ التحميل...")
-                          : tr("Exposé herunterladen", "Download Exposé", "تحميل الملف التعريفي")}
-                      </span>
-                      <Download size={16} />
-                    </button>
+                      {/* Real File Information */}
+                      <div className="space-y-4 pt-2">
+                        <h4 className="text-sm font-bold text-[#1C1C1C]">
+                          {tr("Dateiinformationen", "File Information", "معلومات الملف")}
+                        </h4>
 
-                    {previewUrl && (
-                      <a
-                        href={previewUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="w-full sm:w-auto px-6 h-12 rounded-full border border-[#1C1C1C] hover:bg-[#F8F7F5] text-[#1C1C1C] text-sm font-semibold transition-all flex items-center justify-center gap-2"
-                      >
-                        <ExternalLink size={15} />
-                        <span>{tr("In neuem Tab öffnen", "Open in New Tab", "فتح في تبويب جديد")}</span>
-                      </a>
-                    )}
+                        <div className="divide-y divide-[#E5E3E0]/60 text-xs">
+                          <div className="py-3 flex justify-between gap-4">
+                            <span className="text-[#8E8B85]">{tr("Dateiname", "File name", "اسم الملف")}</span>
+                            <span className="font-medium text-[#1C1C1C] truncate">{expose.file_name}</span>
+                          </div>
+                          <div className="py-3 flex justify-between">
+                            <span className="text-[#8E8B85]">{tr("Dateiformat", "File format", "صيغة الملف")}</span>
+                            <span className="font-medium text-[#1C1C1C]">{expose.file_format}</span>
+                          </div>
+                          <div className="py-3 flex justify-between">
+                            <span className="text-[#8E8B85]">{tr("Dateigröße", "File size", "حجم الملف")}</span>
+                            <span className="font-medium text-[#1C1C1C]">{expose.file_size}</span>
+                          </div>
+                          <div className="py-3 flex justify-between">
+                            <span className="text-[#8E8B85]">
+                              {tr("Freigeschaltet am", "Made available on", "تاريخ الإتاحة")}
+                            </span>
+                            <span className="font-medium text-[#1C1C1C]" dir="ltr">
+                              {expose.unlocked_on}
+                            </span>
+                          </div>
+                          <div className="py-3 flex justify-between">
+                            <span className="text-[#8E8B85]">{tr("Zugriff", "Access", "صلاحية الوصول")}</span>
+                            <span className="font-medium text-[#1C1C1C]">
+                              {tr(
+                                "Nur für diese Immobilie freigegeben",
+                                "Approved for this property only",
+                                "معتمد لهذا العقار فقط"
+                              )}
+                            </span>
+                          </div>
+                        </div>
+                      </div>
 
-                    {downloaded && (
-                      <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#16A34A]">
-                        <CheckCircle2 size={15} />
-                        <span>{tr("Download gestartet", "Download started", "بدأ التحميل")}</span>
-                      </span>
-                    )}
-                  </div>
+                      {/* Download & Open Actions */}
+                      <div className="pt-4 flex flex-wrap items-center gap-3">
+                        <button
+                          type="button"
+                          disabled={downloadingIndex === "single"}
+                          onClick={() => handleDownload(undefined, expose.file_name)}
+                          className="w-full sm:w-auto px-8 h-12 rounded-full bg-[#D10101] hover:bg-[#B50000] disabled:opacity-60 text-white text-sm font-bold transition-all shadow-md active:scale-95 cursor-pointer flex items-center justify-center gap-2"
+                        >
+                          <span>
+                            {downloadingIndex === "single"
+                              ? tr("Wird heruntergeladen...", "Downloading...", "جارٍ التحميل...")
+                              : tr("Exposé herunterladen", "Download Exposé", "تحميل الملف التعريفي")}
+                          </span>
+                          <Download size={16} />
+                        </button>
+
+                        {previewUrl && (
+                          <a
+                            href={previewUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="w-full sm:w-auto px-6 h-12 rounded-full border border-[#1C1C1C] hover:bg-[#F8F7F5] text-[#1C1C1C] text-sm font-semibold transition-all flex items-center justify-center gap-2"
+                          >
+                            <ExternalLink size={15} />
+                            <span>{tr("In neuem Tab öffnen", "Open in New Tab", "فتح في تبويب جديد")}</span>
+                          </a>
+                        )}
+
+                        {downloadedIndex === "single" && (
+                          <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#16A34A]">
+                            <CheckCircle2 size={15} />
+                            <span>{tr("Download gestartet", "Download started", "بدأ التحميل")}</span>
+                          </span>
+                        )}
+                      </div>
+                    </>
+                  )}
 
                   {/* Embedded Document Viewer */}
                   <div className="pt-4 space-y-3 border-t border-[#E5E3E0]/70">
-                    <div className="flex items-center justify-between">
+                    <div className="flex items-center justify-between gap-2">
                       <h4 className="text-sm font-bold text-[#1C1C1C] flex items-center gap-2">
                         <Eye size={16} className="text-[#D10101]" />
                         <span>{tr("Dokumentvorschau", "Document Preview", "معاينة المستند")}</span>
                       </h4>
-                      <span className="text-[11px] text-[#8E8B85]">{expose.file_name}</span>
+                      <div className="flex items-center gap-3">
+                        <span className="text-[11px] text-[#8E8B85] truncate max-w-[200px]">
+                          {activeFileName}
+                        </span>
+                        {previewUrl && (
+                          <a
+                            href={previewUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-[11px] font-bold text-[#D10101] hover:underline flex items-center gap-1"
+                          >
+                            <ExternalLink size={12} />
+                            <span>{tr("Neuer Tab", "New Tab", "تبويب جديد")}</span>
+                          </a>
+                        )}
+                      </div>
                     </div>
 
                     {previewLoading ? (
@@ -402,7 +562,7 @@ function ExposeReadyContent() {
                         <div className="rounded-xl overflow-hidden border border-[#E5E3E0] bg-[#F8F7F5] p-2">
                           <img
                             src={previewUrl}
-                            alt={expose.file_name}
+                            alt={activeFileName}
                             className="w-full max-h-[600px] object-contain mx-auto rounded-lg"
                           />
                         </div>
@@ -410,9 +570,9 @@ function ExposeReadyContent() {
                         <iframe
                           src={previewUrl}
                           title={tr(
-                            `Exposé-Vorschau — ${expose.title}`,
-                            `Exposé Preview — ${expose.title}`,
-                            `معاينة الملف التعريفي — ${expose.title}`
+                            `Exposé-Vorschau — ${localizedTitle}`,
+                            `Exposé Preview — ${localizedTitle}`,
+                            `معاينة الملف التعريفي — ${localizedTitle}`
                           )}
                           className="w-full h-[560px] rounded-xl border border-[#E5E3E0] bg-[#F8F7F5]"
                         />
@@ -420,9 +580,9 @@ function ExposeReadyContent() {
                     ) : (
                       <div className="p-6 rounded-xl bg-[#F8F7F5] border border-[#E5E3E0] text-center text-xs text-[#6E6B68]">
                         {tr(
-                          "Eine direkte Vorschau ist für dieses Dateiformat nicht verfügbar. Nutzen Sie die Schaltfläche „Exposé herunterladen“ oben, um die Datei zu öffnen.",
-                          "Inline preview is unavailable for this file format. Use the Download Exposé button above to open the file.",
-                          "المعاينة المباشرة غير متاحة لهذه الصيغة. استخدم زر تحميل الملف التعريفي أعلاه لفتح الملف."
+                          "Eine direkte Vorschau ist für dieses Dateiformat nicht verfügbar. Nutzen Sie die Download-Schaltfläche oben, um die Datei zu öffnen.",
+                          "Inline preview is unavailable for this file format. Use the Download button above to open the file.",
+                          "المعاينة المباشرة غير متاحة لهذه الصيغة. استخدم زر التحميل أعلاه لفتح الملف."
                         )}
                       </div>
                     )}
@@ -431,17 +591,50 @@ function ExposeReadyContent() {
               )}
             </div>
 
-            {/* Right Info Notice Box */}
-            <div className="rounded-2xl bg-white border border-[#E5E3E0] p-6 space-y-3 shadow-sm">
-              <div className="flex items-start gap-3">
-                <Info size={18} className="text-[#3B82F6] shrink-0 mt-0.5" />
-                <p className="text-xs text-neutral-600 leading-relaxed">
-                  {tr(
-                    "Dieses Exposé ist erst nach Freigabe durch Nashwan & Partner Immobilien und ausschließlich für diese Immobilie verfügbar. Ihre anderen Immobilien behalten ihren eigenen Freigabe- und Zugriffsstatus.",
-                    "This exposé is available for this property only once approved by Nashwan & Partner Immobilien. Your other properties keep their own approval and access status.",
-                    "هذا الملف التعريفي متاح لهذا العقار فقط بعد موافقة نشوان وشركاؤه للعقارات. تحتفظ العقارات الأخرى بحالة الموافقة والوصول الخاصة بها."
-                  )}
-                </p>
+            {/* Right Info & Signed Agreement Box */}
+            <div className="space-y-4">
+              {expose.signature_name && (
+                <div className="rounded-2xl bg-white border border-[#16A34A]/30 p-6 space-y-2.5 shadow-sm">
+                  <div className="flex items-center gap-2 text-[#16A34A] text-xs font-bold">
+                    <ShieldCheck size={16} />
+                    <span>
+                      {tr(
+                        "Vereinbarung bestätigt",
+                        "Agreement Confirmed",
+                        "تم تأكيد الاتفاقية"
+                      )}
+                    </span>
+                  </div>
+                  <div className="text-xs text-[#6E6B68] space-y-1">
+                    <div>
+                      {tr("Unterzeichnet von:", "Signed by:", "موقّع من قبل:")}{" "}
+                      <strong className="text-[#1C1C1C]">{expose.signature_name}</strong>
+                    </div>
+                    {expose.commission_confirmed_at && (
+                      <div>
+                        {tr("Bestätigt am:", "Confirmed on:", "تاريخ التأكيد:")}{" "}
+                        <span dir="ltr">
+                          {new Date(expose.commission_confirmed_at).toLocaleDateString(
+                            lang === "ar" ? "ar-EG" : lang === "en" ? "en-GB" : "de-DE"
+                          )}
+                        </span>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
+
+              <div className="rounded-2xl bg-white border border-[#E5E3E0] p-6 space-y-3 shadow-sm">
+                <div className="flex items-start gap-3">
+                  <Info size={18} className="text-[#3B82F6] shrink-0 mt-0.5" />
+                  <p className="text-xs text-neutral-600 leading-relaxed">
+                    {tr(
+                      "Dieses Exposé ist erst nach Freigabe durch Nashwan Immobilien und ausschließlich für diese Immobilie verfügbar. Ihre anderen Immobilien behalten ihren eigenen Freigabe- und Zugriffsstatus.",
+                      "This exposé is available for this property only once approved by Nashwan Immobilien. Your other properties keep their own approval and access status.",
+                      "هذا الملف التعريفي متاح لهذا العقار فقط بعد موافقة Nashwan Immobilien. تحتفظ العقارات الأخرى بحالة الموافقة والوصول الخاصة بها."
+                    )}
+                  </p>
+                </div>
               </div>
             </div>
           </div>

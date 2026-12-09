@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\PropertyRequests;
 
+use App\Filament\Actions\SendClientEmailAction;
 use App\Filament\Resources\PropertyRequests\Pages\CreatePropertyRequest;
 use App\Filament\Resources\PropertyRequests\Pages\EditPropertyRequest;
 use App\Filament\Resources\PropertyRequests\Pages\ListPropertyRequests;
@@ -34,6 +35,31 @@ class PropertyRequestResource extends Resource
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedBuildingOffice2;
 
     protected static ?int $navigationSort = 2;
+
+    public static function canAccess(): bool
+    {
+        return auth()->user()?->hasPermission('requests') ?? false;
+    }
+
+    protected static function t(string $de, string $en, string $ar): string
+    {
+        return match (app()->getLocale()) {
+            'ar' => $ar,
+            'en' => $en,
+            default => $de,
+        };
+    }
+
+    protected static function statusLabel(?string $state): string
+    {
+        if (! $state) {
+            return '—';
+        }
+        $key = "admin.statuses.{$state}";
+        $translated = __($key);
+
+        return $translated !== $key ? $translated : $state;
+    }
 
     public static function getNavigationGroup(): ?string
     {
@@ -81,26 +107,31 @@ class PropertyRequestResource extends Resource
                 Textarea::make('additional_info')
                     ->columnSpanFull(),
                 TextInput::make('full_name')
+                    ->label(fn () => __('admin.fields.full_name'))
                     ->required(),
                 TextInput::make('email')
-                    ->label('Email address')
+                    ->label(fn () => __('admin.fields.email'))
                     ->email()
                     ->required(),
                 TextInput::make('phone')
+                    ->label(fn () => __('admin.fields.phone'))
+                    ->extraInputAttributes(['dir' => 'ltr'])
                     ->tel()
                     ->required(),
                 TextInput::make('preferred_contact_method')
+                    ->label(fn () => static::t('Bevorzugter Kontaktweg', 'Preferred Contact Method', 'طريقة التواصل المفضلة'))
                     ->required()
                     ->default('Email'),
                 Select::make('status')
-                    ->options([
-                        'received' => 'Received (New)',
-                        'in_review' => 'In Review',
-                        'visit_arranged' => 'Property Visit Arranged',
-                        'document_shared' => 'Document Shared',
-                        'in_progress' => 'In Progress',
-                        'completed' => 'Completed',
-                        'cancelled' => 'Cancelled',
+                    ->label(fn () => __('admin.fields.status'))
+                    ->options(fn () => [
+                        'received' => __('admin.statuses.received'),
+                        'in_review' => __('admin.statuses.in_review'),
+                        'visit_arranged' => __('admin.statuses.visit_arranged'),
+                        'document_shared' => __('admin.statuses.document_shared'),
+                        'in_progress' => __('admin.statuses.in_progress'),
+                        'completed' => __('admin.statuses.completed'),
+                        'cancelled' => __('admin.statuses.cancelled'),
                     ])
                     ->required()
                     ->default('received'),
@@ -120,60 +151,67 @@ class PropertyRequestResource extends Resource
     public static function table(Table $table): Table
     {
         return $table
+            ->poll('15s')
             ->columns([
                 TextColumn::make('reference_no')
-                    ->label('Reference')
+                    ->label(fn () => __('admin.fields.reference'))
                     ->searchable()
                     ->weight('bold'),
                 TextColumn::make('full_name')
-                    ->label('Client')
+                    ->label(fn () => __('admin.fields.client'))
                     ->searchable()
-                    ->description(fn ($record) => $record->phone ?: $record->email),
+                    ->description(fn ($record) => $record->email),
+                TextColumn::make('phone')
+                    ->label(fn () => __('admin.fields.phone'))
+                    ->extraAttributes(['dir' => 'ltr'])
+                    ->searchable(),
                 TextColumn::make('request_type')
-                    ->label('Type')
+                    ->label(fn () => __('admin.fields.type'))
                     ->badge()
                     ->color(fn (string $state): string => strtolower($state) === 'sell' ? 'danger' : 'info')
                     ->searchable(),
                 TextColumn::make('property_type')
-                    ->label('Property')
+                    ->label(fn () => __('admin.fields.property'))
                     ->searchable()
                     ->description(fn ($record) => $record->address),
                 TextColumn::make('living_area')
-                    ->label('Area')
+                    ->label(fn () => __('admin.fields.area'))
                     ->numeric()
                     ->suffix(' m²')
                     ->sortable(),
                 TextColumn::make('status')
+                    ->label(fn () => __('admin.fields.status'))
                     ->badge()
-                    ->color(fn (string $state): string => match ($state) {
+                    ->formatStateUsing(fn (?string $state): string => static::statusLabel($state))
+                    ->color(fn (?string $state): string => match ($state) {
                         'document_shared', 'completed' => 'success',
                         'visit_arranged' => 'info',
                         default => 'warning',
                     })
                     ->searchable(),
                 IconColumn::make('is_new')
-                    ->label('New')
+                    ->label(fn () => __('admin.statuses.new'))
                     ->boolean(),
 
                 // Secondary technical columns (hidden by default)
                 TextColumn::make('user_id')->numeric()->sortable()->toggleable(isToggledHiddenByDefault: true),
-                TextColumn::make('address')->searchable()->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('address')->label(fn () => __('admin.fields.address'))->searchable()->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('plot_area')->numeric()->sortable()->toggleable(isToggledHiddenByDefault: true),
-                TextColumn::make('rooms')->numeric()->sortable()->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('rooms')->label(fn () => __('admin.fields.rooms'))->numeric()->sortable()->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('year_built')->numeric()->sortable()->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('condition')->searchable()->toggleable(isToggledHiddenByDefault: true),
-                TextColumn::make('email')->label('Email address')->searchable()->toggleable(isToggledHiddenByDefault: true),
-                TextColumn::make('phone')->searchable()->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('email')->label(fn () => __('admin.fields.email'))->searchable()->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('preferred_contact_method')->searchable()->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('latest_update_text')->searchable()->toggleable(isToggledHiddenByDefault: true),
-                TextColumn::make('created_at')->dateTime()->sortable()->toggleable(isToggledHiddenByDefault: true),
-                TextColumn::make('updated_at')->dateTime()->sortable()->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('created_at')->label(fn () => __('admin.fields.created_at'))->dateTime('d.m.Y H:i')->sortable()->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('updated_at')->label(fn () => __('admin.fields.updated_at'))->dateTime('d.m.Y H:i')->sortable()->toggleable(isToggledHiddenByDefault: true),
             ])
             ->defaultSort('id', 'desc')
             ->filters([
                 TrashedFilter::make(),
             ])
             ->recordActions([
+                SendClientEmailAction::make('property_request'),
                 EditAction::make(),
             ])
             ->toolbarActions([

@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Appointments;
 
+use App\Filament\Actions\SendClientEmailAction;
 use App\Filament\Resources\Appointments\Pages\CreateAppointment;
 use App\Filament\Resources\Appointments\Pages\EditAppointment;
 use App\Filament\Resources\Appointments\Pages\ListAppointments;
@@ -33,6 +34,11 @@ class AppointmentResource extends Resource
 
     protected static ?int $navigationSort = 3;
 
+    public static function canAccess(): bool
+    {
+        return auth()->user()?->hasPermission('appointments') ?? false;
+    }
+
     public static function getNavigationGroup(): ?string
     {
         return __('admin.nav_groups.real_estate');
@@ -53,38 +59,77 @@ class AppointmentResource extends Resource
         return __('admin.resources.appointments.plural');
     }
 
+    protected static function t(string $de, string $en, string $ar): string
+    {
+        return match (app()->getLocale()) {
+            'ar' => $ar,
+            'en' => $en,
+            default => $de,
+        };
+    }
+
+    protected static function statusLabel(?string $state): string
+    {
+        if (! $state) {
+            return '—';
+        }
+        $key = "admin.statuses.{$state}";
+        $translated = __($key);
+
+        return $translated !== $key ? $translated : $state;
+    }
+
     public static function form(Schema $schema): Schema
     {
         return $schema
             ->components([
                 TextInput::make('booking_reference')
+                    ->label(fn () => __('admin.fields.reference'))
+                    ->default(fn () => 'APT-' . now()->format('Ymd') . '-' . strtoupper(substr(uniqid(), -4)))
                     ->required(),
-                TextInput::make('user_id')
-                    ->required()
-                    ->numeric(),
-                TextInput::make('property_id')
-                    ->numeric(),
+                Select::make('user_id')
+                    ->label(fn () => __('admin.fields.client'))
+                    ->relationship('user', 'name')
+                    ->getOptionLabelFromRecordUsing(fn ($record) => "{$record->name} ({$record->email})")
+                    ->searchable(['name', 'email'])
+                    ->preload()
+                    ->required(),
+                Select::make('property_id')
+                    ->label(fn () => __('admin.fields.property'))
+                    ->relationship('property', 'title_de')
+                    ->getOptionLabelFromRecordUsing(fn ($record) => $record->title_de ?: ($record->title ?: "#{$record->id}"))
+                    ->searchable(['title_de', 'title', 'city'])
+                    ->preload()
+                    ->nullable(),
                 TextInput::make('appointment_type')
+                    ->label(fn () => __('admin.fields.type'))
                     ->required()
                     ->default('Property Viewing'),
                 DatePicker::make('appointment_date')
+                    ->label(fn () => __('admin.fields.date'))
                     ->required(),
                 TextInput::make('appointment_time')
+                    ->label(fn () => __('admin.fields.time'))
                     ->required(),
                 TextInput::make('location')
+                    ->label(fn () => __('admin.fields.location'))
                     ->required(),
                 Select::make('status')
-                    ->options([
-                        'pending_confirmation' => 'Pending Confirmation',
-                        'upcoming' => 'Confirmed / Upcoming',
-                        'completed' => 'Completed',
-                        'cancelled' => 'Cancelled',
+                    ->label(fn () => __('admin.fields.status'))
+                    ->options(fn () => [
+                        'pending_confirmation' => __('admin.statuses.pending_confirmation'),
+                        'upcoming' => __('admin.statuses.upcoming'),
+                        'confirmed' => __('admin.statuses.confirmed'),
+                        'completed' => __('admin.statuses.completed'),
+                        'cancelled' => __('admin.statuses.cancelled'),
                     ])
                     ->required()
                     ->default('pending_confirmation'),
                 Textarea::make('notes')
+                    ->label(fn () => __('admin.fields.notes'))
                     ->columnSpanFull(),
                 Textarea::make('cancellation_reason')
+                    ->label(fn () => static::t('Stornierungsgrund', 'Cancellation Reason', 'سبب الإلغاء'))
                     ->columnSpanFull(),
             ]);
     }
@@ -92,28 +137,40 @@ class AppointmentResource extends Resource
     public static function table(Table $table): Table
     {
         return $table
+            ->poll('15s')
             ->columns([
                 TextColumn::make('booking_reference')
-                    ->label('Booking Ref')
+                    ->label(fn () => __('admin.fields.reference'))
                     ->searchable()
                     ->weight('bold'),
                 TextColumn::make('user.name')
-                    ->label('Client')
+                    ->label(fn () => __('admin.fields.client'))
                     ->searchable(),
+                TextColumn::make('user.phone')
+                    ->label(fn () => __('admin.fields.phone'))
+                    ->extraAttributes(['dir' => 'ltr'])
+                    ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('property.title')
-                    ->label('Property')
+                    ->label(fn () => __('admin.fields.property'))
+                    ->formatStateUsing(fn ($state, Appointment $record): string => match (app()->getLocale()) {
+                        'ar' => $record->property?->title_ar ?: ($record->property?->title_de ?: (string) ($state ?: '—')),
+                        'en' => (string) ($state ?: $record->property?->title_de ?: '—'),
+                        default => $record->property?->title_de ?: (string) ($state ?: '—'),
+                    })
                     ->searchable()
                     ->description(fn ($record) => $record->location),
                 TextColumn::make('appointment_date')
-                    ->label('Date')
+                    ->label(fn () => __('admin.fields.date'))
                     ->date('d.m.Y')
                     ->sortable(),
                 TextColumn::make('appointment_time')
-                    ->label('Time')
+                    ->label(fn () => __('admin.fields.time'))
                     ->searchable(),
                 TextColumn::make('status')
+                    ->label(fn () => __('admin.fields.status'))
                     ->badge()
-                    ->color(fn (string $state): string => match ($state) {
+                    ->formatStateUsing(fn (?string $state): string => static::statusLabel($state))
+                    ->color(fn (?string $state): string => match ($state) {
                         'upcoming', 'confirmed', 'completed' => 'success',
                         'pending_confirmation', 'pending' => 'warning',
                         default => 'danger',
@@ -123,16 +180,31 @@ class AppointmentResource extends Resource
                 // Secondary technical columns (hidden by default)
                 TextColumn::make('user_id')->numeric()->sortable()->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('property_id')->numeric()->sortable()->toggleable(isToggledHiddenByDefault: true),
-                TextColumn::make('appointment_type')->searchable()->toggleable(isToggledHiddenByDefault: true),
-                TextColumn::make('location')->searchable()->toggleable(isToggledHiddenByDefault: true),
-                TextColumn::make('created_at')->dateTime()->sortable()->toggleable(isToggledHiddenByDefault: true),
-                TextColumn::make('updated_at')->dateTime()->sortable()->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('appointment_type')
+                    ->label(fn () => __('admin.fields.type'))
+                    ->searchable()
+                    ->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('location')
+                    ->label(fn () => __('admin.fields.location'))
+                    ->searchable()
+                    ->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('created_at')
+                    ->label(fn () => __('admin.fields.created_at'))
+                    ->dateTime('d.m.Y H:i')
+                    ->sortable()
+                    ->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('updated_at')
+                    ->label(fn () => __('admin.fields.updated_at'))
+                    ->dateTime('d.m.Y H:i')
+                    ->sortable()
+                    ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->defaultSort('id', 'desc')
             ->filters([
                 TrashedFilter::make(),
             ])
             ->recordActions([
+                SendClientEmailAction::make('appointment'),
                 EditAction::make(),
             ])
             ->toolbarActions([

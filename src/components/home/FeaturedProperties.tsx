@@ -3,13 +3,16 @@
 import React, { useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter, usePathname } from "next/navigation";
 import { ArrowRight, ArrowUpRight, Heart } from "lucide-react";
 import { ALL_PROPERTIES, Property } from "@/data/properties";
-import { propertyApi } from "@/lib/api";
+import { propertyApi, portalApi } from "@/lib/api";
 import { adaptBackendProperty } from "@/lib/propertyAdapter";
 import { useLanguage } from "@/context/LanguageContext";
 
 export function FeaturedProperties({ content }: { content?: Record<string, any> } = {}) {
+  const router = useRouter();
+  const pathname = usePathname();
   const { lang, t, tr, isRtl } = useLanguage();
   const [properties, setProperties] = useState<Property[]>(ALL_PROPERTIES);
   const [favorites, setFavorites] = useState<Record<string, boolean>>({});
@@ -72,6 +75,19 @@ export function FeaturedProperties({ content }: { content?: Record<string, any> 
       }
     }
     fetchFeatured();
+    if (typeof window !== "undefined" && localStorage.getItem("nashwan_token")) {
+      portalApi
+        .getSavedProperties()
+        .then((res) => {
+          if (!isMounted) return;
+          const map: Record<string, boolean> = {};
+          (res?.ids || []).forEach((id) => {
+            map[String(id)] = true;
+          });
+          setFavorites(map);
+        })
+        .catch(() => {});
+    }
     return () => {
       isMounted = false;
     };
@@ -87,10 +103,28 @@ export function FeaturedProperties({ content }: { content?: Record<string, any> 
   const totalSteps = maxIndex + 1;
   const progressPercent = totalSteps > 0 ? ((safeIndex + 1) / totalSteps) * 100 : 100;
 
-  const toggleFavorite = (id: string, e: React.MouseEvent) => {
+  const toggleFavorite = async (id: string, e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    setFavorites((prev) => ({ ...prev, [id]: !prev[id] }));
+    const token = typeof window !== "undefined" ? localStorage.getItem("nashwan_token") : null;
+    if (!token) {
+      router.push(`/auth/signin?redirect=${encodeURIComponent(pathname || "/")}`);
+      return;
+    }
+    try {
+      const res = await portalApi.toggleSavedProperty(id);
+      if (Array.isArray(res?.ids)) {
+        const map: Record<string, boolean> = {};
+        res.ids.forEach((pid) => {
+          map[String(pid)] = true;
+        });
+        setFavorites(map);
+      } else {
+        setFavorites((prev) => ({ ...prev, [id]: Boolean(res?.saved) }));
+      }
+    } catch {
+      router.push(`/auth/signin?redirect=${encodeURIComponent(pathname || "/")}`);
+    }
   };
 
   return (

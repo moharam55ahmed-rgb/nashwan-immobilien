@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
 use App\Models\Appointment;
+use App\Services\NotificationMailer;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -93,10 +94,20 @@ class AppointmentController extends Controller
      */
     public function store(Request $request): JsonResponse
     {
+        $user = $request->user('sanctum');
+        if (! $user) {
+            return response()->json([
+                'message' => 'Please sign in or create an account before booking an appointment.',
+            ], 401);
+        }
+
         $validated = $request->validate([
             'property_id' => ['nullable', 'exists:properties,id'],
+            'appointment_type' => ['nullable', 'string', 'max:120'],
+            'category' => ['nullable', 'string', 'in:viewing,consultation,internal'],
             'appointment_date' => ['required', 'date'],
             'appointment_time' => ['required', 'string'],
+            'duration_minutes' => ['nullable', 'integer', 'min:15', 'max:480'],
             'location' => ['required', 'string'],
             'notes' => ['nullable', 'string'],
         ]);
@@ -105,19 +116,48 @@ class AppointmentController extends Controller
         $nextNum = $last ? ($last->id + 1) : 1;
         $bookingRef = 'BK-' . str_pad((string) $nextNum, 4, '0', STR_PAD_LEFT);
 
-        $userId = $request->user('sanctum')?->id ?? 2; // Default to demo client if unauthenticated guest
+        $category = $validated['category'] ?? (str_contains(strtolower((string) ($validated['appointment_type'] ?? '')), 'consult') ? 'consultation' : 'viewing');
 
         $appointment = Appointment::create([
             'booking_reference' => $bookingRef,
-            'user_id' => $userId,
+            'user_id' => $user->id,
             'property_id' => $validated['property_id'] ?? null,
-            'appointment_type' => 'Property Viewing',
+            'appointment_type' => $validated['appointment_type'] ?? 'Property Viewing',
+            'category' => $category,
             'appointment_date' => $validated['appointment_date'],
             'appointment_time' => $validated['appointment_time'],
+            'duration_minutes' => (int) ($validated['duration_minutes'] ?? 60),
             'location' => $validated['location'],
             'status' => 'pending_confirmation',
             'notes' => $validated['notes'] ?? null,
         ]);
+
+        $mailer = app(NotificationMailer::class);
+        $mailer->sendSafe(
+            toEmail: $user->email,
+            subject: 'Terminbestätigung (' . $bookingRef . ') — Nashwan Immobilien',
+            heading: 'Ihre Terminanfrage wurde erfasst',
+            body: "Hallo {$user->name},\n\nvielen Dank für Ihre Terminbuchung bei Nashwan Immobilien. Wir prüfen den gewünschten Termin und bestätigen ihn in Kürze.",
+            actionLabel: 'Termine im Portal ansehen',
+            actionUrl: $mailer->frontendUrl('/account/appointments'),
+            details: [
+                'Referenz' => $bookingRef,
+                'Datum' => $validated['appointment_date'] . ' · ' . $validated['appointment_time'],
+                'Ort' => $validated['location'],
+            ],
+        );
+        $mailer->sendSafe(
+            toEmail: $mailer->adminEmail(),
+            subject: 'Neuer Termin (' . $bookingRef . ') — Nashwan Immobilien',
+            heading: 'Neue Terminbuchung im CRM',
+            body: "Ein Kunde hat einen neuen Termin über das Portal gebucht.",
+            details: [
+                'Referenz' => $bookingRef,
+                'Kunde' => $user->name . ' (' . $user->email . ')',
+                'Datum & Uhrzeit' => $validated['appointment_date'] . ' · ' . $validated['appointment_time'],
+                'Ort' => $validated['location'],
+            ],
+        );
 
         return response()->json([
             'message' => 'Viewing request submitted',

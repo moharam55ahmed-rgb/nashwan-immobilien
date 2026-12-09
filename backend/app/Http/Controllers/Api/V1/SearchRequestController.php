@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
 use App\Models\SearchRequest;
+use App\Models\User;
+use App\Services\NotificationMailer;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -95,9 +97,15 @@ class SearchRequestController extends Controller
         $propertyTypes = is_array($validated['property_types']) ? $validated['property_types'] : [$validated['property_types']];
         $cities = is_array($validated['preferred_cities']) ? $validated['preferred_cities'] : [$validated['preferred_cities']];
 
+        $user = $request->user('sanctum');
+        if (! $user && $request->filled('email')) {
+            $user = User::whereRaw('LOWER(email) = ?', [strtolower(trim((string) $request->input('email')))])->first();
+        }
+        $userId = $user?->id ?? 2;
+
         $searchRequest = SearchRequest::create([
             'reference_no' => $referenceNo,
-            'user_id' => $request->user('sanctum')?->id ?? 2,
+            'user_id' => $userId,
             'request_type' => ucfirst(strtolower($validated['request_type'])),
             'property_types' => $propertyTypes,
             'preferred_cities' => $cities,
@@ -118,6 +126,34 @@ class SearchRequestController extends Controller
             'status' => 'active',
             'custom_answers' => $validated['custom_answers'] ?? null,
         ]);
+
+        $mailer = app(NotificationMailer::class);
+        if ($user?->email) {
+            $mailer->sendSafe(
+                toEmail: $user->email,
+                subject: 'Suchauftrag eingegangen (' . $referenceNo . ') — Nashwan Immobilien',
+                heading: 'Ihr Suchauftrag wurde gespeichert',
+                body: "Hallo {$user->name},\n\nvielen Dank für Ihren Suchauftrag bei Nashwan Immobilien. Wir informieren Sie, sobald passende Immobilien verfügbar sind.",
+                actionLabel: 'Suchaufträge ansehen',
+                actionUrl: $mailer->frontendUrl('/account/search-requests'),
+                details: [
+                    'Referenz' => $referenceNo,
+                    'Orte' => implode(', ', $cities),
+                    'Max. Budget' => '€ ' . number_format((float) $validated['max_budget'], 0, ',', '.'),
+                ],
+            );
+        }
+        $mailer->sendSafe(
+            toEmail: $mailer->adminEmail(),
+            subject: 'Neuer Suchauftrag (' . $referenceNo . ') — Nashwan Immobilien',
+            heading: 'Neuer Suchauftrag im CRM',
+            body: 'Ein neuer Suchauftrag wurde über die Webseite übermittelt.',
+            details: [
+                'Referenz' => $referenceNo,
+                'Kunde' => $user ? ($user->name . ' (' . $user->email . ')') : 'Gast',
+                'Orte' => implode(', ', $cities),
+            ],
+        );
 
         return response()->json([
             'message' => 'Search request submitted successfully',

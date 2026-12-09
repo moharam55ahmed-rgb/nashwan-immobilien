@@ -4,6 +4,7 @@ import React, { useState, useEffect } from "react";
 import { MapPin, Phone, Mail, ChevronDown } from "lucide-react";
 import { cmsApi, LocalContactItem } from "@/lib/api";
 import { useLanguage } from "@/context/LanguageContext";
+import { normalizeMediaUrl } from "@/lib/media";
 
 const FALLBACK_CONTACTS: LocalContactItem[] = [
   {
@@ -12,9 +13,9 @@ const FALLBACK_CONTACTS: LocalContactItem[] = [
     area_name_de: "Hockenheim",
     area_name_ar: "هوكنهايم",
     agent_name: "Nashwan Darman",
-    agent_role: "Owner, Nashwan & Partner Immobilien",
-    agent_role_de: "Inhaber, Nashwan & Partner Immobilien",
-    agent_role_ar: "المالك، نشوان وشركاه للعقارات",
+    agent_role: "Owner, Nashwan Immobilien",
+    agent_role_de: "Inhaber, Nashwan Immobilien",
+    agent_role_ar: "المالك، نشوان للعقارات",
     agent_photo_url: null,
     initials: "ND",
     phone: "+49 176 63262176",
@@ -31,9 +32,9 @@ const FALLBACK_CONTACTS: LocalContactItem[] = [
     area_name_de: "Schwetzingen",
     area_name_ar: "شفيتسينغن",
     agent_name: "Nashwan Darman",
-    agent_role: "Owner, Nashwan & Partner Immobilien",
-    agent_role_de: "Inhaber, Nashwan & Partner Immobilien",
-    agent_role_ar: "المالك، نشوان وشركاه للعقارات",
+    agent_role: "Owner, Nashwan Immobilien",
+    agent_role_de: "Inhaber, Nashwan Immobilien",
+    agent_role_ar: "المالك، نشوان للعقارات",
     agent_photo_url: null,
     initials: "ND",
     phone: "+49 176 63262176",
@@ -50,9 +51,9 @@ const FALLBACK_CONTACTS: LocalContactItem[] = [
     area_name_de: "Walldorf / Wiesloch",
     area_name_ar: "فالدورف / فيسلوخ",
     agent_name: "Nashwan Darman",
-    agent_role: "Owner, Nashwan & Partner Immobilien",
-    agent_role_de: "Inhaber, Nashwan & Partner Immobilien",
-    agent_role_ar: "المالك، نشوان وشركاه للعقارات",
+    agent_role: "Owner, Nashwan Immobilien",
+    agent_role_de: "Inhaber, Nashwan Immobilien",
+    agent_role_ar: "المالك، نشوان للعقارات",
     agent_photo_url: null,
     initials: "ND",
     phone: "+49 176 63262176",
@@ -69,9 +70,9 @@ const FALLBACK_CONTACTS: LocalContactItem[] = [
     area_name_de: "Ketsch",
     area_name_ar: "كيتش",
     agent_name: "Nashwan Darman",
-    agent_role: "Owner, Nashwan & Partner Immobilien",
-    agent_role_de: "Inhaber, Nashwan & Partner Immobilien",
-    agent_role_ar: "المالك، نشوان وشركاه للعقارات",
+    agent_role: "Owner, Nashwan Immobilien",
+    agent_role_de: "Inhaber, Nashwan Immobilien",
+    agent_role_ar: "المالك، نشوان للعقارات",
     agent_photo_url: null,
     initials: "ND",
     phone: "+49 176 63262176",
@@ -88,9 +89,9 @@ const FALLBACK_CONTACTS: LocalContactItem[] = [
     area_name_de: "Mannheim & Heidelberg",
     area_name_ar: "مانهايم وهايدلبرغ",
     agent_name: "Nashwan Darman",
-    agent_role: "Owner, Nashwan & Partner Immobilien",
-    agent_role_de: "Inhaber, Nashwan & Partner Immobilien",
-    agent_role_ar: "المالك، نشوان وشركاه للعقارات",
+    agent_role: "Owner, Nashwan Immobilien",
+    agent_role_de: "Inhaber, Nashwan Immobilien",
+    agent_role_ar: "المالك، نشوان للعقارات",
     agent_photo_url: null,
     initials: "ND",
     phone: "+49 176 63262176",
@@ -107,9 +108,9 @@ const FALLBACK_CONTACTS: LocalContactItem[] = [
     area_name_de: "Anderer Ort",
     area_name_ar: "منطقة أخرى",
     agent_name: "Nashwan Darman",
-    agent_role: "Owner, Nashwan & Partner Immobilien",
-    agent_role_de: "Inhaber, Nashwan & Partner Immobilien",
-    agent_role_ar: "المالك، نشوان وشركاه للعقارات",
+    agent_role: "Owner, Nashwan Immobilien",
+    agent_role_de: "Inhaber, Nashwan Immobilien",
+    agent_role_ar: "المالك، نشوان للعقارات",
     agent_photo_url: null,
     initials: "ND",
     phone: "+49 176 63262176",
@@ -124,7 +125,7 @@ const FALLBACK_CONTACTS: LocalContactItem[] = [
 
 function computeInitials(name: string): string {
   const parts = name.trim().split(/\s+/).filter(Boolean);
-  if (parts.length === 0) return "NP";
+  if (parts.length === 0) return "NI";
   return parts
     .slice(0, 2)
     .map((p) => p[0].toUpperCase())
@@ -149,9 +150,11 @@ export function LocalContactSection() {
     ? contacts.find((c) => c.area_name === selectedArea) || null
     : null;
 
+  const rawPhotoUrl = currentContact?.agent_photo_url || currentContact?.agent_photo;
+  const normalizedPhotoUrl = normalizeMediaUrl(rawPhotoUrl);
   const photoUrl =
-    currentContact?.agent_photo_url && imgErrorId !== currentContact.id
-      ? currentContact.agent_photo_url
+    normalizedPhotoUrl && currentContact && imgErrorId !== currentContact.id
+      ? normalizedPhotoUrl
       : null;
 
   const displayAreaName = currentContact
@@ -208,7 +211,10 @@ export function LocalContactSection() {
             <select
               id="local-contact-area-select"
               value={selectedArea}
-              onChange={(e) => setSelectedArea(e.target.value)}
+              onChange={(e) => {
+                setSelectedArea(e.target.value);
+                setImgErrorId(null);
+              }}
               className={`w-full h-12 ${isRtl ? "pr-11 pl-10" : "pl-11 pr-10"} rounded-xl border border-[#E5E3E0] bg-white text-sm appearance-none focus:outline-none focus:border-[#D10101] cursor-pointer transition-colors ${
                 selectedArea ? "font-medium text-[#1C1C1C]" : "font-normal text-[#8E8B85]"
               }`}

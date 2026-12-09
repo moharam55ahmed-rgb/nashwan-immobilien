@@ -14,7 +14,7 @@ export function AboutSection({ content }: AboutSectionProps = {}) {
   const { lang, t, tr, isRtl } = useLanguage();
   return (
     <section id="about" className="pt-28 pb-20 px-4 md:px-8 max-w-[1392px] mx-auto w-full">
-      {/* 05 — About Nashwan & Partner Header */}
+      {/* 05 — About Nashwan Immobilien Header */}
       <div className="text-center max-w-3xl mx-auto mb-20 flex flex-col gap-3">
         <span className="text-xs font-bold uppercase tracking-wider text-[#D10101]">
           {lang === "ar"
@@ -25,7 +25,7 @@ export function AboutSection({ content }: AboutSectionProps = {}) {
             ? content?.__hasDeBadge
               ? content.badge
               : t("home.about_badge")
-            : content?.badge || "About Nashwan & Partner"}
+            : content?.badge || "About Nashwan Immobilien"}
         </span>
         <h2
           className="text-3xl sm:text-4xl md:text-5xl lg:text-[64px] font-bold text-[#1C1C1C] tracking-tight leading-[1.1]"
@@ -93,7 +93,7 @@ export function AboutSection({ content }: AboutSectionProps = {}) {
           <div className="relative w-full max-w-[410px] h-[520px] sm:h-[600px] rounded-[24px] overflow-hidden shadow-lg bg-[#EFECE6] border border-[#E5E3E0]">
             <Image
               src={content?.image || "/images/about-office.png"}
-              alt="Nashwan & Partner Office Hockenheim"
+              alt="Nashwan Immobilien Office Hockenheim"
               fill
               className="object-cover"
             />
@@ -115,7 +115,7 @@ export function AboutSection({ content }: AboutSectionProps = {}) {
           </div>
         </div>
 
-        <div className="lg:col-span-4 flex flex-col justify-between gap-10 h-full py-4 pl-0 lg:pl-6">
+        <div className="lg:col-span-4 flex flex-col justify-between gap-10 h-full py-4 ps-0 lg:ps-6">
           <div className="flex flex-col gap-3 max-w-sm">
             <h3
               className="text-xl sm:text-2xl font-bold text-[#1C1C1C]"

@@ -4,7 +4,9 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
 use App\Models\Document;
+use App\Models\User;
 use App\Models\ValuationRequest;
+use App\Services\NotificationMailer;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -119,7 +121,12 @@ class ValuationRequestController extends Controller
         $referenceNo = 'REF-' . str_pad((string) $nextNumber, 4, '0', STR_PAD_LEFT);
 
         $user = $request->user('sanctum');
+        if (! $user && ! empty($validated['email'])) {
+            $user = User::whereRaw('LOWER(email) = ?', [strtolower(trim((string) $validated['email']))])->first();
+        }
         $userId = $user?->id ?? 2;
+
+        $clientEmail = ! empty($validated['email']) ? strtolower(trim($validated['email'])) : ($user?->email ?? 'client@nashwan-immobilien.de');
 
         $valuationRequest = ValuationRequest::create([
             'reference_no' => $referenceNo,
@@ -153,12 +160,38 @@ class ValuationRequestController extends Controller
             'building_units' => isset($validated['building_units']) ? (int) $validated['building_units'] : null,
             'valuation_reason' => $validated['valuation_reason'] ?? 'Market value inquiry (Marktwert)',
             'full_name' => $validated['full_name'],
-            'email' => !empty($validated['email']) ? $validated['email'] : 'client@nashwan-immobilien.de',
+            'email' => $clientEmail,
             'phone' => $validated['phone'] ?? '',
             'preferred_contact_method' => $validated['preferred_contact_method'] ?? 'Email',
             'status' => 'received',
             'custom_answers' => $validated['custom_answers'] ?? null,
         ]);
+
+        $mailer = app(NotificationMailer::class);
+        $mailer->sendSafe(
+            toEmail: $clientEmail,
+            subject: 'Bewertungsanfrage eingegangen (' . $referenceNo . ') — Nashwan Immobilien',
+            heading: 'Vielen Dank für Ihre Bewertungsanfrage',
+            body: "Hallo {$validated['full_name']},\n\nwir haben Ihre Immobilienbewertungsanfrage erhalten. Unser Team analysiert Ihre Objektangaben persönlich und meldet sich zeitnah.",
+            actionLabel: 'Status im Kundenportal prüfen',
+            actionUrl: $mailer->frontendUrl('/account/valuation-requests'),
+            details: [
+                'Referenz' => $referenceNo,
+                'Immobilie' => $validated['property_type'],
+                'Adresse' => $validated['address'],
+            ],
+        );
+        $mailer->sendSafe(
+            toEmail: $mailer->adminEmail(),
+            subject: 'Neue Bewertungsanfrage (' . $referenceNo . ') — Nashwan Immobilien',
+            heading: 'Neue Bewertungsanfrage im CRM',
+            body: 'Eine neue Bewertungsanfrage ist über die Webseite eingegangen.',
+            details: [
+                'Referenz' => $referenceNo,
+                'Kunde' => $validated['full_name'] . ' (' . $clientEmail . ')',
+                'Adresse' => $validated['address'],
+            ],
+        );
 
         return response()->json([
             'message' => 'Valuation request submitted successfully',
@@ -261,7 +294,7 @@ class ValuationRequestController extends Controller
         }
 
         $content = "PROPERTY VALUATION REPORT\n" .
-            "Nashwan & Partner Immobilien\n" .
+            "Nashwan Immobilien\n" .
             "Reference: " . $req->reference_no . "\n" .
             "Report date: " . ($req->valuation_date ? $req->valuation_date->format('d.m.Y') : '28.10.2026') . "\n\n" .
             "Property: " . $req->property_type . "\n" .

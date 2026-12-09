@@ -7,6 +7,7 @@ use App\Http\Controllers\Admin\AdminPropertyController;
 use App\Http\Controllers\Admin\AdminValuationController;
 use App\Http\Controllers\Api\V1\AppointmentController;
 use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\ClientMessageController;
 use App\Http\Controllers\Api\V1\CmsController;
 use App\Http\Controllers\Api\V1\DocumentController;
 use App\Http\Controllers\Api\V1\InquiryController;
@@ -14,7 +15,9 @@ use App\Http\Controllers\Api\V1\NotificationController;
 use App\Http\Controllers\Api\V1\PropertyController;
 use App\Http\Controllers\Api\V1\PropertyExposeController;
 use App\Http\Controllers\Api\V1\PropertyRequestController;
+use App\Http\Controllers\Api\V1\SavedPropertyController;
 use App\Http\Controllers\Api\V1\SearchRequestController;
+use App\Http\Controllers\Api\V1\SignatureDocumentController;
 use App\Http\Controllers\Api\V1\UserProfileController;
 use App\Http\Controllers\Api\V1\ValuationRequestController;
 use Illuminate\Support\Facades\Route;
@@ -86,6 +89,13 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::put('user/password', [UserProfileController::class, 'updatePassword']);
 
     // Client Portal Protected Actions
+    Route::get('user/saved-properties', [SavedPropertyController::class, 'index']);
+    Route::post('user/saved-properties/{propertyId}/toggle', [SavedPropertyController::class, 'toggle']);
+    Route::get('user/messages', [ClientMessageController::class, 'userIndex']);
+    Route::post('user/messages/{id}/read', [ClientMessageController::class, 'markRead']);
+    Route::get('user/signature-documents', [SignatureDocumentController::class, 'userIndex']);
+    Route::post('user/signature-documents/{id}/sign', [SignatureDocumentController::class, 'sign']);
+    Route::get('user/signature-documents/{id}/download', [SignatureDocumentController::class, 'download']);
     Route::get('user/documents', [DocumentController::class, 'userIndex']);
     Route::get('user/notifications', [NotificationController::class, 'index']);
     Route::post('user/notifications/mark-read', [NotificationController::class, 'markAllRead']);

@@ -106,7 +106,7 @@ export function Footer() {
               <li><Link href="/properties" className="hover:text-white transition-colors">{t("nav.properties")}</Link></li>
               <li><Link href="/about" className="hover:text-white transition-colors">{t("nav.about")}</Link></li>
               <li><Link href="/contact" className="hover:text-white transition-colors">{t("nav.contact")}</Link></li>
-              <li><Link href="/contact" className="hover:text-white transition-colors">{t("nav.book_consultation")}</Link></li>
+              <li><Link href="/contact?topic=consultation#contact-form" className="hover:text-white transition-colors">{t("nav.book_consultation")}</Link></li>
             </ul>
           </div>
 
@@ -140,7 +140,7 @@ export function Footer() {
               <a
                 href="tel:+4917663262176"
                 dir="ltr"
-                className="text-sm text-neutral-300 hover:text-white transition-colors font-medium w-fit"
+                className="text-sm text-neutral-300 hover:text-white transition-colors font-medium w-fit inline-block"
               >
                 +49 176 63262176
               </a>

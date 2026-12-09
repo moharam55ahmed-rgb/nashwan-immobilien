@@ -1,13 +1,24 @@
 "use client";
 
-import React from "react";
+import React, { useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { MapPin, Phone, Mail, Globe, ArrowRight } from "lucide-react";
+import { MapPin, Phone, Mail, Globe, Clock, ArrowRight } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
+import { cmsApi } from "@/lib/api";
+import { resolveOpeningHours } from "@/lib/openingHours";
 
 export function ContactSection({ content }: { content?: Record<string, any> } = {}) {
   const { lang, t, isRtl } = useLanguage();
+  const [settings, setSettings] = useState<Record<string, any> | null>(null);
+
+  useEffect(() => {
+    cmsApi.getSettings().then((data) => {
+      if (data) setSettings(data);
+    });
+  }, []);
+
+  const openingHours = resolveOpeningHours(settings, lang);
   const badge =
     lang === "ar"
       ? content?.__hasArBadge
@@ -102,7 +113,7 @@ export function ContactSection({ content }: { content?: Record<string, any> } = 
                 <a
                   href={`tel:${phone.replace(/\s+/g, "")}`}
                   dir="ltr"
-                  className="text-sm sm:text-base font-semibold text-[#1C1C1C] hover:text-[#D10101] transition-colors pt-0.5 w-fit"
+                  className="text-sm sm:text-base font-semibold text-[#1C1C1C] hover:text-[#D10101] transition-colors pt-0.5 w-fit inline-block"
                 >
                   {phone}
                 </a>
@@ -125,6 +136,24 @@ export function ContactSection({ content }: { content?: Record<string, any> } = 
                 >
                   {email}
                 </a>
+              </div>
+            </div>
+
+            {/* Opening Hours */}
+            <div className="py-4.5 flex items-start gap-4">
+              <div className="w-10 h-10 rounded-full bg-[#FFF1F1] text-[#D10101] flex items-center justify-center shrink-0">
+                <Clock size={18} />
+              </div>
+              <div className="flex flex-col">
+                <span className="text-xs font-semibold uppercase tracking-wider text-[#8E8B85]">
+                  {t("contact.office_hours")}
+                </span>
+                <div className="text-sm font-semibold text-[#1C1C1C] pt-0.5 space-y-0.5">
+                  <p>{openingHours.weekdays}</p>
+                  <p className="text-xs text-[#6E6B68] font-medium">
+                    {openingHours.saturday} · {openingHours.sunday}
+                  </p>
+                </div>
               </div>
             </div>
 
@@ -154,7 +183,7 @@ export function ContactSection({ content }: { content?: Record<string, any> } = 
               <ArrowRight size={16} className={isRtl ? "rotate-180" : ""} />
             </Link>
             <Link
-              href="/contact"
+              href="/contact?topic=consultation#contact-form"
               className="border border-[#1C1C1C] text-[#1C1C1C] hover:bg-[#1C1C1C] hover:text-white px-8 py-3.5 rounded-full font-bold text-sm transition-all active:scale-95 text-center"
             >
               {t("nav.book_consultation")}
@@ -181,7 +210,7 @@ export function ContactSection({ content }: { content?: Record<string, any> } = 
             {/* White Label Card */}
             <div className="bg-white/95 backdrop-blur-md px-4 py-2.5 rounded-xl shadow-xl border border-[#E5E3E0] text-center flex flex-col gap-0.5">
               <span className="text-xs font-bold text-[#1C1C1C]">
-                Nashwan & Partner Immobilien
+                Nashwan Immobilien
               </span>
               <span className="text-[11px] text-[#6E6B68]">
                 Hinter Den Bergen 14A, Hockenheim

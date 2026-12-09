@@ -15,6 +15,8 @@ class RecentProperties extends TableWidget
 {
     protected static ?int $sort = 5;
 
+    protected ?string $pollingInterval = '15s';
+
     protected static bool $isLazy = false;
 
     protected int|string|array $columnSpan = 'full';
@@ -34,36 +36,52 @@ class RecentProperties extends TableWidget
         };
 
         return $table
+            ->poll('15s')
             ->query(fn (): Builder => Property::query()->latest()->limit(5))
             ->columns([
                 ImageColumn::make('primaryImage.url')
-                    ->label($t('Foto', 'Thumbnail', 'الصورة'))
+                    ->label(fn () => __('admin.fields.photo'))
                     ->defaultImageUrl('/images/properties/prop-1.png')
                     ->circular(false)
                     ->width(60)
                     ->height(45),
                 TextColumn::make('title')
-                    ->label($t('Immobilie', 'Property Title', 'العقار'))
+                    ->label(fn () => __('admin.fields.property'))
+                    ->formatStateUsing(fn ($state, Property $record): string => match (app()->getLocale()) {
+                        'ar' => $record->title_ar ?: ($record->title_de ?: (string) $state),
+                        'en' => (string) ($state ?: $record->title_de ?: ''),
+                        default => $record->title_de ?: (string) $state,
+                    })
                     ->searchable()
                     ->weight('bold'),
                 TextColumn::make('type')
-                    ->label($t('Art', 'Type', 'النوع'))
+                    ->label(fn () => __('admin.fields.type'))
                     ->badge()
                     ->color(fn (string $state): string => strtolower($state) === 'rent' ? 'info' : 'danger')
-                    ->formatStateUsing(fn (string $state): string => ucfirst($state)),
+                    ->formatStateUsing(fn (string $state): string => match (strtolower($state)) {
+                        'buy' => $t('Kauf', 'Buy', 'بيع'),
+                        'rent' => $t('Miete', 'Rent', 'إيجار'),
+                        default => ucfirst($state),
+                    }),
                 TextColumn::make('property_category')
-                    ->label($t('Kategorie', 'Category', 'الفئة'))
+                    ->label(fn () => __('admin.fields.category'))
                     ->badge()
                     ->color('gray'),
                 TextColumn::make('price')
-                    ->label($t('Preis (€)', 'Price (€)', 'السعر (€)'))
+                    ->label(fn () => __('admin.fields.price'))
                     ->money('EUR')
                     ->sortable(),
                 TextColumn::make('city')
-                    ->label($t('Standort', 'Location', 'الموقع')),
+                    ->label(fn () => __('admin.fields.city'))
+                    ->formatStateUsing(fn ($state, Property $record): string => match (app()->getLocale()) {
+                        'ar' => $record->city_ar ?: ($record->city_de ?: (string) $state),
+                        'en' => (string) ($state ?: $record->city_de ?: ''),
+                        default => $record->city_de ?: (string) $state,
+                    }),
                 TextColumn::make('status')
-                    ->label($t('Status', 'Status', 'الحالة'))
+                    ->label(fn () => __('admin.fields.status'))
                     ->badge()
+                    ->formatStateUsing(fn (?string $state): string => $state ? (__("admin.statuses.{$state}") !== "admin.statuses.{$state}" ? __("admin.statuses.{$state}") : $state) : '—')
                     ->color(fn (string $state): string => match ($state) {
                         'active', 'published' => 'success',
                         'reserved' => 'warning',
@@ -71,7 +89,7 @@ class RecentProperties extends TableWidget
                         default => 'gray',
                     }),
                 TextColumn::make('created_at')
-                    ->label($t('Erstellt', 'Added', 'تاريخ الإضافة'))
+                    ->label(fn () => __('admin.fields.created_at'))
                     ->dateTime('d.m.Y H:i')
                     ->sortable(),
             ])
